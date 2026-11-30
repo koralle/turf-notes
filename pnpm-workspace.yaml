@@ -93,6 +93,7 @@ catalogs:
     chrome-devtools-mcp: 1.13.0
     knip: 6.44.1
     lefthook: 2.2.2
+    portless: 0.18.1
     react-doctor: 0.9.23
     tsx: 4.23.15
     turbo: 2.11.13

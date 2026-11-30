@@ -340,6 +340,9 @@ catalogs:
     lefthook:
       specifier: 2.2.2
       version: 2.2.2
+    portless:
+      specifier: 0.18.1
+      version: 0.18.1
     react-doctor:
       specifier: 0.9.23
       version: 0.9.23
@@ -503,6 +506,9 @@ importers:
       confbox:
         specifier: catalog:test
         version: 0.3.2
+      portless:
+        specifier: catalog:tooling
+        version: 0.18.1
       testcontainers:
         specifier: catalog:test
         version: 12.2.2(bare-buffer@3.7.1)(supports-color@10.2.2)
@@ -648,6 +654,9 @@ importers:
       playwright:
         specifier: catalog:test
         version: 1.65.1
+      portless:
+        specifier: catalog:tooling
+        version: 0.18.1
       postcss:
         specifier: catalog:ui
         version: 8.5.33
@@ -5943,6 +5952,12 @@ packages:
     resolution: {integrity: sha512-LKWqWJRhstyYo9pGvgor/ivk2w94eSjE3RGVuzLGlr3NmD8bf7RcYGze1mNdEHRP6TRP6rMuDHk5t44hnTRyow==}
     engines: {node: '>=14.19.0'}
 
+  portless@0.18.1:
+    resolution: {integrity: sha512-3gfeicAvS5kwFUbZrsZpt1oU1MUBvfiy2S0MT/n8mwWEp/ZjQsWI0mC353GEi/q8JUVgdx7lBGDzCcMI9O1MXg==}
+    engines: {node: '>=24'}
+    os: [darwin, linux, win32]
+    hasBin: true
+
   postcss@8.5.32:
     resolution: {integrity: sha512-LJlKCCAUFKOuZxipUdYw1NzIITEsPcgyOG9LkvRJvuKj/bRzbuRY0ARXvL0pWGpsZvn8jku+LMep2eU0seHp8g==}
     engines: {node: ^10 || ^12 || >=14}
@@ -11221,6 +11236,8 @@ snapshots:
       playwright-core: 1.65.1
 
   pngjs@7.0.0: {}
+
+  portless@0.18.1: {}
 
   postcss@8.5.32:
     dependencies:

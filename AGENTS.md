@@ -40,7 +40,7 @@ Use the repository’s installed Intent. If it is unavailable, report the missin
 
 | コマンド | 説明 |
 | --- | --- |
-| `pnpm dev` | web(3000) + api（auxiliary worker）を同時起動 |
+| `pnpm dev` | web + api を Portless 経由で並列起動（`https://turf-notes.localhost` / `https://api.turf-notes.localhost`） |
 | `pnpm check` / `pnpm fix` | Ultracite（Oxlint + Oxfmt。型情報を使うため先に `panda codegen` を回す） |
 | `pnpm run doctor` | React Doctor（`doctor.config.ts`。apps/web の React 診断） |
 | `pnpm typecheck` | ルート + 全パッケージの型検査 |

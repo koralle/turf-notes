@@ -40,11 +40,11 @@ cp apps/api/.dev.vars.example apps/api/.dev.vars
 pnpm --filter @turf-notes/db migrate
 pnpm --filter @turf-notes/api create-user me@example.com koralle dev-password-1234
 
-# 開発サーバー（web:3000 / api は auxiliary worker として同時起動）
+# 開発サーバー（web: https://turf-notes.localhost / api: https://api.turf-notes.localhost）
 pnpm dev
 ```
 
-`http://localhost:3000` を開き、作成したユーザーでサインインする。
+`https://turf-notes.localhost` を開き、作成したユーザーでサインインする。
 
 ## コマンド
 
