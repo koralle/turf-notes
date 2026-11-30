@@ -24,6 +24,8 @@ const config: KnipConfig = {
     ".": {
       // React Doctor の設定（`react-doctor/api` を import する）
       entry: ["doctor.config.ts"],
+      // mise が入れる CLI。scripts/dev.ts が `turso dev` を起動する。
+      ignoreBinaries: ["turso"],
       // エージェントが `pnpm intent` で使う CLI。コードからは import しない。
       ignoreDependencies: [
         "lefthook",

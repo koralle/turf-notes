@@ -8,7 +8,7 @@ const secret =
   process.env["BETTER_AUTH_SECRET"] ??
   "dev-secret-please-change-this-value-32chars";
 
-const baseURL = process.env["BETTER_AUTH_URL"] ?? "http://localhost:3000";
+const baseURL = process.env["BETTER_AUTH_URL"] ?? "http://localhost:5173";
 
 const [
   email = "me@example.com",

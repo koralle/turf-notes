@@ -40,7 +40,7 @@ Use the repository’s installed Intent. If it is unavailable, report the missin
 
 | コマンド | 説明 |
 | --- | --- |
-| `pnpm dev` | web + api を Portless 経由で並列起動（`https://turf-notes.localhost` / `https://api.turf-notes.localhost`） |
+| `pnpm dev` | turso dev と vite dev を 1 コマンドで起動（api は Vite 内の auxiliary worker。ポートは worktree ごとに変わる） |
 | `pnpm check` / `pnpm fix` | Ultracite（Oxlint + Oxfmt。型情報を使うため先に `panda codegen` を回す） |
 | `pnpm run doctor` | React Doctor（`doctor.config.ts`。apps/web の React 診断） |
 | `pnpm typecheck` | ルート + 全パッケージの型検査 |
@@ -56,9 +56,9 @@ Use the repository’s installed Intent. If it is unavailable, report the missin
 
 ## ローカル DB
 
-`docker compose -f apps/api/compose.yaml up -d` で libSQL サーバーを起動し、 `pnpm --filter @turf-notes/db migrate` でスキーマを適用する。接続先は `apps/api/.dev.vars`。
+`pnpm dev` が `turso dev --db-file .data/local.db` を起動し、マイグレーションと開発用ユーザーの用意まで行う。DB ファイルは worktree 内の `.data/`（git 管理外）に置く。接続先は `pnpm dev` が `apps/api/.dev.vars` に書き込む。
 
-テストも同じく実 libSQL を使う（モック DB は使わない）。Vitest の `globalSetup`（`apps/api/src/test-global-setup.ts`）が Testcontainers でコンテナを立て、開発用の `turso`（8080）とは別の使い捨て DB になる。テストは各ケースの前に全テーブルを消す。
+テストも同じく実 libSQL を使う（モック DB は使わない）。Vitest の `globalSetup`（`apps/api/src/test-global-setup.ts`）が Testcontainers でコンテナを立て、開発用の `turso dev` とは別の使い捨て DB になる。テストは各ケースの前に全テーブルを消す。
 
 ## UI
 

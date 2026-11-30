@@ -20,40 +20,39 @@
 
 ## 必要なもの
 
-- Node 26.x（`devEngines` で担保）
-- pnpm 12.14.0
-- Docker（ローカルの libSQL サーバー用）
+- Node 26.x（`devEngines` と `mise.toml` で担保）
+- pnpm 12.23.0
+- turso CLI と sqld（`mise install` で入る。`turso dev` は PATH 上の `sqld` を起動する）
+- Docker（テストの Testcontainers 用。開発サーバーは Docker を使わない）
 - apm 0.35.0 以上（`.agents/skills` の取得用。アプリの開発自体には不要）
 
 ## セットアップ
 
 ```sh
 pnpm install
-
-# ローカルの libSQL サーバー（http://127.0.0.1:8080）
-docker compose -f apps/api/compose.yaml up -d
-
-# 環境変数（.dev.vars は git 管理外）
-cp apps/api/.dev.vars.example apps/api/.dev.vars
-
-# マイグレーションと最初のユーザー
-pnpm --filter @turf-notes/db migrate
-pnpm --filter @turf-notes/api create-user me@example.com koralle dev-password-1234
-
-# Portless プロキシ（初回・再起動後など未起動のときだけ。常駐は `portless service install`）
-pnpm --filter @turf-notes/web exec portless proxy start
-
-# 開発サーバー（web: https://turf-notes.localhost / api: https://api.turf-notes.localhost）
 pnpm dev
 ```
 
-`https://turf-notes.localhost` を開き、作成したユーザーでサインインする。
+`pnpm dev` がローカル開発に必要なものをまとめて用意する。
+
+1. worktree の絶対パスから Vite と Turso のポートを決める（同じ worktree なら毎回同じ番号、埋まっていれば次の番号）
+2. `turso dev --db-file .data/local.db` を起動する
+3. `apps/api/.dev.vars` と `apps/web/.dev.vars` の `TURSO_CONNECTION_URL` と `BETTER_AUTH_URL` だけを書き換える（無ければ `.dev.vars.example` から作る。`BETTER_AUTH_SECRET` などの値は触らない）
+4. マイグレーションを適用し、開発用ユーザーがいなければ作る（`me@example.com` / `dev-password-1234`）
+5. `vite dev` を起動する（api は同じ Vite の中で auxiliary worker として動く）
+
+起動すると URL が表示される。そこを開いてサインインする。Ctrl+C で web と Turso の両方が止まる。
+
+- DB は worktree ごとに `.data/local.db` に置く（git 管理外）
+- ポートは worktree ごとに変わる。2 つ目の worktree で `pnpm dev` しても、Vite も Turso も別の番号になる
+- `.dev.vars` を直接編集してもよいが、上の 2 つの値は `pnpm dev` のたびに上書きされる
+- UI を確認するだけなら `pnpm --filter @turf-notes/web storybook`
 
 ## コマンド
 
 | コマンド | 内容 |
 | --- | --- |
-| `pnpm dev` | 開発サーバー（web + api） |
+| `pnpm dev` | 開発サーバー（Turso + web。api は Vite 内の auxiliary worker） |
 | `pnpm build` | 全パッケージのビルド |
 | `pnpm test` | 単体テスト（Vitest） |
 | `pnpm typecheck` | 型検査（ルート + 全パッケージ） |
@@ -61,8 +60,9 @@ pnpm dev
 | `pnpm fix` | 自動修正 |
 | `pnpm knip` | 未使用の依存・export・catalog の検出 |
 | `pnpm --filter @turf-notes/db generate` | スキーマからマイグレーション生成 |
-| `pnpm --filter @turf-notes/db migrate` | マイグレーション適用 |
-| `pnpm --filter @turf-notes/api create-user <email> <name> <password>` | ユーザー作成 |
+| `pnpm --filter @turf-notes/db migrate` | マイグレーション適用（`pnpm dev` も実行する） |
+| `pnpm --filter @turf-notes/api ensure-user [email] [name] [password]` | 開発用ユーザーを用意する（冪等） |
+| `pnpm --filter @turf-notes/api create-user <email> <name> <password>` | ユーザー作成（既にいると失敗する） |
 | `pnpm --filter @turf-notes/api enable-password` | パスワードサインインを再有効化（復旧用） |
 | `pnpm --filter @turf-notes/api set-password <email> <password>` | パスワードを差し替える（セッション不要） |
 | `pnpm --filter @turf-notes/web storybook` | Storybook（http://localhost:6006） |
@@ -143,7 +143,7 @@ pnpm run deploy
 
 ## 補足
 
-- ローカル DB は libSQL の HTTP サーバー（`apps/api/compose.yaml`）。本番は Turso を想定している。
+- ローカル DB は `turso dev` が立てる libSQL の HTTP サーバー（データは `.data/local.db`）。本番は Turso を想定している。
 - テストは Testcontainers で使い捨ての libSQL コンテナを立てる。`pnpm test` に Docker 以外の準備は要らない（モック DB は使わない）。方式の図: `docs/test-strategy.png`
 - `XDG_CONFIG_HOME` をワークスペース内に向けると、wrangler が `~/.config` に書けない環境でも動く。
   ```sh

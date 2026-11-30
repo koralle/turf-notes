@@ -76,12 +76,6 @@
         "PLAYWRIGHT_BROWSERS_PATH"
       ],
       "outputs": ["coverage/**"]
-    },
-    "dev": {
-      "dependsOn": ["panda:codegen"],
-      "passThroughEnv": ["PORTLESS", "PORTLESS_*"],
-      "cache": false,
-      "persistent": true
     }
   }
 }

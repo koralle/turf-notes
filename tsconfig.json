@@ -1,4 +1,7 @@
 {
   "extends": "@turf-notes/forge/tsconfig/base.json",
-  "include": ["*.ts"]
+  "include": ["*.ts", "scripts/*.ts"],
+  "compilerOptions": {
+    "types": ["node"]
+  }
 }

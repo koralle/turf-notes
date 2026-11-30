@@ -9,7 +9,7 @@
     "deploy": "pnpm --filter @turf-notes/api run deploy && pnpm --filter @turf-notes/web run deploy",
     "deploy:api": "pnpm --filter @turf-notes/api run deploy",
     "deploy:web": "pnpm --filter @turf-notes/web run deploy",
-    "dev": "turbo run dev",
+    "dev": "tsx scripts/dev.ts",
     "doctor": "react-doctor --no-telemetry",
     "fix": "turbo run panda:codegen && ultracite fix --type-aware --no-error-on-unmatched-pattern",
     "knip": "turbo run //#knip:run",
@@ -21,6 +21,7 @@
   "devDependencies": {
     "@tanstack/intent": "catalog:tooling",
     "@turf-notes/forge": "workspace:*",
+    "@types/node": "catalog:typescript",
     "chrome-devtools-mcp": "catalog:tooling",
     "knip": "catalog:tooling",
     "lefthook": "catalog:tooling",
@@ -29,6 +30,7 @@
     "oxlint-tsgolint": "catalog:lint",
     "react-doctor": "catalog:tooling",
     "tsrs": "catalog:typescript",
+    "tsx": "catalog:tooling",
     "turbo": "catalog:tooling",
     "ultracite": "catalog:lint"
   },

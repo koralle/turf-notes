@@ -1,37 +1,23 @@
-import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { createDb } from "@turf-notes/db";
-import { parseYAML } from "confbox";
 import { migrate } from "drizzle-orm/libsql/migrator";
 import { GenericContainer, Wait } from "testcontainers";
 import type { StartedTestContainer } from "testcontainers";
-import * as v from "valibot";
 
-const composeSchema = v.object({
-  services: v.object({
-    turso: v.object({
-      image: v.pipe(v.string(), v.nonEmpty()),
-    }),
-  }),
-});
+/** テスト用の libSQL。開発用（`turso dev`）と同じサーバーを Testcontainers で立てる。 */
+const LIBSQL_IMAGE =
+  "ghcr.io/tursodatabase/libsql-server:latest@sha256:6dd3eb276d9d3604e4a48ac4a999a2e267814732d57d7e94c04ba71482333a67";
 
 /**
  * テスト用の libSQL を Testcontainers で立て、本番と同じマイグレーションを当てる
  * （要件 §9 品質基準の「DB 統合テスト」）。
- * イメージは `apps/api/compose.yaml` から読み、開発用と同じ版を 1 箇所で管理する。
  */
-const readLibsqlImage = (): string => {
-  const composePath = path.join(import.meta.dirname, "../compose.yaml");
-  const parsed = parseYAML(readFileSync(composePath, "utf-8"));
-
-  return v.parse(composeSchema, parsed).services.turso.image;
-};
 
 let container: StartedTestContainer | undefined;
 
 export const setup = async (): Promise<void> => {
-  container = await new GenericContainer(readLibsqlImage())
+  container = await new GenericContainer(LIBSQL_IMAGE)
     .withExposedPorts(8080)
     .withWaitStrategy(Wait.forHttp("/health", 8080))
     .start();

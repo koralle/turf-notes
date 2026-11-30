@@ -1,0 +1,9 @@
+# ローカル開発に使うツールのバージョン固定と、`mise run dev` の入口。
+# `turso dev` は PATH 上の `sqld` を起動するため libsql-server も必要。
+[tools]
+libsql-server = "0.24.32"
+node = "26"
+turso = "1.0.34"
+
+[tasks.dev]
+run = "pnpm dev"
