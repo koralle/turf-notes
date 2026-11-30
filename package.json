@@ -9,7 +9,7 @@
     "deploy": "pnpm --filter @turf-notes/api run deploy && pnpm --filter @turf-notes/web run deploy",
     "deploy:api": "pnpm --filter @turf-notes/api run deploy",
     "deploy:web": "pnpm --filter @turf-notes/web run deploy",
-    "dev": "turbo run dev --filter=@turf-notes/web",
+    "dev": "turbo run dev",
     "doctor": "react-doctor --no-telemetry",
     "fix": "turbo run panda:codegen && ultracite fix --type-aware --no-error-on-unmatched-pattern",
     "knip": "turbo run //#knip:run",
