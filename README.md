@@ -40,6 +40,9 @@ cp apps/api/.dev.vars.example apps/api/.dev.vars
 pnpm --filter @turf-notes/db migrate
 pnpm --filter @turf-notes/api create-user me@example.com koralle dev-password-1234
 
+# Portless プロキシ（初回・再起動後など未起動のときだけ。常駐は `portless service install`）
+pnpm --filter @turf-notes/web exec portless proxy start
+
 # 開発サーバー（web: https://turf-notes.localhost / api: https://api.turf-notes.localhost）
 pnpm dev
 ```
