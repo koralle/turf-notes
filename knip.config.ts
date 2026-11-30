@@ -46,6 +46,9 @@ const config: KnipConfig = {
       // が組み立てる。knip はこの 1 段を追えないので、ここで依存として明示する。
       ignoreDependencies: ["@interfere/landmines", "@turf-notes/oxlint-plugin"],
     },
+    "packages/get-port": {
+      vitest: { config: ["vitest.config.ts"] },
+    },
     "packages/oxlint-plugin": {
       vitest: { config: ["vitest.config.ts"] },
     },

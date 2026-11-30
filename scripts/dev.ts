@@ -3,9 +3,10 @@ import type { ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { createServer } from "node:net";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+
+import { getPort, portNumbers } from "@turf-notes/get-port";
 
 /**
  * `pnpm dev` の本体。ローカル開発に必要なものを 1 コマンドで立ち上げる。
@@ -25,46 +26,18 @@ const dbFile = path.join(dataDir, "local.db");
 
 const TURSO_PORT_BASE = 8080;
 const VITE_PORT_BASE = 5173;
-const PORT_SEARCH_LIMIT = 100;
+
+// ハッシュでずらした番号から、この個数を順に候補にする。
+const PORT_CANDIDATES = 100;
 
 // worktree ごとに別のポート帯になるよう、パスのハッシュをずらし量にする。
 const offset = createHash("sha256").update(root).digest().readUInt16BE(0) % 500;
 
-/** `0.0.0.0` で listen できるかを見る（sqld と同じ条件で判定する）。 */
-const isPortFree = async (port: number): Promise<boolean> => {
-  const server = createServer();
-
-  server.listen({ host: "0.0.0.0", port });
-
-  try {
-    await once(server, "listening");
-
-    return true;
-  } catch {
-    return false;
-  } finally {
-    if (server.listening) {
-      server.close();
-    }
-  }
-};
-
-/** 基本の番号から順に、空いている番号を返す。 */
-const pickPort = async (base: number, label: string): Promise<number> => {
-  const attempt = async (port: number): Promise<number> => {
-    if (port >= base + PORT_SEARCH_LIMIT) {
-      throw new Error(`${label}: no free port from ${String(base)}`);
-    }
-
-    if (await isPortFree(port)) {
-      return port;
-    }
-
-    return await attempt(port + 1);
-  };
-
-  return await attempt(base);
-};
+/** `base` から 100 個を候補にして、空いている番号を 1 つ取る。 */
+const findPort = async (base: number): Promise<number> =>
+  await getPort({
+    port: portNumbers(base, base + PORT_CANDIDATES),
+  });
 
 const requireCommand = (command: string, hint: string): void => {
   const result = spawnSync(command, ["--version"], { stdio: "ignore" });
@@ -205,8 +178,8 @@ const main = async (): Promise<void> => {
     "`turso dev` starts sqld from PATH. Install libsql-server (`mise install` reads mise.toml)"
   );
 
-  const tursoPort = await pickPort(TURSO_PORT_BASE + offset, "turso dev");
-  const vitePort = await pickPort(VITE_PORT_BASE + offset, "vite dev");
+  const tursoPort = await findPort(TURSO_PORT_BASE + offset);
+  const vitePort = await findPort(VITE_PORT_BASE + offset);
 
   const tursoUrl = `http://127.0.0.1:${String(tursoPort)}`;
   const appUrl = `http://localhost:${String(vitePort)}`;

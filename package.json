@@ -18,6 +18,9 @@
     "typecheck": "turbo run typecheck //#typecheck:root",
     "typecheck:root": "tsrs"
   },
+  "dependencies": {
+    "@turf-notes/get-port": "workspace:*"
+  },
   "devDependencies": {
     "@tanstack/intent": "catalog:tooling",
     "@turf-notes/forge": "workspace:*",

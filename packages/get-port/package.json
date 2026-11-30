@@ -1,0 +1,22 @@
+{
+  "name": "@turf-notes/get-port",
+  "private": true,
+  "description": "Get an available TCP port (derived from sindresorhus/get-port)",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsrs"
+  },
+  "devDependencies": {
+    "@turf-notes/forge": "workspace:*",
+    "@types/node": "catalog:typescript",
+    "@vitest/coverage-v8": "catalog:test",
+    "tsrs": "catalog:typescript",
+    "vitest": "catalog:test"
+  }
+}
