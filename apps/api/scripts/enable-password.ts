@@ -16,7 +16,7 @@ const [enabledUser] = await db
 
 if (enabledUser === undefined) {
   console.error(`user not found: ${targetEmail}`);
-  process.exitCode = 1;
+  process.exit(1);
 } else {
   console.log(`password sign-in enabled: ${enabledUser.email}`);
 }

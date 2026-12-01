@@ -5,6 +5,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./dev": "./src/dev.ts",
+    "./dev-vars": "./src/dev-vars.ts",
     "./schema": "./src/schema/index.ts"
   },
   "scripts": {
@@ -12,6 +13,7 @@
     "generate": "drizzle-kit generate",
     "migrate": "tsx scripts/migrate.ts",
     "seed": "tsx scripts/seed.ts",
+    "test": "vitest run",
     "typecheck": "tsrs"
   },
   "dependencies": {
@@ -24,6 +26,7 @@
     "@types/node": "catalog:typescript",
     "drizzle-kit": "catalog:db",
     "tsrs": "catalog:typescript",
-    "tsx": "catalog:tooling"
+    "tsx": "catalog:tooling",
+    "vitest": "catalog:test"
   }
 }

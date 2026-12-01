@@ -13,7 +13,7 @@
     "deploy:api": "pnpm --filter @turf-notes/api run deploy",
     "deploy:web": "pnpm --filter @turf-notes/web run deploy",
     "dev": "turbo run dev --filter=@turf-notes/web",
-    "dev:setup": "pnpm db:down && pnpm db:up && pnpm --filter @turf-notes/api create-user me@example.com koralle dev-password-1234 && pnpm db:seed",
+    "dev:setup": "pnpm db:down && pnpm db:up && pnpm --filter @turf-notes/api create-user && pnpm db:seed",
     "doctor": "react-doctor --no-telemetry",
     "fix": "turbo run panda:codegen && ultracite fix --type-aware --no-error-on-unmatched-pattern",
     "knip": "turbo run //#knip:run",

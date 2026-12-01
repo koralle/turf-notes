@@ -10,7 +10,7 @@ import {
 } from "@turf-notes/domain";
 import { eq, like } from "drizzle-orm";
 
-import { openEnvDb } from "../src/dev";
+import { isLocalDbUrl, openEnvDb } from "../src/dev";
 import { memoLinks, memos, memoTags, tags, users } from "../src/schema";
 import { memoSeeds, tagSeeds } from "./seed-data";
 import type { MemoSeed } from "./seed-types";
@@ -18,6 +18,12 @@ import type { MemoSeed } from "./seed-types";
 const SEED_ID_PREFIX = "01930000-0000-7000-8000-";
 
 const { db, url } = openEnvDb();
+
+if (!isLocalDbUrl(url) && process.env["TURSO_SEED_ALLOW_REMOTE"] !== "1") {
+  console.error(`開発用のサンプルデータはローカル DB にだけ流します: ${url}`);
+  console.error("流すなら TURSO_SEED_ALLOW_REMOTE=1 を付けてください");
+  process.exit(1);
+}
 
 const seedMemoId = (key: string): MemoId =>
   memoId(

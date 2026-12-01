@@ -1,43 +1,12 @@
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
-import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
 import { connectDb } from "../src/client";
 import { devDbProjectName, resolveDevDbUrl, runDevDbCompose } from "../src/dev";
+import { setApiDevVar } from "../src/dev-vars";
 import { runMigrations } from "../src/migrate";
-
-const apiDevVarsFile = path.resolve(
-  import.meta.dirname,
-  "../../../apps/api/.dev.vars"
-);
-
-const apiDevVarsTemplate = `${apiDevVarsFile}.example`;
-
-const connectionUrlKey = "TURSO_CONNECTION_URL";
 
 const HEALTH_TIMEOUT_MS = 30_000;
 const HEALTH_INTERVAL_MS = 200;
-
-const upsertEnvLine = (text: string, key: string, value: string): string => {
-  const isKeyLine = (line: string): boolean => line.startsWith(`${key}=`);
-  const replacement = `${key}=${value}`;
-  const lines = text.split("\n");
-  const replaced = lines.map((line) => (isKeyLine(line) ? replacement : line));
-
-  return (lines.some(isKeyLine) ? replaced : [...replaced, replacement]).join(
-    "\n"
-  );
-};
-
-const writeConnectionUrlToApiDevVars = (url: string): void => {
-  if (!existsSync(apiDevVarsFile)) {
-    copyFileSync(apiDevVarsTemplate, apiDevVarsFile);
-  }
-
-  const text = readFileSync(apiDevVarsFile, "utf-8");
-
-  writeFileSync(apiDevVarsFile, upsertEnvLine(text, connectionUrlKey, url));
-};
 
 const isServing = async (url: string): Promise<boolean> => {
   try {
@@ -81,14 +50,12 @@ const commands = {
     const url = resolveDevDbUrl();
 
     await waitUntilServing(url);
-    writeConnectionUrlToApiDevVars(url);
+    setApiDevVar("TURSO_CONNECTION_URL", url);
     await runMigrations(connectDb(url, process.env["TURSO_AUTH_TOKEN"]));
 
     console.log(`libSQL: ${url} (project: ${devDbProjectName()})`);
     console.log("migrated");
-    console.log(
-      "次: pnpm --filter @turf-notes/api create-user me@example.com koralle dev-password-1234"
-    );
+    console.log("次: pnpm --filter @turf-notes/api create-user");
     console.log("    pnpm db:seed");
   },
 

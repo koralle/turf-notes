@@ -47,6 +47,7 @@
     "@storybook/addon-vitest": "catalog:storybook",
     "@storybook/builder-vite": "catalog:storybook",
     "@storybook/tanstack-react": "catalog:storybook",
+    "@turf-notes/db": "workspace:*",
     "@turf-notes/forge": "workspace:*",
     "@types/node": "catalog:typescript",
     "@types/react": "catalog:react",

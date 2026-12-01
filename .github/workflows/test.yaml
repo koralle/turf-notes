@@ -31,6 +31,17 @@ jobs:
           working-directory: packages/domain
           vite-config-path: vitest.config.ts
 
+  db:
+    name: DB
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/composite-actions/cache-and-install
+      - run: pnpm turbo run test --filter=@turf-notes/db
+
   web:
     name: Web
     runs-on: ubuntu-24.04

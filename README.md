@@ -38,7 +38,7 @@ pnpm dev:setup
 pnpm dev
 ```
 
-`https://turf-notes.localhost` を開き、作成したユーザーでサインインする。linked worktree で作業しているときは、作業ツリーのパスのハッシュ 8 桁が subdomain になる（例: `https://f456b9af.turf-notes.localhost`）ので、複数の worktree を同時に起動できる。
+`https://turf-notes.localhost` を開き、作成したユーザーでサインインする（既定は `me@example.com` / `dev-password-1234`。`create-user` の引数を省略したときの値）。linked worktree で作業しているときは、作業ツリーのパスのハッシュ 8 桁が subdomain になる（例: `https://f456b9af.turf-notes.localhost`）ので、複数の worktree を同時に起動できる。
 
 ## コマンド
 
@@ -138,7 +138,8 @@ pnpm run deploy
 
 ## 補足
 
-- `pnpm dev:setup` は DB を作り直す（`tmpfs` なのでデータは毎回初期化される）。DB を保ったままサンプルデータだけ入れ直すなら `pnpm db:seed`（何度流しても同じ結果）。**`pnpm db:up` をやり直したら `pnpm dev` も再起動する**（worker は起動時の接続先を握るため）。
+- `pnpm dev:setup` は DB を作り直す（`tmpfs` なのでデータは毎回初期化される）。DB を保ったままサンプルデータだけ入れ直すなら `pnpm db:seed`（何度流しても同じ結果。ローカル以外の DB には流さない。流すなら `TURSO_SEED_ALLOW_REMOTE=1`）。
+- **`pnpm db:up` をやり直したら `pnpm dev` も再起動する**（worker は起動時の接続先を握るため）。`apps/api/.dev.vars` は `db:up` が `TURSO_CONNECTION_URL` を、`pnpm dev` の起動時に `BETTER_AUTH_URL` を書き換えるので、この 2 つを同時に走らせない。
 - Portless プロキシは `pnpm dev` が無ければ自動で起動する。ブラウザで開く前に、初回だけ CA の信頼が必要（`pnpm --filter @turf-notes/web exec portless trust`）。
 - 開発サーバーは Portless 経由で起動する（`https://turf-notes.localhost`）。ポートは毎回変わるが URL は固定で、linked worktree では作業ツリーのパスから作った 8 桁のハッシュが subdomain になる（`apps/web/scripts/portless-prefix.ts`）。プロキシを通したくないときは `PORTLESS=0 pnpm dev`（この場合だけ `http://localhost:3000`）。
 - ローカル DB は libSQL の HTTP サーバー（`packages/db/compose.yaml`）。`pnpm db:up` が worktree ごとに別のコンテナを立て、ホスト側のポートは Docker が空いている番号を割り当てるので、worktree を並べても衝突しない。本番は Turso を想定している。

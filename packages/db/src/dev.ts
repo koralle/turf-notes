@@ -55,3 +55,10 @@ export const openEnvDb = () => {
 
   return { db: connectDb(url, process.env["TURSO_AUTH_TOKEN"]), url };
 };
+
+/** ローカルで動かしている DB（ループバックか `file:`）だけを開発用とみなす。 */
+export const isLocalDbUrl = (value: string): boolean =>
+  value.startsWith("file:") ||
+  /^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?(?:\/|$)/iu.test(
+    value
+  );
