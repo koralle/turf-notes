@@ -1,4 +1,4 @@
-import { createDb } from "@turf-notes/db";
+import { connectDb } from "@turf-notes/db";
 import { resolveDevDbUrl } from "@turf-notes/db/dev";
 import { users } from "@turf-notes/db/schema";
 import { eq } from "drizzle-orm";
@@ -10,8 +10,7 @@ import { eq } from "drizzle-orm";
 const url = process.env["TURSO_CONNECTION_URL"] ?? resolveDevDbUrl();
 const email = process.argv[2] ?? "me@example.com";
 
-const authToken = process.env["TURSO_AUTH_TOKEN"];
-const db = createDb(authToken === undefined ? { url } : { url, authToken });
+const db = connectDb(url, process.env["TURSO_AUTH_TOKEN"]);
 
 const updated = await db
   .update(users)

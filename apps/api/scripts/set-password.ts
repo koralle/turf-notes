@@ -1,4 +1,4 @@
-import { createDb } from "@turf-notes/db";
+import { connectDb } from "@turf-notes/db";
 import { resolveDevDbUrl } from "@turf-notes/db/dev";
 import { accounts, users } from "@turf-notes/db/schema";
 import { hashPassword } from "better-auth/crypto";
@@ -9,7 +9,6 @@ import { and, eq } from "drizzle-orm";
  * パスワードサインインを無効にしている間も、この値は「非常口」として残る。
  */
 const url = process.env["TURSO_CONNECTION_URL"] ?? resolveDevDbUrl();
-const authToken = process.env["TURSO_AUTH_TOKEN"];
 const [email, password] = process.argv.slice(2);
 
 if (email === undefined || password === undefined) {
@@ -17,7 +16,7 @@ if (email === undefined || password === undefined) {
   process.exit(1);
 }
 
-const db = createDb(authToken === undefined ? { url } : { url, authToken });
+const db = connectDb(url, process.env["TURSO_AUTH_TOKEN"]);
 
 const [user] = await db
   .select({ id: users.id })

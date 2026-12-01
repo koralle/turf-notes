@@ -2,7 +2,9 @@ import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
+import { connectDb } from "../src/client";
 import { devDbProjectName, resolveDevDbUrl, runDevDbCompose } from "../src/dev";
+import { runMigrations } from "../src/migrate";
 
 const apiDevVarsFile = path.resolve(
   import.meta.dirname,
@@ -80,10 +82,14 @@ const commands = {
 
     await waitUntilServing(url);
     writeConnectionUrlToApiDevVars(url);
+    await runMigrations(connectDb(url, process.env["TURSO_AUTH_TOKEN"]));
 
     console.log(`libSQL: ${url} (project: ${devDbProjectName()})`);
-    console.log("次: pnpm --filter @turf-notes/db migrate");
-    console.log("サンプル: pnpm db:seed（create-user の後）");
+    console.log("migrated");
+    console.log(
+      "次: pnpm --filter @turf-notes/api create-user me@example.com koralle dev-password-1234"
+    );
+    console.log("    pnpm db:seed");
   },
 
   url: (): void => {

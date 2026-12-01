@@ -2,6 +2,8 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import path from "node:path";
 
+import { connectDb } from "./client";
+
 const composeFile = path.resolve(import.meta.dirname, "../compose.yaml");
 const libsqlService = "turso";
 const libsqlContainerPort = 8080;
@@ -47,3 +49,10 @@ const publishedAddress = (): string => {
 };
 
 export const resolveDevDbUrl = (): string => `http://${publishedAddress()}`;
+
+/** `TURSO_CONNECTION_URL`（無ければ起動中の開発用コンテナ）に繋いだ DB と、その URL。 */
+export const openEnvDb = () => {
+  const url = process.env["TURSO_CONNECTION_URL"] ?? resolveDevDbUrl();
+
+  return { db: connectDb(url, process.env["TURSO_AUTH_TOKEN"]), url };
+};

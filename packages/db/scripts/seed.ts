@@ -10,17 +10,14 @@ import {
 } from "@turf-notes/domain";
 import { eq, like } from "drizzle-orm";
 
-import { createDb } from "../src/client";
-import { resolveDevDbUrl } from "../src/dev";
+import { openEnvDb } from "../src/dev";
 import { memoLinks, memos, memoTags, tags, users } from "../src/schema";
 import { memoSeeds, tagSeeds } from "./seed-data";
 import type { MemoSeed } from "./seed-types";
 
 const SEED_ID_PREFIX = "01930000-0000-7000-8000-";
 
-const url = process.env["TURSO_CONNECTION_URL"] ?? resolveDevDbUrl();
-const authToken = process.env["TURSO_AUTH_TOKEN"];
-const db = createDb(authToken === undefined ? { url } : { url, authToken });
+const { db, url } = openEnvDb();
 
 const seedMemoId = (key: string): MemoId =>
   memoId(

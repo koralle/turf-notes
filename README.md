@@ -30,30 +30,23 @@
 ```sh
 pnpm install
 
-# ローカルの libSQL サーバー。worktree ごとに独立したコンテナを立て、
-# ホスト側のポートは Docker が空いている番号を割り当てる。
-# 実際のポートは apps/api/.dev.vars に書き出される（無ければ example から作る）。
-pnpm db:up
+# ローカル DB（worktree ごとに独立したコンテナ）を用意し、
+# migrate → 開発ユーザー → サンプルデータまで一括で流す
+pnpm dev:setup
 
-# マイグレーションと最初のユーザー
-pnpm --filter @turf-notes/db migrate
-pnpm --filter @turf-notes/api create-user me@example.com koralle dev-password-1234
-
-# サンプルデータ（任意。ユーザーを作った後で、何度流しても同じ結果になる）
-pnpm db:seed
-
-# 開発サーバー（web:3000 / api は auxiliary worker として同時起動）
+# 開発サーバー（web: https://turf-notes.localhost / api は auxiliary worker として同時起動）
 pnpm dev
 ```
 
-`http://localhost:3000` を開き、作成したユーザーでサインインする。
+`https://turf-notes.localhost` を開き、作成したユーザーでサインインする。linked worktree で作業しているときは、作業ツリーのパスのハッシュ 8 桁が subdomain になる（例: `https://f456b9af.turf-notes.localhost`）ので、複数の worktree を同時に起動できる。
 
 ## コマンド
 
 | コマンド | 内容 |
 | --- | --- |
 | `pnpm dev` | 開発サーバー（web + api） |
-| `pnpm db:up` | ローカル DB（worktree ごとに独立したコンテナ、ポートは自動割り当て） |
+| `pnpm dev:setup` | ローカル DB を作り直す（down → up → migrate → 開発ユーザー → seed） |
+| `pnpm db:up` | ローカル DB を起動する（worktree ごとに独立したコンテナ、ポートは自動割り当て。migrate まで流す） |
 | `pnpm db:down` | ローカル DB を停止してコンテナを削除 |
 | `pnpm build` | 全パッケージのビルド |
 | `pnpm test` | 単体テスト（Vitest） |
@@ -145,6 +138,9 @@ pnpm run deploy
 
 ## 補足
 
+- `pnpm dev:setup` は DB を作り直す（`tmpfs` なのでデータは毎回初期化される）。DB を保ったままサンプルデータだけ入れ直すなら `pnpm db:seed`（何度流しても同じ結果）。**`pnpm db:up` をやり直したら `pnpm dev` も再起動する**（worker は起動時の接続先を握るため）。
+- Portless プロキシは `pnpm dev` が無ければ自動で起動する。ブラウザで開く前に、初回だけ CA の信頼が必要（`pnpm --filter @turf-notes/web exec portless trust`）。
+- 開発サーバーは Portless 経由で起動する（`https://turf-notes.localhost`）。ポートは毎回変わるが URL は固定で、linked worktree では作業ツリーのパスから作った 8 桁のハッシュが subdomain になる（`apps/web/scripts/portless-prefix.ts`）。プロキシを通したくないときは `PORTLESS=0 pnpm dev`（この場合だけ `http://localhost:3000`）。
 - ローカル DB は libSQL の HTTP サーバー（`packages/db/compose.yaml`）。`pnpm db:up` が worktree ごとに別のコンテナを立て、ホスト側のポートは Docker が空いている番号を割り当てるので、worktree を並べても衝突しない。本番は Turso を想定している。
 - テストは Testcontainers で使い捨ての libSQL コンテナを立てる。`pnpm test` に Docker 以外の準備は要らない（モック DB は使わない）。方式の図: `docs/test-strategy.png`
 - `XDG_CONFIG_HOME` をワークスペース内に向けると、wrangler が `~/.config` に書けない環境でも動く。

@@ -4,5 +4,6 @@
 TURSO_CONNECTION_URL=
 TURSO_AUTH_TOKEN=
 BETTER_AUTH_SECRET=dev-secret-please-change-this-value-32chars
+# Portless 経由のときは、実際に開く URL（worktree ごとに変わる）へ自動で置き換わる。
 BETTER_AUTH_URL=http://localhost:3000
 APP_ENV=development

@@ -21,3 +21,10 @@ export const createDb = ({ url, authToken }: TursoConnection) => {
 };
 
 export type AppDb = ReturnType<typeof createDb>;
+
+/**
+ * 接続先と（任意の）認証トークンから DB を作る。トークン未設定のときに
+ * `undefined` を渡さないのは exactOptionalPropertyTypes のため。
+ */
+export const connectDb = (url: string, authToken: string | undefined): AppDb =>
+  createDb(authToken === undefined ? { url } : { url, authToken });

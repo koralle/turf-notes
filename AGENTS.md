@@ -40,8 +40,9 @@ Use the repository’s installed Intent. If it is unavailable, report the missin
 
 | コマンド | 説明 |
 | --- | --- |
-| `pnpm dev` | web(3000) + api（auxiliary worker）を同時起動 |
-| `pnpm db:up` / `pnpm db:down` | ローカル DB の起動／停止（worktree ごとに独立したコンテナ） |
+| `pnpm dev` | web を Portless 経由で起動（`https://turf-notes.localhost`、linked worktree では `https://<hash8>.turf-notes.localhost`）+ api（auxiliary worker） |
+| `pnpm dev:setup` | ローカル DB の作り直し（down → up → migrate → 開発ユーザー → seed） |
+| `pnpm db:up` / `pnpm db:down` | ローカル DB の起動（migrate 込み）／停止（worktree ごとに独立したコンテナ） |
 | `pnpm db:seed` | 開発用のサンプルデータ（メモ・タグ・参照）を投入 |
 | `pnpm check` / `pnpm fix` | Ultracite（Oxlint + Oxfmt。型情報を使うため先に `panda codegen` を回す） |
 | `pnpm run doctor` | React Doctor（`doctor.config.ts`。apps/web の React 診断） |
@@ -58,7 +59,7 @@ Use the repository’s installed Intent. If it is unavailable, report the missin
 
 ## ローカル DB
 
-`pnpm db:up` で libSQL サーバーを起動し、 `pnpm --filter @turf-notes/db migrate` でスキーマを適用する。コンテナは worktree ごとに独立している（compose のプロジェクト名は作業ツリーのパスから作る）ので、worktree を並べて開発しても衝突しない。ホスト側のポートは Docker の自動割り当てで、`pnpm db:up` が実際の番号を `apps/api/.dev.vars` に書く。Node のスクリプトは `@turf-notes/db/dev` の `resolveDevDbUrl()` で Docker に問い合わせる。停止は `pnpm db:down`。
+`pnpm db:up` で libSQL サーバーを起動し、続けて同じパッケージのマイグレーションを適用する（`tmpfs` でコンテナを作るたびに空になるため）。DB ごと作り直すときは `pnpm dev:setup`（down → up → migrate → 開発ユーザー → seed）。コンテナは worktree ごとに独立している（compose のプロジェクト名は作業ツリーのパスから作る）ので、worktree を並べて開発しても衝突しない。ホスト側のポートは Docker の自動割り当てで、`pnpm db:up` が実際の番号を `apps/api/.dev.vars` に書く。Node のスクリプトは `@turf-notes/db/dev` の `resolveDevDbUrl()` で Docker に問い合わせる。停止は `pnpm db:down`。
 
 開発用のサンプルデータは `pnpm db:seed`（`packages/db/scripts/seed.ts`）。既存のユーザーに紐づけるので、先に `create-user` でユーザーを作る。seed は自分のメモ・タグ・参照を固定 ID で作り直すので、何度流しても同じ結果になる（手で作ったメモは消さない）。
 

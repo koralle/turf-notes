@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { cloudflare } from "@cloudflare/vite-plugin";
@@ -32,6 +32,36 @@ const readApiDevVars = (): Record<string, string> => {
   }
 };
 
+const devServerPort = 3000;
+const devServerUrl = `http://localhost:${devServerPort}`;
+const apiDevVarsFile = path.join(apiRoot, ".dev.vars");
+
+const isAuthUrlLine = (line: string): boolean =>
+  line.startsWith("BETTER_AUTH_URL=");
+
+/**
+ * `apps/api/.dev.vars` の 1 行だけを差し替える。
+ * このファイルの値は plugin が `config.vars` より優先して読むため、
+ * `BETTER_AUTH_URL` を合わせるにはファイル側を書き換えるしかない。
+ */
+const syncApiAuthUrl = (url: string): void => {
+  if (!existsSync(apiDevVarsFile)) {
+    copyFileSync(`${apiDevVarsFile}.example`, apiDevVarsFile);
+  }
+
+  const lines = readFileSync(apiDevVarsFile, "utf-8").split("\n");
+
+  const replaced = lines.map((line) =>
+    isAuthUrlLine(line) ? `BETTER_AUTH_URL=${url}` : line
+  );
+
+  const updated = lines.some(isAuthUrlLine)
+    ? replaced
+    : [...replaced, `BETTER_AUTH_URL=${url}`];
+
+  writeFileSync(apiDevVarsFile, updated.join("\n"));
+};
+
 /**
  * `vite dev` で turf-notes-api を auxiliary worker として同時に起動し、
  * `env.API` の Service Binding を本物の API に繋ぐ。
@@ -42,6 +72,10 @@ const apiAuxiliaryWorker = () => ({
 });
 
 export default defineConfig(({ command }) => {
+  if (command === "serve") {
+    syncApiAuthUrl(process.env["PORTLESS_URL"] ?? devServerUrl);
+  }
+
   // build では API を同梱しない（apps/api から別にデプロイする）。
   const cloudflarePlugin =
     command === "serve"
@@ -65,8 +99,10 @@ export default defineConfig(({ command }) => {
       },
     },
     server: {
-      port: 3000,
-      // 3000 が埋まっていたら別ポートへ黙って逃げない（BETTER_AUTH_URL とズレるため）。
+      // Portless 経由のときは portless が `--port` を渡すので、そちらが優先される。
+      // `PORTLESS=0 pnpm dev` では 3000 で待ち受ける（別ポートへ黙って逃げると
+      // `BETTER_AUTH_URL` とズレるため）。
+      port: devServerPort,
       strictPort: true,
     },
   };

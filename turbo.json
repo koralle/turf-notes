@@ -80,7 +80,8 @@
     "dev": {
       "dependsOn": ["panda:codegen"],
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "passThroughEnv": ["PORTLESS", "PORTLESS_*"]
     }
   }
 }
