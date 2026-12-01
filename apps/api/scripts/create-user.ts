@@ -1,8 +1,9 @@
 import { createDb } from "@turf-notes/db";
+import { resolveDevDbUrl } from "@turf-notes/db/dev";
 
 import { createAuth } from "../src/auth/create-auth";
 
-const url = process.env["TURSO_CONNECTION_URL"] ?? "http://127.0.0.1:8080";
+const url = process.env["TURSO_CONNECTION_URL"] ?? resolveDevDbUrl();
 
 const secret =
   process.env["BETTER_AUTH_SECRET"] ??

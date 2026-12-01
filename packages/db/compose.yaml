@@ -1,0 +1,12 @@
+# worktree ごとに独立したコンテナを立てる。プロジェクト名とホスト側ポートは
+# `pnpm db:up`（packages/db/scripts/dev-db.ts）が決める。
+services:
+  turso:
+    image: ghcr.io/tursodatabase/libsql-server:latest@sha256:6dd3eb276d9d3604e4a48ac4a999a2e267814732d57d7e94c04ba71482333a67 # yamllint disable-line rule:line-length
+    platform: linux/arm64
+    ports:
+      # ホスト側は空いている番号を Docker に割り当てさせる。固定すると
+      # worktree を並べたときに 8080 を取り合って衝突する。
+      - "127.0.0.1::8080"
+    tmpfs:
+      - /var/lib/sqld

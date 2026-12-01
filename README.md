@@ -30,11 +30,10 @@
 ```sh
 pnpm install
 
-# ローカルの libSQL サーバー（http://127.0.0.1:8080）
-docker compose -f apps/api/compose.yaml up -d
-
-# 環境変数（.dev.vars は git 管理外）
-cp apps/api/.dev.vars.example apps/api/.dev.vars
+# ローカルの libSQL サーバー。worktree ごとに独立したコンテナを立て、
+# ホスト側のポートは Docker が空いている番号を割り当てる。
+# 実際のポートは apps/api/.dev.vars に書き出される（無ければ example から作る）。
+pnpm db:up
 
 # マイグレーションと最初のユーザー
 pnpm --filter @turf-notes/db migrate
@@ -51,6 +50,8 @@ pnpm dev
 | コマンド | 内容 |
 | --- | --- |
 | `pnpm dev` | 開発サーバー（web + api） |
+| `pnpm db:up` | ローカル DB（worktree ごとに独立したコンテナ、ポートは自動割り当て） |
+| `pnpm db:down` | ローカル DB を停止してコンテナを削除 |
 | `pnpm build` | 全パッケージのビルド |
 | `pnpm test` | 単体テスト（Vitest） |
 | `pnpm typecheck` | 型検査（ルート + 全パッケージ） |
@@ -140,7 +141,7 @@ pnpm run deploy
 
 ## 補足
 
-- ローカル DB は libSQL の HTTP サーバー（`apps/api/compose.yaml`）。本番は Turso を想定している。
+- ローカル DB は libSQL の HTTP サーバー（`packages/db/compose.yaml`）。`pnpm db:up` が worktree ごとに別のコンテナを立て、ホスト側のポートは Docker が空いている番号を割り当てるので、worktree を並べても衝突しない。本番は Turso を想定している。
 - テストは Testcontainers で使い捨ての libSQL コンテナを立てる。`pnpm test` に Docker 以外の準備は要らない（モック DB は使わない）。方式の図: `docs/test-strategy.png`
 - `XDG_CONFIG_HOME` をワークスペース内に向けると、wrangler が `~/.config` に書けない環境でも動く。
   ```sh

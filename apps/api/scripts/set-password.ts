@@ -1,4 +1,5 @@
 import { createDb } from "@turf-notes/db";
+import { resolveDevDbUrl } from "@turf-notes/db/dev";
 import { accounts, users } from "@turf-notes/db/schema";
 import { hashPassword } from "better-auth/crypto";
 import { and, eq } from "drizzle-orm";
@@ -7,7 +8,7 @@ import { and, eq } from "drizzle-orm";
  * パスワードを差し替える。セッションが無くても使える復旧用の口。
  * パスワードサインインを無効にしている間も、この値は「非常口」として残る。
  */
-const url = process.env["TURSO_CONNECTION_URL"] ?? "http://127.0.0.1:8080";
+const url = process.env["TURSO_CONNECTION_URL"] ?? resolveDevDbUrl();
 const authToken = process.env["TURSO_AUTH_TOKEN"];
 const [email, password] = process.argv.slice(2);
 

@@ -4,9 +4,11 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./dev": "./src/dev.ts",
     "./schema": "./src/schema/index.ts"
   },
   "scripts": {
+    "dev-db": "tsx scripts/dev-db.ts",
     "generate": "drizzle-kit generate",
     "migrate": "tsx scripts/migrate.ts",
     "typecheck": "tsrs"

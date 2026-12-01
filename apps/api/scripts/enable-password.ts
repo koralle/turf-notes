@@ -1,4 +1,5 @@
 import { createDb } from "@turf-notes/db";
+import { resolveDevDbUrl } from "@turf-notes/db/dev";
 import { users } from "@turf-notes/db/schema";
 import { eq } from "drizzle-orm";
 
@@ -6,7 +7,7 @@ import { eq } from "drizzle-orm";
  * パスキーを全失したときの復旧手段（ADR-0002）。
  * サーバーにアクセスできる人だけがパスワードサインインを戻せる。
  */
-const url = process.env["TURSO_CONNECTION_URL"] ?? "http://127.0.0.1:8080";
+const url = process.env["TURSO_CONNECTION_URL"] ?? resolveDevDbUrl();
 const email = process.argv[2] ?? "me@example.com";
 
 const authToken = process.env["TURSO_AUTH_TOKEN"];
