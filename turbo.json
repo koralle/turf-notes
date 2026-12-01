@@ -79,7 +79,6 @@
     },
     "dev": {
       "dependsOn": ["panda:codegen"],
-      "passThroughEnv": ["PORTLESS", "PORTLESS_*"],
       "cache": false,
       "persistent": true
     }
