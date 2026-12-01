@@ -1,7 +1,9 @@
-# ローカル開発用の値。`cp .dev.vars.example .dev.vars` してから使う。
+# ローカル開発用の値。`pnpm db:up` がこのファイルを作り、TURSO_CONNECTION_URL に
+# その worktree のコンテナが実際に使っているポートを書く（ポートは自動割り当て）。
 # .dev.vars は git 管理外。
-TURSO_CONNECTION_URL=http://127.0.0.1:8080
+TURSO_CONNECTION_URL=
 TURSO_AUTH_TOKEN=
 BETTER_AUTH_SECRET=dev-secret-please-change-this-value-32chars
+# Portless 経由のときは、実際に開く URL（worktree ごとに変わる）へ自動で置き換わる。
 BETTER_AUTH_URL=http://localhost:3000
 APP_ENV=development

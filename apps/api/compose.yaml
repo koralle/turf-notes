@@ -1,9 +1,0 @@
-services:
-  turso:
-    image: ghcr.io/tursodatabase/libsql-server:latest@sha256:6dd3eb276d9d3604e4a48ac4a999a2e267814732d57d7e94c04ba71482333a67 # yamllint disable-line rule:line-length
-    platform: linux/arm64
-    container_name: ${TURSO_PROJECT:-turf-notes}-turso
-    ports:
-      - "${TURSO_PORT:-8080}:8080"
-    tmpfs:
-      - /var/lib/sqld

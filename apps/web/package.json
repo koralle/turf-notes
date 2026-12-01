@@ -6,7 +6,7 @@
     "build": "vite build",
     "build-storybook": "storybook build",
     "deploy": "vite build && wrangler deploy",
-    "dev": "vite dev",
+    "dev": "PORTLESS_PREFIX=$(node scripts/portless-prefix.ts) portless run vite dev",
     "panda:codegen": "panda codegen",
     "preview": "vite preview",
     "storybook": "panda codegen && storybook dev -p $(node scripts/free-port.ts)",
@@ -47,6 +47,7 @@
     "@storybook/addon-vitest": "catalog:storybook",
     "@storybook/builder-vite": "catalog:storybook",
     "@storybook/tanstack-react": "catalog:storybook",
+    "@turf-notes/db": "workspace:*",
     "@turf-notes/forge": "workspace:*",
     "@types/node": "catalog:typescript",
     "@types/react": "catalog:react",
@@ -58,6 +59,7 @@
     "msw": "catalog:test",
     "oxlint-plugin-react-doctor": "catalog:lint",
     "playwright": "catalog:test",
+    "portless": "catalog:tooling",
     "postcss": "catalog:ui",
     "storybook": "catalog:storybook",
     "tsrs": "catalog:typescript",
@@ -65,5 +67,8 @@
     "vitest": "catalog:test",
     "vitest-browser-react": "catalog:test",
     "wrangler": "catalog:cloudflare"
+  },
+  "portless": {
+    "name": "turf-notes"
   }
 }

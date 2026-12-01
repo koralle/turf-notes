@@ -340,6 +340,9 @@ catalogs:
     lefthook:
       specifier: 2.2.2
       version: 2.2.2
+    portless:
+      specifier: 0.18.1
+      version: 0.18.1
     react-doctor:
       specifier: 0.9.23
       version: 0.9.23
@@ -615,6 +618,9 @@ importers:
       '@storybook/tanstack-react':
         specifier: catalog:storybook
         version: 10.6.8(@tanstack/react-router@1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-start@1.169.4(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.16)(supports-color@10.2.2)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(@tanstack/router-core@1.171.39)(@tanstack/start-client-core@1.170.39)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@10.6.8(@types/react@19.3.0)(prettier@3.9.10)(react@19.3.1))(supports-color@10.2.2)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      '@turf-notes/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       '@turf-notes/forge':
         specifier: workspace:*
         version: link:../../packages/forge
@@ -648,6 +654,9 @@ importers:
       playwright:
         specifier: catalog:test
         version: 1.65.1
+      portless:
+        specifier: catalog:tooling
+        version: 0.18.1
       postcss:
         specifier: catalog:ui
         version: 8.5.33
@@ -719,6 +728,9 @@ importers:
       tsx:
         specifier: catalog:tooling
         version: 4.23.15
+      vitest:
+        specifier: catalog:test
+        version: 5.1.1(@opentelemetry/api@1.9.1)(@types/node@26.6.6)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(msw@3.0.7(@types/node@26.6.6)(supports-color@10.2.2)(typescript@5.9.3)(vite@8.3.6(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.3.6(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
   packages/domain:
     dependencies:
@@ -5942,6 +5954,12 @@ packages:
   pngjs@7.0.0:
     resolution: {integrity: sha512-LKWqWJRhstyYo9pGvgor/ivk2w94eSjE3RGVuzLGlr3NmD8bf7RcYGze1mNdEHRP6TRP6rMuDHk5t44hnTRyow==}
     engines: {node: '>=14.19.0'}
+
+  portless@0.18.1:
+    resolution: {integrity: sha512-3gfeicAvS5kwFUbZrsZpt1oU1MUBvfiy2S0MT/n8mwWEp/ZjQsWI0mC353GEi/q8JUVgdx7lBGDzCcMI9O1MXg==}
+    engines: {node: '>=24'}
+    os: [darwin, linux, win32]
+    hasBin: true
 
   postcss@8.5.32:
     resolution: {integrity: sha512-LJlKCCAUFKOuZxipUdYw1NzIITEsPcgyOG9LkvRJvuKj/bRzbuRY0ARXvL0pWGpsZvn8jku+LMep2eU0seHp8g==}
@@ -11221,6 +11239,8 @@ snapshots:
       playwright-core: 1.65.1
 
   pngjs@7.0.0: {}
+
+  portless@0.18.1: {}
 
   postcss@8.5.32:
     dependencies:

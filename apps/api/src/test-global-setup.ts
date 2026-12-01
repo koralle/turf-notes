@@ -19,10 +19,14 @@ const composeSchema = v.object({
 /**
  * テスト用の libSQL を Testcontainers で立て、本番と同じマイグレーションを当てる
  * （要件 §9 品質基準の「DB 統合テスト」）。
- * イメージは `apps/api/compose.yaml` から読み、開発用と同じ版を 1 箇所で管理する。
+ * イメージは `packages/db/compose.yaml` から読み、開発用と同じ版を 1 箇所で管理する。
  */
 const readLibsqlImage = (): string => {
-  const composePath = path.join(import.meta.dirname, "../compose.yaml");
+  const composePath = path.join(
+    import.meta.dirname,
+    "../../../packages/db/compose.yaml"
+  );
+
   const parsed = parseYAML(readFileSync(composePath, "utf-8"));
 
   return v.parse(composeSchema, parsed).services.turso.image;

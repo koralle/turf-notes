@@ -1,8 +1,9 @@
-import { createDb } from "@turf-notes/db";
+import { connectDb } from "@turf-notes/db";
+import { resolveDevDbUrl } from "@turf-notes/db/dev";
 
 import { createAuth } from "../src/auth/create-auth";
 
-const url = process.env["TURSO_CONNECTION_URL"] ?? "http://127.0.0.1:8080";
+const url = process.env["TURSO_CONNECTION_URL"] ?? resolveDevDbUrl();
 
 const secret =
   process.env["BETTER_AUTH_SECRET"] ??
@@ -16,8 +17,7 @@ const [
   password = "dev-password-1234",
 ] = process.argv.slice(2);
 
-const authToken = process.env["TURSO_AUTH_TOKEN"];
-const db = createDb(authToken === undefined ? { url } : { url, authToken });
+const db = connectDb(url, process.env["TURSO_AUTH_TOKEN"]);
 const auth = createAuth({ db, secret, baseURL });
 
 const result = await auth.api.signUpEmail({ body: { email, name, password } });

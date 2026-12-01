@@ -30,27 +30,24 @@
 ```sh
 pnpm install
 
-# ローカルの libSQL サーバー（http://127.0.0.1:8080）
-docker compose -f apps/api/compose.yaml up -d
+# ローカル DB（worktree ごとに独立したコンテナ）を用意し、
+# migrate → 開発ユーザー → サンプルデータまで一括で流す
+pnpm dev:setup
 
-# 環境変数（.dev.vars は git 管理外）
-cp apps/api/.dev.vars.example apps/api/.dev.vars
-
-# マイグレーションと最初のユーザー
-pnpm --filter @turf-notes/db migrate
-pnpm --filter @turf-notes/api create-user me@example.com koralle dev-password-1234
-
-# 開発サーバー（web:3000 / api は auxiliary worker として同時起動）
+# 開発サーバー（web: https://turf-notes.localhost / api は auxiliary worker として同時起動）
 pnpm dev
 ```
 
-`http://localhost:3000` を開き、作成したユーザーでサインインする。
+`https://turf-notes.localhost` を開き、作成したユーザーでサインインする（既定は `me@example.com` / `dev-password-1234`。`create-user` の引数を省略したときの値）。linked worktree で作業しているときは、作業ツリーのパスのハッシュ 8 桁が subdomain になる（例: `https://f456b9af.turf-notes.localhost`）ので、複数の worktree を同時に起動できる。
 
 ## コマンド
 
 | コマンド | 内容 |
 | --- | --- |
 | `pnpm dev` | 開発サーバー（web + api） |
+| `pnpm dev:setup` | ローカル DB を作り直す（down → up → migrate → 開発ユーザー → seed） |
+| `pnpm db:up` | ローカル DB を起動する（worktree ごとに独立したコンテナ、ポートは自動割り当て。migrate まで流す） |
+| `pnpm db:down` | ローカル DB を停止してコンテナを削除 |
 | `pnpm build` | 全パッケージのビルド |
 | `pnpm test` | 単体テスト（Vitest） |
 | `pnpm typecheck` | 型検査（ルート + 全パッケージ） |
@@ -59,6 +56,7 @@ pnpm dev
 | `pnpm knip` | 未使用の依存・export・catalog の検出 |
 | `pnpm --filter @turf-notes/db generate` | スキーマからマイグレーション生成 |
 | `pnpm --filter @turf-notes/db migrate` | マイグレーション適用 |
+| `pnpm db:seed` | 開発用のサンプルデータを投入（任意のユーザーを対象にできる） |
 | `pnpm --filter @turf-notes/api create-user <email> <name> <password>` | ユーザー作成 |
 | `pnpm --filter @turf-notes/api enable-password` | パスワードサインインを再有効化（復旧用） |
 | `pnpm --filter @turf-notes/api set-password <email> <password>` | パスワードを差し替える（セッション不要） |
@@ -140,7 +138,11 @@ pnpm run deploy
 
 ## 補足
 
-- ローカル DB は libSQL の HTTP サーバー（`apps/api/compose.yaml`）。本番は Turso を想定している。
+- `pnpm dev:setup` は DB を作り直す（`tmpfs` なのでデータは毎回初期化される）。DB を保ったままサンプルデータだけ入れ直すなら `pnpm db:seed`（何度流しても同じ結果。ローカル以外の DB には流さない。流すなら `TURSO_SEED_ALLOW_REMOTE=1`）。
+- **`pnpm db:up` をやり直したら `pnpm dev` も再起動する**（worker は起動時の接続先を握るため）。`apps/api/.dev.vars` は `db:up` が `TURSO_CONNECTION_URL` を、`pnpm dev` の起動時に `BETTER_AUTH_URL` を書き換えるので、この 2 つを同時に走らせない。
+- Portless プロキシは `pnpm dev` が無ければ自動で起動する。ブラウザで開く前に、初回だけ CA の信頼が必要（`pnpm --filter @turf-notes/web exec portless trust`）。
+- 開発サーバーは Portless 経由で起動する（`https://turf-notes.localhost`）。ポートは毎回変わるが URL は固定で、linked worktree では作業ツリーのパスから作った 8 桁のハッシュが subdomain になる（`apps/web/scripts/portless-prefix.ts`）。プロキシを通したくないときは `PORTLESS=0 pnpm dev`（この場合だけ `http://localhost:3000`）。
+- ローカル DB は libSQL の HTTP サーバー（`packages/db/compose.yaml`）。`pnpm db:up` が worktree ごとに別のコンテナを立て、ホスト側のポートは Docker が空いている番号を割り当てるので、worktree を並べても衝突しない。本番は Turso を想定している。
 - テストは Testcontainers で使い捨ての libSQL コンテナを立てる。`pnpm test` に Docker 以外の準備は要らない（モック DB は使わない）。方式の図: `docs/test-strategy.png`
 - `XDG_CONFIG_HOME` をワークスペース内に向けると、wrangler が `~/.config` に書けない環境でも動く。
   ```sh

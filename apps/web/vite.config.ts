@@ -1,58 +1,57 @@
-import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import {
+  apiDevVars,
+  assertConnectionUrl,
+  setApiDevVar,
+} from "@turf-notes/db/dev-vars";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import type { Plugin } from "vite";
 
 const apiRoot = path.resolve(import.meta.dirname, "../api");
-
-/** `apps/api/.dev.vars` を読む。auxiliary worker には vars を明示的に渡す必要がある。 */
-const readApiDevVars = (): Record<string, string> => {
-  try {
-    const text = readFileSync(path.join(apiRoot, ".dev.vars"), "utf-8");
-
-    return Object.fromEntries(
-      text
-        .split("\n")
-        .map((line) => line.trim())
-        .filter((line) => line.length > 0 && !line.startsWith("#"))
-        .map((line) => {
-          const separator = line.indexOf("=");
-
-          return [
-            line.slice(0, separator).trim(),
-            line.slice(separator + 1).trim(),
-          ] as const;
-        })
-    );
-  } catch {
-    return {};
-  }
-};
+const devServerPort = 3000;
+const devServerUrl = `http://localhost:${devServerPort}`;
 
 /**
- * `vite dev` で turf-notes-api を auxiliary worker として同時に起動し、
- * `env.API` の Service Binding を本物の API に繋ぐ。
+ * `.dev.vars` の検査と書き換えは dev サーバーの起動時だけ行う。
+ * 設定の評価時に走らせると、`knip` のように設定を読み込むだけのツールまで
+ * `.dev.vars` を要求してしまう（CI には存在しない）。
  */
-const apiAuxiliaryWorker = () => ({
-  config: { vars: readApiDevVars() },
+const devDbUrlPlugin = (): Plugin => ({
+  apply: "serve",
+  name: "turf-notes:dev-db-url",
+  configureServer: () => {
+    const vars = apiDevVars();
+
+    assertConnectionUrl(vars["TURSO_CONNECTION_URL"]);
+    setApiDevVar(
+      "BETTER_AUTH_URL",
+      process.env["PORTLESS_URL"] ?? devServerUrl
+    );
+  },
+});
+
+const apiAuxiliaryWorker = (vars: Record<string, string>) => ({
+  config: { vars },
   configPath: path.join(apiRoot, "wrangler.jsonc"),
 });
 
 export default defineConfig(({ command }) => {
-  // build では API を同梱しない（apps/api から別にデプロイする）。
+  // build / preview では API を同梱しない（apps/api から別にデプロイする）。
   const cloudflarePlugin =
     command === "serve"
       ? cloudflare({
-          auxiliaryWorkers: [apiAuxiliaryWorker()],
+          auxiliaryWorkers: [apiAuxiliaryWorker(apiDevVars())],
           viteEnvironment: { name: "ssr" },
         })
       : cloudflare({ viteEnvironment: { name: "ssr" } });
 
   return {
     plugins: [
+      devDbUrlPlugin(),
       cloudflarePlugin,
       tanstackStart({
         router: { routeFileIgnorePattern: String.raw`\.stories\.(ts|tsx)$` },
@@ -65,8 +64,9 @@ export default defineConfig(({ command }) => {
       },
     },
     server: {
-      port: 3000,
-      // 3000 が埋まっていたら別ポートへ黙って逃げない（BETTER_AUTH_URL とズレるため）。
+      // Portless 経由のときは portless が `--port` を渡すので、そちらが優先される。
+      // `PORTLESS=0 pnpm dev` では 3000 で待ち受ける。
+      port: devServerPort,
       strictPort: true,
     },
   };

@@ -19,7 +19,8 @@ updates:
           - "@types/react"
           - "@types/react-dom"
 
-      # Router / Start / SSR-Query / Query が相互に peer 結合（@tanstack/intent は CLI のため除外）
+      # Router / Start / SSR-Query / Query が相互に peer 結合
+      # （@tanstack/intent は CLI のため除外）
       tanstack:
         patterns:
           - "@tanstack/react-*"
@@ -114,7 +115,8 @@ updates:
           - "minor"
           - "patch"
 
-      # Oxc / Ultracite / landmines の peer 結合と react-doctor / oxlint-plugin-react-doctor の同期
+      # Oxc / Ultracite / landmines の peer 結合と
+      # react-doctor / oxlint-plugin-react-doctor の同期
       lint:
         patterns:
           - "oxlint"
@@ -169,7 +171,7 @@ updates:
           - "*"
 
   - package-ecosystem: "docker-compose"
-    directory: "/apps/api"
+    directory: "/packages/db"
     schedule:
       interval: "weekly"
       day: "monday"

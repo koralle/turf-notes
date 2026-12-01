@@ -26,10 +26,10 @@ Use the repository’s installed Intent. If it is unavailable, report the missin
 
 ## ディレクトリ
 
-- `apps/web` — TanStack Start + Panda CSS。DB に触らない。`/rpc/*` と `/api/auth/*` は `src/server.ts` が Service Binding で `apps/api` へ流す。lint は `apps/web/oxlint.config.ts` がルート設定を置き換える（react / tanstack はここだけ）
+- `apps/web` — TanStack Start + Panda CSS。DB に触らない。`/rpc/*` と `/api/auth/*` は `src/server.ts` が Service Binding で `apps/api` へ流す。`@turf-notes/db` を import してよいのは `vite.config.ts` の `dev-vars`（開発用ツール）だけで、`src/` からは触らない。lint は `apps/web/oxlint.config.ts` がルート設定を置き換える（react / tanstack はここだけ）
 - `apps/api` — Hono + oRPC + Better Auth。`src/rpc/base.ts` の `requireAuth` で認証と DB を注入する。lint はルート設定をそのまま使う（`oxlint.config.ts` を置くと親設定を置き換えてしまうため）
 - `packages/api-contract` — oRPC contract と Valibot スキーマ。input / output / 型付きエラーはここだけ
-- `packages/db` — Drizzle スキーマとマイグレーション。**適用済みのマイグレーションは手で編集しない** （変更は CI の `migrations` ジョブが落とす。スキーマ変更は新しいマイグレーションを足す）
+- `packages/db` — Drizzle スキーマとマイグレーション、開発用の DB スクリプト（compose / migrate / seed）とそのテスト。**適用済みのマイグレーションは手で編集しない** （変更は CI の `migrations` ジョブが落とす。スキーマ変更は新しいマイグレーションを足す）
 - `packages/forge` — tsconfig / oxlint / oxfmt の共通設定。全パッケージに効かせたい lint 設定はここ
 
 ## スキル
@@ -40,7 +40,10 @@ Use the repository’s installed Intent. If it is unavailable, report the missin
 
 | コマンド | 説明 |
 | --- | --- |
-| `pnpm dev` | web(3000) + api（auxiliary worker）を同時起動 |
+| `pnpm dev` | web を Portless 経由で起動（`https://turf-notes.localhost`、linked worktree では `https://<hash8>.turf-notes.localhost`）+ api（auxiliary worker） |
+| `pnpm dev:setup` | ローカル DB の作り直し（down → up → migrate → 開発ユーザー → seed） |
+| `pnpm db:up` / `pnpm db:down` | ローカル DB の起動（migrate 込み）／停止（worktree ごとに独立したコンテナ） |
+| `pnpm db:seed` | 開発用のサンプルデータ（メモ・タグ・参照）を投入 |
 | `pnpm check` / `pnpm fix` | Ultracite（Oxlint + Oxfmt。型情報を使うため先に `panda codegen` を回す） |
 | `pnpm run doctor` | React Doctor（`doctor.config.ts`。apps/web の React 診断） |
 | `pnpm typecheck` | ルート + 全パッケージの型検査 |
@@ -56,9 +59,11 @@ Use the repository’s installed Intent. If it is unavailable, report the missin
 
 ## ローカル DB
 
-`docker compose -f apps/api/compose.yaml up -d` で libSQL サーバーを起動し、 `pnpm --filter @turf-notes/db migrate` でスキーマを適用する。接続先は `apps/api/.dev.vars`。
+`pnpm db:up` で libSQL サーバーを起動し、続けて同じパッケージのマイグレーションを適用する（`tmpfs` でコンテナを作るたびに空になるため）。DB ごと作り直すときは `pnpm dev:setup`（down → up → migrate → 開発ユーザー → seed）。コンテナは worktree ごとに独立している（compose のプロジェクト名は作業ツリーのパスから作る）ので、worktree を並べて開発しても衝突しない。ホスト側のポートは Docker の自動割り当てで、`pnpm db:up` が実際の番号を `apps/api/.dev.vars` に書く。Node のスクリプトは `@turf-notes/db/dev` の `resolveDevDbUrl()` で Docker に問い合わせる。停止は `pnpm db:down`。
 
-テストも同じく実 libSQL を使う（モック DB は使わない）。Vitest の `globalSetup`（`apps/api/src/test-global-setup.ts`）が Testcontainers でコンテナを立て、開発用の `turso`（8080）とは別の使い捨て DB になる。テストは各ケースの前に全テーブルを消す。
+開発用のサンプルデータは `pnpm db:seed`（`packages/db/scripts/seed.ts`）。既存のユーザーに紐づけるので、先に `create-user` でユーザーを作る。seed は自分のメモ・タグ・参照を固定 ID で作り直すので、何度流しても同じ結果になる（手で作ったメモは消さない）。
+
+テストも同じく実 libSQL を使う（モック DB は使わない）。Vitest の `globalSetup`（`apps/api/src/test-global-setup.ts`）が Testcontainers でコンテナを立て、開発用（`pnpm db:up`）のコンテナとは別の使い捨て DB になる。テストは各ケースの前に全テーブルを消す。
 
 ## UI
 
