@@ -7,6 +7,7 @@
     "check": "turbo run //#check:ultracite",
     "check:ultracite": "ultracite check --type-aware --deny-warnings --report-unused-disable-directives",
     "db:down": "pnpm --filter @turf-notes/db dev-db down",
+    "db:seed": "pnpm --filter @turf-notes/db seed",
     "db:up": "pnpm --filter @turf-notes/db dev-db up",
     "deploy": "pnpm --filter @turf-notes/api run deploy && pnpm --filter @turf-notes/web run deploy",
     "deploy:api": "pnpm --filter @turf-notes/api run deploy",

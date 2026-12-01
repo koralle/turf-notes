@@ -39,6 +39,9 @@ pnpm db:up
 pnpm --filter @turf-notes/db migrate
 pnpm --filter @turf-notes/api create-user me@example.com koralle dev-password-1234
 
+# サンプルデータ（任意。ユーザーを作った後で、何度流しても同じ結果になる）
+pnpm db:seed
+
 # 開発サーバー（web:3000 / api は auxiliary worker として同時起動）
 pnpm dev
 ```
@@ -60,6 +63,7 @@ pnpm dev
 | `pnpm knip` | 未使用の依存・export・catalog の検出 |
 | `pnpm --filter @turf-notes/db generate` | スキーマからマイグレーション生成 |
 | `pnpm --filter @turf-notes/db migrate` | マイグレーション適用 |
+| `pnpm db:seed` | 開発用のサンプルデータを投入（任意のユーザーを対象にできる） |
 | `pnpm --filter @turf-notes/api create-user <email> <name> <password>` | ユーザー作成 |
 | `pnpm --filter @turf-notes/api enable-password` | パスワードサインインを再有効化（復旧用） |
 | `pnpm --filter @turf-notes/api set-password <email> <password>` | パスワードを差し替える（セッション不要） |

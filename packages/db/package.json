@@ -11,6 +11,7 @@
     "dev-db": "tsx scripts/dev-db.ts",
     "generate": "drizzle-kit generate",
     "migrate": "tsx scripts/migrate.ts",
+    "seed": "tsx scripts/seed.ts",
     "typecheck": "tsrs"
   },
   "dependencies": {

@@ -83,6 +83,7 @@ const commands = {
 
     console.log(`libSQL: ${url} (project: ${devDbProjectName()})`);
     console.log("次: pnpm --filter @turf-notes/db migrate");
+    console.log("サンプル: pnpm db:seed（create-user の後）");
   },
 
   url: (): void => {
