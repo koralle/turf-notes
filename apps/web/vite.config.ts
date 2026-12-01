@@ -9,11 +9,30 @@ import {
 } from "@turf-notes/db/dev-vars";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import type { Plugin } from "vite";
 
 const apiRoot = path.resolve(import.meta.dirname, "../api");
 const devServerPort = 3000;
 const devServerUrl = `http://localhost:${devServerPort}`;
-const isPreview = process.argv.includes("preview");
+
+/**
+ * `.dev.vars` の検査と書き換えは dev サーバーの起動時だけ行う。
+ * 設定の評価時に走らせると、`knip` のように設定を読み込むだけのツールまで
+ * `.dev.vars` を要求してしまう（CI には存在しない）。
+ */
+const devDbUrlPlugin = (): Plugin => ({
+  apply: "serve",
+  name: "turf-notes:dev-db-url",
+  configureServer: () => {
+    const vars = apiDevVars();
+
+    assertConnectionUrl(vars["TURSO_CONNECTION_URL"]);
+    setApiDevVar(
+      "BETTER_AUTH_URL",
+      process.env["PORTLESS_URL"] ?? devServerUrl
+    );
+  },
+});
 
 const apiAuxiliaryWorker = (vars: Record<string, string>) => ({
   config: { vars },
@@ -21,29 +40,18 @@ const apiAuxiliaryWorker = (vars: Record<string, string>) => ({
 });
 
 export default defineConfig(({ command }) => {
-  const developing = command === "serve" && !isPreview;
-
-  if (developing) {
-    assertConnectionUrl(apiDevVars()["TURSO_CONNECTION_URL"]);
-    setApiDevVar(
-      "BETTER_AUTH_URL",
-      process.env["PORTLESS_URL"] ?? devServerUrl
-    );
-  }
-
-  const vars = developing ? apiDevVars() : {};
-
   // build / preview では API を同梱しない（apps/api から別にデプロイする）。
   const cloudflarePlugin =
     command === "serve"
       ? cloudflare({
-          auxiliaryWorkers: [apiAuxiliaryWorker(vars)],
+          auxiliaryWorkers: [apiAuxiliaryWorker(apiDevVars())],
           viteEnvironment: { name: "ssr" },
         })
       : cloudflare({ viteEnvironment: { name: "ssr" } });
 
   return {
     plugins: [
+      devDbUrlPlugin(),
       cloudflarePlugin,
       tanstackStart({
         router: { routeFileIgnorePattern: String.raw`\.stories\.(ts|tsx)$` },
