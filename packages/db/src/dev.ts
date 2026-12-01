@@ -50,7 +50,6 @@ const publishedAddress = (): string => {
 
 export const resolveDevDbUrl = (): string => `http://${publishedAddress()}`;
 
-/** `TURSO_CONNECTION_URL`（無ければ起動中の開発用コンテナ）に繋いだ DB と、その URL。 */
 export const openEnvDb = () => {
   const url = process.env["TURSO_CONNECTION_URL"] ?? resolveDevDbUrl();
 

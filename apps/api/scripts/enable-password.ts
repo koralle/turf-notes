@@ -3,24 +3,20 @@ import { resolveDevDbUrl } from "@turf-notes/db/dev";
 import { users } from "@turf-notes/db/schema";
 import { eq } from "drizzle-orm";
 
-/**
- * パスキーを全失したときの復旧手段（ADR-0002）。
- * サーバーにアクセスできる人だけがパスワードサインインを戻せる。
- */
 const url = process.env["TURSO_CONNECTION_URL"] ?? resolveDevDbUrl();
-const email = process.argv[2] ?? "me@example.com";
+const targetEmail = (process.argv[2] ?? "me@example.com").toLowerCase();
 
 const db = connectDb(url, process.env["TURSO_AUTH_TOKEN"]);
 
-const updated = await db
+const [enabledUser] = await db
   .update(users)
   .set({ passwordSignInEnabled: true, updatedAt: new Date() })
-  .where(eq(users.email, email.toLowerCase()))
+  .where(eq(users.email, targetEmail))
   .returning({ email: users.email });
 
-if (updated.length === 0) {
-  console.error(`user not found: ${email}`);
+if (enabledUser === undefined) {
+  console.error(`user not found: ${targetEmail}`);
   process.exitCode = 1;
 } else {
-  console.log(`password sign-in enabled: ${updated[0]?.email ?? email}`);
+  console.log(`password sign-in enabled: ${enabledUser.email}`);
 }
