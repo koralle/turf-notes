@@ -1,0 +1,13 @@
+[extend]
+useDefault = true
+
+# テスト・フィクスチャ・seed データはファイルごと除外する。本物の鍵をそこに書かないこと。
+# v2 に上げるときは [allowlist] が廃止され filter の Expr 形式になる（docs/config.md）。
+[allowlist]
+paths = [
+  '''(^|/)\.agents/skills(?:/.*)?$''',
+  '''^apps/api/package\.json$''',
+  '''^apps/api/src/.*\.(test|fixture)\.ts$''',
+  '''^packages/db/scripts/seed-data\.ts$''',
+]
+stopwords = ["dev-password-1234"]

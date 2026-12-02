@@ -1,0 +1,40 @@
+name: OSV Scanner
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: osv-scanner-${{ github.ref }}
+  # main のベースラインは途中で捨てない
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  actions: read
+  security-events: write
+  contents: read
+
+jobs:
+  # PR では base との差分だけを見る。既存の脆弱性では落とさないため。
+  scan-pr:
+    name: Scan dependencies (new only)
+    if: github.event_name == 'pull_request'
+    # yamllint disable-line rule:line-length
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+    with:
+      runs-on: ubuntu-24.04
+      # Dependabot の PR は GITHUB_TOKEN が読み取り専用で SARIF を上げられない（403）。
+      # 登録は main 側の scan-main に任せる。
+      upload-sarif: false
+
+  # main では差分が取れないので全件を見る。既存分で main を赤くしないよう fail-on-vuln は切る。
+  scan-main:
+    name: Scan dependencies (all)
+    if: github.event_name == 'push'
+    # yamllint disable-line rule:line-length
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+    with:
+      runs-on: ubuntu-24.04
+      fail-on-vuln: false
