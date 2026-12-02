@@ -6,6 +6,8 @@ catalogMode: strict
 saveExact: true
 engineStrict: true
 
+registry: https://npm.flatt.tech/
+
 allowBuilds:
   "@parcel/watcher": true
   esbuild: true
