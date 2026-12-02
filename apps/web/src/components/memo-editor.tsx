@@ -5,12 +5,14 @@ import {
   defaultTagKind,
   normalizeTagName,
   tagKinds,
+  tagNameSchema,
   venues,
 } from "@turf-notes/domain";
 import type { TagId, TagKind } from "@turf-notes/domain";
 import { useEffect, useRef, useState } from "react";
 import { Button as RacButton } from "react-aria-components";
 import { css } from "styled-system/css";
+import * as v from "valibot";
 
 import { useDebouncedValue } from "../hooks/use-debounced-value";
 import { kindLabels } from "../lib/tag-kind";
@@ -410,20 +412,27 @@ const TagSection = ({
 }) => {
   const [newTagName, setNewTagName] = useState("");
   const [newTagKind, setNewTagKind] = useState<TagKind>(defaultTagKind);
+  const [newTagError, setNewTagError] = useState<string | null>(null);
 
   const tags = useQuery(tagsQuery);
 
   const tagList = tags.data ?? [];
   const selectedIdSet = new Set(selectedIds);
 
-  // 既にあるタグを打ち直したときは、新規として積まずにそのタグを選ぶ。
+  // 名前の制約は保存時と同じスキーマで見る。チップだけ受け付けて保存で弾かれると、
+  // 画面には「保存に失敗しました」しか出ない（どのタグが悪いか分からない）。
   const addTypedTag = () => {
-    const name = newTagName.trim();
+    const parsed = v.safeParse(tagNameSchema, newTagName);
 
-    if (name === "") {
+    if (!parsed.success) {
+      setNewTagError("タグ名は32文字までです");
+
       return;
     }
 
+    const name = parsed.output;
+
+    // 既にあるタグを打ち直したときは、新規として積まずにそのタグを選ぶ。
     const existing = tagList.find(
       (tag) => normalizeTagName(tag.name) === normalizeTagName(name)
     );
@@ -434,6 +443,7 @@ const TagSection = ({
       onAdd(existing.id);
     }
 
+    setNewTagError(null);
     setNewTagName("");
   };
 
@@ -492,6 +502,7 @@ const TagSection = ({
           className={field}
           onChange={(event) => {
             setNewTagName(event.target.value);
+            setNewTagError(null);
           }}
           placeholder="新しいタグ"
           value={newTagName}
@@ -526,6 +537,9 @@ const TagSection = ({
           追加
         </button>
       </div>
+      {newTagError === null ? null : (
+        <InlineError className={css({ mt: "6px" })}>{newTagError}</InlineError>
+      )}
     </section>
   );
 };
