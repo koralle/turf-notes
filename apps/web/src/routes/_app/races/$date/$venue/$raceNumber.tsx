@@ -117,9 +117,9 @@ const RaceView = ({
         <h1
           className={css({
             fontSize: "19px",
-            fontWeight: 600,
             m: 0,
             mt: "4px",
+            textStyle: "heading",
           })}
         >
           {fullDate(date)} {venue} {raceNumber}R

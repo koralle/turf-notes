@@ -9,9 +9,10 @@
 @import "@fontsource/noto-sans-jp/700.css";
 
 body {
-  font-family:
-    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", system-ui,
-    sans-serif;
+  /* 地の文の書体は panda.config.ts の `fonts.body`（セマンティックトークン）が正本。
+     子孫はすべて継承するので、ここ以外に font-family は書かない。
+     フォーム部品だけは UA スタイルシートが書体を持つため、`inherit` で受け直す。 */
+  font-family: var(--fonts-body);
   -webkit-font-smoothing: antialiased;
   color: #18181b;
   background: #fbfbfb;

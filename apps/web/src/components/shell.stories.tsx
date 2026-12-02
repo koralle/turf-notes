@@ -64,7 +64,9 @@ const ShellLayout = () => (
 
 const HomePreview = () => (
   <div className={mainPreviewStyle}>
-    <h1 className={css({ color: "ink", fontSize: "19px", fontWeight: 600 })}>
+    <h1
+      className={css({ color: "ink", fontSize: "19px", textStyle: "heading" })}
+    >
       メモ
     </h1>
     <p className={css({ mt: "8px" })}>タイムライン表示領域</p>
@@ -73,7 +75,9 @@ const HomePreview = () => (
 
 const TagsPreview = () => (
   <div className={mainPreviewStyle}>
-    <h1 className={css({ color: "ink", fontSize: "19px", fontWeight: 600 })}>
+    <h1
+      className={css({ color: "ink", fontSize: "19px", textStyle: "heading" })}
+    >
       タグ
     </h1>
     <p className={css({ mt: "8px" })}>全タグ一覧ページ</p>
@@ -82,7 +86,9 @@ const TagsPreview = () => (
 
 const TagDetailPreview = () => (
   <div className={mainPreviewStyle}>
-    <h1 className={css({ color: "ink", fontSize: "19px", fontWeight: 600 })}>
+    <h1
+      className={css({ color: "ink", fontSize: "19px", textStyle: "heading" })}
+    >
       タグ詳細
     </h1>
     <p className={css({ mt: "8px" })}>選択したタグのメモ一覧</p>
@@ -91,7 +97,9 @@ const TagDetailPreview = () => (
 
 const SettingsPreview = () => (
   <div className={mainPreviewStyle}>
-    <h1 className={css({ color: "ink", fontSize: "19px", fontWeight: 600 })}>
+    <h1
+      className={css({ color: "ink", fontSize: "19px", textStyle: "heading" })}
+    >
       設定
     </h1>
     <p className={css({ mt: "8px" })}>設定ページ</p>

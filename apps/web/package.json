@@ -7,7 +7,7 @@
     "build-storybook": "storybook build",
     "deploy": "vite build && wrangler deploy",
     "dev": "PORTLESS_PREFIX=$(node scripts/portless-prefix.ts) portless run vite dev",
-    "panda:codegen": "panda codegen",
+    "panda:codegen": "panda codegen --max-warnings=0",
     "preview": "vite preview",
     "storybook": "panda codegen && storybook dev -p $(node scripts/free-port.ts)",
     "test": "vitest run",

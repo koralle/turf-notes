@@ -52,8 +52,7 @@ const weekdayStyle = css({
 const titleStyle = css({
   color: "ink",
   fontSize: "14px",
-  fontWeight: 500,
-  lineHeight: 1.65,
+  textStyle: "heading",
 });
 
 const metaStyle = css({

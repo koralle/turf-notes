@@ -51,10 +51,9 @@ const wrap = css({
 
 const h1 = css({
   fontSize: { base: "19px", md: "22px" },
-  fontWeight: 600,
-  lineHeight: 1.5,
   m: 0,
   mt: { base: "6px", md: "18px" },
+  textStyle: "heading",
 });
 
 const meta = css({
@@ -66,7 +65,6 @@ const meta = css({
 });
 
 const bodyText = css({
-  fontSize: { base: "14px", md: "16px" },
   mt: { base: "18px", md: "24px" },
 });
 
