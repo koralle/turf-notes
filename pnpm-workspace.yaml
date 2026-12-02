@@ -73,7 +73,7 @@ catalogs:
     "@orpc/contract": 1.16.7
     "@orpc/react-query": 1.16.7
     "@orpc/server": 1.16.7
-    hono: 4.13.16
+    hono: 4.13.23
 
   storybook:
     "@storybook/addon-docs": 10.6.8
