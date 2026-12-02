@@ -1,7 +1,7 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { css } from "styled-system/css";
 
-import { actionLink } from "../lib/action-link";
+import { actionLink } from "../../lib/action-link";
 
 const box = css({
   color: "muted",

@@ -9,7 +9,7 @@ import type { MemoSummary } from "@turf-notes/api-contract/schemas";
 import { memoId, raceOf, tagId } from "@turf-notes/domain";
 import { css } from "styled-system/css";
 
-import { MemoList, MemoRow } from "./memo-row";
+import { MemoList, MemoRow } from ".";
 
 const withRouter = (memo: MemoSummary) => {
   const router = createRouter({

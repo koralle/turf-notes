@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
 
-import { TagChip } from "./tag-chip";
+import { TagChip } from ".";
 
 const meta = {
   component: TagChip,

@@ -14,13 +14,13 @@ import { Button as RacButton } from "react-aria-components";
 import { css } from "styled-system/css";
 import * as v from "valibot";
 
-import { useDebouncedValue } from "../hooks/use-debounced-value";
-import { kindLabels } from "../lib/tag-kind";
-import { client, errorCode, orpc } from "../rpc/client";
-import { memoRefSearchQuery, tagsQuery } from "../rpc/queries";
-import { InlineError } from "./inline-error";
-import { MobileHeader } from "./mobile-header";
-import { TagChip } from "./tag-chip";
+import { useDebouncedValue } from "../../hooks/use-debounced-value";
+import { kindLabels } from "../../lib/tag-kind";
+import { client, errorCode, orpc } from "../../rpc/client";
+import { memoRefSearchQuery, tagsQuery } from "../../rpc/queries";
+import { InlineError } from "../inline-error";
+import { MobileHeader } from "../mobile-header";
+import { TagChip } from "../tag-chip";
 
 const root = css({
   display: "flex",

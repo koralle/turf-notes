@@ -1,7 +1,7 @@
 import type { TagSummary } from "@turf-notes/api-contract/schemas";
 import { css } from "styled-system/css";
 
-import { tagDotOf } from "../lib/tag-kind";
+import { tagDotOf } from "../../lib/tag-kind";
 
 const chip = css({
   alignItems: "center",

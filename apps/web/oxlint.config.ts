@@ -158,7 +158,7 @@ export default createOxlintConfig({
       // 分割すると入力ごとの派生値の計算が関数をまたぎ、かえって追いにくくなる。
       // 変更の有無は「最初のレンダーの値」を基準に判定する。値だけを使う useState を
       // 使うため、value と setter の対を強制するルールはここだけ外す。
-      files: ["src/components/memo-editor.tsx"],
+      files: ["src/components/memo-editor/index.tsx"],
       rules: {
         complexity: "off",
         "react/hook-use-state": "off",

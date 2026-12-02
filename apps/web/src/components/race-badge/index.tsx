@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { Race } from "@turf-notes/api-contract/schemas";
 import { css } from "styled-system/css";
 
-import { fullDate } from "../lib/date";
+import { fullDate } from "../../lib/date";
 
 /** 2026年11月15日（日）京都11R エリザベス女王杯。レース名が無ければ「京都11R」まで。 */
 const raceLabel = (race: Race) =>

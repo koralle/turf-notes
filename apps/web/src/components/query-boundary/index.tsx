@@ -6,7 +6,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 
-import { LoadFailed, Loading } from "./query-fallbacks";
+import { LoadFailed, Loading } from "../query-fallbacks";
 
 const QueryFallback = () => {
   const { reset } = useErrorBoundaryFallbackProps();

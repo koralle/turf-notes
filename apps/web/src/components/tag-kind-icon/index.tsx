@@ -3,7 +3,7 @@ import { ChessKnight, Hash, User } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { css } from "styled-system/css";
 
-import { kindLabels, tagColorOf } from "../lib/tag-kind";
+import { kindLabels, tagColorOf } from "../../lib/tag-kind";
 
 const iconByKind: Record<TagKind, LucideIcon> = {
   horse: ChessKnight,

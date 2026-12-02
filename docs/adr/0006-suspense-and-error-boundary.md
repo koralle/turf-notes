@@ -3,7 +3,7 @@
 `apps/web` の読み取りを `useSuspenseQuery` / `useSuspenseInfiniteQuery` にする。待ちと失敗の受け皿は、**読み取りが始まる前か後か**で分ける。
 
 - **loader が読むもの**（画面を出すのに要る本体のデータ）: loader が温め、失敗したら例外を投げる。route の `errorComponent`（`ReadError`）が受ける。React の server renderer はレンダー中の例外でエラー境界を実行しないが、router は `match.status === "error"` のときに `errorComponent` を**サーバーで描く**（`Match.js`）。つまり失敗した画面も SSR の HTML に入る。再試行は `router.invalidate()` で loader をやり直す（ページは読み直さない）。
-- **画面が組まれたあとの読むもの**（検索語ごとの取得、layout が温めたタグ）: `@suspensive/react` の `ErrorBoundary` + `Suspense` を組にした `QueryBoundary`（`src/components/query-boundary.tsx`）が受ける。再試行は失敗したクエリを未取得に戻して取り直す。
+- **画面が組まれたあとの読むもの**（検索語ごとの取得、layout が温めたタグ）: `@suspensive/react` の `ErrorBoundary` + `Suspense` を組にした `QueryBoundary`（`src/components/query-boundary/index.tsx`）が受ける。再試行は失敗したクエリを未取得に戻して取り直す。
 - **無い**: `memo-not-found` は失敗ではないので、loader が `{ missing: true }` を data として返し、画面が「見つかりません」を出す。エラーを error として投げ回すと、クライアントへ直列化される過程で `code` が落ち、ハイドレート後に「読み込みに失敗しました」へ化ける（実際に確認した）。タグは一覧を読んで `tag === undefined` で判定する。
 - **URL の妥当性**は境界の外で先に見る。uuid でない memo id は問い合わせずに「見つかりません」を出す（API の入力不正を再試行しても永久に失敗するため）。
 
