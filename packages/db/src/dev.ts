@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { connectDb } from "./client";
@@ -7,6 +8,22 @@ import { connectDb } from "./client";
 const composeFile = path.resolve(import.meta.dirname, "../compose.yaml");
 const libsqlService = "turso";
 const libsqlContainerPort = 8080;
+
+/** compose.yaml の `turso` サービスからイメージ名を拾う。 */
+export const parseLibsqlImage = (compose: string): string => {
+  const image = /^\s+turso:\s*\n\s+image:\s*(?<image>\S+)/mu.exec(compose)
+    ?.groups?.["image"];
+
+  if (image === undefined) {
+    throw new Error("compose.yaml の turso に image が書かれていません");
+  }
+
+  return image;
+};
+
+/** Testcontainers で立てるときのイメージ。`compose.yaml` を単一の出所にする。 */
+export const libsqlImage = (): string =>
+  parseLibsqlImage(readFileSync(composeFile, "utf-8"));
 
 const worktreeRoot = (): string =>
   execFileSync("git", ["rev-parse", "--show-toplevel"], {

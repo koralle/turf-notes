@@ -41,6 +41,15 @@ catalogs:
     drizzle-orm: 1.0.0-rc.6
     uuidv7: 1.2.1
 
+  # e2e のテストランナーと agent ステップのモデル（OpenCode Console）。
+  e2e:
+    "@ai-sdk/openai-compatible": 3.0.97
+    "@e2e-dev/core": 0.26.0
+    "@e2e-dev/web": 0.17.1
+    ai: 7.0.186
+    e2e: 0.26.0
+    zod: 4.6.7
+
   lint:
     "@interfere/landmines": 0.1.1
     eslint-plugin-storybook: 10.6.8
@@ -80,7 +89,6 @@ catalogs:
   test:
     "@vitest/browser-playwright": 5.1.2
     "@vitest/coverage-v8": 5.1.2
-    confbox: 0.3.2
     msw: 3.0.7
     playwright: 1.65.1
     testcontainers: 12.2.2
