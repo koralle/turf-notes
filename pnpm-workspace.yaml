@@ -112,7 +112,7 @@ catalogs:
     kiso.css: 1.2.4
     lucide-react: 1.83.0
     markdown-it: 15.0.3
-    postcss: 8.5.33
+    postcss: 8.5.34
     react-aria-components: 1.22.1
 
   validation:
