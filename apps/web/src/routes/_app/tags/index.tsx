@@ -22,8 +22,8 @@ const wrap = css({
 
 const title = css({
   fontSize: { base: "17px", md: "19px" },
-  fontWeight: 600,
   m: 0,
+  textStyle: "heading",
 });
 
 const group = css({ mt: "16px" });
@@ -31,9 +31,9 @@ const group = css({ mt: "16px" });
 const groupLabel = css({
   color: "faint",
   fontSize: "10.5px",
-  letterSpacing: "0.09em",
   mb: "2px",
   pl: "2px",
+  textStyle: "heading",
 });
 
 const row = css({

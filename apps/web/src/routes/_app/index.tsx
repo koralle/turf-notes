@@ -136,8 +136,8 @@ function HomePage() {
         <h1
           className={css({
             fontSize: { base: "17px", md: "19px" },
-            fontWeight: 600,
             m: 0,
+            textStyle: "heading",
           })}
         >
           メモ

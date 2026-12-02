@@ -28,7 +28,7 @@ const backStyle = css({
   w: "44px",
 });
 
-const titleStyle = css({ fontSize: "14.5px", fontWeight: 600 });
+const titleStyle = css({ fontSize: "14.5px", textStyle: "heading" });
 
 const actionSlot = css({
   alignItems: "center",

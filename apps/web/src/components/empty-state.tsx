@@ -8,6 +8,7 @@ export const EmptyState = ({ children }: { children: React.ReactNode }) => (
       fontSize: "13px",
       py: "40px",
       textAlign: "center",
+      textStyle: "body",
     })}
   >
     {children}
