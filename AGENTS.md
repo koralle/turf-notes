@@ -34,7 +34,7 @@ Use the repository’s installed Intent. If it is unavailable, report the missin
 
 ## スキル
 
-`.agents/skills/` は APM が `apm.yml` から配置する生成物。手で編集しない。スキルの追加・削除は `apm.yml` を直して `apm install`、更新は `apm update`。npm パッケージ同梱のスキルは Intent が読む（`package.json` の `intent.skills`）。
+`.agents/skills/` は APM が `apm.yml` から配置する生成物。手で編集しない。e2e のスキル（`.agents/skills/e2e/`）だけは例外で `e2e init` が置く（git 管理外）。消えたら `pnpm exec e2e init --yes --skills .agents/skills --mcp none` で戻す。スキルの追加・削除は `apm.yml` を直して `apm install`、更新は `apm update`。npm パッケージ同梱のスキルは Intent が読む（`package.json` の `intent.skills`）。
 
 ## コマンド
 
@@ -48,10 +48,11 @@ Use the repository’s installed Intent. If it is unavailable, report the missin
 | `pnpm run doctor` | React Doctor（`doctor.config.ts`。apps/web の React 診断） |
 | `pnpm typecheck` | ルート + 全パッケージの型検査 |
 | `pnpm test` | Vitest |
+| `pnpm test:e2e` | e2e（ブラウザ e2e。使い捨て DB を Testcontainers で立てるので `pnpm db:up` は不要。ポートは自動割り当て。テストは書き直し中で未整備） |
 | `pnpm knip` | 未使用依存・export の検出 |
 | `pnpm build` | 全パッケージのビルド |
 
-コードを変更したら、完了前に `pnpm check && pnpm typecheck && pnpm test && pnpm knip && pnpm run doctor && pnpm build` を通す。CI はこれに Storybook のビルドとマイグレーションの追記チェックを足したものを回す。ネットワークが無い環境では、Socket への問い合わせをする供給網スコアだけ `pnpm run doctor --no-supply-chain` で切る。
+コードを変更したら、完了前に `pnpm check && pnpm typecheck && pnpm test && pnpm knip && pnpm run doctor && pnpm build` を通す（e2e は Docker とモデルのログインが要るため任意: `pnpm test:e2e`）。CI はこれに Storybook のビルドとマイグレーションの追記チェックを足したものを回す。ネットワークが無い環境では、Socket への問い合わせをする供給網スコアだけ `pnpm run doctor --no-supply-chain` で切る。
 
 ## 認証の復旧
 
@@ -74,3 +75,5 @@ UIの変更時には以下のルールを適用する。
   - タブレットのレイアウト（縦・横）
   - スマホのレイアウト（縦・横）
 - Playwright MCP または Chrome DevTools MCP で検証する
+
+End-to-end tests use e2e; read .agents/skills/e2e/SKILL.md before writing or running one. そのスキルは `pnpm exec e2e init` が配置する生成物なので git 管理外。

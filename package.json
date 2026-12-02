@@ -20,21 +20,30 @@
     "knip:run": "knip",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck //#typecheck:root",
-    "typecheck:root": "tsrs"
+    "typecheck:root": "tsrs",
+    "test:e2e": "e2e run"
   },
   "devDependencies": {
+    "@ai-sdk/openai-compatible": "catalog:e2e",
+    "@e2e-dev/core": "catalog:e2e",
+    "@e2e-dev/web": "catalog:e2e",
     "@tanstack/intent": "catalog:tooling",
+    "@turf-notes/db": "workspace:*",
     "@turf-notes/forge": "workspace:*",
+    "ai": "catalog:e2e",
     "chrome-devtools-mcp": "catalog:tooling",
+    "e2e": "catalog:e2e",
     "knip": "catalog:tooling",
     "lefthook": "catalog:tooling",
     "oxfmt": "catalog:lint",
     "oxlint": "catalog:lint",
     "oxlint-tsgolint": "catalog:lint",
     "react-doctor": "catalog:tooling",
+    "testcontainers": "catalog:test",
     "tsrs": "catalog:typescript",
     "turbo": "catalog:tooling",
-    "ultracite": "catalog:lint"
+    "ultracite": "catalog:lint",
+    "zod": "catalog:e2e"
   },
   "devEngines": {
     "runtime": {

@@ -21,7 +21,7 @@ export const TagChip = ({
   tag,
   onRemove,
 }: {
-  tag: TagSummary;
+  tag: Pick<TagSummary, "kind" | "name">;
   onRemove?: () => void;
 }) => (
   <span className={chip}>

@@ -1,4 +1,4 @@
 {
   "extends": "@turf-notes/forge/tsconfig/base.json",
-  "include": ["*.ts"]
+  "include": ["*.ts", "e2e/**/*.ts"]
 }

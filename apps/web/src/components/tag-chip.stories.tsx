@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
-import { tagId } from "@turf-notes/domain";
 
 import { TagChip } from "./tag-chip";
 
@@ -13,20 +12,20 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Horse: Story = {
-  args: { tag: { id: tagId(1), kind: "horse", name: "ソダシ" } },
+  args: { tag: { kind: "horse", name: "ソダシ" } },
 };
 
 export const Person: Story = {
-  args: { tag: { id: tagId(2), kind: "person", name: "武豊" } },
+  args: { tag: { kind: "person", name: "武豊" } },
 };
 
 export const Theme: Story = {
-  args: { tag: { id: tagId(3), kind: "theme", name: "展開" } },
+  args: { tag: { kind: "theme", name: "展開" } },
 };
 
 export const Removable: Story = {
   args: {
     onRemove: () => {},
-    tag: { id: tagId(1), kind: "horse", name: "ソダシ" },
+    tag: { kind: "horse", name: "ソダシ" },
   },
 };

@@ -1,6 +1,34 @@
 import { describe, expect, test } from "vitest";
 
-import { isLocalDbUrl } from "./dev";
+import { isLocalDbUrl, libsqlImage, parseLibsqlImage } from "./dev";
+
+describe("parseLibsqlImage", () => {
+  test("turso サービスの image を返す", () => {
+    const compose = [
+      "services:",
+      "  adminer:",
+      "    image: adminer:5",
+      "  turso:",
+      "    image: ghcr.io/tursodatabase/libsql-server:latest",
+      "    platform: linux/arm64",
+      "",
+    ].join("\n");
+
+    expect(parseLibsqlImage(compose)).toBe(
+      "ghcr.io/tursodatabase/libsql-server:latest"
+    );
+  });
+
+  test("image が無ければ throw する", () => {
+    expect(() => parseLibsqlImage("services:\n  turso:\n")).toThrow(
+      "compose.yaml の turso に image が書かれていません"
+    );
+  });
+
+  test("compose.yaml から libSQL のイメージを読める", () => {
+    expect(libsqlImage()).toMatch(/^ghcr\.io\/tursodatabase\/libsql-server:/u);
+  });
+});
 
 const localUrls = [
   "http://127.0.0.1:8080",
