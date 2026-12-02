@@ -8,6 +8,16 @@ import { runPnpm } from "./pnpm";
 const libsqlPort = 8080;
 
 /**
+ * e2e がサインインに使う開発ユーザー。`e2e.config.ts` の `credentials` と
+ * `create-user` の引数で同じ値を使う（片方だけ変えるとサインインできなくなる）。
+ */
+export const e2eUser = {
+  email: "me@example.com",
+  name: "koralle",
+  password: process.env["E2E_USER_ME_PASSWORD"] ?? "dev-password-1234",
+} as const;
+
+/**
  * e2e 専用の使い捨て libSQL を立て、マイグレーションと開発ユーザー作成まで済ませる。
  * 起動スクリプトをそのまま使うので、`pnpm db:up` / `dev:setup` と同じ定義で揃う。
  *
@@ -30,7 +40,17 @@ export const db = defineService({
 
     try {
       runPnpm(["--filter", "@turf-notes/db", "migrate"], env);
-      runPnpm(["--filter", "@turf-notes/api", "create-user"], env);
+      runPnpm(
+        [
+          "--filter",
+          "@turf-notes/api",
+          "create-user",
+          e2eUser.email,
+          e2eUser.name,
+          e2eUser.password,
+        ],
+        env
+      );
 
       yield { url };
     } finally {
