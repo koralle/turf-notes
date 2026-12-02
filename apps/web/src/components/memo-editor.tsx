@@ -1,7 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useBlocker, useNavigate } from "@tanstack/react-router";
 import type { MemoDetail, MemoRef } from "@turf-notes/api-contract/schemas";
-import { defaultTagKind, tagKinds, venues } from "@turf-notes/domain";
+import {
+  defaultTagKind,
+  normalizeTagName,
+  tagKinds,
+  venues,
+} from "@turf-notes/domain";
 import type { TagId, TagKind } from "@turf-notes/domain";
 import { useEffect, useRef, useState } from "react";
 import { Button as RacButton } from "react-aria-components";
@@ -81,6 +86,60 @@ const label = css({
 });
 
 const hint = css({ color: "faint", fontSize: "10.5px", mt: "6px" });
+
+/** 3つ組がそろっていないレース情報を保存しようとしたときのエラー（画面側で止める）。 */
+const raceIncompleteCode = "race-incomplete";
+const raceIncompleteMessage = "開催日・競馬場・レース番号は3つそろえてください";
+
+/** 定義済みのコードごとの保存エラー文言。表に無いものは汎用の文言にする。 */
+const saveErrorMessages = new Map([
+  ["memo-conflict", "他の画面で更新されています。読み込み直してください"],
+  [raceIncompleteCode, raceIncompleteMessage],
+]);
+
+/**
+ * 入力中のレース欄から契約に渡すレースを作る。3つ組がそろっていなければ null。
+ * 一部だけ入っている状態は黙って捨てず、保存を止めて知らせる。
+ */
+const raceOfInput = ({
+  date,
+  name,
+  number,
+  venue,
+}: {
+  date: string;
+  name: string;
+  number: string;
+  venue: string;
+}) => {
+  const venueParam = venues.find((item) => item === venue);
+
+  if (date === "" || venueParam === undefined || number === "") {
+    if (date !== "" || venue !== "" || number !== "") {
+      throw Object.assign(new Error(raceIncompleteMessage), {
+        code: raceIncompleteCode,
+      });
+    }
+
+    return null;
+  }
+
+  const triple = { date, number: Number(number), venue: venueParam };
+  const trimmedName = name.trim();
+
+  return trimmedName === "" ? triple : { ...triple, name: trimmedName };
+};
+
+/** 下書き中に打ち込んだタグを作る。作成は冪等なので、やり直しても重複しない。 */
+const createPendingTags = async (
+  pendingTags: PendingTag[]
+): Promise<TagId[]> => {
+  const created = await Promise.all(
+    pendingTags.map(async (tag) => await client.tags.create(tag))
+  );
+
+  return created.map((tag) => tag.id);
+};
 
 const field = css({
   borderColor: "line",
@@ -322,44 +381,75 @@ const RaceFields = ({
       />
     </div>
     <div className={hint}>
-      3つそろえるとレースページができます。そろうまでレース名は保存されません
+      レース情報は3つそろえて保存します。そろうとレースページができます
     </div>
   </section>
 );
 
-/** タグの選択と新規作成。選択状態は保存に使うので親が持つ。 */
+/** 下書き中に打ち込んだタグ。保存するまでサーバーには作らない（0件タグを残さないため）。 */
+interface PendingTag {
+  kind: TagKind;
+  name: string;
+}
+
+/** タグの選択と新規入力。選択状態は保存に使うので親が持つ。 */
 const TagSection = ({
   onAdd,
+  onCreatePending,
   onRemove,
+  onRemovePending,
+  pendingTags,
   selectedIds,
 }: {
   onAdd: (id: TagId) => void;
+  onCreatePending: (tag: PendingTag) => void;
   onRemove: (id: TagId) => void;
+  onRemovePending: (index: number) => void;
+  pendingTags: PendingTag[];
   selectedIds: TagId[];
 }) => {
-  const queryClient = useQueryClient();
   const [newTagName, setNewTagName] = useState("");
   const [newTagKind, setNewTagKind] = useState<TagKind>(defaultTagKind);
 
   const tags = useQuery(tagsQuery);
 
-  const createTag = useMutation({
-    mutationFn: async () =>
-      await client.tags.create({ kind: newTagKind, name: newTagName.trim() }),
-    onSuccess: async (tag) => {
-      setNewTagName("");
-      onAdd(tag.id);
-      await queryClient.invalidateQueries({ queryKey: orpc.tags.key() });
-    },
-  });
-
   const tagList = tags.data ?? [];
   const selectedIdSet = new Set(selectedIds);
+
+  // 既にあるタグを打ち直したときは、新規として積まずにそのタグを選ぶ。
+  const addTypedTag = () => {
+    const name = newTagName.trim();
+
+    if (name === "") {
+      return;
+    }
+
+    const existing = tagList.find(
+      (tag) => normalizeTagName(tag.name) === normalizeTagName(name)
+    );
+
+    if (existing === undefined) {
+      onCreatePending({ kind: newTagKind, name });
+    } else {
+      onAdd(existing.id);
+    }
+
+    setNewTagName("");
+  };
 
   return (
     <section>
       <div className={label}>タグ</div>
       <div className={chipWrap}>
+        {pendingTags.map((tag, index) => (
+          <TagChip
+            key={`${tag.kind}:${tag.name}`}
+            onRemove={() => {
+              onRemovePending(index);
+            }}
+            tag={tag}
+          />
+        ))}
         {tagList
           .filter((tag) => selectedIdSet.has(tag.id))
           .map((tag) => (
@@ -429,10 +519,8 @@ const TagSection = ({
         </select>
         <button
           className={tagAddButton}
-          disabled={newTagName.trim() === "" || createTag.isPending}
-          onClick={() => {
-            createTag.mutate();
-          }}
+          disabled={newTagName.trim() === ""}
+          onClick={addTypedTag}
           type="button"
         >
           追加
@@ -532,11 +620,14 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
     () => memo?.tags.map((tag) => tag.id) ?? []
   );
 
+  const [pendingTags, setPendingTags] = useState<PendingTag[]>([]);
+
   const [links, setLinks] = useState<MemoRef[]>(memo?.links ?? []);
 
   // 入力が最初の状態から変わったか。保存せずに離れるときの確認に使う（FR-M3）。
   const currentState = JSON.stringify({
     links,
+    pendingTags,
     raceDate,
     raceName,
     raceNumber,
@@ -565,31 +656,21 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
 
   const save = useMutation({
     mutationFn: async () => {
-      // 3つ組がそろっているかだけを見る。値の検証は契約（サーバー）に任せる。
-      const venueParam = venues.find((item) => item === venue);
-      const raceNameParam = raceName.trim();
+      // 値の検証は契約（サーバー）に任せる。ここでは3つ組がそろっているかだけを見る。
+      const race = raceOfInput({
+        date: raceDate,
+        name: raceName,
+        number: raceNumber,
+        venue,
+      });
 
-      const raceBody = () => {
-        if (raceDate === "" || venueParam === undefined || raceNumber === "") {
-          return null;
-        }
-
-        const triple = {
-          date: raceDate,
-          number: Number(raceNumber),
-          venue: venueParam,
-        };
-
-        return raceNameParam === ""
-          ? triple
-          : { ...triple, name: raceNameParam };
-      };
+      const createdTagIds = await createPendingTags(pendingTags);
 
       const payload = {
         body: text,
         linkIds: links.map((link) => link.id),
-        race: raceBody(),
-        tagIds,
+        race,
+        tagIds: [...tagIds, ...createdTagIds],
         title: title.trim() === "" ? null : title.trim(),
       };
 
@@ -617,6 +698,22 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
     setTagIds((prev) => prev.filter((item) => item !== id));
   };
 
+  const addPendingTag = (tag: PendingTag) => {
+    setPendingTags((prev) =>
+      prev.some(
+        (item) => normalizeTagName(item.name) === normalizeTagName(tag.name)
+      )
+        ? prev
+        : [...prev, tag]
+    );
+  };
+
+  const removePendingTag = (index: number) => {
+    setPendingTags((prev) =>
+      prev.filter((_, itemIndex) => itemIndex !== index)
+    );
+  };
+
   const addLink = (link: MemoRef) => {
     setLinks((prev) => [...prev, link]);
   };
@@ -627,9 +724,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
 
   // 他の画面で先に保存されていたら、こちらの内容は上書きせずに知らせる。
   const saveErrorMessage =
-    errorCode(save.error) === "memo-conflict"
-      ? "他の画面で更新されています。読み込み直してください"
-      : "保存に失敗しました";
+    saveErrorMessages.get(errorCode(save.error)) ?? "保存に失敗しました";
 
   return (
     <div className={root}>
@@ -739,8 +834,11 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
               venue={venue}
             />
             <TagSection
+              onCreatePending={addPendingTag}
               onAdd={addTag}
               onRemove={removeTag}
+              onRemovePending={removePendingTag}
+              pendingTags={pendingTags}
               selectedIds={tagIds}
             />
             <ReferenceSection
