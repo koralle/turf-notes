@@ -58,7 +58,6 @@ catalogs:
     oxfmt: 0.79.0
     oxlint: 1.94.0
     oxlint-plugin-react-doctor: 0.9.23
-    oxlint-tsgolint: 7.0.2007
     ultracite: 8.3.1
 
   react:

@@ -37,7 +37,6 @@
     "lefthook": "catalog:tooling",
     "oxfmt": "catalog:lint",
     "oxlint": "catalog:lint",
-    "oxlint-tsgolint": "catalog:lint",
     "react-doctor": "catalog:tooling",
     "testcontainers": "catalog:test",
     "tsrs": "catalog:typescript",
