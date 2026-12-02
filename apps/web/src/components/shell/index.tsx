@@ -5,9 +5,9 @@ import { useId, useRef } from "react";
 import type { ReactNode } from "react";
 import { css } from "styled-system/css";
 
-import { selectSidebarTags } from "../lib/sidebar-tags";
-import { tagsQuery } from "../rpc/queries";
-import { TagKindIcon } from "./tag-kind-icon";
+import { selectSidebarTags } from "../../lib/sidebar-tags";
+import { tagsQuery } from "../../rpc/queries";
+import { TagKindIcon } from "../tag-kind-icon";
 
 const shell = css({
   display: "flex",

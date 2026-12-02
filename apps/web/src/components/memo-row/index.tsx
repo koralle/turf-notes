@@ -2,9 +2,9 @@ import { Link } from "@tanstack/react-router";
 import type { MemoSummary } from "@turf-notes/api-contract/schemas";
 import { css } from "styled-system/css";
 
-import { dateStamp } from "../lib/date";
-import { RaceBadge } from "./race-badge";
-import { TagChip } from "./tag-chip";
+import { dateStamp } from "../../lib/date";
+import { RaceBadge } from "../race-badge";
+import { TagChip } from "../tag-chip";
 
 const list = css({ display: "flex", flexDirection: "column" });
 

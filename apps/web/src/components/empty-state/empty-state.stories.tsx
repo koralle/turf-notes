@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
 
-import { EmptyState } from "./empty-state";
+import { EmptyState } from ".";
 
 const meta = {
   component: EmptyState,

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
 
-import { LoadFailed, Loading, MissingMemo } from "./query-fallbacks";
+import { LoadFailed, Loading, MissingMemo } from ".";
 
 const meta = {
   component: Loading,

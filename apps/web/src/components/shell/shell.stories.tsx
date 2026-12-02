@@ -14,8 +14,8 @@ import { tagId } from "@turf-notes/domain";
 import { expect, within } from "storybook/test";
 import { css } from "styled-system/css";
 
-import { tagsQuery } from "../rpc/queries";
-import { AppShell } from "./shell";
+import { AppShell } from ".";
+import { tagsQuery } from "../../rpc/queries";
 
 const makeTag = (
   id: number,
