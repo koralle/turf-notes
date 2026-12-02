@@ -91,7 +91,7 @@ catalogs:
   test:
     "@vitest/browser-playwright": 5.1.2
     "@vitest/coverage-v8": 5.1.2
-    msw: 3.0.7
+    msw: 3.0.8
     playwright: 1.65.1
     testcontainers: 12.2.2
     vitest: 5.1.2
