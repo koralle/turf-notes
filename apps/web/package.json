@@ -18,6 +18,7 @@
     "@better-auth/passkey": "catalog:auth",
     "@conform-to/react": "catalog:validation",
     "@fontsource/noto-sans-jp": "catalog:ui",
+    "@internationalized/date": "catalog:date",
     "@orpc/client": "catalog:rpc",
     "@orpc/contract": "catalog:rpc",
     "@orpc/react-query": "catalog:rpc",

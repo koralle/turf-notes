@@ -567,6 +567,9 @@ importers:
       '@fontsource/noto-sans-jp':
         specifier: catalog:ui
         version: 5.3.1
+      '@internationalized/date':
+        specifier: catalog:date
+        version: 3.12.4
       '@orpc/client':
         specifier: catalog:rpc
         version: 1.16.7(@opentelemetry/api@1.9.1)
