@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { MemoRef } from "@turf-notes/api-contract/schemas";
 import { useState } from "react";
+import { Button as RacButton, Input, TextField } from "react-aria-components";
 import { css } from "styled-system/css";
 
 import { useDebouncedValue } from "../../hooks/use-debounced-value";
@@ -32,29 +33,29 @@ export const ReferenceSection = ({
           <div className={refItem} key={link.id}>
             <span className={refArrow}>→</span>
             <span className={refName}>{link.heading}</span>
-            <button
+            <RacButton
               aria-label={`${link.heading} を外す`}
               className={refRemove}
-              onClick={() => {
+              onPress={() => {
                 onRemove(link.id);
               }}
-              type="button"
             >
               ×
-            </button>
+            </RacButton>
           </div>
         ))}
       </div>
-      <input
+      <TextField
         aria-label="参照するメモを検索"
-        name="refQuery"
-        className={field}
-        onChange={(event) => {
-          setRefQuery(event.target.value);
-        }}
-        placeholder="メモを検索して参照を追加"
+        onChange={setRefQuery}
         value={refQuery}
-      />
+      >
+        <Input
+          className={field}
+          name="refQuery"
+          placeholder="メモを検索して参照を追加"
+        />
+      </TextField>
       {(refCandidates.data?.items ?? [])
         .filter(
           (item) =>
@@ -62,17 +63,16 @@ export const ReferenceSection = ({
         )
         .slice(0, 5)
         .map((item) => (
-          <button
+          <RacButton
             className={actionLink}
             key={item.id}
-            onClick={() => {
+            onPress={() => {
               onAdd({ heading: item.heading, id: item.id });
               setRefQuery("");
             }}
-            type="button"
           >
             ＋ {item.heading}
-          </button>
+          </RacButton>
         ))}
     </section>
   );
