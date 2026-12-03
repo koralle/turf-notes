@@ -380,7 +380,8 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
               />
               <TagSection
                 errors={editor.errors}
-                inputId={ids.tagName}
+                initialTags={memo?.tags ?? []}
+                triggerId={ids.tagName}
                 onAdd={(id) => {
                   editor.addTag(id);
                 }}

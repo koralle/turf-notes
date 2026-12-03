@@ -20,7 +20,7 @@ export const defaultUser: User = {
   name: "Turf User",
 };
 
-const defaultTags: TagWithCount[] = [
+export const defaultTags: TagWithCount[] = [
   {
     id: tagId(1),
     kind: "horse",
