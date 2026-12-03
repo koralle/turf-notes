@@ -108,16 +108,29 @@ export const name = css({
 
 export const empty = css({ color: "faint", fontSize: "12px", py: "12px" });
 
-export const popover = css({
+/** 画面の中央に置く。トリガーの位置に合わせる Popover だと、rail の端で切れる。 */
+export const overlay = css({
+  alignItems: "center",
+  bg: "rgb(0 0 0 / 0.2)",
+  display: "flex",
+  inset: 0,
+  justifyContent: "center",
+  p: "16px",
+  position: "fixed",
+  zIndex: 30,
+});
+
+export const panel = css({
   bg: "panel",
   borderColor: "line",
-  borderRadius: "10px",
+  borderRadius: "12px",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "0 8px 24px rgb(0 0 0 / 0.12)",
-  p: "10px",
+  boxShadow: "0 12px 32px rgb(0 0 0 / 0.16)",
+  maxH: "80dvh",
+  overflow: "hidden",
+  p: "12px",
   w: "340px",
-  zIndex: 20,
 });
 
 export const backdrop = css({ bg: "rgb(0 0 0 / 0.32)" });

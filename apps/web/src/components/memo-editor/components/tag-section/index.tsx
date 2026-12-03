@@ -14,7 +14,7 @@ import { tagChipClass, tagDotClass } from "../../../tag-chip/styles";
 import type { PendingTag } from "../../lib/draft";
 import type { MemoDraftErrors } from "../../lib/validation";
 import { chipWrap, errorSpacing, label } from "../../styles";
-import { TagPickerPopover } from "../tag-picker/popover";
+import { TagPickerDialog } from "../tag-picker/dialog";
 import { TagPickerSheet } from "../tag-picker/sheet";
 
 /** チップと「＋ タグ」を同じ行に置く。付いているタグが無くてもボタンだけが残る。 */
@@ -160,7 +160,7 @@ export const TagSection = ({
           </TagList>
         </TagGroup>
         {isDesktop ? (
-          <TagPickerPopover {...picker} />
+          <TagPickerDialog {...picker} />
         ) : (
           <TagPickerSheet {...picker} />
         )}
