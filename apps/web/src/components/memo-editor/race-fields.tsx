@@ -30,7 +30,18 @@ import {
 } from "react-aria-components";
 import { css, cx } from "styled-system/css";
 
-import { field, fieldStack, hint, label } from "./styles";
+import {
+  field,
+  fieldStack,
+  hint,
+  label,
+  listBox,
+  listItem,
+  listPopover,
+  popover,
+  selectButton,
+  selectValue,
+} from "./styles";
 
 /** `field` の枠はそのまま使い、中に並ぶセグメント用の箱として使う。 */
 const dateGroup = css({ alignItems: "center", display: "flex", gap: "4px" });
@@ -61,59 +72,7 @@ const openButton = css({
   _focusVisible: focusRing,
 });
 
-/** 日付・選択のどちらのポップオーバーも使う器。余白だけ用途ごとに足す。 */
-const popover = css({
-  bg: "panel",
-  borderColor: "line",
-  borderRadius: "8px",
-  borderStyle: "solid",
-  borderWidth: "1px",
-  boxShadow: "0 8px 24px rgb(0 0 0 / 0.1)",
-  zIndex: 10,
-});
-
 const calendarPopover = css({ p: "10px" });
-
-/** 選択のポップオーバーはトリガーと同じ幅を下回らない（Popover が入れる変数）。 */
-const listPopover = css({ minW: "var(--trigger-width)", p: "4px" });
-
-const selectButton = css({
-  alignItems: "center",
-  bg: "panel",
-  color: "ink",
-  cursor: "pointer",
-  display: "flex",
-  gap: "4px",
-  justifyContent: "space-between",
-  textAlign: "left",
-  _focusVisible: focusRing,
-});
-
-const selectValue = css({
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  whiteSpace: "nowrap",
-  "&[data-placeholder]": { color: "faint" },
-});
-
-const listBox = css({
-  display: "grid",
-  gap: "2px",
-  maxH: "240px",
-  outline: "none",
-  overflowY: "auto",
-});
-
-const listItem = css({
-  borderRadius: "4px",
-  cursor: "pointer",
-  fontSize: "12.5px",
-  outline: "none",
-  px: "8px",
-  py: "5px",
-  "&[data-focused]": { bg: "chip" },
-  "&[data-selected]": { color: "accent", fontWeight: "bold" },
-});
 
 const calendar = css({
   display: "grid",

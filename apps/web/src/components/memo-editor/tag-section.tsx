@@ -6,8 +6,19 @@ import {
   tagNameSchema,
 } from "@turf-notes/domain";
 import type { TagId, TagKind } from "@turf-notes/domain";
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
-import { css } from "styled-system/css";
+import {
+  Button as RacButton,
+  Input,
+  ListBox,
+  ListBoxItem,
+  Popover,
+  Select,
+  SelectValue,
+  TextField,
+} from "react-aria-components";
+import { css, cx } from "styled-system/css";
 import * as v from "valibot";
 
 import { kindLabels } from "../../lib/tag-kind";
@@ -15,7 +26,17 @@ import { tagsQuery } from "../../rpc/queries";
 import { InlineError } from "../inline-error";
 import { TagChip } from "../tag-chip";
 import type { PendingTag } from "./save";
-import { chipWrap, field, label } from "./styles";
+import {
+  chipWrap,
+  field,
+  label,
+  listBox,
+  listItem,
+  listPopover,
+  popover,
+  selectButton,
+  selectValue,
+} from "./styles";
 
 /** タグの選択と新規入力。選択状態は保存に使うので親が持つ。 */
 export const TagSection = ({
@@ -106,59 +127,69 @@ export const TagSection = ({
         {tagList
           .filter((tag) => !selectedIdSet.has(tag.id))
           .map((tag) => (
-            <button
-              className={css({ cursor: "pointer", opacity: 0.85 })}
+            <RacButton
+              className={candidateChip}
               key={tag.id}
-              onClick={() => {
+              onPress={() => {
                 onAdd(tag.id);
               }}
-              type="button"
             >
               <TagChip tag={tag} />
-            </button>
+            </RacButton>
           ))}
       </div>
       <div className={css({ display: "flex", gap: "4px", mt: "10px" })}>
-        <input
-          aria-label="新しいタグ名"
-          name="newTagName"
-          className={field}
-          onChange={(event) => {
-            setNewTagName(event.target.value);
-            setNewTagError(null);
-          }}
-          placeholder="新しいタグ"
-          value={newTagName}
-        />
-        <select
-          aria-label="タグの種類"
-          name="tagKind"
-          className={field}
-          onChange={(event) => {
-            const kind = tagKinds.find(
-              (candidate) => candidate === event.target.value
-            );
+        <div className={growCell}>
+          <TextField
+            aria-label="新しいタグ名"
+            onChange={(value) => {
+              setNewTagName(value);
+              setNewTagError(null);
+            }}
+            value={newTagName}
+          >
+            <Input
+              className={field}
+              name="newTagName"
+              placeholder="新しいタグ"
+            />
+          </TextField>
+        </div>
+        <div className={growCell}>
+          <Select
+            aria-label="タグの種類"
+            name="tagKind"
+            onChange={(key) => {
+              const kind = tagKinds.find((candidate) => candidate === key);
 
-            if (kind !== undefined) {
-              setNewTagKind(kind);
-            }
-          }}
-          value={newTagKind}
-        >
-          {tagKinds.map((kind) => (
-            <option key={kind} value={kind}>
-              {kindLabels[kind]}
-            </option>
-          ))}
-        </select>
-        <button
+              if (kind !== undefined) {
+                setNewTagKind(kind);
+              }
+            }}
+            value={newTagKind}
+          >
+            <RacButton className={cx(field, selectButton)}>
+              <SelectValue className={selectValue} />
+              <ChevronDown aria-hidden size={13} />
+            </RacButton>
+            <Popover className={cx(popover, listPopover)}>
+              <ListBox className={listBox}>
+                {tagKinds.map((kind) => (
+                  <ListBoxItem className={listItem} id={kind} key={kind}>
+                    {kindLabels[kind]}
+                  </ListBoxItem>
+                ))}
+              </ListBox>
+            </Popover>
+          </Select>
+        </div>
+        <RacButton
           className={tagAddButton}
-          disabled={newTagName.trim() === ""}
-          onClick={addTypedTag}
-          type="button"
+          isDisabled={newTagName.trim() === ""}
+          onPress={addTypedTag}
         >
           追加
-        </button>
+        </RacButton>
       </div>
       {newTagError === null ? null : (
         <InlineError className={css({ mt: "6px" })}>{newTagError}</InlineError>
@@ -166,6 +197,11 @@ export const TagSection = ({
     </section>
   );
 };
+
+const candidateChip = css({ cursor: "pointer", opacity: 0.85 });
+
+/** 名前と種類で半分ずつ分ける（`field` は `w: 100%` なので器の側で縮められるようにする）。 */
+const growCell = css({ flex: 1, minW: 0 });
 
 const tagAddButton = css({
   color: "accent",
