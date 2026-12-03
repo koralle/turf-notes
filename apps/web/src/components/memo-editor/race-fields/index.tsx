@@ -41,7 +41,7 @@ import {
   popover,
   selectButton,
   selectValue,
-} from "./styles";
+} from "../styles";
 
 /** `field` の枠はそのまま使い、中に並ぶセグメント用の箱として使う。 */
 const dateGroup = css({ alignItems: "center", display: "flex", gap: "4px" });

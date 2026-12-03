@@ -4,9 +4,9 @@ import { useState } from "react";
 import { Button as RacButton, Input, TextField } from "react-aria-components";
 import { css } from "styled-system/css";
 
-import { useDebouncedValue } from "../../hooks/use-debounced-value";
-import { memoRefSearchQuery } from "../../rpc/queries";
-import { actionLink, field, label } from "./styles";
+import { useDebouncedValue } from "../../../hooks/use-debounced-value";
+import { memoRefSearchQuery } from "../../../rpc/queries";
+import { actionLink, field, label } from "../styles";
 
 /** 参照するメモの検索と選択。選択済みの参照は保存に使うので親が持つ。 */
 export const ReferenceSection = ({
