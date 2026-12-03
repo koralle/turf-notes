@@ -151,6 +151,16 @@ describe("headingOf", () => {
     expect(headingOf("   ", "本文の一行目")).toBe("本文の一行目");
   });
 
+  test("空白だけの行は読み飛ばして、空白以外を含む行を見出しに使う", () => {
+    expect(headingOf(null, "   \nソダシは道中で力みが出た。")).toBe(
+      "ソダシは道中で力みが出た。"
+    );
+  });
+
+  test("空白以外を含む行が1つもない場合は空文字を返す", () => {
+    expect(headingOf(null, " \n\t")).toBe("");
+  });
+
   test.prop([nonBlank, fc.string()])(
     "タイトルが空白以外を含めば常に前後の空白を除いたタイトルを見出しに使う",
     (title, body) => {
@@ -197,6 +207,11 @@ describe("excerptOf", () => {
   test("改行をスペースに置換し、先頭120文字までを返す", () => {
     expect(excerptOf("1行目\n2行目")).toBe("1行目 2行目");
     expect(excerptOf("あ".repeat(200))).toHaveLength(120);
+  });
+
+  test("連続する空白は1つのスペースに畳む", () => {
+    expect(excerptOf("1行目\n\n2行目")).toBe("1行目 2行目");
+    expect(excerptOf("ソダシ  と  ソダシ")).toBe("ソダシ と ソダシ");
   });
 
   test.prop([fc.string()])(

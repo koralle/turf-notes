@@ -123,8 +123,28 @@ describe("listMemos のページ送り", () => {
 
     const plain = await listMemos(testDb, owner, {});
     const broken = await listMemos(testDb, owner, { cursor: "not-a-cursor" });
+    // `_` で始まる cursor は時刻が空文字になり、Number("") が 0 を通ってしまう。
+    const emptyMs = await listMemos(testDb, owner, { cursor: `_${idAt(0)}` });
 
     expect(broken).toStrictEqual(plain);
+    expect(emptyMs).toStrictEqual(plain);
+  });
+
+  test("1 ページ分ちょうどの件数なら nextCursor は null", async () => {
+    await insertMemos(
+      Array.from({ length: 20 }, (_, i) => ({
+        createdAt: new Date(BASE + i),
+        id: idAt(i),
+      }))
+    );
+
+    const page = await listMemos(testDb, owner, {});
+
+    // 新しい順なので、20 件全部が逆順で返る。
+    expect(pageOf(page.items)).toStrictEqual(
+      Array.from({ length: 20 }, (_, i) => idAt(19 - i))
+    );
+    expect(page.nextCursor).toBeNull();
   });
 });
 
@@ -142,6 +162,20 @@ describe("listMemos の絞り込み", () => {
 
     expect(
       pageOf((await listMemos(testDb, owner, { q: "天皇賞" })).items)
+    ).toStrictEqual([idAt(0)]);
+  });
+
+  test("検索語の前後の空白は無視する", async () => {
+    await insertMemos([
+      {
+        createdAt: new Date(BASE),
+        id: idAt(0),
+        title: "天皇賞（秋）",
+      },
+    ]);
+
+    expect(
+      pageOf((await listMemos(testDb, owner, { q: "  天皇賞  " })).items)
     ).toStrictEqual([idAt(0)]);
   });
 
@@ -276,6 +310,23 @@ describe("参照の件数と向き", () => {
     const detail = await getMemoDetail(testDb, owner, idAt(1));
     expect(detail?.links).toStrictEqual([]);
     expect(detail?.linkCount).toBe(0);
+  });
+
+  // 一覧の件数は、ページに乗っているメモと乗っていないメモの参照を両方向に数える。
+  test("ページに乗らないメモとの参照も件数に入る", async () => {
+    await insertMemos([
+      { body: "検索語", createdAt: new Date(BASE), id: idAt(0) },
+      { createdAt: new Date(BASE + 1), id: idAt(1) },
+    ]);
+    await testDb.insert(memoLinks).values([
+      { fromMemoId: idAt(0), toMemoId: idAt(1) },
+      { fromMemoId: idAt(1), toMemoId: idAt(0) },
+    ]);
+
+    const page = await listMemos(testDb, owner, { q: "検索語" });
+
+    expect(pageOf(page.items)).toStrictEqual([idAt(0)]);
+    expect(page.items[0]?.linkCount).toBe(2);
   });
 });
 

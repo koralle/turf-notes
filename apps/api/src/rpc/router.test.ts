@@ -17,6 +17,22 @@ test("未認証は UNAUTHORIZED / 401", async ({ deps }) => {
   });
 });
 
+test("health は認証なしで ok を返す", async ({ deps }) => {
+  const rpc = rpcOf(deps, new Headers());
+
+  await expect(rpc.health()).resolves.toStrictEqual({ ok: true });
+});
+
+// サインイン画面がパスワード欄を出すかを決める公開手続き。認証なしで読める。
+test("auth.methods は認証なしで読める", async ({ deps }) => {
+  const rpc = rpcOf(deps, new Headers());
+
+  await expect(rpc.auth.methods()).resolves.toStrictEqual({
+    hasPasskey: false,
+    passwordSignInEnabled: true,
+  });
+});
+
 test("サインイン済みなら自分の情報が返る", async ({ deps, ownerHeaders }) => {
   const rpc = rpcOf(deps, ownerHeaders);
 

@@ -82,6 +82,9 @@
       "cache": false,
       "persistent": true,
       "passThroughEnv": ["PORTLESS", "PORTLESS_*"]
+    },
+    "mutate": {
+      "cache": false
     }
   }
 }

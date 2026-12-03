@@ -50,6 +50,7 @@ Use the repository’s installed Intent. If it is unavailable, report the missin
 | `pnpm test` | Vitest |
 | `pnpm test:e2e` | e2e（ブラウザ e2e。使い捨て DB を Testcontainers で立てるので `pnpm db:up` は不要。ポートは自動割り当て。テストは書き直し中で未整備） |
 | `pnpm knip` | 未使用依存・export の検出 |
+| `pnpm mutate` | mutation test（`@mizchi/mutator`。対象は `packages/domain` だけ。api は Testcontainers と判定の揺れで数字にならないので入れていない）。CI では回さず、手で回す |
 | `pnpm build` | 全パッケージのビルド |
 
 コードを変更したら、完了前に `pnpm check && pnpm typecheck && pnpm test && pnpm knip && pnpm run doctor && pnpm build` を通す（e2e は Docker とモデルのログインが要るため任意: `pnpm test:e2e`）。CI はこれに Storybook のビルドとマイグレーションの追記チェックを足したものを回す。ネットワークが無い環境では、Socket への問い合わせをする供給網スコアだけ `pnpm run doctor --no-supply-chain` で切る。

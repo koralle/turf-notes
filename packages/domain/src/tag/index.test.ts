@@ -8,12 +8,16 @@ import {
   tagId,
   tagIdOf,
   tagIdSchema,
+  tagKinds,
   tagNameSchema,
   tagSchema,
 } from ".";
 import type { TagId } from ".";
 
 const accepted = (input: unknown) => v.safeParse(tagSchema, input).success;
+
+/** 種類の定義（要件 §4.2）。実装から取ると、削除された種類も「定義済み」になる。 */
+const KNOWN_TAG_KINDS = ["horse", "person", "theme"] as const;
 
 const nameAccepted = (name: unknown) =>
   v.safeParse(tagNameSchema, name).success;
@@ -168,6 +172,15 @@ describe("tagSchema", () => {
 
   test("定義外の種類はエラーになる", () => {
     expect(accepted({ ...tag, kind: "venue" })).toBe(false);
+  });
+
+  test.each(KNOWN_TAG_KINDS)("定義された種類 %s のタグを受け付ける", (kind) => {
+    expect(accepted({ ...tag, kind })).toBe(true);
+  });
+
+  // 一覧を SUT から取ると、削除された種類も受け付ける。定義はここで固定する。
+  test("タグの種類は馬・人・主題の3種を定義している（要件 §4.2）", () => {
+    expect(tagKinds).toStrictEqual(KNOWN_TAG_KINDS);
   });
 
   test("id が有効な TagId でない場合はエラーになる", () => {

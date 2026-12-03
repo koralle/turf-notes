@@ -13,6 +13,34 @@ import {
 
 const accepted = (input: unknown) => v.safeParse(raceSchema, input).success;
 
+/** 競馬場の定義（要件 §4.3）。実装から取ると、消された競馬場も「定義済み」になる。 */
+const KNOWN_VENUES = [
+  "札幌",
+  "函館",
+  "福島",
+  "新潟",
+  "東京",
+  "中山",
+  "中京",
+  "京都",
+  "阪神",
+  "小倉",
+  "門別",
+  "盛岡",
+  "水沢",
+  "浦和",
+  "船橋",
+  "大井",
+  "川崎",
+  "金沢",
+  "笠松",
+  "名古屋",
+  "園田",
+  "姫路",
+  "高知",
+  "佐賀",
+] as const;
+
 const tokyo11 = v.parse(raceKeySchema, {
   date: "2026-11-02",
   number: 11,
@@ -85,6 +113,18 @@ describe("raceSchema", () => {
 
   test("定義外の競馬場はエラーになる", () => {
     expect(accepted({ ...tokyo11, venue: "ドバイ" })).toBe(false);
+  });
+
+  test.each(KNOWN_VENUES)(
+    "定義された競馬場 %s を開催地として受け付ける",
+    (venue) => {
+      expect(accepted({ ...tokyo11, venue })).toBe(true);
+    }
+  );
+
+  // 一覧を SUT から取ると、削除された競馬場も受け付ける。定義はここで固定する。
+  test("競馬場は24場すべてを定義している", () => {
+    expect(venues).toStrictEqual(KNOWN_VENUES);
   });
 
   test.each([0, 13, 11.5])(
@@ -212,6 +252,7 @@ describe("raceOf", () => {
     { number: null, venue: "東京" },
     { date: null, number: 11 },
     { date: null, venue: "東京" },
+    { venue: null },
   ])(
     "開催日・競馬場・レース番号のいずれかが欠けている場合は null を返す: %o",
     (partial) => {

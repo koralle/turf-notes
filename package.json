@@ -17,6 +17,7 @@
     "doctor": "react-doctor --no-telemetry",
     "fix": "turbo run panda:codegen && ultracite fix --type-aware --no-error-on-unmatched-pattern",
     "knip": "turbo run //#knip:run",
+    "mutate": "turbo run mutate",
     "knip:run": "knip",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck //#typecheck:root",

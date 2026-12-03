@@ -1,0 +1,58 @@
+{
+  "11vkvsacc86": {
+    "reason": "u フラグの有無は \\s と \\d の一致集合を変えない（oxlint の require-unicode-regexp に合わせて付けているだけ）",
+    "where": "src/memo/index.ts:112:19 /\\s+/gu -> /\\s+/g"
+  },
+  "1264rrgeo0m": {
+    "reason": "検証メッセージはどの層も表示していない（apps/api も apps/web も valibot の issues を読まない）ので、文言の差は外から観測できない。表示する画面を作るときにテストを書く",
+    "where": "src/memo/index.ts:38:5 \"同じタグを重複して指定できません\" -> \"\""
+  },
+  "14c57tswqoo": {
+    "reason": "brand 名は型にしか現れない（valibot の brand は実行時に何も検証せず、issue の message にも出ない）",
+    "where": "src/tag/index.ts:20:11 \"TagId\" -> \"\""
+  },
+  "14k2unenww0": {
+    "reason": "brand 名は型にしか現れない（valibot の brand は実行時に何も検証せず、issue の message にも出ない）",
+    "where": "src/memo/index.ts:8:66 \"MemoId\" -> \"\""
+  },
+  "18vtrx9f8ex": {
+    "reason": "brand 名は型にしか現れない（valibot の brand は実行時に何も検証せず、issue の message にも出ない）",
+    "where": "src/race/index.ts:65:11 \"RaceNumber\" -> \"\""
+  },
+  "1chyb1rglgd": {
+    "reason": "linkIds が無いときの [] はメモ id の比較にしか使わず、id は uuid なので \"Stryker was here!\" とは決して一致しない",
+    "where": "src/memo/index.ts:89:33 [] -> [\"Stryker was here!\"]"
+  },
+  "1mguyuclgnx": {
+    "reason": "brand 名は型にしか現れない（valibot の brand は実行時に何も検証せず、issue の message にも出ない）",
+    "where": "src/race/index.ts:55:11 \"RaceDate\" -> \"\""
+  },
+  "1tbmdf2zb8q": {
+    "reason": "検証メッセージはどの層も表示していない（apps/api も apps/web も valibot の issues を読まない）ので、文言の差は外から観測できない。表示する画面を作るときにテストを書く",
+    "where": "src/memo/index.ts:47:5 \"同じメモを重複して参照できません\" -> \"\""
+  },
+  "24227nfyhby": {
+    "reason": "検証メッセージはどの層も表示していない（apps/api も apps/web も valibot の issues を読まない）ので、文言の差は外から観測できない。表示する画面を作るときにテストを書く",
+    "where": "src/memo/index.ts:90:5 \"自分自身は参照できません\" -> \"\""
+  },
+  "29juuzjr463": {
+    "reason": "brand 名は型にしか現れない（valibot の brand は実行時に何も検証せず、issue の message にも出ない）",
+    "where": "src/race/index.ts:58:56 \"Venue\" -> \"\""
+  },
+  "5760x3l789": {
+    "reason": "u フラグの有無は \\s と \\d の一致集合を変えない（oxlint の require-unicode-regexp に合わせて付けているだけ）",
+    "where": "src/tag/index.ts:37:43 /\\s+/gu -> /\\s+/g"
+  },
+  "m445zc6435": {
+    "reason": "u フラグの有無は \\s と \\d の一致集合を変えない（oxlint の require-unicode-regexp に合わせて付けているだけ）",
+    "where": "src/race/index.ts:129:8 /^\\d{1,2}$/u -> /^\\d{1,2}$/"
+  },
+  "ngxmdykzvz": {
+    "reason": "brand 名は型にしか現れない（valibot の brand は実行時に何も検証せず、issue の message にも出ない）",
+    "where": "src/auth/index.ts:9:11 \"UserId\" -> \"\""
+  },
+  "sgznmf2aec": {
+    "reason": "検証メッセージはどの層も表示していない（apps/api も apps/web も valibot の issues を読まない）ので、文言の差は外から観測できない。表示する画面を作るときにテストを書く",
+    "where": "src/race/index.ts:53:5 \"開催日は 1900〜2100 年の実在する日付（YYYY-MM-DD）で指定してください\" -> \"\""
+  }
+}
