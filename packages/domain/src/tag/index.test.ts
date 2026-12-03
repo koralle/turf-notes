@@ -69,6 +69,12 @@ describe("タグ名の正規化", () => {
     expect(normalizeTagName(tagDisplayName("  Soda  Shi "))).toBe("soda shi");
   });
 
+  test("全角・半角と丸数字は互換等価として畳まる（要件 §4.2）", () => {
+    expect(normalizeTagName("ＳＯＤＡ　ＳＨＩ")).toBe("soda shi");
+    expect(normalizeTagName("ｶﾀｶﾅ")).toBe("カタカナ");
+    expect(normalizeTagName("①ソダシ")).toBe(normalizeTagName("1ソダシ"));
+  });
+
   test.prop([fc.string()])(
     "表示用の名前は NFC 正規化済みで前後の空白を持たず、再適用しても変わらない",
     (raw) => {
@@ -83,13 +89,30 @@ describe("タグ名の正規化", () => {
   );
 
   test.prop([fc.string()])(
-    "検索・比較用の正規化名は常に表示用の名前を小文字化した結果と一致する",
+    "検索・比較用の正規化名は、表示用の名前を NFKC で畳んで小文字化した結果と一致する",
     (raw) => {
       // Act
       const normalized = normalizeTagName(raw);
 
       // Assert
-      expect(normalized).toBe(tagDisplayName(raw).toLowerCase());
+      expect(normalized).toBe(
+        tagDisplayName(raw).normalize("NFKC").toLowerCase()
+      );
+    }
+  );
+
+  test.prop([fc.string()])(
+    "互換等価な表記揺れは常に同じ正規化名になり、再適用しても変わらない",
+    (raw) => {
+      // Arrange
+      const compatible = raw.normalize("NFKC");
+
+      // Act
+      const normalized = normalizeTagName(raw);
+
+      // Assert
+      expect(normalizeTagName(compatible)).toBe(normalized);
+      expect(normalizeTagName(normalized)).toBe(normalized);
     }
   );
 });

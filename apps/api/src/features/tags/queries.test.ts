@@ -14,13 +14,19 @@ import { createTag } from "./queries";
 
 const owner = userId("user-owner");
 
-// 大文字小文字の違いと、半角・全角の空白が混ざる文字で名前を作る。
+// 大文字小文字・半角全角・丸数字・半角カナが混ざる文字で名前を作る。
 // 末尾に A を足すので、正規化しても空にはならない。
-const nameChars = "ソダシabAB \u3000".split("");
+const nameChars = "ソダシabAB \u3000①１ｶ".split("");
 
 const anyName = fc
   .array(fc.constantFrom(...nameChars))
   .map((chars) => `${chars.join("")}A`);
+
+/** ASCII の可視文字を全角にした文字列（NFKC で元に戻る）。 */
+const toFullWidth = (text: string): string =>
+  text.replaceAll(/[!-~]/gu, (char) =>
+    String.fromCodePoint((char.codePointAt(0) ?? 0) + 0xfe_e0)
+  );
 
 beforeEach(async () => {
   await resetTestDb();
@@ -64,18 +70,20 @@ describe("createTag", () => {
   );
 
   test.prop([anyName])(
-    "前後の空白・連続空白・大文字小文字・Unicode 正規化形が違っても同じタグに集まる",
+    "前後の空白・連続空白・大文字小文字・互換等価な表記揺れが違っても同じタグに集まる（要件 §4.2）",
     async (name) => {
       // Arrange
       const display = tagDisplayName(name);
 
       const variants = [
         ` ${display} `,
-        // 空白の連続と、大文字小文字と、Unicode の正規化形をそれぞれ崩す。
+        // 空白の連続・大文字小文字・Unicode の正規化形・互換等価な形をそれぞれ崩す。
         display.replaceAll(/ +/gu, "  "),
         display.toUpperCase(),
         display.toLowerCase(),
         display.normalize("NFD"),
+        display.normalize("NFKC"),
+        toFullWidth(display),
       ];
 
       // Act

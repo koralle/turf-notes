@@ -77,6 +77,20 @@ describe("memoSchema", () => {
     expect(accepted({ ...memo, body: "" })).toBe(false);
   });
 
+  test.prop([fc.string({ minLength: 1 })])(
+    "本文が1文字以上あれば、タイトルもタグもなくても常にメモとして通る（FR-M1）",
+    (body) => {
+      // Arrange
+      const write = { body, id, version: 0 };
+
+      // Act
+      const acceptedWrite = accepted(write);
+
+      // Assert
+      expect(acceptedWrite).toBe(true);
+    }
+  );
+
   test("タイトルは任意で、null も受け付ける", () => {
     expect(v.parse(memoSchema, { ...memo, title: null })).toStrictEqual({
       ...memo,

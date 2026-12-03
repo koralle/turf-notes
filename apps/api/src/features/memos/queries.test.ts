@@ -1,4 +1,5 @@
 import { fc, test } from "@fast-check/vitest";
+import type { MemoSummary } from "@turf-notes/api-contract/schemas";
 import { memoLinks, memos, memoTags, tags, users } from "@turf-notes/db/schema";
 import { memoId, raceKeySchema, userId } from "@turf-notes/domain";
 import type { MemoId, UserId } from "@turf-notes/domain";
@@ -46,22 +47,20 @@ const insertOwner = async (): Promise<UserId> => {
   return id;
 };
 
-/** ページを最後まで辿り、出てきたメモの id を順に集める。 */
+/** ページを最後まで辿り、返ってきたメモを順に集める。 */
 const collectAllMemos = async (
   caseOwner: UserId,
   cursor?: string
-): Promise<MemoId[]> => {
+): Promise<MemoSummary[]> => {
   const page = await listMemos(
     testDb,
     caseOwner,
     cursor === undefined ? {} : { cursor }
   );
 
-  const seen = pageOf(page.items);
-
   return page.nextCursor === null
-    ? seen
-    : [...seen, ...(await collectAllMemos(caseOwner, page.nextCursor))];
+    ? page.items
+    : [...page.items, ...(await collectAllMemos(caseOwner, page.nextCursor))];
 };
 
 beforeEach(async () => {
@@ -287,7 +286,7 @@ describe("listMemos のページ送り（property）", () => {
   });
 
   test.prop([anyCreatedAtOffsets], { numRuns: 20 })(
-    "最後まで辿ると全件が重複も抜けもなく揃う",
+    "最後まで辿ると全件が重複も抜けもなく、常に投稿日時の降順で揃う（FR-L1・FR-L2）",
     async (offsets) => {
       // Arrange
       const caseOwner = await insertOwner();
@@ -303,11 +302,17 @@ describe("listMemos のページ送り（property）", () => {
       );
 
       // Act
-      const seen = await collectAllMemos(caseOwner);
+      const collected = await collectAllMemos(caseOwner);
+      const seen = pageOf(collected);
 
       // Assert
       expect(seen).toHaveLength(expected.length);
       expect(new Set(seen)).toStrictEqual(new Set(expected));
+      // 並びは投稿日時の降順（FR-L1）。
+      const createdAts = collected.map((memo) => memo.createdAt);
+      expect(createdAts).toStrictEqual(
+        createdAts.toSorted((left, right) => right - left)
+      );
     }
   );
 });

@@ -36,9 +36,13 @@ export const tagIdOf = (raw: string): TagId | null => {
 export const tagDisplayName = (name: string): string =>
   name.normalize("NFC").trim().replaceAll(/\s+/gu, " ");
 
-/** 一意性の判定にだけ使う正規化形。表示形を小文字化したもの（要件 §4.2）。 */
+/**
+ * 一意性の判定にだけ使う正規化形。表示形を NFKC で畳んでから小文字化したもの
+ * （要件 §4.2）。全角・半角や丸数字のような互換等価の表記揺れも同じタグになる。
+ */
 export const normalizeTagName = (name: string): string =>
-  tagDisplayName(name).toLowerCase();
+  // 表示形（NFC）は利用者が打った見た目を残し、互換分解はここだけで行う。
+  tagDisplayName(name).normalize("NFKC").toLowerCase();
 
 /** タグ名は1〜32文字。表示形に正規化してから測る。 */
 export const tagNameSchema = v.pipe(
