@@ -15,6 +15,7 @@ describe("HTTP 面", () => {
     });
 
     expect(response.status).toBe(404);
+    await expect(response.text()).resolves.toBe("Not Found");
   });
 
   test("/rpc/* への POST 以外は 405 を返し、Allow に POST を載せる", async ({
@@ -23,7 +24,15 @@ describe("HTTP 面", () => {
     const response = await app.request(`${baseURL}/rpc/health`);
 
     expect(response.status).toBe(405);
+    await expect(response.text()).resolves.toBe("Method Not Allowed");
     expect(response.headers.get("allow")).toBe("POST");
+  });
+
+  // Better Auth の GET 面（セッション取得など）も同じハンドラが受ける。
+  test("GET /api/auth/* は Better Auth が受ける", async ({ app }) => {
+    const response = await app.request(`${baseURL}/api/auth/get-session`);
+
+    expect(response.status).toBe(200);
   });
 
   test("存在しない /rpc/* への POST は 404 を返す", async ({ app }) => {

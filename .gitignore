@@ -71,3 +71,6 @@ apm_modules/
 .e2e/ctrf.json
 .e2e/logs/
 .e2e/videos/
+
+# mutation testing（テストの穴を測る）の結果キャッシュとレポート
+.mutator/

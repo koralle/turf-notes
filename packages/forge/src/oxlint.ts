@@ -26,6 +26,7 @@ import vitest from "ultracite/oxlint/vitest";
  * - `no-standalone-expect`: フィクスチャ付きの `test` を別ファイル（`*.fixture.ts`）から
  *   import すると、ルールがそのファイルの `test` 呼び出しをテストブロックと見なさない。
  *   名前で見るようにして、共有フィクスチャの形を許す（`test` 固定は上の `consistent-test-it`）。
+ *   `test.prop` は `@fast-check/vitest` のプロパティベーステストで、`expect` はその中に書く。
  */
 const vitestPreset: OxlintConfig = {
   overrides: (vitest.overrides ?? []).map((override) => ({
@@ -39,7 +40,14 @@ const vitestPreset: OxlintConfig = {
       "vitest/expect-expect": ["error", { assertFunctionNames: ["expect*"] }],
       "vitest/no-standalone-expect": [
         "error",
-        { additionalTestBlockFunctions: ["test", "test.each", "test.for"] },
+        {
+          additionalTestBlockFunctions: [
+            "test",
+            "test.each",
+            "test.for",
+            "test.prop",
+          ],
+        },
       ],
       "vitest/prefer-import-in-mock": "off",
       "vitest/prefer-describe-function-title": "off",

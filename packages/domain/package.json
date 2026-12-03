@@ -8,7 +8,8 @@
   "scripts": {
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "typecheck": "tsrs"
+    "typecheck": "tsrs",
+    "mutate": "mutator"
   },
   "dependencies": {
     "@internationalized/date": "catalog:date",
@@ -16,9 +17,12 @@
     "valibot": "catalog:validation"
   },
   "devDependencies": {
+    "@fast-check/vitest": "catalog:test",
+    "@mizchi/mutator": "catalog:test",
     "@turf-notes/forge": "workspace:*",
     "@types/node": "catalog:typescript",
     "@vitest/coverage-v8": "catalog:test",
+    "fast-check": "catalog:test",
     "tsrs": "catalog:typescript",
     "vitest": "catalog:test"
   }

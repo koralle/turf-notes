@@ -11,18 +11,18 @@ import {
 import type { UserId } from ".";
 
 describe("userIdSchema / userId", () => {
-  test("空でない文字列だけを UserId として通す", () => {
+  test("空でない文字列のみ UserId として受け付ける", () => {
     expect(v.safeParse(userIdSchema, "user-1").success).toBe(true);
     expect(v.safeParse(userIdSchema, "").success).toBe(false);
     expect(v.safeParse(userIdSchema, 1).success).toBe(false);
   });
 
-  test("空文字からは UserId を作れない", () => {
+  test("空文字からは UserId を作成できない", () => {
     expect(() => userId("")).toThrow();
     expect(userId("user-1")).toBe("user-1");
   });
 
-  test("UserId は素の string と区別される", () => {
+  test("UserId は通常の string 型と区別される", () => {
     const raw = "user-1";
     const plain: string = raw;
     // @ts-expect-error brand されていない string は UserId として扱えない
@@ -38,18 +38,18 @@ describe("userSchema", () => {
     name: "koralle",
   };
 
-  test("id・名前・メールアドレスを受け取る", () => {
+  test("id・名前・メールアドレスが揃っていればパースできる", () => {
     expect(v.parse(userSchema, user)).toStrictEqual(user);
   });
 
-  test("id が UserId でなければ弾く", () => {
+  test("id が有効な UserId でない場合はエラーになる", () => {
     expect(v.safeParse(userSchema, { ...user, id: "" }).success).toBe(false);
     expect(v.safeParse(userSchema, { ...user, id: undefined }).success).toBe(
       false
     );
   });
 
-  test("パース結果は readonly（型だけの制約）", () => {
+  test("パース結果のプロパティは型レベルで readonly になる", () => {
     const parsed = v.parse(userSchema, user);
     expectTypeOf(parsed.id).toEqualTypeOf<UserId>();
     // @ts-expect-error readonly なので書き換えられない
@@ -58,7 +58,7 @@ describe("userSchema", () => {
 });
 
 describe("authMethodsSchema", () => {
-  test("パスキーの有無とパスワードサインインの可否を持つ", () => {
+  test("パスキーの有無とパスワードサインインの有効状態を受け付け、不足時はエラーになる", () => {
     expect(
       v.parse(authMethodsSchema, {
         hasPasskey: true,
@@ -72,19 +72,19 @@ describe("authMethodsSchema", () => {
 });
 
 describe("canSetPasswordSignIn", () => {
-  test("パスキーが1つも無ければ無効化できない（FR-A4）", () => {
+  test("パスキーが1つも登録されていない場合は無効化できない（FR-A4）", () => {
     expect(
       canSetPasswordSignIn({ nextEnabled: false, hasPasskey: false })
     ).toBe(false);
   });
 
-  test("パスキーがあれば無効化できる", () => {
+  test("パスキーが登録されていれば無効化できる", () => {
     expect(canSetPasswordSignIn({ nextEnabled: false, hasPasskey: true })).toBe(
       true
     );
   });
 
-  test("有効化はパスキーの有無に関わらずできる", () => {
+  test("有効化はパスキーの有無にかかわらずできる", () => {
     expect(canSetPasswordSignIn({ nextEnabled: true, hasPasskey: false })).toBe(
       true
     );

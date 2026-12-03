@@ -39,6 +39,7 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "catalog:cloudflare",
+    "@fast-check/vitest": "catalog:test",
     "@orpc/server": "catalog:rpc",
     "@pandacss/dev": "catalog:ui",
     "@pandacss/preset-base": "catalog:ui",

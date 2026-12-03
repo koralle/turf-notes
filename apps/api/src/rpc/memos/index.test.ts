@@ -1,5 +1,5 @@
 import { createRouterClient } from "@orpc/server";
-import { raceKeySchema } from "@turf-notes/domain";
+import { memoId, raceKeySchema } from "@turf-notes/domain";
 import * as v from "valibot";
 import { expect } from "vitest";
 
@@ -27,10 +27,22 @@ test("作成したメモは一覧に出る", async ({ kit, ownerHeaders }) => {
 test("作成したメモは詳細で読める", async ({ kit, ownerHeaders }) => {
   const memos = memosOf(kit, ownerHeaders);
 
-  const { id } = await memos.create({ body: "道中で力みが出た。" });
+  const { id } = await memos.create({
+    body: "道中で力みが出た。",
+    race: {
+      date: "2026-11-02",
+      name: "天皇賞（秋）",
+      number: 11,
+      venue: "東京",
+    },
+    title: "天皇賞の回顧",
+  });
+
   const detail = await memos.detail({ id });
 
   expect(detail.body).toBe("道中で力みが出た。");
+  expect(detail.title).toBe("天皇賞の回顧");
+  expect(detail.race?.name).toBe("天皇賞（秋）");
   expect(detail.version).toBe(0);
 });
 
@@ -135,6 +147,75 @@ test("入力が contract に合わなければ拒否される", async ({
   await expect(memos.detail({ id: "" })).rejects.toThrow(
     /Input validation failed/u
   );
+});
+
+test("存在しないタグを付けると tag-not-found", async ({
+  kit,
+  ownerHeaders,
+}) => {
+  const memos = memosOf(kit, ownerHeaders);
+
+  await expect(
+    memos.create({ body: "存在しないタグ。", tagIds: [999] })
+  ).rejects.toMatchObject({ code: "tag-not-found", status: 404 });
+});
+
+test("他人のメモは更新できない（memo-not-found）", async ({
+  kit,
+  ownerHeaders,
+  strangerHeaders,
+}) => {
+  const mine = memosOf(kit, ownerHeaders);
+  const theirs = memosOf(kit, strangerHeaders);
+
+  const { id } = await mine.create({ body: "持ち主のメモ。" });
+
+  await expect(
+    theirs.update({ body: "書き換え。", id, version: 0 })
+  ).rejects.toMatchObject({ code: "memo-not-found", status: 404 });
+});
+
+test("更新で存在しないタグを付けると tag-not-found", async ({
+  kit,
+  ownerHeaders,
+}) => {
+  const memos = memosOf(kit, ownerHeaders);
+  const { id } = await memos.create({ body: "更新前の本文。" });
+
+  await expect(
+    memos.update({ body: "更新後の本文。", id, tagIds: [999], version: 0 })
+  ).rejects.toMatchObject({ code: "tag-not-found", status: 404 });
+});
+
+test("更新で存在しないメモを参照すると memo-not-found", async ({
+  kit,
+  ownerHeaders,
+}) => {
+  const memos = memosOf(kit, ownerHeaders);
+  const { id } = await memos.create({ body: "更新前の本文。" });
+
+  await expect(
+    memos.update({
+      body: "更新後の本文。",
+      id,
+      linkIds: [memoId("0192f0aa-0000-7000-8000-000000000000")],
+      version: 0,
+    })
+  ).rejects.toMatchObject({ code: "memo-not-found", status: 404 });
+});
+
+test("存在しないメモを参照すると memo-not-found", async ({
+  kit,
+  ownerHeaders,
+}) => {
+  const memos = memosOf(kit, ownerHeaders);
+
+  await expect(
+    memos.create({
+      body: "存在しないメモへの参照。",
+      linkIds: [memoId("0192f0aa-0000-7000-8000-000000000000")],
+    })
+  ).rejects.toMatchObject({ code: "memo-not-found", status: 404 });
 });
 
 test("更新でタグと参照を外せる", async ({ kit, ownerHeaders }) => {

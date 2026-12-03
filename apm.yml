@@ -40,12 +40,17 @@ dependencies:
       ref: 750d47b3c9783a0627c93282f0fd0df937caedfc
       skills:
         - turborepo
+    # fast-check 同梱のテスト設計スキル（property-based testing）
+    - git: dubzzz/fast-check
+      ref: 60d68efc639aba994f489bd0dedeceba2be4cf51 # v4.11.0
+      skills:
+        - javascript-testing-expert
     # Agent Plugins (plugin.json) 形式の repo なので、skill ディレクトリを直接指定する
     - git: GoogleChrome/modern-web-guidance/skills/modern-web-guidance
       ref: 9eb7c2884b645e85d6da1731fcaa96f5146f01a6 # v1.0.3
     # 同様に plugin.json 形式なのでスキルを個別指定する。ref は同じ commit なのでアンカーで共有する
     - git: ChromeDevTools/chrome-devtools-mcp/skills/a11y-debugging
-      ref: &chrome-devtools-mcp 73a2583e5c78860e73e3ec23f30a75463643a307 # v1.15.0
+      ref: &chrome-devtools-mcp 73a2583e5c78860e73e3ec23f30a75463643a307 #v1.15.0
     - git: ChromeDevTools/chrome-devtools-mcp/skills/chrome-devtools
       ref: *chrome-devtools-mcp
     - git: ChromeDevTools/chrome-devtools-mcp/skills/chrome-devtools-cli
