@@ -345,8 +345,8 @@ catalogs:
       specifier: 0.5.6
       version: 0.5.6
     chrome-devtools-mcp:
-      specifier: 1.13.0
-      version: 1.13.0
+      specifier: 1.15.0
+      version: 1.15.0
     knip:
       specifier: 6.44.1
       version: 6.44.1
@@ -451,7 +451,7 @@ importers:
         version: 7.0.186(zod@4.6.7)
       chrome-devtools-mcp:
         specifier: catalog:tooling
-        version: 1.13.0
+        version: 1.15.0
       e2e:
         specifier: catalog:e2e
         version: 0.26.0(@ai-sdk/openai-compatible@3.0.97(zod@4.6.7))(ai@7.0.186(zod@4.6.7))
@@ -4707,8 +4707,8 @@ packages:
   chownr@1.1.4:
     resolution: {integrity: sha512-jJ0bqzaylmJtVnNgzTeSOs8DPavpbYgEr/b0YL8/2GO3xJEhInFmhKMUnEJQjZumK7KXGFhUy89PrsJWlakBVg==}
 
-  chrome-devtools-mcp@1.13.0:
-    resolution: {integrity: sha512-Yf4qhS0+2oo7c+gOySMDHQt4ZL/yKXG2Mxxzjk0gcArINtcQ3tLiQVzAW6g2nsyQzAGhkcLwWWBAtlx3Bg+Spg==}
+  chrome-devtools-mcp@1.15.0:
+    resolution: {integrity: sha512-aTzn91oqq4e/uHE8NJvXF21yGS4svisILdBisKJ1jx1BZEuxRbuZTokCAYe2cD7KimB3MY/PTJH4gkIPMu67Pw==}
     engines: {node: ^20.19.0 || ^22.12.0 || >=23}
     hasBin: true
     peerDependencies:
@@ -10500,7 +10500,7 @@ snapshots:
 
   chownr@1.1.4: {}
 
-  chrome-devtools-mcp@1.13.0: {}
+  chrome-devtools-mcp@1.15.0: {}
 
   citty@0.2.2: {}
 
