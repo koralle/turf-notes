@@ -4,7 +4,12 @@ import type { MemoDetail, MemoRef } from "@turf-notes/api-contract/schemas";
 import { normalizeTagName } from "@turf-notes/domain";
 import type { TagId } from "@turf-notes/domain";
 import { useEffect, useRef, useState } from "react";
-import { Button as RacButton } from "react-aria-components";
+import {
+  Button as RacButton,
+  Input,
+  TextArea,
+  TextField,
+} from "react-aria-components";
 import { css } from "styled-system/css";
 
 import { client, errorCode, orpc } from "../../rpc/client";
@@ -299,7 +304,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
           >
             破棄して移動
           </RacButton>
-          <button
+          <RacButton
             // 何も起きていないように見えないよう、安全側の選択肢にフォーカスを移す。
             autoFocus
             className={css({
@@ -308,13 +313,12 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
               fontSize: "12.5px",
               p: "8px",
             })}
-            onClick={() => {
+            onPress={() => {
               blocker.reset();
             }}
-            type="button"
           >
             編集を続ける
-          </button>
+          </RacButton>
         </div>
       ) : null}
       <MobileHeader
@@ -324,19 +328,18 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
         title={memo === undefined ? "新規メモ" : "メモを編集"}
       />
       <div className={topbar}>
-        <button
+        <RacButton
           className={css({
             color: "muted",
             cursor: "pointer",
             fontSize: "12.5px",
           })}
-          onClick={() => {
+          onPress={() => {
             void navigate({ to: "/" });
           }}
-          type="button"
         >
           ← 戻る
-        </button>
+        </RacButton>
         {save.isError ? <InlineError>{saveErrorMessage}</InlineError> : null}
         <RacButton
           className={primaryBtn}
@@ -353,31 +356,25 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
       <div className={scrollArea}>
         <div className={body}>
           <div className={editorCol}>
-            <input
-              aria-label="タイトル"
-              name="title"
-              className={titleInput}
-              onChange={(event) => {
-                setTitle(event.target.value);
-              }}
-              placeholder="タイトル（任意）"
-              value={title}
-            />
+            <TextField aria-label="タイトル" onChange={setTitle} value={title}>
+              <Input
+                className={titleInput}
+                name="title"
+                placeholder="タイトル（任意）"
+              />
+            </TextField>
             <div
               className={css({ color: "faint", fontSize: "11.5px", mt: "6px" })}
             >
               本文は Markdown。タイトルが空なら本文の1行目が見出しになる
             </div>
-            <textarea
-              aria-label="本文"
-              name="body"
-              className={bodyArea}
-              onChange={(event) => {
-                setText(event.target.value);
-              }}
-              placeholder="レースの感想、馬の観察、買い方の反省など"
-              value={text}
-            />
+            <TextField aria-label="本文" onChange={setText} value={text}>
+              <TextArea
+                className={bodyArea}
+                name="body"
+                placeholder="レースの感想、馬の観察、買い方の反省など"
+              />
+            </TextField>
           </div>
 
           <aside className={rail}>
