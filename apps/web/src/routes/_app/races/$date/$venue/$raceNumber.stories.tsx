@@ -1,7 +1,7 @@
 import { ORPCError } from "@orpc/client";
-import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { expect, within } from "storybook/test";
 
+import preview from "../../../../../../.storybook/preview";
 import { mswHandlers } from "../../../../../mocks/browser";
 import {
   sodashiMemo,
@@ -10,7 +10,7 @@ import {
 } from "../../../../../mocks/rpc";
 import { Route } from "./$raceNumber";
 
-const meta = {
+const meta = preview.meta({
   parameters: {
     tanstack: {
       router: {
@@ -20,14 +20,10 @@ const meta = {
     },
   },
   title: "Routes/RacePage",
-} satisfies Meta;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 /** そのレースに紐づくメモが並ぶ。 */
-export const Default: Story = {
+export const Default = meta.story({
   loaders: [
     mswHandlers(
       rpcMockHandler({
@@ -50,10 +46,10 @@ export const Default: Story = {
       canvas.getByText("ソダシは道中で力みが出た")
     ).toBeInTheDocument();
   },
-};
+});
 
 /** そのレースのメモがまだ無い状態。 */
-export const Empty: Story = {
+export const Empty = meta.story({
   play: async ({ canvasElement }) => {
     await expect(
       await within(canvasElement).findByText(
@@ -61,10 +57,10 @@ export const Empty: Story = {
       )
     ).toBeInTheDocument();
   },
-};
+});
 
 /** 取得がサーバーエラーになった状態（`ReadError`）。 */
-export const LoadError: Story = {
+export const LoadError = meta.story({
   loaders: [
     mswHandlers(
       rpcMockHandler({
@@ -81,4 +77,4 @@ export const LoadError: Story = {
       await within(canvasElement).findByText(/読み込みに失敗しました。/u)
     ).toBeInTheDocument();
   },
-};
+});

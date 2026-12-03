@@ -1,14 +1,16 @@
-import type { Preview } from "@storybook/tanstack-react";
-import { QueryClientProvider } from "@tanstack/react-query";
+import addonDocs from "@storybook/addon-docs";
+import { definePreview } from "@storybook/tanstack-react";
 
 import "../src/index.css";
 import "../src/routeTree.gen";
+import { QueryClientProvider } from "@tanstack/react-query";
+
 import { resetHandlers, startWorker } from "../src/mocks/browser";
 import { createAppQueryClient } from "../src/rpc/query-client";
 
 const queryClient = createAppQueryClient();
 
-const preview: Preview = {
+export default definePreview({
   decorators: [
     (Story) => (
       <QueryClientProvider client={queryClient}>
@@ -33,6 +35,5 @@ const preview: Preview = {
       },
     },
   },
-};
-
-export default preview;
+  addons: [addonDocs()],
+});

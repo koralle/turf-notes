@@ -1,31 +1,26 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react";
-
 import { TagChip } from ".";
+import preview from "../../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
   component: TagChip,
   title: "Components/TagChip",
-} satisfies Meta<typeof TagChip>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Horse: Story = {
+export const Horse = meta.story({
   args: { tag: { kind: "horse", name: "ソダシ" } },
-};
+});
 
-export const Person: Story = {
+export const Person = meta.story({
   args: { tag: { kind: "person", name: "武豊" } },
-};
+});
 
-export const Theme: Story = {
+export const Theme = meta.story({
   args: { tag: { kind: "theme", name: "展開" } },
-};
+});
 
-export const Removable: Story = {
+export const Removable = meta.story({
   args: {
     onRemove: () => {},
     tag: { kind: "horse", name: "ソダシ" },
   },
-};
+});

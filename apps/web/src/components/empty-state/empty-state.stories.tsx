@@ -1,22 +1,17 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react";
-
 import { EmptyState } from ".";
+import preview from "../../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
   component: EmptyState,
   title: "Components/EmptyState",
-} satisfies Meta<typeof EmptyState>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const MemoList: Story = {
+export const MemoList = meta.story({
   args: {
     children: "まだメモがありません。新規メモから始めてください。",
   },
-};
+});
 
-export const RaceList: Story = {
+export const RaceList = meta.story({
   args: { children: "このレースのメモはまだありません。" },
-};
+});

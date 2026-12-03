@@ -1,12 +1,12 @@
 import { ORPCError } from "@orpc/client";
-import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { expect, userEvent, within } from "storybook/test";
 
+import preview from "../../../../.storybook/preview";
 import { mswHandlers } from "../../../mocks/browser";
 import { mockImpl, rpcMockHandler } from "../../../mocks/rpc";
 import { Route } from "./new";
 
-const meta = {
+const meta = preview.meta({
   parameters: {
     tanstack: {
       router: {
@@ -15,24 +15,20 @@ const meta = {
     },
   },
   title: "Routes/NewMemoPage",
-} satisfies Meta;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 /** 本文が空のあいだは保存できない。 */
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     await expect(await canvas.findByLabelText("本文")).toHaveValue("");
     await expect(canvas.getByRole("button", { name: "保存" })).toBeDisabled();
   },
-};
+});
 
 /** 保存がサーバーエラーになった状態。 */
-export const SaveError: Story = {
+export const SaveError = meta.story({
   loaders: [
     mswHandlers(
       rpcMockHandler({
@@ -54,4 +50,4 @@ export const SaveError: Story = {
 
     await expect(errors.length).toBeGreaterThan(0);
   },
-};
+});

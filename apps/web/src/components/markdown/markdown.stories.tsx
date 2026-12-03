@@ -1,7 +1,7 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { css } from "styled-system/css";
 
 import { Markdown } from ".";
+import preview from "../../../.storybook/preview";
 
 const body = `## 道中の力み
 
@@ -17,7 +17,7 @@ const withLink = `馬場は午前中に一度潅水が入った。turf-notes.exa
 
 詳しくは [JRA の開催情報](https://www.jra.go.jp/) を見る。`;
 
-const meta = {
+const meta = preview.meta({
   component: Markdown,
   decorators: [
     (Story) => (
@@ -27,14 +27,10 @@ const meta = {
     ),
   ],
   title: "Components/Markdown",
-} satisfies Meta<typeof Markdown>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 /** 見出し・強調・箇条書き・引用。本文はこの程度の長さのメモを想定する。 */
-export const Body: Story = { args: { source: body } };
+export const Body = meta.story({ args: { source: body } });
 
 /** 自動リンク。素のドメインと明示的なリンクの両方がリンクになる。 */
-export const Linkified: Story = { args: { source: withLink } };
+export const Linkified = meta.story({ args: { source: withLink } });

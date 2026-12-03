@@ -1,6 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { expect, userEvent, within } from "storybook/test";
 
+import preview from "../../../../../.storybook/preview";
 import { mswHandlers } from "../../../../mocks/browser";
 import {
   defaultMemoDetail,
@@ -9,7 +9,7 @@ import {
 } from "../../../../mocks/rpc";
 import { Route } from "./edit";
 
-const meta = {
+const meta = preview.meta({
   parameters: {
     tanstack: {
       router: {
@@ -20,14 +20,10 @@ const meta = {
     },
   },
   title: "Routes/EditMemoPage",
-} satisfies Meta<typeof Route>;
-
-export default meta;
-
-type Story = StoryObj<typeof Route>;
+});
 
 /** 既存メモの内容が入力欄に入った状態。 */
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -35,10 +31,10 @@ export const Default: Story = {
       defaultMemoDetail.body
     );
   },
-};
+});
 
 /** 他の画面で先に保存されていたとき（409）、上書きせずに知らせる。 */
-export const Conflict: Story = {
+export const Conflict = meta.story({
   loaders: [
     mswHandlers(
       rpcMockHandler({
@@ -62,10 +58,10 @@ export const Conflict: Story = {
 
     await expect(errors.length).toBeGreaterThan(0);
   },
-};
+});
 
 /** 存在しないメモ。 */
-export const NotFound: Story = {
+export const NotFound = meta.story({
   parameters: {
     tanstack: {
       router: {
@@ -79,4 +75,4 @@ export const NotFound: Story = {
       await within(canvasElement).findByText(/メモが見つかりません。/u)
     ).toBeInTheDocument();
   },
-};
+});

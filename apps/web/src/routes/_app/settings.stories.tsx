@@ -1,13 +1,13 @@
 import { ORPCError } from "@orpc/client";
-import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { expect, userEvent, within } from "storybook/test";
 
+import preview from "../../../.storybook/preview";
 import { mswHandlers } from "../../mocks/browser";
 import { passkeyListHandler } from "../../mocks/handlers";
 import { mockImpl, rpcMockHandler } from "../../mocks/rpc";
 import { Route } from "./settings";
 
-const meta = {
+const meta = preview.meta({
   parameters: {
     tanstack: {
       router: {
@@ -16,14 +16,10 @@ const meta = {
     },
   },
   title: "Routes/SettingsPage",
-} satisfies Meta;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 /** パスキー1つ・パスワードサインイン無効。最後のパスキーは消せない。 */
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -34,10 +30,10 @@ export const Default: Story = {
     ).toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "削除" })).toBeDisabled();
   },
-};
+});
 
 /** パスキーが未登録。パスワードサインインは無効化できない。 */
-export const NoPasskey: Story = {
+export const NoPasskey = meta.story({
   loaders: [
     mswHandlers(
       passkeyListHandler([]),
@@ -61,10 +57,10 @@ export const NoPasskey: Story = {
       canvas.getByRole("button", { name: "無効にする" })
     ).toBeDisabled();
   },
-};
+});
 
 /** エクスポートがサーバーエラーになった状態。 */
-export const ExportError: Story = {
+export const ExportError = meta.story({
   loaders: [
     mswHandlers(
       rpcMockHandler({
@@ -85,4 +81,4 @@ export const ExportError: Story = {
       await canvas.findByText("エクスポートに失敗しました")
     ).toBeInTheDocument();
   },
-};
+});

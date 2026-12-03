@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { css } from "styled-system/css";
 
 import { LoadMore } from ".";
+import preview from "../../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
   component: LoadMore,
   decorators: [
     (Story) => (
@@ -13,11 +13,7 @@ const meta = {
     ),
   ],
   title: "Components/LoadMore",
-} satisfies Meta<typeof LoadMore>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 /** 一覧の続きがあるとき。押すと次のページを取る。 */
-export const Default: Story = { args: { onClick: () => {} } };
+export const Default = meta.story({ args: { onClick: () => {} } });

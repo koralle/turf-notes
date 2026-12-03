@@ -1,26 +1,22 @@
 import { ORPCError } from "@orpc/client";
-import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { expect, within } from "storybook/test";
 
+import preview from "../../../../.storybook/preview";
 import { mswHandlers } from "../../../mocks/browser";
 import { mockImpl, rpcMockHandler } from "../../../mocks/rpc";
 import { Route } from "./$tagId";
 
-const meta = {
+const meta = preview.meta({
   parameters: {
     tanstack: {
       router: { path: "/tags/$tagId", params: { tagId: "3" }, route: Route },
     },
   },
   title: "Routes/TagPage",
-} satisfies Meta<typeof Route>;
-
-export default meta;
-
-type Story = StoryObj<typeof Route>;
+});
 
 /** タグ「展開」が付いたメモが並ぶ。 */
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -34,10 +30,10 @@ export const Default: Story = {
       canvas.getByText("三連複の1点あたりの金額が多すぎる")
     ).toBeInTheDocument();
   },
-};
+});
 
 /** タグはあるが、メモが1件も付いていない状態。 */
-export const Empty: Story = {
+export const Empty = meta.story({
   loaders: [
     mswHandlers(
       rpcMockHandler({
@@ -58,10 +54,10 @@ export const Empty: Story = {
       await within(canvasElement).findByText("このタグのメモはまだありません。")
     ).toBeInTheDocument();
   },
-};
+});
 
 /** 存在しないタグ。空の一覧ではなく「見つかりません」を出す。 */
-export const NotFound: Story = {
+export const NotFound = meta.story({
   parameters: {
     tanstack: { router: { path: "/tags/$tagId", params: { tagId: "999" } } },
   },
@@ -70,10 +66,10 @@ export const NotFound: Story = {
       await within(canvasElement).findByText(/タグが見つかりません。/u)
     ).toBeInTheDocument();
   },
-};
+});
 
 /** メモ取得がサーバーエラーになった状態（`ReadError`）。 */
-export const LoadError: Story = {
+export const LoadError = meta.story({
   loaders: [
     mswHandlers(
       rpcMockHandler({
@@ -90,4 +86,4 @@ export const LoadError: Story = {
       await within(canvasElement).findByText(/読み込みに失敗しました。/u)
     ).toBeInTheDocument();
   },
-};
+});

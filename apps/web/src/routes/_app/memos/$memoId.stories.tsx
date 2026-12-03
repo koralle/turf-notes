@@ -1,7 +1,7 @@
 import { ORPCError } from "@orpc/client";
-import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { expect, within } from "storybook/test";
 
+import preview from "../../../../.storybook/preview";
 import { mswHandlers } from "../../../mocks/browser";
 import {
   defaultMemoDetail,
@@ -12,7 +12,7 @@ import { Route } from "./$memoId";
 
 const UNKNOWN_MEMO_ID = "01a175cd-b700-7000-8000-0000000000ff";
 
-const meta = {
+const meta = preview.meta({
   parameters: {
     tanstack: {
       router: {
@@ -23,14 +23,10 @@ const meta = {
     },
   },
   title: "Routes/MemoDetailPage",
-} satisfies Meta<typeof Route>;
-
-export default meta;
-
-type Story = StoryObj<typeof Route>;
+});
 
 /** 見出し・本文・参照しているメモが出る通常表示。 */
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -42,10 +38,10 @@ export const Default: Story = {
       canvas.getByText("→ 三連複の1点あたりの金額が多すぎる")
     ).toBeInTheDocument();
   },
-};
+});
 
 /** 存在しないメモ。取得の失敗ではなく「見つかりません」を出す。 */
-export const NotFound: Story = {
+export const NotFound = meta.story({
   parameters: {
     tanstack: {
       router: { path: "/memos/$memoId", params: { memoId: UNKNOWN_MEMO_ID } },
@@ -56,10 +52,10 @@ export const NotFound: Story = {
       await within(canvasElement).findByText(/メモが見つかりません。/u)
     ).toBeInTheDocument();
   },
-};
+});
 
 /** uuid でない id は問い合わせず、「見つかりません」を出す。 */
-export const InvalidId: Story = {
+export const InvalidId = meta.story({
   parameters: {
     tanstack: {
       router: { path: "/memos/$memoId", params: { memoId: "not-a-uuid" } },
@@ -70,10 +66,10 @@ export const InvalidId: Story = {
       await within(canvasElement).findByText(/メモが見つかりません。/u)
     ).toBeInTheDocument();
   },
-};
+});
 
 /** 取得がサーバーエラーになった状態（`ReadError`）。 */
-export const LoadError: Story = {
+export const LoadError = meta.story({
   loaders: [
     mswHandlers(
       rpcMockHandler({
@@ -90,4 +86,4 @@ export const LoadError: Story = {
       await within(canvasElement).findByText(/読み込みに失敗しました。/u)
     ).toBeInTheDocument();
   },
-};
+});

@@ -1,11 +1,11 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { expect, within } from "storybook/test";
 
+import preview from "../../../../.storybook/preview";
 import { mswHandlers } from "../../../mocks/browser";
 import { mockImpl, rpcMockHandler } from "../../../mocks/rpc";
 import { Route } from "./index";
 
-const meta = {
+const meta = preview.meta({
   parameters: {
     tanstack: {
       router: {
@@ -14,14 +14,10 @@ const meta = {
     },
   },
   title: "Routes/TagsPage",
-} satisfies Meta;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 /** 種類ごとにグループ化されたタグ一覧。 */
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvasElement }) => {
     const main = within(await within(canvasElement).findByRole("main"));
 
@@ -34,10 +30,10 @@ export const Default: Story = {
     await expect(main.getByRole("link", { name: /武豊/u })).toBeInTheDocument();
     await expect(main.getByRole("link", { name: /展開/u })).toBeInTheDocument();
   },
-};
+});
 
 /** タグが1つも無い初期状態。 */
-export const Empty: Story = {
+export const Empty = meta.story({
   loaders: [
     mswHandlers(
       rpcMockHandler({
@@ -52,4 +48,4 @@ export const Empty: Story = {
       )
     ).toBeInTheDocument();
   },
-};
+});

@@ -1,14 +1,14 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { userEvent, within } from "storybook/test";
 
 import {
   resolvePasswordErrorMessage,
   resolveTransportErrorMessage,
 } from "../-lib/sign-in-error";
+import preview from "../../../../.storybook/preview";
 import { SignInCard } from "./sign-in-card";
 import { SignInForm } from "./sign-in-form";
 
-const meta = {
+const meta = preview.meta({
   component: SignInForm,
   title: "Routes/SignInForm",
   args: {
@@ -22,19 +22,15 @@ const meta = {
       </SignInCard>
     ),
   ],
-} satisfies Meta<typeof SignInForm>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();
 
 /**
  * 入力の不備。サーバーへは行かず、項目ごとにエラーが出る。
  * 送信ボタンだけ押すと両方の項目が埋まっていない状態になる。
  */
-export const InvalidInput: Story = {
+export const InvalidInput = meta.story({
   play: async ({ canvasElement }) => {
     await userEvent.click(
       within(canvasElement).getByRole("button", {
@@ -42,10 +38,10 @@ export const InvalidInput: Story = {
       })
     );
   },
-};
+});
 
 /** 401。資格情報の誤りかどうかは区別せずに返す。 */
-export const WrongCredentials: Story = {
+export const WrongCredentials = meta.story({
   args: {
     onSignIn: async () => {
       throw new Error(resolvePasswordErrorMessage({ status: 401 }));
@@ -65,10 +61,10 @@ export const WrongCredentials: Story = {
       canvas.getByRole("button", { name: "パスワードでサインイン" })
     );
   },
-};
+});
 
 /** オフラインや接続断（fetch の TypeError）。 */
-export const NetworkError: Story = {
+export const NetworkError = meta.story({
   args: {
     onSignIn: async () => {
       throw new Error(
@@ -90,10 +86,10 @@ export const NetworkError: Story = {
       canvas.getByRole("button", { name: "パスワードでサインイン" })
     );
   },
-};
+});
 
 /** `fetchOptions.timeout` による打ち切り（AbortError）。 */
-export const NoResponse: Story = {
+export const NoResponse = meta.story({
   args: {
     onSignIn: async () => {
       throw new Error(
@@ -115,10 +111,10 @@ export const NoResponse: Story = {
       canvas.getByRole("button", { name: "パスワードでサインイン" })
     );
   },
-};
+});
 
 /** 5xx と、原因の分からない失敗。文言は同じ既定のものになる。 */
-export const ServerError: Story = {
+export const ServerError = meta.story({
   args: {
     onSignIn: async () => {
       throw new Error(resolvePasswordErrorMessage({ status: 500 }));
@@ -138,4 +134,4 @@ export const ServerError: Story = {
       canvas.getByRole("button", { name: "パスワードでサインイン" })
     );
   },
-};
+});

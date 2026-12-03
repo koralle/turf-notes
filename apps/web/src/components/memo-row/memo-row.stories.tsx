@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -10,6 +9,7 @@ import { memoId, raceOf, tagId } from "@turf-notes/domain";
 import { css } from "styled-system/css";
 
 import { MemoList, MemoRow } from ".";
+import preview from "../../../.storybook/preview";
 
 const withRouter = (memo: MemoSummary) => {
   const router = createRouter({
@@ -59,16 +59,12 @@ const withoutRace: MemoSummary = {
   title: null,
 };
 
-const meta = {
+const meta = preview.meta({
   component: MemoRow,
   render: (args) => withRouter(args.memo),
   title: "Components/MemoRow",
-} satisfies Meta<typeof MemoRow>;
+});
 
-export default meta;
+export const WithRace = meta.story({ args: { memo: withRace } });
 
-type Story = StoryObj<typeof meta>;
-
-export const WithRace: Story = { args: { memo: withRace } };
-
-export const WithoutRace: Story = { args: { memo: withoutRace } };
+export const WithoutRace = meta.story({ args: { memo: withoutRace } });

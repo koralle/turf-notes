@@ -59,3 +59,11 @@ dependencies:
       ref: 8ba2ac945ebaf1adb92208c29f3a30e73a920956
     - git: ChromeDevTools/chrome-devtools-mcp/skills/troubleshooting
       ref: 8ba2ac945ebaf1adb92208c29f3a30e73a920956
+    # Storybook 11 の agent スキル（component-docs / write-stories など）
+    - git: storybookjs/skills
+      ref: bc28841a7add1ba8ba152816a73f39b94fb11eaa
+      skills:
+        - component-docs
+        - write-stories
+        - test-stories
+        - ui-review
