@@ -24,9 +24,9 @@ export const TagPickerSheet = (
   props: TagPickerProps & { triggerId: string }
 ) => (
   <SheetTrigger>
-    <Button aria-label="タグを追加" className={trigger} id={props.triggerId}>
+    <Button className={trigger} id={props.triggerId}>
       <Plus aria-hidden="true" size={12} />
-      タグ
+      タグを追加
     </Button>
     <SheetOverlay position="bottom">
       <SheetBackdrop className={backdrop} />

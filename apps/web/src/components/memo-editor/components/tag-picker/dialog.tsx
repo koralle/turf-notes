@@ -28,9 +28,9 @@ export const TagPickerDialog = (
   props: TagPickerProps & { triggerId: string }
 ) => (
   <DialogTrigger>
-    <Button aria-label="タグを追加" className={trigger} id={props.triggerId}>
+    <Button className={trigger} id={props.triggerId}>
       <Plus aria-hidden="true" size={12} />
-      タグ
+      タグを追加
     </Button>
     {/* 背景クリックで閉じるのは isDismissable（既定は閉じない）。 */}
     <ModalOverlay className={overlay} isDismissable>

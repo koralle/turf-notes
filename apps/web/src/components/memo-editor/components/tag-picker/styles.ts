@@ -1,16 +1,25 @@
 import { css } from "styled-system/css";
 
-/** チップの並びに置く「＋ タグ」。行の高さを揃えるため、触れる大きさは確保する。 */
+/**
+ * チップの並びに置く「タグを追加」。角丸と字の大きさはタグのチップに揃え、
+ * 色だけアクセントの淡色にして操作だと分からせる（塗りつぶしの保存ボタンほど強くしない）。
+ * 触れる高さは指に合わせてチップより大きくとる。
+ */
 export const trigger = css({
   alignItems: "center",
+  bg: "accentWeak",
+  borderRadius: "999px",
   color: "accent",
   cursor: "pointer",
   display: "inline-flex",
   flexShrink: 0,
-  fontSize: "12px",
-  gap: "2px",
-  minH: "32px",
-  px: "4px",
+  fontSize: "11px",
+  fontWeight: 600,
+  gap: "3px",
+  minH: { base: "32px", md: "26px" },
+  px: "9px",
+  _focusVisible: { outline: "2px solid", outlineColor: "accent" },
+  _hover: { bg: "accent", color: "#fff" },
 });
 
 export const root = css({
