@@ -1,3 +1,4 @@
+import { ORPCError } from "@orpc/client";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -6,9 +7,12 @@ import {
 } from "@tanstack/react-router";
 import type { MemoDetail } from "@turf-notes/api-contract/schemas";
 import { memoId, raceOf, tagId } from "@turf-notes/domain";
+import { expect, screen, userEvent, within } from "storybook/test";
 
 import { MemoEditor } from ".";
 import preview from "../../../.storybook/preview";
+import { mswHandlers } from "../../mocks/browser";
+import { mockImpl, rpcMockHandler } from "../../mocks/rpc";
 
 const existing: MemoDetail = {
   backlinks: [],
@@ -38,6 +42,22 @@ const existing: MemoDetail = {
   version: 1,
 };
 
+/** タイトルもレースもタグも無いメモ。見出しは本文の1行目から作られる。 */
+const minimal: MemoDetail = {
+  backlinks: [],
+  body: "秋華賞は前残りだった。\n\n- 馬場は内有利",
+  createdAt: Date.parse("2026-10-19T17:05:00+09:00"),
+  excerpt: "秋華賞は前残りだった。",
+  heading: "秋華賞は前残りだった",
+  id: memoId("01a175cd-b6a0-7000-8000-000000000001"),
+  linkCount: 0,
+  links: [],
+  race: null,
+  tags: [],
+  title: null,
+  version: 3,
+};
+
 const withRouter = (memo: MemoDetail | undefined) => {
   const router = createRouter({
     history: createMemoryHistory({ initialEntries: ["/memos/new"] }),
@@ -57,8 +77,97 @@ const meta = preview.meta({
   title: "Components/MemoEditor",
 });
 
-/** 新規。本文が空なので保存は押せない。右の列にレース・タグ・参照を並べる。 */
-export const New = meta.story();
+/**
+ * 新規。右の列にレース・タグ・参照を並べる。
+ * 本文が空でも「保存」は押せて、送信してから理由を出す。
+ */
+export const New = meta.story({
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByRole("button", { name: "保存" })).toBeEnabled();
+  },
+});
 
 /** 編集。読み込んだ内容が入り、下に投稿日時が出る。 */
 export const Edit = meta.story({ args: { memo: existing } });
+
+/** タイトル・レース・タグ・参照の無いメモ。右の列は空のまま、投稿日時だけ出る。 */
+export const Minimal = meta.story({ args: { memo: minimal } });
+
+/** 本文が空のまま保存した状態。本文の見出しのすぐ下に理由が出て、本文にフォーカスが移る。 */
+export const BodyRequired = meta.story({
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole("button", { name: "保存" }));
+
+    await expect(canvas.getByText("本文を入力してください")).toBeVisible();
+    await expect(canvas.getByLabelText("本文")).toHaveFocus();
+  },
+});
+
+/** 3つ組がそろっていない状態で保存したとき。黙って捨てず、最初に空の欄へフォーカスが移る。 */
+export const RaceIncomplete = meta.story({
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.type(canvas.getByLabelText("本文"), "道中で力みが出た。");
+    await userEvent.click(canvas.getByRole("button", { name: /競馬場/u }));
+    // 一覧はポータルに出るので、canvas の外から引く。
+    await userEvent.click(screen.getByRole("option", { name: "東京" }));
+    await userEvent.click(canvas.getByRole("button", { name: "保存" }));
+
+    await expect(
+      canvas.getByText("開催日・競馬場・レース番号は3つそろえてください")
+    ).toBeVisible();
+  },
+});
+
+/** 保存前のタグは下書きとして積む。保存するまでサーバーには作らない。 */
+export const PendingTag = meta.story({
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByLabelText("新しいタグ名");
+
+    await userEvent.type(input, "イクイノックス{Enter}");
+
+    await expect(input).toHaveValue("");
+    await expect(
+      canvas
+        .getByRole("grid", { name: "タグ" })
+        .querySelectorAll('[role="row"]').length
+    ).toBe(1);
+  },
+});
+
+/** 保存がサーバーで失敗した状態。項目エラーとは分けて、保存バーの側に出す。 */
+export const SaveFailed = meta.story({
+  loaders: [
+    mswHandlers(
+      rpcMockHandler({
+        memos: {
+          create: mockImpl.memos.create.handler(() => {
+            throw new ORPCError("INTERNAL_SERVER_ERROR");
+          }),
+        },
+      })
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.type(canvas.getByLabelText("本文"), "メモ");
+    await userEvent.click(canvas.getByRole("button", { name: "保存" }));
+
+    const errors = await canvas.findAllByText("保存に失敗しました");
+
+    await expect(errors.length).toBeGreaterThan(0);
+  },
+});
+
+/** スマホ幅。保存は画面下のバーに移る。 */
+export const Mobile = meta.story({
+  args: { memo: existing },
+  globals: { viewport: { value: "375-812" } },
+});

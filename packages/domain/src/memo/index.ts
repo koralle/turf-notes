@@ -19,20 +19,32 @@ export const memoIdOf = (raw: string): MemoId | null => {
   return parsed.success ? parsed.output : null;
 };
 
+/**
+ * Memo の項目の上限（要件 §4.1・§7）。画面の事前検証と文言もこの値から作る。
+ */
+export const memoLimits = {
+  body: 65_536,
+  links: 50,
+  tags: 20,
+  title: 200,
+} as const;
+
 /** 任意の表題。未入力のときは本文の1行目を表示上の見出しに使う（GLOSSARY: Title）。 */
-export const memoTitleSchema = v.nullable(v.pipe(v.string(), v.maxLength(200)));
+export const memoTitleSchema = v.nullable(
+  v.pipe(v.string(), v.maxLength(memoLimits.title))
+);
 
 /** 本文は1文字以上必須（要件 FR-M1）。 */
 export const memoBodySchema = v.pipe(
   v.string(),
   v.minLength(1),
-  v.maxLength(65_536)
+  v.maxLength(memoLimits.body)
 );
 
 /** 1つのメモが持てるタグ・参照の上限。同じタグ・同じ参照先を二度持つことはない。 */
 const tagIdsSchema = v.pipe(
   v.array(tagIdSchema),
-  v.maxLength(20),
+  v.maxLength(memoLimits.tags),
   v.check(
     (ids) => new Set(ids).size === ids.length,
     "同じタグを重複して指定できません"
@@ -41,7 +53,7 @@ const tagIdsSchema = v.pipe(
 
 const linkIdsSchema = v.pipe(
   v.array(memoIdSchema),
-  v.maxLength(50),
+  v.maxLength(memoLimits.links),
   v.check(
     (ids) => new Set(ids).size === ids.length,
     "同じメモを重複して参照できません"

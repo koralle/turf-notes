@@ -16,6 +16,7 @@ export {
   memoId,
   memoIdOf,
   memoIdSchema,
+  memoLimits,
   memoSchema,
   memoTitleSchema,
   memoVersionSchema,
@@ -28,12 +29,15 @@ export {
   raceKey,
   raceKeyOf,
   raceKeySchema,
+  raceNameLimit,
+  raceNumbers,
   raceOf,
+  raceOfInput,
   raceSchema,
   venues,
 } from "./race";
 
-export type { Race, RaceKey } from "./race";
+export type { Race, RaceInput, RaceInputResult, RaceKey } from "./race";
 
 export {
   defaultTagKind,
@@ -44,6 +48,7 @@ export {
   tagIdSchema,
   tagKindSchema,
   tagKinds,
+  tagNameLimit,
   tagNameSchema,
   tagSchema,
 } from "./tag";
