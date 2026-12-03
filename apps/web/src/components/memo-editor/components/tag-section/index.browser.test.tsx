@@ -177,7 +177,7 @@ describe("TagSection", () => {
     await userEvent.click(addTagButton());
 
     await expect
-      .element(page.getByRole("heading", { name: "タグ" }))
+      .element(page.getByRole("heading", { name: "タグを追加" }))
       .toBeVisible();
     await userEvent.click(page.getByRole("button", { name: "閉じる" }).last());
 

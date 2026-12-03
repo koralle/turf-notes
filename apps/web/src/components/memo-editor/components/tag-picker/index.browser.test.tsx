@@ -93,14 +93,14 @@ describe("TagPicker", () => {
   test("一致するタグが無いときだけ新規作成の行を出す", async () => {
     await renderPicker();
 
-    expect(page.getByRole("button", { name: /新規作成/u }).query()).toBeNull();
+    expect(page.getByRole("button", { name: /を作成/u }).query()).toBeNull();
 
     await userEvent.type(search(), "ソダシ");
-    expect(page.getByRole("button", { name: /新規作成/u }).query()).toBeNull();
+    expect(page.getByRole("button", { name: /を作成/u }).query()).toBeNull();
 
     await userEvent.type(search(), "は");
     await expect
-      .element(page.getByRole("button", { name: /『ソダシは』を新規作成/u }))
+      .element(page.getByRole("button", { name: /『ソダシは』を作成/u }))
       .toBeVisible();
   });
 
@@ -108,7 +108,7 @@ describe("TagPicker", () => {
     await renderPicker();
 
     await userEvent.type(search(), "イクイノックス");
-    await userEvent.click(page.getByRole("button", { name: /新規作成/u }));
+    await userEvent.click(page.getByRole("button", { name: /を作成/u }));
 
     await expect.element(search()).toHaveValue("");
     await expect.element(row("イクイノックス")).toBeChecked();
@@ -141,6 +141,6 @@ describe("TagPicker", () => {
     await expect
       .element(page.getByText("タグ名は32文字までです"))
       .toBeVisible();
-    expect(page.getByRole("button", { name: /新規作成/u }).query()).toBeNull();
+    expect(page.getByRole("button", { name: /を作成/u }).query()).toBeNull();
   });
 });

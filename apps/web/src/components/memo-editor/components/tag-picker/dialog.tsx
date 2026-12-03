@@ -32,7 +32,7 @@ export const TagPickerDialog = (
             <>
               <div className={header}>
                 <Heading className={title} slot="title">
-                  タグ
+                  タグを追加
                 </Heading>
                 <Button
                   aria-label="閉じる"

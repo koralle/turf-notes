@@ -33,7 +33,7 @@ export const TagPickerSheet = (
       <Sheet className={sheet}>
         <SheetContent className={sheetContent}>
           <Heading className={title} slot="title">
-            タグ
+            タグを追加
           </Heading>
           <TagPicker {...props} />
           <Button className={doneButton} slot="close">

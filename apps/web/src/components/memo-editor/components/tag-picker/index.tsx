@@ -145,7 +145,7 @@ export const TagPicker = ({
           <Button className={createButton} onPress={create}>
             <Plus aria-hidden="true" size={12} />
             <span className={createLabel}>
-              『{tagDisplayName(query)}』を新規作成
+              『{tagDisplayName(query)}』を作成
             </span>
           </Button>
           {/* 種類は普段触らないので、行の中に小さく置く。 */}
