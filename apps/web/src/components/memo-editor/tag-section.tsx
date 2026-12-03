@@ -9,14 +9,18 @@ import type { TagId, TagKind } from "@turf-notes/domain";
 import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import {
+  Autocomplete,
   Button as RacButton,
   Input,
   ListBox,
   ListBoxItem,
+  Menu,
+  MenuItem,
   Popover,
+  SearchField,
   Select,
   SelectValue,
-  TextField,
+  useFilter,
 } from "react-aria-components";
 import { css, cx } from "styled-system/css";
 import * as v from "valibot";
@@ -59,9 +63,11 @@ export const TagSection = ({
   const [newTagError, setNewTagError] = useState<string | null>(null);
 
   const tags = useQuery(tagsQuery);
+  const { contains } = useFilter({ sensitivity: "base" });
 
   const tagList = tags.data ?? [];
   const selectedIdSet = new Set(selectedIds);
+  const candidates = tagList.filter((tag) => !selectedIdSet.has(tag.id));
 
   // 名前の制約は保存時と同じスキーマで見る。チップだけ受け付けて保存で弾かれると、
   // 画面には「保存に失敗しました」しか出ない（どのタグが悪いか分からない）。
@@ -116,45 +122,49 @@ export const TagSection = ({
             />
           ))}
       </div>
-      <div
-        className={css({
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "4px",
-          mt: "10px",
-        })}
-      >
-        {tagList
-          .filter((tag) => !selectedIdSet.has(tag.id))
-          .map((tag) => (
-            <RacButton
-              className={candidateChip}
-              key={tag.id}
-              onPress={() => {
-                onAdd(tag.id);
-              }}
-            >
-              <TagChip tag={tag} />
-            </RacButton>
-          ))}
-      </div>
-      <div className={css({ display: "flex", gap: "4px", mt: "10px" })}>
-        <div className={growCell}>
-          <TextField
-            aria-label="新しいタグ名"
-            onChange={(value) => {
-              setNewTagName(value);
-              setNewTagError(null);
-            }}
-            value={newTagName}
+      {/* 入力は候補の絞り込みと新規作成の名前を兼ねる。 */}
+      <Autocomplete filter={contains}>
+        <SearchField
+          aria-label="タグを検索"
+          className={searchField}
+          onChange={(value) => {
+            setNewTagName(value);
+            setNewTagError(null);
+          }}
+          value={newTagName}
+        >
+          <Input
+            className={field}
+            name="newTagName"
+            placeholder="タグを検索、なければ作成"
+          />
+        </SearchField>
+        {/* 何も打っていないときは候補を出さない。 */}
+        {newTagName.trim() === "" ? null : (
+          <Menu
+            className={candidateMenu}
+            items={candidates}
+            renderEmptyState={() => (
+              <div className={emptyCandidates}>一致するタグはありません</div>
+            )}
           >
-            <Input
-              className={field}
-              name="newTagName"
-              placeholder="新しいタグ"
-            />
-          </TextField>
-        </div>
+            {(tag) => (
+              <MenuItem
+                className={listItem}
+                key={tag.id}
+                onAction={() => {
+                  onAdd(tag.id);
+                  setNewTagName("");
+                }}
+                textValue={tag.name}
+              >
+                <TagChip tag={tag} />
+              </MenuItem>
+            )}
+          </Menu>
+        )}
+      </Autocomplete>
+      <div className={css({ display: "flex", gap: "4px", mt: "6px" })}>
         <div className={growCell}>
           <Select
             aria-label="タグの種類"
@@ -198,9 +208,21 @@ export const TagSection = ({
   );
 };
 
-const candidateChip = css({ cursor: "pointer", opacity: 0.85 });
+/** 検索欄は一覧の直上に置く。 */
+const searchField = css({ mt: "10px" });
 
-/** 名前と種類で半分ずつ分ける（`field` は `w: 100%` なので器の側で縮められるようにする）。 */
+const candidateMenu = css({
+  display: "grid",
+  gap: "2px",
+  maxH: "180px",
+  mt: "4px",
+  outline: "none",
+  overflowY: "auto",
+});
+
+const emptyCandidates = css({ color: "faint", fontSize: "11px", px: "2px" });
+
+/** `field` は `w: 100%` なので、器の側で縮められるようにする。 */
 const growCell = css({ flex: 1, minW: 0 });
 
 const tagAddButton = css({
