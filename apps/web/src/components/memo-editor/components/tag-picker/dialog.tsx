@@ -10,7 +10,15 @@ import {
 
 import type { TagPickerProps } from ".";
 import { TagPicker } from ".";
-import { closeButton, header, overlay, panel, title, trigger } from "./styles";
+import {
+  closeButton,
+  doneButton,
+  header,
+  overlay,
+  panel,
+  title,
+  trigger,
+} from "./styles";
 
 /**
  * デスクトップ。画面の中央に出す。Esc・外側クリック・「閉じる」で閉じ、
@@ -43,6 +51,10 @@ export const TagPickerDialog = (
                 </Button>
               </div>
               <TagPicker {...props} />
+              {/* Sheet と同じく、明示的な締めくくりを置く。 */}
+              <Button className={doneButton} onPress={close}>
+                完了
+              </Button>
             </>
           )}
         </Dialog>

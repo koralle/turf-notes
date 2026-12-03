@@ -184,6 +184,15 @@ describe("TagSection", () => {
     await expect.element(addTagButton()).toHaveFocus();
   });
 
+  test("「完了」で閉じ、フォーカスは「タグを追加」に戻る", async () => {
+    await renderSection({}, [memoTag]);
+
+    await userEvent.click(addTagButton());
+    await userEvent.click(page.getByRole("button", { name: "完了" }));
+
+    await expect.element(addTagButton()).toHaveFocus();
+  });
+
   test("Esc で閉じ、フォーカスは「タグを追加」に戻る", async () => {
     await renderSection({}, [memoTag]);
 
