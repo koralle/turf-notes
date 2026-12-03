@@ -1,12 +1,14 @@
+import { fc, test } from "@fast-check/vitest";
 import type { MemoCreateInput } from "@turf-notes/api-contract/schemas";
 import { memos, tags, users } from "@turf-notes/db/schema";
 import { memoId, userId } from "@turf-notes/domain";
 import type { MemoId } from "@turf-notes/domain";
 import { eq } from "drizzle-orm";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect } from "vitest";
 
 import { resetTestDb, testDb } from "../../test-db";
 import { createMemo, softDeleteMemo, updateMemo } from "./mutations";
+import { getMemoDetail } from "./queries";
 
 const owner = userId("user-owner");
 const stranger = userId("user-stranger");
@@ -29,6 +31,37 @@ const createOk = async (input: MemoCreateInput): Promise<MemoId> => {
   }
 
   return result.id;
+};
+
+/** メモ本文として通る文字列（1 文字以上）。 */
+const anyBody = fc.string({ minLength: 1 });
+
+/** 生成した添字で引く。範囲外ならテストの前提が崩れているので落とす。 */
+const at = <T>(items: readonly T[], index: number): T => {
+  const item = items[index];
+
+  if (item === undefined) {
+    throw new Error(`out of range: ${index}`);
+  }
+
+  return item;
+};
+
+/** テスト用にタグを 4 つ作り、id を返す。 */
+const insertTags = async (count: number) => {
+  const rows = await testDb
+    .insert(tags)
+    .values(
+      Array.from({ length: count }, (_, index) => ({
+        kind: "theme" as const,
+        name: `タグ${index}`,
+        normalizedName: `タグ${index}`,
+        userId: owner,
+      }))
+    )
+    .returning({ id: tags.id });
+
+  return rows.map((row) => row.id);
 };
 
 beforeEach(async () => {
@@ -134,4 +167,100 @@ describe("createMemo", () => {
       createMemo(testDb, owner, { body: "参照元", linkIds: [id] })
     ).resolves.toStrictEqual({ kind: "link-not-found" });
   });
+});
+
+describe("updateMemo の楽観ロック（property）", () => {
+  test.prop([anyBody, fc.integer({ max: 4, min: 0 })])(
+    "版番号が一致していれば必ず保存され、版番号が 1 増える",
+    async (body, saved) => {
+      // Arrange
+      const id = await createOk({ body: "最初の本文" });
+      // 版番号だけを進めたいので、更新を繰り返さず行を直接書き換える。
+      await testDb
+        .update(memos)
+        .set({ version: saved })
+        .where(eq(memos.id, id));
+
+      // Act
+      const result = await updateMemo(testDb, owner, {
+        body,
+        id,
+        version: saved,
+      });
+
+      // Assert
+      expect(result).toStrictEqual({ kind: "ok" });
+      await expect(rowOf(id)).resolves.toStrictEqual({
+        body,
+        version: saved + 1,
+      });
+    }
+  );
+
+  test.prop([anyBody, anyBody, fc.integer({ max: 4, min: 1 })])(
+    "版番号が一致しなければ必ず conflict を返し、内容も版番号も変えない",
+    async (savedBody, staleBody, version) => {
+      // Arrange
+      const id = await createOk({ body: savedBody });
+
+      // Act
+      const result = await updateMemo(testDb, owner, {
+        body: staleBody,
+        id,
+        version,
+      });
+
+      // Assert
+      expect(result).toStrictEqual({ kind: "conflict" });
+      await expect(rowOf(id)).resolves.toStrictEqual({
+        body: savedBody,
+        version: 0,
+      });
+    }
+  );
+
+  // 1 ケースで 10 往復ほど DB を叩くので、回数だけ絞る。
+  test.prop(
+    [
+      fc.uniqueArray(fc.integer({ max: 3, min: 0 }), { maxLength: 3 }),
+      fc.uniqueArray(fc.integer({ max: 1, min: 0 }), { maxLength: 2 }),
+    ],
+    { numRuns: 10 }
+  )(
+    "更新するとタグと参照は指定した集合に丸ごと差し替わる",
+    async (tagIndexes, linkIndexes) => {
+      // Arrange
+      const tagIds = await insertTags(4);
+
+      const linkTargets = await Promise.all(
+        Array.from(
+          { length: 2 },
+          async () => await createOk({ body: "参照先" })
+        )
+      );
+
+      const id = await createOk({ body: "差し替え前" });
+
+      // Act
+      const result = await updateMemo(testDb, owner, {
+        body: "差し替え後",
+        id,
+        linkIds: linkIndexes.map((index) => at(linkTargets, index)),
+        tagIds: tagIndexes.map((index) => at(tagIds, index)),
+        version: 0,
+      });
+
+      // Assert
+      expect(result).toStrictEqual({ kind: "ok" });
+
+      const detail = await getMemoDetail(testDb, owner, id);
+
+      expect(new Set(detail?.tags.map((tag) => tag.id))).toStrictEqual(
+        new Set(tagIndexes.map((index) => at(tagIds, index)))
+      );
+      expect(new Set(detail?.links.map((ref) => ref.id))).toStrictEqual(
+        new Set(linkIndexes.map((index) => at(linkTargets, index)))
+      );
+    }
+  );
 });

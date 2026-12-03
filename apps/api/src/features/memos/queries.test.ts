@@ -1,8 +1,10 @@
+import { fc, test } from "@fast-check/vitest";
 import { memoLinks, memos, memoTags, tags, users } from "@turf-notes/db/schema";
 import { memoId, raceKeySchema, userId } from "@turf-notes/domain";
-import type { MemoId } from "@turf-notes/domain";
+import type { MemoId, UserId } from "@turf-notes/domain";
+import { uuidv7 } from "uuidv7";
 import * as v from "valibot";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect } from "vitest";
 
 import { resetTestDb, testDb } from "../../test-db";
 import { softDeleteMemo } from "./mutations";
@@ -29,6 +31,38 @@ const insertMemos = async (
 };
 
 const pageOf = (items: { id: MemoId }[]): MemoId[] => items.map((m) => m.id);
+
+/**
+ * property のケースごとに別のユーザーを作る。ケースは同じ DB を使い回すので、
+ * 前のケースの行がページ送りに混ざらないよう所有者で切る。
+ */
+const insertOwner = async (): Promise<UserId> => {
+  const id = userId(`user-${uuidv7()}`);
+
+  await testDb
+    .insert(users)
+    .values({ email: `${id}@example.com`, id, name: "Owner" });
+
+  return id;
+};
+
+/** ページを最後まで辿り、出てきたメモの id を順に集める。 */
+const collectAllMemos = async (
+  caseOwner: UserId,
+  cursor?: string
+): Promise<MemoId[]> => {
+  const page = await listMemos(
+    testDb,
+    caseOwner,
+    cursor === undefined ? {} : { cursor }
+  );
+
+  const seen = pageOf(page.items);
+
+  return page.nextCursor === null
+    ? seen
+    : [...seen, ...(await collectAllMemos(caseOwner, page.nextCursor))];
+};
 
 beforeEach(async () => {
   await resetTestDb();
@@ -244,4 +278,76 @@ describe("参照の件数と向き", () => {
     expect(detail?.links).toStrictEqual([]);
     expect(detail?.linkCount).toBe(0);
   });
+});
+
+describe("listMemos のページ送り（property）", () => {
+  // ページ送りが起きる件数（1 ページは 20 件）と、createdAt の同点を作る範囲。
+  const anyCreatedAtOffsets = fc.array(fc.integer({ max: 2, min: 0 }), {
+    minLength: 21,
+  });
+
+  test.prop([anyCreatedAtOffsets], { numRuns: 20 })(
+    "最後まで辿ると全件が重複も抜けもなく揃う",
+    async (offsets) => {
+      // Arrange
+      const caseOwner = await insertOwner();
+      const expected = offsets.map(() => memoId(uuidv7()));
+
+      await testDb.insert(memos).values(
+        expected.map((id, index) => ({
+          body: "本文",
+          createdAt: new Date(BASE + (offsets[index] ?? 0)),
+          id,
+          userId: caseOwner,
+        }))
+      );
+
+      // Act
+      const seen = await collectAllMemos(caseOwner);
+
+      // Assert
+      expect(seen).toHaveLength(expected.length);
+      expect(new Set(seen)).toStrictEqual(new Set(expected));
+    }
+  );
+});
+
+describe("listMemos の検索（property）", () => {
+  // LIKE のメタ文字（% _ \）を必ず 1 つ含む検索語。
+  const anyLikeMetaQuery = fc
+    .tuple(fc.constantFrom("%", "_", "\\"), fc.string())
+    .map(([meta, rest]) => meta + rest);
+
+  test.prop([anyLikeMetaQuery])(
+    "メタ文字を含む検索語は文字どおりに扱い、その文字を含まないメモを返さない",
+    async (q) => {
+      // Arrange
+      const caseOwner = await insertOwner();
+      const hit = memoId(uuidv7());
+      const decoy = memoId(uuidv7());
+
+      await testDb.insert(memos).values([
+        {
+          body: `あ${q}い`,
+          createdAt: new Date(BASE),
+          id: hit,
+          userId: caseOwner,
+        },
+        {
+          // メタ文字を普通の文字に置き換えた本文。検索語をそのまま含まない。
+          body: `あ${q.replaceAll(/[%_\\]/gu, "x")}い`,
+          createdAt: new Date(BASE + 1),
+          id: decoy,
+          userId: caseOwner,
+        },
+      ]);
+
+      // Act
+      const found = pageOf((await listMemos(testDb, caseOwner, { q })).items);
+
+      // Assert
+      expect(found).toContain(hit);
+      expect(found).not.toContain(decoy);
+    }
+  );
 });

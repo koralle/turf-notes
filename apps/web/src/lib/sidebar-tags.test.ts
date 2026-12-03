@@ -1,7 +1,8 @@
+import { fc, test } from "@fast-check/vitest";
 import type { TagWithCount } from "@turf-notes/api-contract/schemas";
+import { tagId, tagKinds } from "@turf-notes/domain";
 import type { TagKind } from "@turf-notes/domain";
-import { tagId } from "@turf-notes/domain";
-import { describe, expect, test } from "vitest";
+import { describe, expect } from "vitest";
 
 import { selectSidebarTags } from "./sidebar-tags";
 
@@ -18,6 +19,26 @@ const makeTag = (
   memoCount,
   name,
 });
+
+// 使えるタグ（メモあり・最終利用日時あり）と使えないタグが混ざる。id は一意にする。
+const anyTags = fc.uniqueArray(
+  fc
+    .record({
+      id: fc.integer({ min: 1 }),
+      kind: fc.constantFrom(...tagKinds),
+      memoCount: fc.nat(),
+      name: fc.string(),
+      lastUsedAt: fc.option(fc.nat(), { nil: null }),
+    })
+    .map((tag) =>
+      makeTag(tag.id, tag.name, tag.kind, tag.memoCount, tag.lastUsedAt)
+    ),
+  { selector: (tag) => tag.id }
+);
+
+/** 使えるタグ（非削除メモが 1 件以上あり、最終利用日時がある）。 */
+const usable = (tags: readonly TagWithCount[]): TagWithCount[] =>
+  tags.filter((tag) => tag.memoCount > 0 && tag.lastUsedAt !== null);
 
 describe("selectSidebarTags", () => {
   test("0件または lastUsedAt が null のタグを除外する", () => {
@@ -98,4 +119,50 @@ describe("selectSidebarTags", () => {
 
     expect(input).toStrictEqual(snapshot);
   });
+
+  test.prop([anyTags])(
+    "使えないタグは決して含めず、最終利用日時の降順に並べる",
+    (tags) => {
+      // Act
+      const selected = selectSidebarTags(tags);
+
+      // Assert
+      expect(
+        selected.filter((tag) => tag.memoCount === 0 || tag.lastUsedAt === null)
+      ).toStrictEqual([]);
+      const lastUsed = selected.map((tag) => tag.lastUsedAt ?? 0);
+      expect(lastUsed).toStrictEqual(
+        lastUsed.toSorted((left, right) => right - left)
+      );
+    }
+  );
+
+  test.prop([anyTags])(
+    "上限の10件ちょうどまで返し、使えるタグが10件未満ならその全部を返す",
+    (tags) => {
+      // Arrange
+      const expected = Math.min(usable(tags).length, 10);
+
+      // Act
+      const selected = selectSidebarTags(tags);
+
+      // Assert
+      expect(selected).toHaveLength(expected);
+      expect(selected.every((tag) => tags.includes(tag))).toBe(true);
+    }
+  );
+
+  test.prop([anyTags])(
+    "入力の並びを逆にしても同じタグを同じ順で返す",
+    (tags) => {
+      // Arrange
+      const reversed = tags.toReversed();
+
+      // Act
+      const selected = selectSidebarTags(tags);
+
+      // Assert
+      expect(selectSidebarTags(reversed)).toStrictEqual(selected);
+    }
+  );
 });
