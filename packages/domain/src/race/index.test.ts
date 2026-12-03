@@ -1,7 +1,15 @@
+import { fc, test } from "@fast-check/vitest";
 import * as v from "valibot";
-import { describe, expect, test } from "vitest";
+import { describe, expect } from "vitest";
 
-import { raceKey, raceKeyOf, raceKeySchema, raceOf, raceSchema } from ".";
+import {
+  raceKey,
+  raceKeyOf,
+  raceKeySchema,
+  raceOf,
+  raceSchema,
+  venues,
+} from ".";
 
 const accepted = (input: unknown) => v.safeParse(raceSchema, input).success;
 
@@ -13,6 +21,22 @@ const tokyo11 = v.parse(raceKeySchema, {
 
 const other = (overrides: Partial<v.InferInput<typeof raceKeySchema>>) =>
   v.parse(raceKeySchema, { ...tokyo11, ...overrides });
+
+// raceKeySchema が通す3つ組。開催日は 1900〜2100 年の実在する日付。
+const anyRaceKey = fc.record(
+  {
+    date: fc
+      .date({
+        max: new Date("2100-12-31T00:00:00.000Z"),
+        min: new Date("1900-01-01T00:00:00.000Z"),
+        noInvalidDate: true,
+      })
+      .map((date) => date.toISOString().slice(0, 10)),
+    number: fc.integer({ max: 12, min: 1 }),
+    venue: fc.constantFrom(...venues),
+  },
+  { noNullPrototype: true }
+);
 
 describe("raceSchema", () => {
   test("3つ組と任意のレース名を受け取る", () => {
@@ -121,6 +145,27 @@ describe("raceKeyOf", () => {
       })
     ).toBeNull();
   });
+
+  test.prop([anyRaceKey])(
+    "正しい3つ組は文字列を経ても同じキーに戻る",
+    (key) => {
+      // Arrange
+      const fields = {
+        date: key.date,
+        number: String(key.number),
+        venue: key.venue,
+      };
+
+      // Act
+      const parsed = raceKeyOf(fields);
+
+      // Assert
+      expect(parsed).toStrictEqual(key);
+      expect(parsed === null ? null : raceKey(parsed)).toBe(
+        `${key.date}/${key.venue}/${key.number}`
+      );
+    }
+  );
 });
 
 describe("raceOf", () => {
@@ -166,4 +211,18 @@ describe("raceOf", () => {
       raceOf({ date: "2026-11-02", number: 11, venue: "東京", ...partial })
     ).toBeNull();
   });
+
+  test.prop([anyRaceKey])(
+    "3つ組がそろっていればレース名なしのレースに戻る",
+    (key) => {
+      // Arrange
+      const fields = { ...key, name: null };
+
+      // Act
+      const parsed = raceOf(fields);
+
+      // Assert
+      expect(parsed).toStrictEqual(key);
+    }
+  );
 });

@@ -1,5 +1,6 @@
+import { fc, test } from "@fast-check/vitest";
 import * as v from "valibot";
-import { describe, expect, expectTypeOf, test } from "vitest";
+import { describe, expect, expectTypeOf } from "vitest";
 
 import {
   excerptOf,
@@ -25,6 +26,16 @@ const linkIds = (n: number) =>
     { length: n },
     (_, i) => `0192f0aa-0000-7000-8000-${String(i + 1).padStart(12, "0")}`
   );
+
+// 空白以外の文字で終わるので、trim しても空にならない文字列。
+const nonBlank = fc
+  .tuple(fc.string(), fc.constantFrom("あ", "a"))
+  .map(([prefix, tail]) => prefix + tail);
+
+// 空白だけでできた文字列。
+const blank = fc
+  .array(fc.constantFrom(" ", "\t", "\n", "\u3000"))
+  .map((chars) => chars.join(""));
 
 describe("memoIdSchema / memoId", () => {
   test("UUID だけを MemoId として通す", () => {
@@ -125,12 +136,77 @@ describe("headingOf", () => {
   test("タイトルが空白だけなら本文にフォールバックする", () => {
     expect(headingOf("   ", "本文の一行目")).toBe("本文の一行目");
   });
+
+  test.prop([nonBlank, fc.string()])(
+    "タイトルが空白でなければ常にタイトルを使う",
+    (title, body) => {
+      // Arrange
+      const padded = ` ${title}\t`;
+
+      // Act
+      const heading = headingOf(padded, body);
+
+      // Assert
+      expect(heading).toBe(title.trim());
+    }
+  );
+
+  test.prop([blank, fc.string()])(
+    "タイトルが空白だけなら常に本文にフォールバックする",
+    (title, body) => {
+      // Arrange
+      const expected = headingOf(null, body);
+
+      // Act
+      const heading = headingOf(title, body);
+
+      // Assert
+      expect(heading).toBe(expected);
+    }
+  );
+
+  test.prop([fc.string({ minLength: 160 })])(
+    "本文から見出しを作るときは1行に収め、本文の一部をそのまま返す",
+    (body) => {
+      // Act
+      const heading = headingOf(null, body);
+
+      // Assert
+      expect(heading).not.toContain("\n");
+      expect(heading.length).toBeLessThanOrEqual(80);
+      expect(heading === "" || body.includes(heading)).toBe(true);
+    }
+  );
 });
 
 describe("excerptOf", () => {
   test("改行を畳んで先頭120文字を返す", () => {
     expect(excerptOf("1行目\n2行目")).toBe("1行目 2行目");
     expect(excerptOf("あ".repeat(200))).toHaveLength(120);
+  });
+
+  test.prop([fc.string()])(
+    "改行を含めず120文字までに収め、もう一度通しても変わらない",
+    (body) => {
+      // Act
+      const excerpt = excerptOf(body);
+
+      // Assert
+      expect(excerpt).not.toContain("\n");
+      expect(excerpt.length).toBeLessThanOrEqual(120);
+      expect(excerptOf(excerpt)).toBe(excerpt);
+    }
+  );
+
+  test.prop([fc.string()])("本文の前後の空白は抜粋に影響しない", (body) => {
+    // Arrange
+    const padded = ` \n${body}\t `;
+
+    // Act
+    const excerpt = excerptOf(padded);
+
+    // Assert
+    expect(excerpt).toBe(excerptOf(body));
   });
 });
 
@@ -150,4 +226,18 @@ describe("Memo の不変条件", () => {
   test("自分自身は参照しない", () => {
     expect(accepted({ ...memo, linkIds: [id] })).toBe(false);
   });
+
+  test.prop([fc.uuid(), fc.nat(), fc.string({ minLength: 1 })])(
+    "自分自身を参照するメモは常に弾く",
+    (rawId, version, body) => {
+      // Arrange
+      const self = { body, id: rawId, linkIds: [rawId], version };
+
+      // Act
+      const acceptedSelf = accepted(self);
+
+      // Assert
+      expect(acceptedSelf).toBe(false);
+    }
+  );
 });

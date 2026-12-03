@@ -1,5 +1,6 @@
+import { fc, test } from "@fast-check/vitest";
 import * as v from "valibot";
-import { describe, expect, expectTypeOf, test } from "vitest";
+import { describe, expect, expectTypeOf } from "vitest";
 
 import {
   normalizeTagName,
@@ -67,6 +68,30 @@ describe("タグ名の正規化", () => {
     expect(normalizeTagName(" ソダシ ")).toBe("ソダシ");
     expect(normalizeTagName(tagDisplayName("  Soda  Shi "))).toBe("soda shi");
   });
+
+  test.prop([fc.string()])(
+    "表示形はもう一度通しても変わらず、NFC で前後の空白を持たない",
+    (raw) => {
+      // Act
+      const display = tagDisplayName(raw);
+
+      // Assert
+      expect(tagDisplayName(display)).toBe(display);
+      expect(display).toBe(display.normalize("NFC"));
+      expect(display).toBe(display.trim());
+    }
+  );
+
+  test.prop([fc.string()])(
+    "正規化形は表示形を小文字化したものになる",
+    (raw) => {
+      // Act
+      const normalized = normalizeTagName(raw);
+
+      // Assert
+      expect(normalized).toBe(tagDisplayName(raw).toLowerCase());
+    }
+  );
 });
 
 describe("tagNameSchema", () => {
@@ -89,6 +114,20 @@ describe("tagNameSchema", () => {
   test("文字列以外は弾く", () => {
     expect(nameAccepted(1)).toBe(false);
   });
+
+  test.prop([fc.string()])(
+    "長さは正規化後の表示形で数え、32文字を超えたら弾く",
+    (raw) => {
+      // Arrange
+      const display = tagDisplayName(raw);
+
+      // Act
+      const acceptedName = nameAccepted(raw);
+
+      // Assert
+      expect(acceptedName).toBe(display.length >= 1 && display.length <= 32);
+    }
+  );
 });
 
 describe("tagSchema", () => {

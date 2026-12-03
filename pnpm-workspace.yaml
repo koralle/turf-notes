@@ -88,8 +88,10 @@ catalogs:
     "@tanstack/react-start": 1.170.0
 
   test:
+    "@fast-check/vitest": 0.6.1
     "@vitest/browser-playwright": 5.1.2
     "@vitest/coverage-v8": 5.1.2
+    fast-check: 4.11.0
     msw: 3.0.8
     playwright: 1.65.1
     testcontainers: 12.2.2

@@ -38,6 +38,8 @@ const config: KnipConfig = {
     },
     "packages/domain": {
       vitest: { config: ["vitest.config.ts"] },
+      // fast-check 本体は @fast-check/vitest 経由で使うので、直接は import しない。
+      ignoreDependencies: ["fast-check"],
     },
     "packages/forge": {
       // Oxlint の jsPlugin は specifier 文字列で読み、`ultracite/oxlint/landmines`
