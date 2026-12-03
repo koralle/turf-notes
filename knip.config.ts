@@ -50,14 +50,22 @@ const config: KnipConfig = {
       vitest: { config: ["vitest.config.ts"] },
     },
     "apps/web": {
-      // Storybook 専用の Vite 設定は main.ts からパス文字列で参照している
-      entry: [".storybook/vite.config.ts", "src/**/*.stories.tsx"],
+      // Storybook 専用の Vite 設定は main.ts からパス文字列で参照している。
+      // vitest.mutate.config.ts は mutator の --config からだけ読む。
+      entry: [
+        ".storybook/vite.config.ts",
+        "src/**/*.stories.tsx",
+        "vitest.mutate.config.ts",
+      ],
       // Vite alias 経由で参照する空スタブ
       ignore: [".storybook/cloudflare-workers-stub.ts"],
       ignoreDependencies: [
         // src/index.css の @import で読み込むセルフホスト書体とリセット CSS
         "@fontsource/noto-sans-jp",
         "kiso.css",
+        // エージェントが `pnpm --filter @turf-notes/web exec mutator` で回す CLI。
+        // turbo の mutate に載せると全パッケージの `pnpm mutate` が重くなるので script にしない。
+        "@mizchi/mutator",
       ],
     },
   },

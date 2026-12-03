@@ -154,15 +154,10 @@ export default createOxlintConfig({
       },
     },
     {
-      // 編集画面の状態（本文・タグ・リンク・レース・保存の状態）を 1 か所に保つ。
-      // 分割すると入力ごとの派生値の計算が関数をまたぎ、かえって追いにくくなる。
-      // 変更の有無は「最初のレンダーの値」を基準に判定する。値だけを使う useState を
-      // 使うため、value と setter の対を強制するルールはここだけ外す。
-      files: ["src/components/memo-editor/index.tsx"],
-      rules: {
-        complexity: "off",
-        "react/hook-use-state": "off",
-      },
+      // React Aria の <Label> は htmlFor を field の context から受け取るため、
+      // 静的に辿れる関連付けが無い。ラベルの結線は React Aria 側が持つ。
+      files: ["src/components/memo-editor/**/*.tsx"],
+      rules: { "jsx-a11y/label-has-associated-control": "off" },
     },
     {
       // better-auth のパスキーは WebAuthn（ブラウザ API）を要り、実物をテストで動かせないので

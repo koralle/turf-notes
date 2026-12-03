@@ -6,7 +6,9 @@ import {
   raceKey,
   raceKeyOf,
   raceKeySchema,
+  raceNumbers,
   raceOf,
+  raceOfInput,
   raceSchema,
   venues,
 } from ".";
@@ -275,4 +277,69 @@ describe("raceOf", () => {
       expect(parsed).toStrictEqual(key);
     }
   );
+});
+
+const input = (overrides: Partial<Parameters<typeof raceOfInput>[0]> = {}) => ({
+  date: "2026-11-02",
+  name: "",
+  number: "11",
+  venue: "東京",
+  ...overrides,
+});
+
+describe("raceNumbers", () => {
+  test("1〜12。レース番号として通る範囲と同じ", () => {
+    expect(raceNumbers).toStrictEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  });
+});
+
+describe("raceOfInput", () => {
+  test("3つ組がそろえばレースにする。レース名は trim して持つ", () => {
+    expect(raceOfInput(input())).toStrictEqual({
+      kind: "race",
+      race: { date: "2026-11-02", number: 11, venue: "東京" },
+    });
+    expect(raceOfInput(input({ name: " 天皇賞（秋） " }))).toStrictEqual({
+      kind: "race",
+      race: {
+        date: "2026-11-02",
+        name: "天皇賞（秋）",
+        number: 11,
+        venue: "東京",
+      },
+    });
+  });
+
+  test("4項目とも空なら absent。レース名だけなら incomplete", () => {
+    expect(
+      raceOfInput({ date: "", name: "", number: "", venue: "" })
+    ).toStrictEqual({ kind: "absent" });
+    expect(
+      raceOfInput({ date: "", name: "天皇賞（秋）", number: "", venue: "" })
+    ).toStrictEqual({ kind: "incomplete" });
+  });
+
+  test.each([
+    { date: "2026-11-02", number: "", venue: "" },
+    { date: "", number: "11", venue: "東京" },
+    { date: "2026-11-02", number: "11", venue: "" },
+  ])("3つ組が欠けたら incomplete %o", (partial) => {
+    expect(raceOfInput(input(partial))).toStrictEqual({ kind: "incomplete" });
+  });
+
+  test.each(["2026-02-30", "1899-12-31", "2101-01-01", "2026-1-2"])(
+    "開催日 %s が実在しなければ invalid-date",
+    (date) => {
+      expect(raceOfInput(input({ date }))).toStrictEqual({
+        kind: "invalid-date",
+      });
+    }
+  );
+
+  test("レース名が 64 文字を超えたら invalid-name", () => {
+    expect(raceOfInput(input({ name: "あ".repeat(64) })).kind).toBe("race");
+    expect(raceOfInput(input({ name: "あ".repeat(65) }))).toStrictEqual({
+      kind: "invalid-name",
+    });
+  });
 });

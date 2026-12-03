@@ -44,12 +44,15 @@ export const normalizeTagName = (name: string): string =>
   // 表示形（NFC）は利用者が打った見た目を残し、互換分解はここだけで行う。
   tagDisplayName(name).normalize("NFKC").toLowerCase();
 
+/** タグ名の上限。画面のエラー文言もこの値から作る。 */
+export const tagNameLimit = 32;
+
 /** タグ名は1〜32文字。表示形に正規化してから測る。 */
 export const tagNameSchema = v.pipe(
   v.string(),
   v.transform(tagDisplayName),
   v.minLength(1),
-  v.maxLength(32)
+  v.maxLength(tagNameLimit)
 );
 
 /**

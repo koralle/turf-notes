@@ -17,13 +17,22 @@ const meta = preview.meta({
   title: "Routes/NewMemoPage",
 });
 
-/** 本文が空のあいだは保存できない。 */
+/**
+ * 本文が空でも保存は押せる。送信すると本文の見出しの下にエラーが出て、本文にフォーカスが移る。
+ */
 export const Default = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     await expect(await canvas.findByLabelText("本文")).toHaveValue("");
-    await expect(canvas.getByRole("button", { name: "保存" })).toBeDisabled();
+
+    const save = canvas.getByRole("button", { name: "保存" });
+
+    await expect(save).toBeEnabled();
+
+    await userEvent.click(save);
+
+    await expect(canvas.getByText("本文を入力してください")).toBeVisible();
   },
 });
 
