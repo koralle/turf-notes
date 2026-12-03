@@ -25,11 +25,11 @@ import {
 import { css, cx } from "styled-system/css";
 import * as v from "valibot";
 
-import { kindLabels } from "../../lib/tag-kind";
-import { tagsQuery } from "../../rpc/queries";
-import { InlineError } from "../inline-error";
-import { TagChip } from "../tag-chip";
-import type { PendingTag } from "./save";
+import { kindLabels } from "../../../lib/tag-kind";
+import { tagsQuery } from "../../../rpc/queries";
+import { InlineError } from "../../inline-error";
+import { TagChip } from "../../tag-chip";
+import type { PendingTag } from "../save";
 import {
   chipWrap,
   field,
@@ -40,7 +40,7 @@ import {
   popover,
   selectButton,
   selectValue,
-} from "./styles";
+} from "../styles";
 
 /** タグの選択と新規入力。選択状態は保存に使うので親が持つ。 */
 export const TagSection = ({
