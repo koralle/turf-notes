@@ -1,11 +1,15 @@
 import { QueryClientProvider } from "@tanstack/react-query";
+import type { TagSummary } from "@turf-notes/api-contract/schemas";
+import { tagId } from "@turf-notes/domain";
 import type { TagId } from "@turf-notes/domain";
 import { useState } from "react";
-import { describe, expect, test } from "vitest";
+import { network } from "virtual:msw";
+import { beforeEach, describe, expect, test } from "vitest";
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 
 import { TagSection } from ".";
+import { defaultTags, mockImpl, rpcMockHandler } from "../../../../mocks/rpc";
 import { createAppQueryClient } from "../../../../rpc/query-client";
 import {
   addPendingTagIfNew,
@@ -17,17 +21,56 @@ import type { PendingTag } from "../../lib/draft";
 import { tagLimitMessage } from "../../lib/validation";
 import type { MemoDraftErrors } from "../../lib/validation";
 
-const newTagField = () => page.getByLabelText("新しいタグ名");
+/** 既存メモに付いているタグ（memo.tags 相当）。一覧を取りに行かずにこれを出す。 */
+const memoTag: TagSummary = { id: tagId(2), kind: "person", name: "武豊" };
+
+/** 一覧を取りに行った回数。開くまで 0 のままであることを見る。 */
+let listCalls = 0;
+
+beforeEach(() => {
+  listCalls = 0;
+});
+
+const useCountingList = () => {
+  network.use(
+    rpcMockHandler({
+      tags: {
+        list: mockImpl.tags.list.handler(() => {
+          listCalls += 1;
+
+          return defaultTags;
+        }),
+      },
+    })
+  );
+};
+
+const addTagButton = () => page.getByRole("button", { name: "タグを追加" });
+
+const checkRow = (name: string) =>
+  page.getByRole("checkbox", { name: new RegExp(name, "u") });
+
+/** チェックボックス本体は visually hidden なので、行のラベル（名前）を押す。 */
+const toggleRow = (name: string) => page.getByText(name, { exact: true });
 
 /** 選択と下書きタグは親が持つので、テストでは useState で受ける。 */
-const Harness = ({ errors }: { errors: MemoDraftErrors }) => {
-  const [selectedIds, setSelectedIds] = useState<TagId[]>([]);
+const Harness = ({
+  errors,
+  initialTags,
+}: {
+  errors: MemoDraftErrors;
+  initialTags: TagSummary[];
+}) => {
+  const [selectedIds, setSelectedIds] = useState<TagId[]>(
+    initialTags.map((tag) => tag.id)
+  );
+
   const [pendingTags, setPendingTags] = useState<PendingTag[]>([]);
 
   return (
     <TagSection
       errors={errors}
-      inputId="new-tag"
+      initialTags={initialTags}
       onAdd={(id) => {
         setSelectedIds((prev) => addTagId(prev, id));
       }}
@@ -42,14 +85,18 @@ const Harness = ({ errors }: { errors: MemoDraftErrors }) => {
       }}
       pendingTags={pendingTags}
       selectedIds={selectedIds}
+      triggerId="tag-trigger"
     />
   );
 };
 
-const renderSection = async (errors: MemoDraftErrors = {}) =>
+const renderSection = async (
+  errors: MemoDraftErrors = {},
+  initialTags: TagSummary[] = []
+) =>
   await render(
     <QueryClientProvider client={createAppQueryClient()}>
-      <Harness errors={errors} />
+      <Harness errors={errors} initialTags={initialTags} />
     </QueryClientProvider>
   );
 
@@ -70,88 +117,75 @@ const removeButtonOf = (name: string) => {
 };
 
 describe("TagSection", () => {
-  test("候補のタグを押すとチップとして積まれ、外すボタンが付く", async () => {
+  test("新規メモではチップを出さず、一覧も取りに行かない", async () => {
+    useCountingList();
     await renderSection();
 
-    await userEvent.click(page.getByRole("button", { name: "ソダシ" }));
-
-    expect(
-      document.querySelector('[aria-label="ソダシ を外す"]')
-    ).not.toBeNull();
-    expect(chipCount()).toBe(1);
+    expect(chipCount()).toBe(0);
+    expect(listCalls).toBe(0);
   });
 
-  test("打ち込んだタグは Enter で下書きに積まれ、入力欄は空に戻る", async () => {
-    await renderSection();
+  test("既存メモでは付いているタグだけを出し、一覧は取りに行かない", async () => {
+    useCountingList();
+    await renderSection({}, [memoTag]);
 
-    await userEvent.type(newTagField(), "イクイノックス{Enter}");
-
-    await expect.element(newTagField()).toHaveValue("");
     expect(chipCount()).toBe(1);
+    expect(listCalls).toBe(0);
   });
 
-  test("IME の変換確定の Enter では積まない", async () => {
-    await renderSection();
+  test("「タグを追加」で開いて初めて一覧を取りに行き、チェックで付けられる", async () => {
+    useCountingList();
+    await renderSection({}, [memoTag]);
 
-    await userEvent.type(newTagField(), "いくいのっくす");
+    await userEvent.click(addTagButton());
+    await expect.element(checkRow("ソダシ")).toBeVisible();
+    expect(listCalls).toBe(1);
 
-    const input = newTagField().element();
+    await userEvent.click(toggleRow("ソダシ"));
 
-    if (!(input instanceof HTMLInputElement)) {
-      throw new TypeError("新しいタグ名の入力欄ではありません");
+    expect(chipCount()).toBe(2);
+  });
+
+  test("付いているタグの × を押すと外れる", async () => {
+    await renderSection({}, [memoTag]);
+
+    await userEvent.click(removeButtonOf("武豊"));
+
+    expect(chipCount()).toBe(0);
+  });
+
+  test("モバイル幅では下から出るシートで開く", async () => {
+    await page.viewport(390, 844);
+
+    try {
+      await renderSection({}, [memoTag]);
+
+      await userEvent.click(addTagButton());
+
+      await expect
+        .element(page.getByRole("button", { name: "完了" }))
+        .toBeVisible();
+      await expect.element(checkRow("ソダシ")).toBeVisible();
+    } finally {
+      await page.viewport(1280, 720);
     }
-
-    input.dispatchEvent(
-      new KeyboardEvent("keydown", {
-        bubbles: true,
-        isComposing: true,
-        key: "Enter",
-      })
-    );
-
-    await expect.element(newTagField()).toHaveValue("いくいのっくす");
-    expect(chipCount()).toBe(0);
   });
 
-  test("32文字を超えるタグ名は追加せず、理由をその場に出す", async () => {
-    await renderSection();
+  test("Esc で閉じ、フォーカスは「タグを追加」に戻る", async () => {
+    await renderSection({}, [memoTag]);
 
-    await userEvent.type(newTagField(), `${"あ".repeat(33)}{Enter}`);
+    await userEvent.click(addTagButton());
+    await expect.element(checkRow("ソダシ")).toBeVisible();
 
-    await expect
-      .element(page.getByText("タグ名は32文字までです"))
-      .toBeVisible();
-    expect(chipCount()).toBe(0);
+    await userEvent.keyboard("{Escape}");
+
+    // 閉じたらフォーカスがトリガーに戻る（閉じていないと戻らない）。
+    await expect.element(addTagButton()).toHaveFocus();
   });
 
   test("上限に達したときは理由を出す", async () => {
     await renderSection({ tags: tagLimitMessage });
 
     await expect.element(page.getByText(tagLimitMessage)).toBeVisible();
-  });
-
-  test("保存済みタグの × を押すと外れ、候補に戻る", async () => {
-    await renderSection();
-
-    await userEvent.click(page.getByRole("button", { name: "ソダシ" }));
-    expect(chipCount()).toBe(1);
-
-    await userEvent.click(removeButtonOf("ソダシ"));
-
-    expect(chipCount()).toBe(0);
-    await expect
-      .element(page.getByRole("button", { name: "ソダシ" }))
-      .toBeVisible();
-  });
-
-  test("打ち込んだタグの × を押すと、下書きから外れる", async () => {
-    await renderSection();
-
-    await userEvent.type(newTagField(), "イクイノックス{Enter}");
-    expect(chipCount()).toBe(1);
-
-    await userEvent.click(removeButtonOf("イクイノックス"));
-
-    expect(chipCount()).toBe(0);
   });
 });

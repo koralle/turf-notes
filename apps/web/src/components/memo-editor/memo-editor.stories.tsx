@@ -124,15 +124,19 @@ export const RaceIncomplete = meta.story({
   },
 });
 
-/** 保存前のタグは下書きとして積む。保存するまでサーバーには作らない。 */
+/** ＋ タグから作ったタグは下書きとして積む。保存するまでサーバーには作らない。 */
 export const PendingTag = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByLabelText("新しいタグ名");
 
-    await userEvent.type(input, "イクイノックス{Enter}");
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "タグを追加" })
+    );
+    await userEvent.type(
+      await screen.findByLabelText("タグを検索"),
+      "イクイノックス{Enter}"
+    );
 
-    await expect(input).toHaveValue("");
     await expect(
       canvas
         .getByRole("grid", { name: "タグ" })

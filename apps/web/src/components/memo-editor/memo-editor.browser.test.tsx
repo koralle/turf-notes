@@ -153,7 +153,7 @@ describe("MemoEditor のフォーム", () => {
     await expect.element(page.getByRole("spinbutton").first()).toHaveFocus();
   });
 
-  test("Enter では保存せず、新規タグの欄だけ Enter でタグを足す", async () => {
+  test("Enter では保存せず、タグはポップオーバーから付ける", async () => {
     useCountingCreate();
     await renderEditor();
 
@@ -167,14 +167,16 @@ describe("MemoEditor のフォーム", () => {
       .toHaveValue("天皇賞（秋）");
     expect(createCalls).toBe(0);
 
-    await userEvent.type(page.getByLabelText("新しいタグ名"), "ソダシ{Enter}");
-
-    // RAC の Tag は display: contents のセルの中に居るので、ロールのクエリでは引けない。
-    // チップが積まれ、入力欄が空に戻ったことを DOM で見る。
+    await userEvent.click(page.getByRole("button", { name: "タグを追加" }));
+    await userEvent.type(
+      page.getByLabelText("タグを検索"),
+      "イクイノックス{Enter}"
+    );
+    // チップは display: contents のセルの中に居るので、ロールのクエリでは引けない。
     expect(
-      document.querySelector('[aria-label="ソダシ を外す"]')
+      document.querySelector('[aria-label="イクイノックス を外す"]')
     ).not.toBeNull();
-    await expect.element(page.getByLabelText("新しいタグ名")).toHaveValue("");
+    expect(createCalls).toBe(0);
   });
 
   test("保存中は保留として読み上げ、連打しても1回しか送らない", async () => {
@@ -224,10 +226,13 @@ describe("MemoEditor のフォーム", () => {
 
     // Act
     await userEvent.fill(page.getByLabelText("本文"), "道中で力みが出た。");
+    await userEvent.click(page.getByRole("button", { name: "タグを追加" }));
     await userEvent.type(
-      page.getByLabelText("新しいタグ名"),
+      page.getByLabelText("タグを検索"),
       "イクイノックス{Enter}"
     );
+    // ポップオーバーが開いたままだと保存のクリックが外側判定に食われる。
+    await userEvent.keyboard("{Escape}");
     await userEvent.click(page.getByRole("button", { name: "保存" }));
 
     await expect.element(page.getByText("保存しました")).toBeVisible();
