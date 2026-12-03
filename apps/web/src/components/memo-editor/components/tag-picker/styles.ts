@@ -120,6 +120,36 @@ export const overlay = css({
   zIndex: 30,
 });
 
+export const header = css({
+  alignItems: "center",
+  display: "flex",
+  gap: "8px",
+  justifyContent: "space-between",
+  pb: "8px",
+});
+
+/** 見出しは typography だけ。Sheet では単独で縦に伸びてしまうので flex を持たせない。 */
+export const title = css({
+  fontSize: "13px",
+  fontWeight: 600,
+  m: 0,
+});
+
+export const closeButton = css({
+  alignItems: "center",
+  borderRadius: "6px",
+  color: "muted",
+  cursor: "pointer",
+  display: "flex",
+  flexShrink: 0,
+  h: "32px",
+  justifyContent: "center",
+  ml: "auto",
+  w: "32px",
+  _focusVisible: { outline: "2px solid", outlineColor: "accent" },
+  _hover: { bg: "accentWeak" },
+});
+
 export const panel = css({
   bg: "panel",
   borderColor: "line",

@@ -171,6 +171,19 @@ describe("TagSection", () => {
     }
   });
 
+  test("見出しと「閉じる」があり、押すと閉じてフォーカスが戻る", async () => {
+    await renderSection({}, [memoTag]);
+
+    await userEvent.click(addTagButton());
+
+    await expect
+      .element(page.getByRole("heading", { name: "タグ" }))
+      .toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "閉じる" }).last());
+
+    await expect.element(addTagButton()).toHaveFocus();
+  });
+
   test("Esc で閉じ、フォーカスは「タグを追加」に戻る", async () => {
     await renderSection({}, [memoTag]);
 

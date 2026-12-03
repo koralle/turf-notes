@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import { Button } from "react-aria-components";
+import { Button, Heading } from "react-aria-components";
 import {
   Sheet,
   SheetBackdrop,
@@ -10,7 +10,14 @@ import {
 
 import type { TagPickerProps } from ".";
 import { TagPicker } from ".";
-import { backdrop, doneButton, sheet, sheetContent, trigger } from "./styles";
+import {
+  backdrop,
+  doneButton,
+  sheet,
+  sheetContent,
+  title,
+  trigger,
+} from "./styles";
 
 /** モバイル。下から出し、スワイプか「完了」で閉じる。 */
 export const TagPickerSheet = (
@@ -25,6 +32,9 @@ export const TagPickerSheet = (
       <SheetBackdrop className={backdrop} />
       <Sheet className={sheet}>
         <SheetContent className={sheetContent}>
+          <Heading className={title} slot="title">
+            タグ
+          </Heading>
           <TagPicker {...props} />
           <Button className={doneButton} slot="close">
             完了

@@ -1,17 +1,21 @@
-import { Plus } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import {
   Button,
   Dialog,
   DialogTrigger,
+  Heading,
   Modal,
   ModalOverlay,
 } from "react-aria-components";
 
 import type { TagPickerProps } from ".";
 import { TagPicker } from ".";
-import { overlay, panel, trigger } from "./styles";
+import { closeButton, header, overlay, panel, title, trigger } from "./styles";
 
-/** デスクトップ。画面の中央に出す。Esc と外側クリックで閉じ、フォーカスはトリガーへ戻る。 */
+/**
+ * デスクトップ。画面の中央に出す。Esc・外側クリック・「閉じる」で閉じ、
+ * どれもフォーカスはトリガーへ戻る（DialogTrigger が持つ）。
+ */
 export const TagPickerDialog = (
   props: TagPickerProps & { triggerId: string }
 ) => (
@@ -20,10 +24,27 @@ export const TagPickerDialog = (
       <Plus aria-hidden="true" size={12} />
       タグ
     </Button>
-    <ModalOverlay className={overlay}>
+    {/* 背景クリックで閉じるのは isDismissable（既定は閉じない）。 */}
+    <ModalOverlay className={overlay} isDismissable>
       <Modal className={panel}>
-        <Dialog aria-label="タグ">
-          <TagPicker {...props} />
+        <Dialog>
+          {({ close }) => (
+            <>
+              <div className={header}>
+                <Heading className={title} slot="title">
+                  タグ
+                </Heading>
+                <Button
+                  aria-label="閉じる"
+                  className={closeButton}
+                  onPress={close}
+                >
+                  <X aria-hidden="true" size={16} />
+                </Button>
+              </div>
+              <TagPicker {...props} />
+            </>
+          )}
         </Dialog>
       </Modal>
     </ModalOverlay>
