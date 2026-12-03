@@ -6,13 +6,13 @@ targets:
   - agent-skills
 dependencies:
   apm:
-    - git: vercel-labs/agent-skills#1a2c79d4e6c4a2283dc2c614b6538cbe1ed5ca62
+    - git: vercel-labs/agent-skills#5a37a6329fbad3666c3207392a6a7c0110e92efb
       skills:
         - composition-patterns
         - react-best-practices
         - react-view-transitions
         - web-design-guidelines
-    - git: mattpocock/skills#4ae2317ddb22b046e26455e4f9c9b3aaaf62212d
+    - git: mattpocock/skills#fe3b143d813e0d9f0b22531e4e4c5f239745d643
       skills:
         - domain-modeling
         - grilling
@@ -37,28 +37,29 @@ dependencies:
         - ponytail-help
         - ponytail-review
     - git: vercel/turborepo
-      ref: 51d6ddfcbb35d7cc264ee9b6e0ef8f4f82fc23d1
+      ref: 750d47b3c9783a0627c93282f0fd0df937caedfc
       skills:
         - turborepo
     # Agent Plugins (plugin.json) 形式の repo なので、skill ディレクトリを直接指定する
-    - git: GoogleChrome/modern-web-guidance/skills/modern-web-guidance#v1.0.0
-    # 同様に plugin.json 形式なのでスキルを個別指定する
+    - git: GoogleChrome/modern-web-guidance/skills/modern-web-guidance
+      ref: 9eb7c2884b645e85d6da1731fcaa96f5146f01a6 # v1.0.3
+    # 同様に plugin.json 形式なのでスキルを個別指定する。ref は同じ commit なのでアンカーで共有する
     - git: ChromeDevTools/chrome-devtools-mcp/skills/a11y-debugging
-      ref: 8ba2ac945ebaf1adb92208c29f3a30e73a920956
+      ref: &chrome-devtools-mcp 73a2583e5c78860e73e3ec23f30a75463643a307 # v1.15.0
     - git: ChromeDevTools/chrome-devtools-mcp/skills/chrome-devtools
-      ref: 8ba2ac945ebaf1adb92208c29f3a30e73a920956
+      ref: *chrome-devtools-mcp
     - git: ChromeDevTools/chrome-devtools-mcp/skills/chrome-devtools-cli
-      ref: 8ba2ac945ebaf1adb92208c29f3a30e73a920956
+      ref: *chrome-devtools-mcp
     - git: ChromeDevTools/chrome-devtools-mcp/skills/cookie-debugging
-      ref: 8ba2ac945ebaf1adb92208c29f3a30e73a920956
+      ref: *chrome-devtools-mcp
     - git: ChromeDevTools/chrome-devtools-mcp/skills/debug-optimize-lcp
-      ref: 8ba2ac945ebaf1adb92208c29f3a30e73a920956
+      ref: *chrome-devtools-mcp
     - git: ChromeDevTools/chrome-devtools-mcp/skills/inspect-in-devtools
-      ref: 8ba2ac945ebaf1adb92208c29f3a30e73a920956
+      ref: *chrome-devtools-mcp
     - git: ChromeDevTools/chrome-devtools-mcp/skills/memory-leak-debugging
-      ref: 8ba2ac945ebaf1adb92208c29f3a30e73a920956
+      ref: *chrome-devtools-mcp
     - git: ChromeDevTools/chrome-devtools-mcp/skills/troubleshooting
-      ref: 8ba2ac945ebaf1adb92208c29f3a30e73a920956
+      ref: *chrome-devtools-mcp
     # Storybook 11 の agent スキル（component-docs / write-stories など）
     - git: storybookjs/skills
       ref: bc28841a7add1ba8ba152816a73f39b94fb11eaa
