@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   createMemoryHistory,
@@ -15,6 +14,7 @@ import { expect, within } from "storybook/test";
 import { css } from "styled-system/css";
 
 import { AppShell } from ".";
+import preview from "../../../.storybook/preview";
 import { tagsQuery } from "../../rpc/queries";
 
 const makeTag = (
@@ -155,21 +155,17 @@ const renderShell = ({ initialPath, tags }: ShellStoryArgs) => {
   );
 };
 
-const meta = {
+const meta = preview.type<{ args: ShellStoryArgs }>().meta({
   args: {
     initialPath: "/",
     tags: manyTagsFixture,
   },
   render: renderShell,
   title: "Components/AppShell",
-} satisfies Meta<ShellStoryArgs>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 /** 登録タグが多くても最近の10件のみアイコン付きでフラット列挙し、0件タグは出さない。 */
-export const ManyTags: Story = {
+export const ManyTags = meta.story({
   play: async ({ canvasElement }) => {
     if (!window.matchMedia("(min-width: 768px)").matches) {
       return;
@@ -219,10 +215,10 @@ export const ManyTags: Story = {
       within(recentNav).getByRole("link", { name: "主題 東京芝2000 5件" })
     ).toBeInTheDocument();
   },
-};
+});
 
 /** サイドバーの最近使ったタグを選択中の状態。 */
-export const ActiveTag: Story = {
+export const ActiveTag = meta.story({
   args: {
     initialPath: "/tags/1",
     tags: manyTagsFixture,
@@ -242,20 +238,20 @@ export const ActiveTag: Story = {
       "馬 キタサンブラック 4件"
     );
   },
-};
+});
 
 /** タグ一覧ページを開いている状態。 */
-export const TagsIndex: Story = {
+export const TagsIndex = meta.story({
   args: {
     initialPath: "/tags",
     tags: manyTagsFixture,
   },
-};
+});
 
 /** タグが未登録の初期状態。「最近のタグ」セクションは出ない。 */
-export const EmptyTags: Story = {
+export const EmptyTags = meta.story({
   args: {
     initialPath: "/",
     tags: [],
   },
-};
+});

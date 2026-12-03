@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -9,6 +8,7 @@ import type { MemoDetail } from "@turf-notes/api-contract/schemas";
 import { memoId, raceOf, tagId } from "@turf-notes/domain";
 
 import { MemoEditor } from ".";
+import preview from "../../../.storybook/preview";
 
 const existing: MemoDetail = {
   backlinks: [],
@@ -50,19 +50,15 @@ const withRouter = (memo: MemoDetail | undefined) => {
   return <RouterProvider router={router} />;
 };
 
-const meta = {
+const meta = preview.meta({
   component: MemoEditor,
   parameters: { layout: "fullscreen" },
   render: (args) => withRouter(args.memo),
   title: "Components/MemoEditor",
-} satisfies Meta<typeof MemoEditor>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 /** 新規。本文が空なので保存は押せない。右の列にレース・タグ・参照を並べる。 */
-export const New: Story = {};
+export const New = meta.story();
 
 /** 編集。読み込んだ内容が入り、下に投稿日時が出る。 */
-export const Edit: Story = { args: { memo: existing } };
+export const Edit = meta.story({ args: { memo: existing } });

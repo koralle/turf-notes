@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { css } from "styled-system/css";
 
 import { TagKindIcon } from ".";
+import preview from "../../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
   component: TagKindIcon,
   decorators: [
     (Story) => (
@@ -20,17 +20,13 @@ const meta = {
     ),
   ],
   title: "Components/TagKindIcon",
-} satisfies Meta<typeof TagKindIcon>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 /** 馬。 */
-export const Horse: Story = { args: { kind: "horse" } };
+export const Horse = meta.story({ args: { kind: "horse" } });
 
 /** 人（騎手・調教師）。 */
-export const Person: Story = { args: { kind: "person" } };
+export const Person = meta.story({ args: { kind: "person" } });
 
 /** 主題。 */
-export const Theme: Story = { args: { kind: "theme" } };
+export const Theme = meta.story({ args: { kind: "theme" } });

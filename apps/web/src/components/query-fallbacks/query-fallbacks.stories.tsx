@@ -1,25 +1,20 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react";
-
 import { LoadFailed, Loading, MissingMemo } from ".";
+import preview from "../../../.storybook/preview";
 
-const meta = {
+const meta = preview.meta({
   component: Loading,
   title: "Components/QueryFallbacks",
-} satisfies Meta<typeof Loading>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 /** loader が温めるまでの待ち。温めた直後は出ない（ADR-0006）。 */
-export const LoadingState: Story = {};
+export const LoadingState = meta.story();
 
 /** 取得が失敗したとき。再試行の入口を持つ。 */
-export const LoadFailedState: Story = {
+export const LoadFailedState = meta.story({
   render: () => <LoadFailed onRetry={() => {}} />,
-};
+});
 
 /** メモが無いとき。再試行ではなくホームへの道を出す。 */
-export const MissingMemoState: Story = {
+export const MissingMemoState = meta.story({
   render: () => <MissingMemo />,
-};
+});

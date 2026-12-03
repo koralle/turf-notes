@@ -1,13 +1,13 @@
 import path from "node:path";
 
-import type { StorybookConfig } from "@storybook/tanstack-react";
+import { defineMain } from "@storybook/tanstack-react/node";
 import viteReact from "@vitejs/plugin-react";
 import { msw } from "msw/vite";
 import { mergeConfig } from "vite";
 
 const dirname = import.meta.dirname;
 
-const config: StorybookConfig = {
+export default defineMain({
   addons: ["@storybook/addon-docs", "@storybook/addon-vitest"],
   core: {
     builder: {
@@ -29,6 +29,4 @@ const config: StorybookConfig = {
     mergeConfig(viteConfig, {
       plugins: [viteReact(), msw()],
     }),
-};
-
-export default config;
+});

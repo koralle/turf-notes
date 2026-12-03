@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import type { ComponentProps } from "react";
 import { useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
@@ -7,15 +6,16 @@ import {
   resolvePasskeyErrorMessage,
   resolveTransportErrorMessage,
 } from "../-lib/sign-in-error";
+import preview from "../../../../.storybook/preview";
 import { PasskeyUI } from "./passkey-ui";
 import { SignInCard } from "./sign-in-card";
 
-const meta = {
+const meta = preview.meta({
   component: PasskeyUI,
   title: "Routes/PasskeyUI",
   args: {
     hasPasskey: true,
-    onSignIn: async () => "signed-in",
+    onSignIn: async () => "signed-in" as const,
     onSuccessSignIn: async () => {},
     onTogglePassword: () => {},
     passwordExpanded: false,
@@ -28,11 +28,7 @@ const meta = {
       </SignInCard>
     ),
   ],
-} satisfies Meta<typeof PasskeyUI>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 /**
  * 開閉の状態は本番では `route.tsx` が持つ（`showPassword` を `passwordExpanded` と
@@ -56,7 +52,7 @@ const PasswordToggle = (args: ComponentProps<typeof PasskeyUI>) => {
  * パスワード欄を開いた状態。押すと `aria-expanded` が切り替わることまで確かめる。
  * この状態は他の story では描けない（`passwordExpanded` を固定しているため）。
  */
-export const PasswordExpanded: Story = {
+export const PasswordExpanded = meta.story({
   render: (args) => <PasswordToggle {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -69,25 +65,25 @@ export const PasswordExpanded: Story = {
     await userEvent.click(toggle);
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
   },
-};
+});
 
-export const Default: Story = {};
+export const Default = meta.story();
 
-export const NoPasskey: Story = {
+export const NoPasskey = meta.story({
   args: { hasPasskey: false },
-};
+});
 
-export const PasswordDisabled: Story = {
+export const PasswordDisabled = meta.story({
   args: { passwordEnabled: false },
-};
+});
 
 /** パスワードサインインも無効で、パスキーも無い。サーバー上の CLI でしか戻せない。 */
-export const LockedOut: Story = {
+export const LockedOut = meta.story({
   args: { hasPasskey: false, passwordEnabled: false },
-};
+});
 
 /** RP ID・origin の設定違い。パスキーを使うしかない。 */
-export const EnvironmentUnsupported: Story = {
+export const EnvironmentUnsupported = meta.story({
   args: {
     onSignIn: async () => {
       throw new Error(
@@ -102,10 +98,10 @@ export const EnvironmentUnsupported: Story = {
       })
     );
   },
-};
+});
 
 /** サーバー側にこのパスキーが無い。端末を変えた・削除済み。 */
-export const PasskeyNotFound: Story = {
+export const PasskeyNotFound = meta.story({
   args: {
     onSignIn: async () => {
       throw new Error(
@@ -120,10 +116,10 @@ export const PasskeyNotFound: Story = {
       })
     );
   },
-};
+});
 
 /** チャレンジの有効期限切れ。やり直せば通ることがある。 */
-export const ChallengeExpired: Story = {
+export const ChallengeExpired = meta.story({
   args: {
     onSignIn: async () => {
       throw new Error(
@@ -138,10 +134,10 @@ export const ChallengeExpired: Story = {
       })
     );
   },
-};
+});
 
 /** 署名の検証に失敗した。 */
-export const VerificationFailed: Story = {
+export const VerificationFailed = meta.story({
   args: {
     onSignIn: async () => {
       throw new Error(
@@ -159,10 +155,10 @@ export const VerificationFailed: Story = {
       })
     );
   },
-};
+});
 
 /** 心当たりのないコード。既定の文言になる。 */
-export const UnexpectedError: Story = {
+export const UnexpectedError = meta.story({
   args: {
     onSignIn: async () => {
       throw new Error(
@@ -177,10 +173,10 @@ export const UnexpectedError: Story = {
       })
     );
   },
-};
+});
 
 /** オフラインや接続断（fetch の TypeError）。 */
-export const NetworkError: Story = {
+export const NetworkError = meta.story({
   args: {
     onSignIn: async () => {
       throw new Error(
@@ -195,10 +191,10 @@ export const NetworkError: Story = {
       })
     );
   },
-};
+});
 
 /** `fetchOptions.timeout` による打ち切り（AbortError）。 */
-export const NoResponse: Story = {
+export const NoResponse = meta.story({
   args: {
     onSignIn: async () => {
       throw new Error(
@@ -213,4 +209,4 @@ export const NoResponse: Story = {
       })
     );
   },
-};
+});

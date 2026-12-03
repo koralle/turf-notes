@@ -1,8 +1,8 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { use } from "react";
 import { css } from "styled-system/css";
 
 import { QueryBoundary } from ".";
+import preview from "../../../.storybook/preview";
 
 const container = css({ maxWidth: "720px", px: "24px", py: "16px" });
 
@@ -21,7 +21,7 @@ const Failing = () => {
   throw new Error("story");
 };
 
-const meta = {
+const meta = preview.meta({
   args: { children: null },
   component: QueryBoundary,
   decorators: [
@@ -32,14 +32,10 @@ const meta = {
     ),
   ],
   title: "Components/QueryBoundary",
-} satisfies Meta<typeof QueryBoundary>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 /** mount 後の読み取りの待ち。loader が温めていれば出ない（ADR-0006）。 */
-export const Loading: Story = { args: { children: <Pending /> } };
+export const Loading = meta.story({ args: { children: <Pending /> } });
 
 /** 失敗したときの表示。再試行は失敗した取得を未取得に戻して取り直す。 */
-export const Failed: Story = { args: { children: <Failing /> } };
+export const Failed = meta.story({ args: { children: <Failing /> } });

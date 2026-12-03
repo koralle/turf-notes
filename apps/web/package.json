@@ -63,6 +63,7 @@
     "postcss": "catalog:ui",
     "storybook": "catalog:storybook",
     "tsrs": "catalog:typescript",
+    "typescript": "catalog:typescript",
     "vite": "catalog:vite",
     "vitest": "catalog:test",
     "vitest-browser-react": "catalog:test",

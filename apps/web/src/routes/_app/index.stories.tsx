@@ -1,9 +1,9 @@
 import { ORPCError } from "@orpc/client";
-import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import type { MemoSummary } from "@turf-notes/api-contract/schemas";
 import { memoId, tagId } from "@turf-notes/domain";
 import { expect, userEvent, within } from "storybook/test";
 
+import preview from "../../../.storybook/preview";
 import { mswHandlers } from "../../mocks/browser";
 import { defaultMemos, mockImpl, rpcMockHandler } from "../../mocks/rpc";
 import { Route } from "./index";
@@ -19,7 +19,7 @@ const page2Memo: MemoSummary = {
   title: "秋華賞は前残りだった",
 };
 
-const meta = {
+const meta = preview.meta({
   parameters: {
     tanstack: {
       router: {
@@ -28,14 +28,10 @@ const meta = {
     },
   },
   title: "Routes/HomePage",
-} satisfies Meta;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 /** 通常のタイムライン表示（メモ一覧とサイドバーのタグ）。 */
-export const Default: Story = {
+export const Default = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -46,10 +42,10 @@ export const Default: Story = {
       await canvas.findByText("ソダシは道中で力みが出た")
     ).toBeInTheDocument();
   },
-};
+});
 
 /** 次ページがある状態。「もっと見る」で2ページ目を HTTP 経由で読み込む。 */
-export const WithLoadMore: Story = {
+export const WithLoadMore = meta.story({
   loaders: [
     mswHandlers(
       rpcMockHandler({
@@ -73,10 +69,10 @@ export const WithLoadMore: Story = {
       await canvas.findByText(page2Memo.heading)
     ).toBeInTheDocument();
   },
-};
+});
 
 /** メモが1件も無い初期状態。 */
-export const Empty: Story = {
+export const Empty = meta.story({
   loaders: [
     mswHandlers(
       rpcMockHandler({
@@ -98,10 +94,10 @@ export const Empty: Story = {
       )
     ).toBeInTheDocument();
   },
-};
+});
 
 /** 検索して一致するメモが無い状態（デバウンス後に再取得する）。 */
-export const SearchNoResults: Story = {
+export const SearchNoResults = meta.story({
   loaders: [
     mswHandlers(
       rpcMockHandler({
@@ -127,10 +123,10 @@ export const SearchNoResults: Story = {
       await canvas.findByText("見つかりませんでした。")
     ).toBeInTheDocument();
   },
-};
+});
 
 /** 一覧取得がサーバーエラーになった状態（`ReadError`）。 */
-export const LoadError: Story = {
+export const LoadError = meta.story({
   loaders: [
     mswHandlers(
       rpcMockHandler({
@@ -149,10 +145,10 @@ export const LoadError: Story = {
       await canvas.findByText(/読み込みに失敗しました。/u)
     ).toBeInTheDocument();
   },
-};
+});
 
 /** 未認証（401）のとき、親ルート `_app` の `beforeLoad` で `/sign-in` へ遷移する。 */
-export const Unauthorized: Story = {
+export const Unauthorized = meta.story({
   loaders: [
     mswHandlers(
       rpcMockHandler({
@@ -169,4 +165,4 @@ export const Unauthorized: Story = {
       await canvas.findByRole("heading", { name: "サインイン" })
     ).toBeInTheDocument();
   },
-};
+});

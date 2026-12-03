@@ -54,7 +54,7 @@ catalogs:
 
   lint:
     "@interfere/landmines": 0.1.1
-    eslint-plugin-storybook: 10.6.9
+    eslint-plugin-storybook: 11.0.1
     oxfmt: 0.79.0
     oxlint: 1.94.0
     oxlint-plugin-react-doctor: 0.9.23
@@ -75,11 +75,11 @@ catalogs:
     hono: 4.13.23
 
   storybook:
-    "@storybook/addon-docs": 10.6.9
-    "@storybook/addon-vitest": 10.6.9
-    "@storybook/builder-vite": 10.6.9
-    "@storybook/tanstack-react": 10.6.9
-    storybook: 10.6.9
+    "@storybook/addon-docs": 11.0.1
+    "@storybook/addon-vitest": 11.0.1
+    "@storybook/builder-vite": 11.0.1
+    "@storybook/tanstack-react": 11.0.1
+    storybook: 11.0.1
 
   tanstack:
     "@tanstack/react-query": 5.108.4
@@ -112,6 +112,8 @@ catalogs:
     "@types/node": 26.6.11
     tsrs: 0.22.0-ts7.1.0-beta
     type-fest: 6.0.3
+    # Storybook の docgen は TypeScript 7 の compiler API が使えないので 6 系を渡す。
+    typescript: 6.0.3
 
   ui:
     "@fontsource/noto-sans-jp": 5.3.1
@@ -146,4 +148,11 @@ minimumReleaseAgeExclude:
   - "@orpc/standard-server-node@1.16.2"
   - "@orpc/standard-server-peer@1.16.2"
   - "@orpc/standard-server@1.16.2"
-  - eslint-plugin-storybook@10.6.8
+  - eslint-plugin-storybook@11.0.1
+  - storybook@11.0.1
+  - "@storybook/addon-docs@11.0.1"
+  - "@storybook/addon-vitest@11.0.1"
+  - "@storybook/builder-vite@11.0.1"
+  - "@storybook/tanstack-react@11.0.1"
+  - "@storybook/react-vite@11.0.1"
+  - "@storybook/react@11.0.1"

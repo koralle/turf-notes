@@ -732,6 +732,33 @@ dependencies:
   content_hash: sha256:d4b3737adfc9a56ab20546d2ae64f58512b63310a4407cec8a4db2823c0f905b
   skill_subset:
   - valibot
+- repo_url: storybookjs/skills
+  name: skills
+  host: github.com
+  resolved_commit: bc28841a7add1ba8ba152816a73f39b94fb11eaa
+  resolved_ref: bc28841a7add1ba8ba152816a73f39b94fb11eaa
+  version: unknown
+  package_type: skill_bundle
+  deployed_files:
+  - .agents/skills/component-docs
+  - .agents/skills/component-docs/SKILL.md
+  - .agents/skills/test-stories
+  - .agents/skills/test-stories/SKILL.md
+  - .agents/skills/ui-review
+  - .agents/skills/ui-review/SKILL.md
+  - .agents/skills/write-stories
+  - .agents/skills/write-stories/SKILL.md
+  deployed_file_hashes:
+    .agents/skills/component-docs/SKILL.md: sha256:a2704a82bd8a2293d0e199c9d398e9073ca920c659944c204438122dfe414e68
+    .agents/skills/test-stories/SKILL.md: sha256:3feb28b1b7cc9c2d5e3a28eeeb26be5bf23ea09623f02a3c8f1730950e1a6cdb
+    .agents/skills/ui-review/SKILL.md: sha256:ff72064b5d3e3f43b49d3b8f7eb1eedd10a83a986b1c5ebfeaaf997b939fb4da
+    .agents/skills/write-stories/SKILL.md: sha256:5d165e8fe77b970f69f733c4e74e9bbeb6565fee5a498958cb3dc0247c27e068
+  content_hash: sha256:0bb152f5123625d2f1fbea9457306b801e9649b29102bae0e474140f454b8f54
+  skill_subset:
+  - component-docs
+  - test-stories
+  - ui-review
+  - write-stories
 - repo_url: vercel-labs/agent-skills
   name: agent-skills
   host: github.com
@@ -1039,6 +1066,24 @@ deployments:
   - chromedevtools/chrome-devtools-mcp/skills/chrome-devtools
   active_owner: chromedevtools/chrome-devtools-mcp/skills/chrome-devtools
   content_hash: sha256:d5f7a3272f1f233397aa6340e9f61b63a973970b78ae1563c80bc60dd5668756
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/component-docs
+  runtime: null
+  scope: project
+  owners:
+  - storybookjs/skills
+  active_owner: storybookjs/skills
+  content_hash: null
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/component-docs/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - storybookjs/skills
+  active_owner: storybookjs/skills
+  content_hash: sha256:a2704a82bd8a2293d0e199c9d398e9073ca920c659944c204438122dfe414e68
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/composition-patterns
@@ -4389,6 +4434,24 @@ deployments:
   content_hash: sha256:b92001117a92c4161d43777a0ba2fa182a8a4d97f2304cc8c0cee5331497b73b
 - kind: project-relative
   target: agent-skills
+  value: .agents/skills/test-stories
+  runtime: null
+  scope: project
+  owners:
+  - storybookjs/skills
+  active_owner: storybookjs/skills
+  content_hash: null
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/test-stories/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - storybookjs/skills
+  active_owner: storybookjs/skills
+  content_hash: sha256:3feb28b1b7cc9c2d5e3a28eeeb26be5bf23ea09623f02a3c8f1730950e1a6cdb
+- kind: project-relative
+  target: agent-skills
   value: .agents/skills/troubleshooting
   runtime: null
   scope: project
@@ -4423,6 +4486,24 @@ deployments:
   - vercel/turborepo
   active_owner: vercel/turborepo
   content_hash: sha256:e475e520f1822f0de4ca5fbbfd37906949db67d35b038f2b8a76ef4c95c13c53
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/ui-review
+  runtime: null
+  scope: project
+  owners:
+  - storybookjs/skills
+  active_owner: storybookjs/skills
+  content_hash: null
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/ui-review/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - storybookjs/skills
+  active_owner: storybookjs/skills
+  content_hash: sha256:ff72064b5d3e3f43b49d3b8f7eb1eedd10a83a986b1c5ebfeaaf997b939fb4da
 - kind: project-relative
   target: agent-skills
   value: .agents/skills/valibot
@@ -4468,3 +4549,21 @@ deployments:
   - vercel-labs/agent-skills
   active_owner: vercel-labs/agent-skills
   content_hash: sha256:f4647ca866a3accf763777f83e7682954f0187cd6bea7eea0399796652414e8f
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/write-stories
+  runtime: null
+  scope: project
+  owners:
+  - storybookjs/skills
+  active_owner: storybookjs/skills
+  content_hash: null
+- kind: project-relative
+  target: agent-skills
+  value: .agents/skills/write-stories/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - storybookjs/skills
+  active_owner: storybookjs/skills
+  content_hash: sha256:5d165e8fe77b970f69f733c4e74e9bbeb6565fee5a498958cb3dc0247c27e068

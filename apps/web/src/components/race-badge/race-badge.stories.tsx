@@ -1,4 +1,3 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -10,6 +9,7 @@ import { raceOf } from "@turf-notes/domain";
 import { css } from "styled-system/css";
 
 import { RaceBadge, RaceBadgeLink } from ".";
+import preview from "../../../.storybook/preview";
 
 /** 3つ組が欠けると raceOf は null を返す。story の値は固定なので、欠けたら読み込み時に落とす。 */
 const raceFixture = (fields: Parameters<typeof raceOf>[0]): Race => {
@@ -46,27 +46,23 @@ const withRouter = (race: Race, link: boolean) => {
   return <RouterProvider router={router} />;
 };
 
-const meta = {
+const meta = preview.meta({
   component: RaceBadge,
   render: (args) => withRouter(args.race, false),
   title: "Components/RaceBadge",
-} satisfies Meta<typeof RaceBadge>;
-
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 /** 一覧の行の中。行全体がメモへのリンクなので、バッジはリンクにしない。 */
-export const Badge: Story = { args: { race: titled } };
+export const Badge = meta.story({ args: { race: titled } });
 
 /** メモ詳細。レースページへのリンクになる。 */
-export const Link: Story = {
+export const Link = meta.story({
   args: { race: titled },
   render: (args) => withRouter(args.race, true),
-};
+});
 
 /** レース名が無ければ「東京8R」まで。 */
-export const WithoutName: Story = {
+export const WithoutName = meta.story({
   args: { race: plain },
   render: (args) => withRouter(args.race, true),
-};
+});
