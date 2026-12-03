@@ -39,14 +39,14 @@ const anyRaceKey = fc.record(
 );
 
 describe("raceSchema", () => {
-  test("3つ組と任意のレース名を受け取る", () => {
+  test("開催日・競馬場・レース番号の3つ組と任意のレース名を受け付ける", () => {
     expect(
       v.parse(raceSchema, { ...tokyo11, name: "  天皇賞（秋） " })
     ).toStrictEqual({ ...tokyo11, name: "天皇賞（秋）" });
     expect(v.parse(raceSchema, tokyo11)).toStrictEqual(tokyo11);
   });
 
-  test("レース名が空白だけならレース名なしとして弾く", () => {
+  test("レース名が空白のみの場合はエラーになる", () => {
     expect(accepted({ ...tokyo11, name: "   " })).toBe(false);
   });
 
@@ -56,9 +56,12 @@ describe("raceSchema", () => {
     { date: "2026-11-02", venue: "東京" },
     { ...tokyo11, date: null },
     { ...tokyo11, number: undefined },
-  ])("3つ組が欠けたらレースにしない %o", (input) => {
-    expect(accepted(input)).toBe(false);
-  });
+  ])(
+    "開催日・競馬場・レース番号のいずれかが欠けている場合はエラーになる: %o",
+    (input) => {
+      expect(accepted(input)).toBe(false);
+    }
+  );
 
   test.each([
     "2026-02-30",
@@ -69,28 +72,31 @@ describe("raceSchema", () => {
     "1899-12-31",
     "2101-01-01",
     "",
-  ])("開催日 %s は弾く", (date) => {
+  ])("不正または範囲外の開催日 %s はエラーになる", (date) => {
     expect(accepted({ ...tokyo11, date })).toBe(false);
   });
 
   test.each(["1900-01-01", "2024-02-29", "2026-11-02", "2100-12-31"])(
-    "開催日 %s は通す",
+    "有効な開催日 %s は受け付ける",
     (date) => {
       expect(accepted({ ...tokyo11, date })).toBe(true);
     }
   );
 
-  test("競馬場は一覧の外なら弾く", () => {
+  test("定義外の競馬場はエラーになる", () => {
     expect(accepted({ ...tokyo11, venue: "ドバイ" })).toBe(false);
   });
 
-  test.each([0, 13, 11.5])("レース番号 %s は弾く", (number) => {
-    expect(accepted({ ...tokyo11, number })).toBe(false);
-  });
+  test.each([0, 13, 11.5])(
+    "範囲外または整数でないレース番号 %s はエラーになる",
+    (number) => {
+      expect(accepted({ ...tokyo11, number })).toBe(false);
+    }
+  );
 });
 
 describe("readonlyValue", () => {
-  test("入れ子の値も型レベルで readonly にする", () => {
+  test("パース結果のプロパティは型レベルで readonly になる", () => {
     const race = v.parse(raceSchema, { ...tokyo11, name: "天皇賞（秋）" });
 
     // @ts-expect-error readonly なので属性を書き換えられない
@@ -102,18 +108,18 @@ describe("readonlyValue", () => {
 });
 
 describe("raceKey", () => {
-  test("キーは開催日・競馬場・レース番号の3つ組", () => {
+  test("開催日・競馬場・レース番号からキー文字列を生成する", () => {
     expect(raceKey(tokyo11)).toBe("2026-11-02/東京/11");
   });
 
-  test("レース名はキーに現れない", () => {
+  test("レース名の有無はキー文字列に影響しない", () => {
     const named = v.parse(raceSchema, { ...tokyo11, name: "天皇賞（秋）" });
     expect(raceKey(named)).toBe(raceKey(tokyo11));
   });
 });
 
 describe("raceKeyOf", () => {
-  test("文字列の3つ組からキーを作る", () => {
+  test("文字列の開催日・競馬場・レース番号からキーオブジェクトを生成する", () => {
     expect(
       raceKeyOf({ date: "2026-11-02", number: "11", venue: "東京" })
     ).toStrictEqual(tokyo11);
@@ -123,7 +129,7 @@ describe("raceKeyOf", () => {
   });
 
   test.each(["", "1e1", " 11", "011", "11.5", "99"])(
-    "数値として素直でない %s は null",
+    "レース番号として不正な文字列 %s の場合は null を返す",
     (number) => {
       expect(
         raceKeyOf({ date: "2026-11-02", number, venue: "東京" })
@@ -135,7 +141,7 @@ describe("raceKeyOf", () => {
     { date: "2026-02-30" },
     { venue: "ドバイ" },
     { date: "1899-12-31" },
-  ])("不正な値は null %o", (overrides) => {
+  ])("不正な開催日や競馬場が含まれる場合は null を返す: %o", (overrides) => {
     expect(
       raceKeyOf({
         date: "2026-11-02",
@@ -147,7 +153,7 @@ describe("raceKeyOf", () => {
   });
 
   test.prop([anyRaceKey])(
-    "正しい3つ組は文字列を経ても同じキーに戻る",
+    "有効な開催日・競馬場・レース番号は文字列から復元しても同じキーになる",
     (key) => {
       // Arrange
       const fields = {
@@ -169,7 +175,7 @@ describe("raceKeyOf", () => {
 });
 
 describe("raceOf", () => {
-  test("3つ組がそろえばレースとして返す", () => {
+  test("開催日・競馬場・レース番号が揃っていればレースを返す", () => {
     expect(
       raceOf({
         date: "2026-11-02",
@@ -180,13 +186,13 @@ describe("raceOf", () => {
     ).toStrictEqual({ date: "2026-11-02", number: 11, venue: "東京" });
   });
 
-  test("レース名が undefined でもレースにする", () => {
+  test("レース名が未指定でもレースを返す", () => {
     expect(
       raceOf({ date: "2026-11-02", number: 11, venue: "東京" })
     ).toStrictEqual({ date: "2026-11-02", number: 11, venue: "東京" });
   });
 
-  test("レース名は前後の空白を落として持つ", () => {
+  test("レース名の前後の空白を取り除いて返す", () => {
     expect(
       raceOf({
         date: "2026-11-02",
@@ -206,14 +212,17 @@ describe("raceOf", () => {
     { number: null, venue: "東京" },
     { date: null, number: 11 },
     { date: null, venue: "東京" },
-  ])("どれか1つでも欠けたらレースにしない %o", (partial) => {
-    expect(
-      raceOf({ date: "2026-11-02", number: 11, venue: "東京", ...partial })
-    ).toBeNull();
-  });
+  ])(
+    "開催日・競馬場・レース番号のいずれかが欠けている場合は null を返す: %o",
+    (partial) => {
+      expect(
+        raceOf({ date: "2026-11-02", number: 11, venue: "東京", ...partial })
+      ).toBeNull();
+    }
+  );
 
   test.prop([anyRaceKey])(
-    "3つ組がそろっていればレース名なしのレースに戻る",
+    "開催日・競馬場・レース番号が揃っていればレース名なしのレースを返す",
     (key) => {
       // Arrange
       const fields = { ...key, name: null };

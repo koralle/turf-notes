@@ -38,17 +38,17 @@ const blank = fc
   .map((chars) => chars.join(""));
 
 describe("memoIdSchema / memoId", () => {
-  test("UUID だけを MemoId として通す", () => {
+  test("UUID 形式の文字列のみ MemoId として受け付ける", () => {
     expect(v.safeParse(memoIdSchema, id).success).toBe(true);
     expect(v.safeParse(memoIdSchema, "memo-1").success).toBe(false);
   });
 
-  test("UUID でない文字列からは MemoId を作れない", () => {
+  test("UUID 形式でない文字列からは MemoId を作成できない", () => {
     expect(() => memoId("memo-1")).toThrow();
     expect(memoId(id)).toBe(id);
   });
 
-  test("MemoId は素の string と区別される", () => {
+  test("MemoId は通常の string 型と区別される", () => {
     const plain: string = id;
     // @ts-expect-error brand されていない string は MemoId として扱えない
     const branded: MemoId = plain;
@@ -57,27 +57,27 @@ describe("memoIdSchema / memoId", () => {
 });
 
 describe("memoIdOf", () => {
-  test("URL の文字列を MemoId にする", () => {
+  test("有効な UUID 文字列を MemoId に変換できる", () => {
     expect(memoIdOf(id)).toBe(id);
   });
 
-  test("UUID でない文字列は null", () => {
+  test("UUID 形式でない文字列は null を返す", () => {
     expect(memoIdOf("memo-1")).toBeNull();
     expect(memoIdOf("")).toBeNull();
   });
 });
 
 describe("memoSchema", () => {
-  test("本文だけでメモになる", () => {
+  test("タイトルやタグがなくても必須項目だけでパースできる", () => {
     expect(v.parse(memoSchema, memo)).toStrictEqual(memo);
   });
 
-  test("本文が無い・空ならメモにしない（FR-M1）", () => {
+  test("本文が未指定または空文字の場合はエラーになる（FR-M1）", () => {
     expect(accepted({ id })).toBe(false);
     expect(accepted({ ...memo, body: "" })).toBe(false);
   });
 
-  test("タイトルは任意で、null も許す", () => {
+  test("タイトルは任意で、null も受け付ける", () => {
     expect(v.parse(memoSchema, { ...memo, title: null })).toStrictEqual({
       ...memo,
       title: null,
@@ -87,12 +87,12 @@ describe("memoSchema", () => {
     ).toStrictEqual({ ...memo, title: "天皇賞（秋）" });
   });
 
-  test("タイトルは200文字まで", () => {
+  test("タイトルは200文字まで受け付け、201文字以上はエラーになる", () => {
     expect(accepted({ ...memo, title: "あ".repeat(200) })).toBe(true);
     expect(accepted({ ...memo, title: "あ".repeat(201) })).toBe(false);
   });
 
-  test("参照は50件まで、タグは20件まで", () => {
+  test("参照は50件まで、タグは20件まで受け付ける", () => {
     expect(accepted({ ...memo, linkIds: linkIds(50) })).toBe(true);
     expect(accepted({ ...memo, linkIds: linkIds(51) })).toBe(false);
     expect(
@@ -109,7 +109,7 @@ describe("memoSchema", () => {
     ).toBe(false);
   });
 
-  test("パース結果は readonly（型だけの制約）", () => {
+  test("パース結果のプロパティは型レベルで readonly になる", () => {
     const parsed = v.parse(memoSchema, {
       ...memo,
       tagIds: [tagId(1), tagId(2)],
@@ -123,22 +123,22 @@ describe("memoSchema", () => {
 });
 
 describe("headingOf", () => {
-  test("タイトルがあればそれを使う", () => {
+  test("タイトルがあれば前後の空白を除いて見出しに使う", () => {
     expect(headingOf("  天皇賞(秋)  ", "本文")).toBe("天皇賞(秋)");
   });
 
-  test("タイトルが無ければ本文の最初の非空行を使う", () => {
+  test("タイトルがなければ本文の最初の空でない行を見出しに使う", () => {
     expect(headingOf(null, "\n\n  ソダシは道中で力みが出た。\n二行目")).toBe(
       "ソダシは道中で力みが出た。"
     );
   });
 
-  test("タイトルが空白だけなら本文にフォールバックする", () => {
+  test("タイトルが空白のみの場合は本文の1行目を見出しに使う", () => {
     expect(headingOf("   ", "本文の一行目")).toBe("本文の一行目");
   });
 
   test.prop([nonBlank, fc.string()])(
-    "タイトルが空白でなければ常にタイトルを使う",
+    "タイトルが空白以外を含めば常に前後の空白を除いたタイトルを見出しに使う",
     (title, body) => {
       // Arrange
       const padded = ` ${title}\t`;
@@ -152,7 +152,7 @@ describe("headingOf", () => {
   );
 
   test.prop([blank, fc.string()])(
-    "タイトルが空白だけなら常に本文にフォールバックする",
+    "タイトルが空白のみの場合は常に本文から見出しを生成する",
     (title, body) => {
       // Arrange
       const expected = headingOf(null, body);
@@ -166,7 +166,7 @@ describe("headingOf", () => {
   );
 
   test.prop([fc.string({ minLength: 160 })])(
-    "本文から見出しを作るときは1行に収め、本文の一部をそのまま返す",
+    "本文から見出しを生成するときは改行を含めず80文字以内の部分文字列を返す",
     (body) => {
       // Act
       const heading = headingOf(null, body);
@@ -180,13 +180,13 @@ describe("headingOf", () => {
 });
 
 describe("excerptOf", () => {
-  test("改行を畳んで先頭120文字を返す", () => {
+  test("改行をスペースに置換し、先頭120文字までを返す", () => {
     expect(excerptOf("1行目\n2行目")).toBe("1行目 2行目");
     expect(excerptOf("あ".repeat(200))).toHaveLength(120);
   });
 
   test.prop([fc.string()])(
-    "改行を含めず120文字までに収め、もう一度通しても変わらない",
+    "改行を含めず120文字以内に収まり、再適用しても結果が変わらない",
     (body) => {
       // Act
       const excerpt = excerptOf(body);
@@ -211,24 +211,24 @@ describe("excerptOf", () => {
 });
 
 describe("Memo の不変条件", () => {
-  test("同じタグを重複して持たない", () => {
+  test("同じタグが重複している場合はエラーになる", () => {
     expect(accepted({ ...memo, tagIds: [tagId(1), tagId(2)] })).toBe(true);
     expect(accepted({ ...memo, tagIds: [tagId(1), tagId(1)] })).toBe(false);
   });
 
-  test("同じメモを重複して参照しない", () => {
+  test("同じメモを重複して参照している場合はエラーになる", () => {
     expect(accepted({ ...memo, linkIds: [otherMemoId] })).toBe(true);
     expect(accepted({ ...memo, linkIds: [otherMemoId, otherMemoId] })).toBe(
       false
     );
   });
 
-  test("自分自身は参照しない", () => {
+  test("自分自身を参照している場合はエラーになる", () => {
     expect(accepted({ ...memo, linkIds: [id] })).toBe(false);
   });
 
   test.prop([fc.uuid(), fc.nat(), fc.string({ minLength: 1 })])(
-    "自分自身を参照するメモは常に弾く",
+    "自分自身を参照するメモは常にエラーになる",
     (rawId, version, body) => {
       // Arrange
       const self = { body, id: rawId, linkIds: [rawId], version };

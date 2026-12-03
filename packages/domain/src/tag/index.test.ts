@@ -19,19 +19,19 @@ const nameAccepted = (name: unknown) =>
   v.safeParse(tagNameSchema, name).success;
 
 describe("tagIdSchema / tagId", () => {
-  test("正の整数だけを TagId として通す", () => {
+  test("正の整数のみ TagId として受け付ける", () => {
     expect(v.safeParse(tagIdSchema, 1).success).toBe(true);
     expect(v.safeParse(tagIdSchema, 0).success).toBe(false);
     expect(v.safeParse(tagIdSchema, 1.5).success).toBe(false);
     expect(v.safeParse(tagIdSchema, "1").success).toBe(false);
   });
 
-  test("整数でない値からは TagId を作れない", () => {
+  test("正の整数でない値からは TagId を作成できない", () => {
     expect(() => tagId(0)).toThrow();
     expect(tagId(12)).toBe(12);
   });
 
-  test("TagId は素の number と区別される", () => {
+  test("TagId は通常の number 型と区別される", () => {
     const plain = Number("12");
     // @ts-expect-error brand されていない number は TagId として扱えない
     const branded: TagId = plain;
@@ -40,11 +40,11 @@ describe("tagIdSchema / tagId", () => {
 });
 
 describe("tagIdOf", () => {
-  test("URL の文字列を TagId にする", () => {
+  test("正の整数を表す文字列を TagId に変換できる", () => {
     expect(tagIdOf("12")).toBe(12);
   });
 
-  test("数値にならない文字列と 1 未満は null", () => {
+  test("正の整数として解釈できない文字列は null を返す", () => {
     expect(tagIdOf("abc")).toBeNull();
     expect(tagIdOf("")).toBeNull();
     expect(tagIdOf("0")).toBeNull();
@@ -54,23 +54,23 @@ describe("tagIdOf", () => {
 });
 
 describe("タグ名の正規化", () => {
-  test("表示形は NFC にし、前後の空白を落とし、連続空白を畳む", () => {
+  test("表示用の名前は NFC 正規化し、前後の空白を削除して連続する空白を1つにまとめる", () => {
     expect(tagDisplayName("  Soda   Shi ")).toBe("Soda Shi");
     expect(tagDisplayName("ソタ\u3099シ")).toBe("ソダシ");
   });
 
-  test("日本語のカタカナはそのまま保つ", () => {
+  test("カタカナはそのまま保持する", () => {
     expect(tagDisplayName(" ソダシ ")).toBe("ソダシ");
   });
 
-  test("正規化形は表示形を小文字化したもの", () => {
+  test("検索・比較用の正規化名は表示用の名前を小文字化する", () => {
     expect(normalizeTagName("  Soda   Shi ")).toBe("soda shi");
     expect(normalizeTagName(" ソダシ ")).toBe("ソダシ");
     expect(normalizeTagName(tagDisplayName("  Soda  Shi "))).toBe("soda shi");
   });
 
   test.prop([fc.string()])(
-    "表示形はもう一度通しても変わらず、NFC で前後の空白を持たない",
+    "表示用の名前は NFC 正規化済みで前後の空白を持たず、再適用しても変わらない",
     (raw) => {
       // Act
       const display = tagDisplayName(raw);
@@ -83,7 +83,7 @@ describe("タグ名の正規化", () => {
   );
 
   test.prop([fc.string()])(
-    "正規化形は表示形を小文字化したものになる",
+    "検索・比較用の正規化名は常に表示用の名前を小文字化した結果と一致する",
     (raw) => {
       // Act
       const normalized = normalizeTagName(raw);
@@ -95,28 +95,28 @@ describe("タグ名の正規化", () => {
 });
 
 describe("tagNameSchema", () => {
-  test("パース結果は表示形", () => {
+  test("パース結果が表示用の名前に正規化される", () => {
     expect(v.parse(tagNameSchema, "  天皇賞（秋）  ")).toBe("天皇賞（秋）");
   });
 
-  test("空白だけなら弾く", () => {
+  test("空文字または空白のみの場合はエラーになる", () => {
     expect(nameAccepted("   ")).toBe(false);
     expect(nameAccepted("")).toBe(false);
   });
 
-  test("32文字まで", () => {
+  test("32文字まで受け付け、33文字以上はエラーになる", () => {
     expect(nameAccepted("あ".repeat(32))).toBe(true);
     expect(nameAccepted("あ".repeat(33))).toBe(false);
     // 正規化して32文字に収まるなら通す
     expect(nameAccepted(` ${"あ".repeat(32)}  `)).toBe(true);
   });
 
-  test("文字列以外は弾く", () => {
+  test("文字列以外の値はエラーになる", () => {
     expect(nameAccepted(1)).toBe(false);
   });
 
   test.prop([fc.string()])(
-    "長さは正規化後の表示形で数え、32文字を超えたら弾く",
+    "文字数は正規化後の表示用の名前で判定し、1〜32文字の範囲のみ受け付ける",
     (raw) => {
       // Arrange
       const display = tagDisplayName(raw);
@@ -133,25 +133,25 @@ describe("tagNameSchema", () => {
 describe("tagSchema", () => {
   const tag = { id: tagId(12), kind: "horse", name: "ソダシ" } as const;
 
-  test("id・名前・種類を受け取る", () => {
+  test("id・名前・種類が揃っていればパースできる", () => {
     expect(v.parse(tagSchema, tag)).toStrictEqual(tag);
   });
 
-  test("名前は表示形に正規化される", () => {
+  test("名前は表示用の名前に正規化される", () => {
     expect(v.parse(tagSchema, { ...tag, name: " ソダシ " }).name).toBe(
       "ソダシ"
     );
   });
 
-  test("種類は3種の外なら弾く", () => {
+  test("定義外の種類はエラーになる", () => {
     expect(accepted({ ...tag, kind: "venue" })).toBe(false);
   });
 
-  test("id が TagId でなければ弾く", () => {
+  test("id が有効な TagId でない場合はエラーになる", () => {
     expect(accepted({ ...tag, id: 0 })).toBe(false);
   });
 
-  test("パース結果は readonly（型だけの制約）", () => {
+  test("パース結果のプロパティは型レベルで readonly になる", () => {
     const parsed = v.parse(tagSchema, { ...tag, name: " ソダシ " });
     expectTypeOf(parsed.id).toEqualTypeOf<TagId>();
     expectTypeOf(parsed.kind).toEqualTypeOf<"horse" | "person" | "theme">();
