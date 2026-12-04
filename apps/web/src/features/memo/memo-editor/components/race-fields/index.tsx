@@ -1,0 +1,209 @@
+import type { CalendarDate } from "@internationalized/date";
+import { parseDate } from "@internationalized/date";
+import { raceNumbers, venues } from "@turf-notes/domain";
+import { CalendarDays, Flag } from "lucide-react";
+import {
+  Button,
+  Calendar,
+  CalendarCell,
+  CalendarGrid,
+  CalendarGridBody,
+  CalendarGridHeader,
+  CalendarHeaderCell,
+  DateInput,
+  DatePicker,
+  DateSegment,
+  FieldError,
+  Group,
+  Heading,
+  I18nProvider,
+  Input,
+  Label,
+  Popover,
+  TextField,
+} from "react-aria-components";
+import { css, cx } from "styled-system/css";
+
+import { InlineError } from "../../../../../components/inline-error";
+import { preventSubmitOnEnter } from "../../lib/draft";
+import type { MemoDraftErrors } from "../../lib/validation";
+import {
+  calendarButton,
+  calendarCell,
+  calendarGrid,
+  calendarHeader,
+  calendarHeading,
+  calendarNav,
+  calendarPopover,
+  calendarWeekday,
+  dateGroup,
+  dateInput,
+  dateSegment,
+  errorSpacing,
+  field,
+  fieldStack,
+  hiddenLabel,
+  hint,
+  label,
+} from "../../styles";
+import { SelectField } from "../select-field";
+
+const fieldset = css({ border: "none", m: 0, minW: 0, p: 0 });
+
+/** legend は既定で padding を持つので、消してセクション見出しに揃える。 */
+const legend = cx(label, css({ p: 0 }));
+
+const keyRow = css({
+  display: "grid",
+  gap: "6px",
+  // レース番号は「11R」とシェブロンが入る幅を確保する。
+  gridTemplateColumns: "minmax(0, 1fr) minmax(0, 76px)",
+});
+
+const block = css({ display: "block" });
+
+const venueOptions = venues.map((venue) => ({ id: venue, label: venue }));
+
+const raceNumberOptions = raceNumbers.map((number) => ({
+  id: String(number),
+  label: `${number}R`,
+}));
+
+const toCalendarDate = (date: string): CalendarDate | null => {
+  try {
+    return parseDate(date);
+  } catch {
+    return null;
+  }
+};
+
+export const RaceFields = ({
+  errors,
+  ids,
+  onDateChange,
+  onNameChange,
+  onNumberChange,
+  onVenueChange,
+  value,
+}: {
+  errors: MemoDraftErrors;
+  ids: {
+    date: string;
+    name: string;
+    number: string;
+    venue: string;
+  };
+  onDateChange: (value: string) => void;
+  onNameChange: (value: string) => void;
+  onNumberChange: (value: string) => void;
+  onVenueChange: (value: string) => void;
+  value: { date: string; name: string; number: string; venue: string };
+}) => (
+  // ブラウザの言語ではなく画面の言語（日本語）で日付を出す。
+  <I18nProvider locale="ja-JP">
+    <fieldset className={fieldset}>
+      <legend className={legend}>
+        <Flag aria-hidden="true" size={12} />
+        レース
+      </legend>
+      {errors.race === undefined ? null : (
+        <InlineError className={errorSpacing}>{errors.race}</InlineError>
+      )}
+      <div className={fieldStack}>
+        {/* id はフォーカス先を引くために外側へ置く（RAC は id を内部に降ろさない）。 */}
+        <div className={block} id={ids.date}>
+          <DatePicker
+            className={block}
+            isInvalid={errors.raceDate !== undefined}
+            onChange={(date) => {
+              onDateChange(date?.toString() ?? "");
+            }}
+            value={toCalendarDate(value.date)}
+          >
+            <Label className={hiddenLabel}>開催日</Label>
+            {errors.raceDate === undefined ? null : (
+              <FieldError className={errorSpacing}>
+                {errors.raceDate}
+              </FieldError>
+            )}
+            <Group className={dateGroup}>
+              <DateInput className={dateInput}>
+                {(segment) => (
+                  <DateSegment className={dateSegment} segment={segment} />
+                )}
+              </DateInput>
+              <Button aria-label="カレンダーを開く" className={calendarButton}>
+                <CalendarDays aria-hidden size={14} />
+              </Button>
+            </Group>
+            <Popover className={calendarPopover}>
+              <Calendar>
+                <header className={calendarHeader}>
+                  <Button className={calendarNav} slot="previous">
+                    ◀
+                  </Button>
+                  <Heading className={calendarHeading} />
+                  <Button className={calendarNav} slot="next">
+                    ▶
+                  </Button>
+                </header>
+                <CalendarGrid className={calendarGrid}>
+                  <CalendarGridHeader>
+                    {(day) => (
+                      <CalendarHeaderCell className={calendarWeekday}>
+                        {day}
+                      </CalendarHeaderCell>
+                    )}
+                  </CalendarGridHeader>
+                  <CalendarGridBody>
+                    {(date) => (
+                      <CalendarCell className={calendarCell} date={date} />
+                    )}
+                  </CalendarGridBody>
+                </CalendarGrid>
+              </Calendar>
+            </Popover>
+          </DatePicker>
+        </div>
+        <div className={keyRow}>
+          <SelectField
+            id={ids.venue}
+            label="競馬場"
+            onChange={onVenueChange}
+            options={venueOptions}
+            placeholder="競馬場"
+            value={value.venue}
+          />
+          <SelectField
+            id={ids.number}
+            label="レース番号"
+            onChange={onNumberChange}
+            options={raceNumberOptions}
+            placeholder="R"
+            value={value.number}
+          />
+        </div>
+        <TextField
+          className={block}
+          id={ids.name}
+          isInvalid={errors.raceName !== undefined}
+          onChange={onNameChange}
+          value={value.name}
+        >
+          <Label className={hiddenLabel}>レース名</Label>
+          {errors.raceName === undefined ? null : (
+            <FieldError className={errorSpacing}>{errors.raceName}</FieldError>
+          )}
+          <Input
+            className={field}
+            onKeyDown={preventSubmitOnEnter}
+            placeholder="レース名（任意）"
+          />
+        </TextField>
+      </div>
+      <div className={hint}>
+        レース情報は3つそろえて保存します。そろうとレースページができます
+      </div>
+    </fieldset>
+  </I18nProvider>
+);

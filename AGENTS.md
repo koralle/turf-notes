@@ -50,7 +50,7 @@ Use the repository’s installed Intent. If it is unavailable, report the missin
 | `pnpm test` | Vitest |
 | `pnpm test:e2e` | e2e（ブラウザ e2e。使い捨て DB を Testcontainers で立てるので `pnpm db:up` は不要。ポートは自動割り当て。テストは書き直し中で未整備） |
 | `pnpm knip` | 未使用依存・export の検出 |
-| `pnpm mutate` | mutation test（`@mizchi/mutator`。対象は `packages/domain` だけ。api は Testcontainers と判定の揺れで数字にならないので入れていない）。CI では回さず、手で回す。web は `pnpm --filter @turf-notes/web exec mutator --config vitest.mutate.config.ts --include 'src/components/memo-editor/lib/**'` で範囲を絞って回す（mutator の setup はブラウザのプロジェクトに読み込めないので、ブラウザのテストでしか見ていないソースは対象外） |
+| `pnpm mutate` | mutation test（`@mizchi/mutator`。対象は `packages/domain` だけ。api は Testcontainers と判定の揺れで数字にならないので入れていない）。CI では回さず、手で回す。web は `pnpm --filter @turf-notes/web exec mutator --config vitest.mutate.config.ts --include 'src/features/memo/memo-editor/lib/**'` で範囲を絞って回す（mutator の setup はブラウザのプロジェクトに読み込めないので、ブラウザのテストでしか見ていないソースは対象外） |
 | `pnpm build` | 全パッケージのビルド |
 
 書きかけの変更で全件を回さない。Vitest の `--since-last-run` は「前回の実行から変更されたファイルを読むテスト」だけを選ぶ（記録は各パッケージの `node_modules/.vite/vitest`。初回だけ全件）。該当が無ければ api の Testcontainers も起動しない。前回の実行で読まれなかったファイル（新しい `.env` や `__mocks__`）は追えないので、完了前の `pnpm test` は省かない。

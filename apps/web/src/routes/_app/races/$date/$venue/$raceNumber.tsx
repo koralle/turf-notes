@@ -6,9 +6,9 @@ import { raceKeyOf } from "@turf-notes/domain";
 import { css } from "styled-system/css";
 
 import { EmptyState } from "../../../../../components/empty-state";
-import { MemoList, MemoRow } from "../../../../../components/memo-row";
 import { MobileHeader } from "../../../../../components/mobile-header";
 import { ReadError } from "../../../../../components/query-fallbacks";
+import { MemoList, MemoRow } from "../../../../../features/memo/memo-row";
 import { fullDate } from "../../../../../lib/date";
 import { raceMemosQuery } from "../../../../../rpc/queries";
 

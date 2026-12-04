@@ -2,8 +2,8 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { memoIdOf } from "@turf-notes/domain";
 
-import { MemoEditor } from "../../../../components/memo-editor";
 import { MissingMemo, ReadError } from "../../../../components/query-fallbacks";
+import { MemoEditor } from "../../../../features/memo/memo-editor";
 import { isMissing } from "../../../../rpc/client";
 import { memoQuery } from "../../../../rpc/queries";
 

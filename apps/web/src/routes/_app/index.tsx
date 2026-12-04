@@ -6,9 +6,9 @@ import { css } from "styled-system/css";
 
 import { EmptyState } from "../../components/empty-state";
 import { LoadMore } from "../../components/load-more";
-import { MemoList, MemoRow } from "../../components/memo-row";
 import { QueryBoundary } from "../../components/query-boundary";
 import { ReadError } from "../../components/query-fallbacks";
+import { MemoList, MemoRow } from "../../features/memo/memo-row";
 import { useDebouncedValue } from "../../hooks/use-debounced-value";
 import { memoListQuery } from "../../rpc/queries";
 
