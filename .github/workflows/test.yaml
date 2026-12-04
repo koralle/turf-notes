@@ -25,7 +25,8 @@ jobs:
       - uses: ./.github/composite-actions/cache-and-install
       - run: pnpm turbo run test:coverage --filter=@turf-notes/domain
       - name: Report coverage
-        if: (success() || failure()) && github.event_name == 'pull_request' && hashFiles('packages/domain/coverage/coverage-summary.json') != ''
+        if: >-
+          (success() || failure()) && github.event_name == 'pull_request' && hashFiles('packages/domain/coverage/coverage-summary.json') != ''
         uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
         with:
           working-directory: packages/domain
@@ -42,6 +43,32 @@ jobs:
       - uses: ./.github/composite-actions/cache-and-install
       - run: pnpm turbo run test --filter=@turf-notes/db
 
+  playwright-version:
+    name: Playwright version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.resolve.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Resolve the version from the catalog
+        id: resolve
+        run: bash .github/scripts/playwright-version.sh
+      # Playwright のリリース直後は mcr にイメージがまだ無い。pull の
+      # `manifest unknown` ではなく、待てば直ると分かる形で落とす。
+      - name: Check the image exists on mcr
+        env:
+          TAG: v${{ steps.resolve.outputs.version }}-noble
+        run: |
+          tag="mcr.microsoft.com/playwright:$TAG"
+          if ! docker manifest inspect "$tag" >/dev/null; then
+            echo "::error::$tag がまだありません。" \
+              "Playwright のリリース直後はイメージの公開が" \
+              "遅れるので、公開を待つか catalog の playwright を" \
+              "前の版に戻してください。"
+            exit 1
+          fi
+
   web:
     name: Web
     runs-on: ubuntu-24.04
@@ -52,23 +79,125 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/composite-actions/cache-and-install
-      - name: Cache Playwright Chromium
-        id: playwright-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-      - if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm --filter @turf-notes/web exec playwright install --with-deps chromium
-      - if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: pnpm --filter @turf-notes/web exec playwright install-deps chromium
-      - run: pnpm turbo run test:coverage --filter=@turf-notes/web
-      - name: Report coverage
+      - name: Run unit tests
+        run: |
+          pnpm turbo run test:coverage --filter=@turf-notes/web -- \
+            --project=unit
+      - name: Report unit coverage
         if: (success() || failure()) && github.event_name == 'pull_request' && hashFiles('apps/web/coverage/coverage-summary.json') != ''
         uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
         with:
-          working-directory: apps/web
-          vite-config-path: vitest.config.ts
+          # 見出しは name と working-directory を並べて作られるので、
+          # 重複させないようルートを基準にしてパスだけ指定する。
+          working-directory: ./
+          json-summary-path: apps/web/coverage/coverage-summary.json
+          json-final-path: apps/web/coverage/coverage-final.json
+          vite-config-path: apps/web/vitest.config.ts
+          # unit と browser は別々に集計する。name がないとコメントの
+          # マーカーが同じになり、後の実行が前のコメントを上書きする。
+          name: apps/web (unit)
+      - name: Upload the blob report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vitest-blob-unit
+          path: apps/web/.vitest/blob
+          retention-days: 14
+
+  web-browser:
+    name: Web browser (shard ${{ matrix.shard }}/${{ strategy.job-total }})
+    needs: playwright-version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
+      # イメージは 1001 が作業ユーザー。root のままだとワークスペースと
+      # ブラウザのキャッシュの所有者がずれる。Chromium は /dev/shm が
+      # 小さいとクラッシュするのでホストの IPC を共有する。
+      options: --user 1001 --ipc=host
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/composite-actions/cache-and-install
+      # ブラウザとその OS 依存はイメージに入っているので `playwright install` は要らない。
+      # ブラウザを使うのは unit 以外（browser と Storybook のプロジェクト）。
+      - name: Run browser tests
+        run: |
+          pnpm turbo run test:coverage --filter=@turf-notes/web -- \
+            --project='!unit' \
+            --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      - name: Upload the blob report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vitest-blob-browser-${{ matrix.shard }}
+          path: apps/web/.vitest/blob
+          retention-days: 14
+
+  web-report:
+    name: Web report
+    needs: [web, web-browser]
+    # shard が落ちてもレポートは残す。
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # turbo タスクを走らせないので turbo キャッシュは要らない。
+      - uses: ./.github/composite-actions/cache-and-install
+        with:
+          turbo-cache: "false"
+      - name: Download the blob reports
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: vitest-blob-*
+          path: apps/web/.vitest/blob
+          merge-multiple: true
+      - name: Download the browser blob reports
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: vitest-blob-browser-*
+          path: apps/web/.vitest/blob-browser
+          merge-multiple: true
+      - name: Merge the report
+        if: ${{ !cancelled() }}
+        run: |
+          pnpm --filter @turf-notes/web exec vitest \
+            --merge-reports=.vitest/blob --reporter=html
+      - name: Upload the merged report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vitest-report
+          path: |
+            apps/web/.vitest/index.html
+            apps/web/.vitest/ui
+          retention-days: 14
+          # レポートの出力先 .vitest はドット始まりなので、既定のままだと
+          # 隠しパスとして除外され artifact が空になる。
+          include-hidden-files: true
+      # ブラウザ側のカバレッジは shard をまたいで足し合わせる。unit は混ぜない。
+      - name: Merge the browser coverage
+        if: ${{ !cancelled() }}
+        run: |
+          pnpm --filter @turf-notes/web exec vitest \
+            --merge-reports=.vitest/blob-browser --coverage --reporter=dot
+      - name: Report browser coverage
+        if: >-
+          (success() || failure()) && github.event_name == 'pull_request' && hashFiles('apps/web/coverage/coverage-summary.json') != ''
+        uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
+        with:
+          working-directory: ./
+          json-summary-path: apps/web/coverage/coverage-summary.json
+          json-final-path: apps/web/coverage/coverage-final.json
+          vite-config-path: apps/web/vitest.config.ts
+          name: apps/web (browser)
 
   api:
     name: API
@@ -82,7 +211,8 @@ jobs:
       - uses: ./.github/composite-actions/cache-and-install
       - run: pnpm turbo run test:coverage --filter=@turf-notes/api
       - name: Report coverage
-        if: (success() || failure()) && github.event_name == 'pull_request' && hashFiles('apps/api/coverage/coverage-summary.json') != ''
+        if: >-
+          (success() || failure()) && github.event_name == 'pull_request' && hashFiles('apps/api/coverage/coverage-summary.json') != ''
         uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
         with:
           working-directory: apps/api
@@ -100,7 +230,8 @@ jobs:
       - uses: ./.github/composite-actions/cache-and-install
       - run: pnpm turbo run test:coverage --filter=@turf-notes/oxlint-plugin
       - name: Report coverage
-        if: (success() || failure()) && github.event_name == 'pull_request' && hashFiles('packages/oxlint-plugin/coverage/coverage-summary.json') != ''
+        if: >-
+          (success() || failure()) && github.event_name == 'pull_request' && hashFiles('packages/oxlint-plugin/coverage/coverage-summary.json') != ''
         uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
         with:
           working-directory: packages/oxlint-plugin

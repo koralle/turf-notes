@@ -76,7 +76,7 @@
         "TESTCONTAINERS_*",
         "PLAYWRIGHT_BROWSERS_PATH"
       ],
-      "outputs": ["coverage/**"]
+      "outputs": ["coverage/**", ".vitest/blob/**"]
     },
     "dev": {
       "dependsOn": ["panda:codegen"],

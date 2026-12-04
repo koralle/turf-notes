@@ -29,6 +29,12 @@ const storybookConfigDir = path.join(import.meta.dirname, ".storybook");
 
 export default defineConfig({
   test: {
+    // CI では shard を blob に溜め、失敗は GitHub の注釈で出す。既定の
+    // reporters を上書きするので、github-actions も明示的に含める。
+    reporters:
+      process.env.CI === "true"
+        ? ["default", "github-actions", "blob"]
+        : undefined,
     coverage: {
       provider: "v8",
       reporter: ["text", "json-summary", "json"],

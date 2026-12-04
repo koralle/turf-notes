@@ -58,6 +58,7 @@
     "@vitejs/plugin-react": "catalog:vite",
     "@vitest/browser-playwright": "catalog:test",
     "@vitest/coverage-v8": "catalog:test",
+    "@vitest/ui": "catalog:test",
     "eslint-plugin-storybook": "catalog:lint",
     "msw": "catalog:test",
     "oxlint-plugin-react-doctor": "catalog:lint",
