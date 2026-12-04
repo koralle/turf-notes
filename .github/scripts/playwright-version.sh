@@ -18,11 +18,13 @@ if [ -z "$catalog" ]; then
 fi
 
 # 固定バージョンなら catalog が確定値。範囲指定に変わったときだけ lock を見る。
+# 複数の版が併存しうるので、最も新しいものを取る（古い方を選ぶとイメージと
+# クライアントがずれてブラウザが見つからなくなる）。
 if [[ "$catalog" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   version=$catalog
 else
   version=$(grep -oE '^  playwright@[0-9]+\.[0-9]+\.[0-9]+:' pnpm-lock.yaml |
-    head -1 | sed -E 's/^  playwright@(.*):$/\1/')
+    sed -E 's/^  playwright@(.*):$/\1/' | sort -Vu | tail -1)
 fi
 
 if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then

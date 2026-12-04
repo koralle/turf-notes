@@ -93,8 +93,14 @@ jobs:
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+      # 検証の install 1 回で足りるので、ここでは pnpm と Node だけ用意する。
       - if: steps.changed.outputs.changed == 'true'
-        uses: ./.github/composite-actions/cache-and-install
+        name: Setup pnpm and Node
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          require-lockfile: true
+          install: false
       - if: steps.changed.outputs.changed == 'true'
         name: Verify the lockfile against the policies
         env:
