@@ -81,6 +81,31 @@ dependencies:
     - git: motiondivision/ai-kit
       ref: 293de53a125d2f1626a5a315fe33d99b0b5349a6
       skills:
-        - animate
         - docs
         - upgrade
+    # Emil Kowalski（Vercel / Linear）のUI・アニメーション設計スキル。
+    # animate は名前が衝突するので motiondivision/ai-kit から外してこちらを使う。
+    - git: emilkowalski/skills
+      ref: f2a50de0df80919bea4a498af1c7d2b38bce5ebf
+      skills:
+        - animate
+        - emil-design-eng
+        - review-animations
+        - improve-animations
+        - find-animation-opportunities
+        - remove-animations
+        - animation-performance
+        - animation-vocabulary
+        - fix-layout-shift
+        - choreograph
+        - gestures
+        - prototype
+        - break-ui
+        - pick-ui-library
+        - learn-taste
+        - ask-emil
+        - ask-sonner
+        - apple-design
+        - animate-expo
+        - mobile-native
+        - write-swift
