@@ -42,27 +42,108 @@ jobs:
       - uses: ./.github/composite-actions/cache-and-install
       - run: pnpm turbo run test --filter=@turf-notes/db
 
+  playwright-version:
+    name: Playwright version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.resolve.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Resolve the version from the catalog
+        id: resolve
+        run: bash .github/scripts/playwright-version.sh
+      # Playwright のリリース直後は mcr にイメージがまだ無い。pull の
+      # `manifest unknown` ではなく、待てば直ると分かる形で落とす。
+      - name: Check the image exists on mcr
+        env:
+          TAG: v${{ steps.resolve.outputs.version }}-noble
+        run: |
+          if ! docker manifest inspect "mcr.microsoft.com/playwright:$TAG" >/dev/null; then
+            echo "::error::mcr.microsoft.com/playwright:$TAG がまだありません。Playwright のリリース直後はイメージの公開が遅れるので、公開を待つか catalog の playwright を前の版に戻してください。"
+            exit 1
+          fi
+
   web:
     name: Web
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/composite-actions/cache-and-install
+      - name: Run unit tests
+        env:
+          VITEST_BLOB_LABEL: unit
+        run: pnpm turbo run test:coverage --filter=@turf-notes/web -- --project=unit --reporter=default --reporter=blob
+      - name: Upload the blob report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vitest-blob-unit
+          path: apps/web/.vitest/blob
+          retention-days: 14
+
+  web-browser:
+    name: Web browser (shard ${{ matrix.shard }}/${{ strategy.job-total }})
+    needs: playwright-version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
+      # イメージは 1001 が作業ユーザー。root のままだとワークスペースと
+      # ブラウザのキャッシュの所有者がずれる。Chromium は /dev/shm が
+      # 小さいとクラッシュするのでホストの IPC を共有する。
+      options: --user 1001 --ipc=host
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/composite-actions/cache-and-install
+      # ブラウザとその OS 依存はイメージに入っているので `playwright install` は要らない。
+      # ブラウザを使うのは unit 以外（browser と Storybook のプロジェクト）。
+      - name: Run browser tests
+        env:
+          VITEST_BLOB_LABEL: browser-${{ matrix.shard }}
+        run: pnpm turbo run test:coverage --filter=@turf-notes/web -- --project='!unit' --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=default --reporter=blob
+      - name: Upload the blob report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vitest-blob-browser-${{ matrix.shard }}
+          path: apps/web/.vitest/blob
+          retention-days: 14
+
+  web-report:
+    name: Web report
+    needs: [web, web-browser]
+    # shard が落ちてもレポートは残す。
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: read
       pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/composite-actions/cache-and-install
-      - name: Cache Playwright Chromium
-        id: playwright-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Download the blob reports
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-      - if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: pnpm --filter @turf-notes/web exec playwright install --with-deps chromium
-      - if: steps.playwright-cache.outputs.cache-hit == 'true'
-        run: pnpm --filter @turf-notes/web exec playwright install-deps chromium
-      - run: pnpm turbo run test:coverage --filter=@turf-notes/web
+          pattern: vitest-blob-*
+          path: apps/web/.vitest/blob
+          merge-multiple: true
+      # coverage も blob からまとめて 1 つの HTML レポートにする。
+      - name: Merge the reports
+        run: pnpm --filter @turf-notes/web exec vitest --merge-reports --reporter=html --coverage
+      - name: Upload the merged report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vitest-report
+          path: apps/web/.vitest
+          retention-days: 14
       - name: Report coverage
         if: (success() || failure()) && github.event_name == 'pull_request' && hashFiles('apps/web/coverage/coverage-summary.json') != ''
         uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
