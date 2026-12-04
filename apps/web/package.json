@@ -33,6 +33,7 @@
     "kiso.css": "catalog:ui",
     "lucide-react": "catalog:ui",
     "markdown-it": "catalog:ui",
+    "motion": "catalog:ui",
     "react": "catalog:react",
     "react-aria-components": "catalog:ui",
     "react-dom": "catalog:react",

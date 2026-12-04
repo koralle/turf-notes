@@ -5,6 +5,7 @@ import {
   Scripts,
   createRootRouteWithContext,
 } from "@tanstack/react-router";
+import { MotionConfig } from "motion/react";
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
@@ -29,7 +30,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        {children}
+        {/* motion は既定で `prefers-reduced-motion` を見ない。ここで一度だけ「見る」と決める。 */}
+        <MotionConfig reducedMotion="user">{children}</MotionConfig>
         <Scripts />
       </body>
     </html>
