@@ -36,10 +36,10 @@ dependencies:
         - ponytail-gain
         - ponytail-help
         - ponytail-review
-    - git: vercel/turborepo
+    # repo 丸ごとだと 846MB のフル clone を 2 回走らせるので、スキルのある
+    # ディレクトリを直接指定する（shallow fetch で済む）
+    - git: vercel/turborepo/skills/turborepo
       ref: 750d47b3c9783a0627c93282f0fd0df937caedfc
-      skills:
-        - turborepo
     # fast-check 同梱のテスト設計スキル（property-based testing）
     - git: dubzzz/fast-check
       ref: 60d68efc639aba994f489bd0dedeceba2be4cf51 # v4.11.0
