@@ -25,6 +25,11 @@
         "--screenshot-max-width=1280"
       ]
     },
+    "motion": {
+      "url": "https://mcp.motion.dev",
+      "protocolVersion": "auto",
+      "description": "Motion の現行ドキュメント検索と /motion スキル（animate / docs / upgrade）"
+    },
     "playwright": {
       "command": "npx",
       "args": [

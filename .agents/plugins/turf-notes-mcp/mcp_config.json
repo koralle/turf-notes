@@ -32,6 +32,9 @@
         "--isolated"
       ]
     },
+    "motion": {
+      "url": "https://mcp.motion.dev"
+    },
     "valibot": {
       "url": "https://valibot.dev/mcp"
     }
