@@ -1017,15 +1017,15 @@ dependencies:
   resolved_commit: 750d47b3c9783a0627c93282f0fd0df937caedfc
   resolved_ref: 750d47b3c9783a0627c93282f0fd0df937caedfc
   version: unknown
-  package_type: skill_bundle
+  virtual_path: skills/turborepo
+  is_virtual: true
+  package_type: claude_skill
   deployed_files:
   - .agents/skills/turborepo
   - .agents/skills/turborepo/SKILL.md
   deployed_file_hashes:
     .agents/skills/turborepo/SKILL.md: sha256:e475e520f1822f0de4ca5fbbfd37906949db67d35b038f2b8a76ef4c95c13c53
-  content_hash: sha256:7d1211f6a16e8e980c857ddd3fc7dea0770f5c16e3529f46db1b0c59ca13e54b
-  skill_subset:
-  - turborepo
+  content_hash: sha256:c83a6ff75c62092f71da91408164ed3426f11749b032fd23ecc855e27c2fb538
 deployments:
 - kind: project-relative
   target: agent-skills
@@ -4597,8 +4597,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - vercel/turborepo
-  active_owner: vercel/turborepo
+  - vercel/turborepo/skills/turborepo
+  active_owner: vercel/turborepo/skills/turborepo
   content_hash: null
 - kind: project-relative
   target: agent-skills
@@ -4606,8 +4606,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - vercel/turborepo
-  active_owner: vercel/turborepo
+  - vercel/turborepo/skills/turborepo
+  active_owner: vercel/turborepo/skills/turborepo
   content_hash: sha256:e475e520f1822f0de4ca5fbbfd37906949db67d35b038f2b8a76ef4c95c13c53
 - kind: project-relative
   target: agent-skills
