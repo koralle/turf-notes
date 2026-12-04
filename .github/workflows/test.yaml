@@ -155,8 +155,13 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vitest-report
-          path: apps/web/.vitest
+          path: |
+            apps/web/.vitest/index.html
+            apps/web/.vitest/ui
           retention-days: 14
+          # レポートの出力先 .vitest はドット始まりなので、既定のままだと
+          # 隠しパスとして除外され artifact が空になる。
+          include-hidden-files: true
       - name: Report coverage
         if: >-
           (success() || failure()) && github.event_name == 'pull_request' && hashFiles('apps/web/coverage/coverage-summary.json') != ''
