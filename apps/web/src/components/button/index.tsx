@@ -1,4 +1,5 @@
 import type { ReactNode, TransitionFunction } from "react";
+import { useCallback, useRef } from "react";
 import type { ButtonProps, ButtonRenderProps } from "react-aria-components";
 import { Button as RacButton } from "react-aria-components";
 import type { RecipeVariantProps } from "styled-system/css";
@@ -7,6 +8,15 @@ import { cx } from "styled-system/css";
 import type { Size } from "./styles";
 import { button, defaultTone, sizes } from "./styles";
 import { useAction } from "./use-action";
+
+/**
+ * 幅の伸縮のイージング。減衰振動子（減衰比 ζ = 0.7、角振動数 ω = 19 rad/s）のステップ応答を
+ * 24 点で写したもの。300ms のうちに 4.6% だけ行き過ぎて 232ms で折り返し、300ms で収まる。
+ * 最後の点は 1 に固定する（`fill` を付けないので、終端が目標からずれると最後に跳ねる）。
+ * duration を変えるときは、この曲線も同じ長さで引き直す。
+ */
+const widthEasing =
+  "linear(0, 0.025 4.2%, 0.09 8.3%, 0.18 12.5%, 0.283 16.7%, 0.392 20.8%, 0.499 25%, 0.599 29.2%, 0.691 33.3%, 0.771 37.5%, 0.839 41.7%, 0.896 45.8%, 0.942 50%, 0.977 54.2%, 1.004 58.3%, 1.023 62.5%, 1.035 66.7%, 1.042 70.8%, 1.046 75%, 1.046 79.2%, 1.044 83.3%, 1.04 87.5%, 1.036 91.7%, 1.031 95.8%, 1 100%";
 
 type Props = Omit<ButtonProps, "className" | "onPress"> &
   RecipeVariantProps<typeof button> & {
@@ -48,6 +58,60 @@ export const Button = ({
 }: Props) => {
   const { isPending: isActing, run } = useAction(action);
 
+  const root = useRef<HTMLButtonElement>(null);
+  const width = useRef<number | undefined>(undefined);
+  const running = useRef<Animation | undefined>(undefined);
+
+  // 幅は中身で決まる（auto）ので、CSS の transition では繋げられない（指定値が変わらないため）。
+  // 実測した幅の差をキーフレームにして繋ぐ。観測するのはラベルだけにする。動かすのは
+  // root の幅で、ラベル自身の幅は変わらない（`flexShrink: 0`）ので、ResizeObserver の
+  // ループにならない。付け外しは ref callback の後始末に任せる。
+  const observeLabel = useCallback((box: HTMLSpanElement | null) => {
+    const observer = new ResizeObserver(() => {
+      const element = root.current;
+
+      // 中断された場合に、途中の幅を次のはじまりとして覚えないようにする。
+      running.current?.cancel();
+
+      if (element === null) {
+        return;
+      }
+
+      const to = element.getBoundingClientRect().width;
+
+      const start = width.current;
+
+      width.current = to;
+
+      if (start === undefined || start === to || start === 0) {
+        return;
+      }
+
+      // 設定はアニメーションを始めるときに読む（motion の `reducedMotion` と同じ扱い）。
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        return;
+      }
+
+      // fill を付けないので、終わったら auto に戻る（レスポンシブの幅を書き換え残さない）。
+      running.current = element.animate(
+        {
+          // 幅の伸縮そのものが目的。transform の scaleX に置き換えると文字が歪む。
+          // oxlint-disable-next-line react-doctor/no-layout-property-animation -- 上と同じ理由
+          width: [`${start}px`, `${to}px`],
+        },
+        { duration: 300, easing: widthEasing }
+      );
+    });
+
+    if (box !== null) {
+      observer.observe(box);
+    }
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
   const styles = button({ tone: tone ?? defaultTone[variant], variant });
 
   const icon = (node: ReactNode) => (
@@ -60,7 +124,7 @@ export const Button = ({
   // 効かず、角丸の補正とアイコンの寄せが片側だけになる。アイコンを両側に置いたときは
   // ラベルがどちらの端でもなくなるので、補正は付かない（それが正しい）。
   const label = (state: ButtonRenderProps & { defaultChildren: ReactNode }) => (
-    <span className={styles.label}>
+    <span className={styles.label} ref={observeLabel}>
       {/* oxlint-disable-next-line anti-slop/no-runtime-typeof -- children は ReactNode と render prop の union で、入力の解析ではなく型の枝分かれ */}
       {typeof children === "function" ? children(state) : children}
     </span>
@@ -74,6 +138,7 @@ export const Button = ({
       className={cx(styles.root, sizes[size], className)}
       isPending={isPending || isActing}
       onPress={run}
+      ref={root}
     >
       {(state) => (
         <>

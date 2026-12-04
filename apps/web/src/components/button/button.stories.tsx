@@ -79,12 +79,20 @@ export const Primary = meta.story({
 
 /** 主操作より弱い操作（設定の保存など）。 */
 export const Weak = meta.story({
-  args: { action: slow, children: "パスキーを追加", variant: "weak" },
+  args: {
+    action: slow,
+    children: ({ isPending }) => (isPending ? "追加中" : "パスキーを追加"),
+    variant: "weak",
+  },
 });
 
 /** 既定。一覧の続きを読むなど、押しても画面が変わらない操作。 */
 export const Outline = meta.story({
-  args: { action: slow, children: "もっと見る", className: css({ w: "100%" }) },
+  args: {
+    action: slow,
+    children: ({ isPending }) => (isPending ? "..." : "もっと見る"),
+    className: css({ w: "100%" }),
+  },
 });
 
 /** 枠を持たない文字だけのボタン。 */

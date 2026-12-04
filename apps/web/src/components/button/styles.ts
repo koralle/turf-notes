@@ -33,6 +33,8 @@ export const button = sva({
       fontSize: "xs",
       gap: "var(--py)",
       justifyContent: "center",
+      // 幅の伸縮（index.tsx）の途中は、中身のほうが箱より広い。丸から文字がはみ出さないように切る。
+      overflow: "hidden",
       paddingBlock: "var(--py)",
       paddingInline: "var(--px)",
       textStyle: "button",
@@ -68,6 +70,8 @@ export const button = sva({
       },
     },
     label: {
+      // 伸縮の途中でも文字を組直させない（箱に合わせて縮むと、切られ方が両端で崩れる）。
+      flexShrink: 0,
       _first: { marginInlineStart: "var(--edge-label)" },
       _last: { marginInlineEnd: "var(--edge-label)" },
     },
@@ -76,7 +80,16 @@ export const button = sva({
     variant: {
       // 1px の枠はヘアラインなので、rem にせず px のまま置く。
       primary: { root: { bg: "accent", borderWidth: "0" } },
-      weak: { root: { bg: "accentWeak", borderWidth: "0" } },
+      // 淡い緑の面は白い地に埋もれるので、弱い操作でも枠を持つ。色は文字と同じ accent。
+      // `line`（#e7e7ea）だと面との差が 1.17:1 しかなく、境界が読めない。
+      weak: {
+        root: {
+          bg: "accentWeak",
+          borderColor: "accent",
+          borderStyle: "solid",
+          borderWidth: "1px",
+        },
+      },
       outline: {
         root: {
           bg: "panel",

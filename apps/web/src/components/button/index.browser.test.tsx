@@ -54,3 +54,28 @@ test("children に関数を渡すと、トランジション中だけ表示を�
     .element(page.getByRole("button", { name: "保存" }))
     .toBeInTheDocument();
 });
+
+test("ラベルの差し替えで幅が変わるとき、アニメーションで繋ぐ", async () => {
+  const gate = Promise.withResolvers<undefined>();
+
+  await render(
+    <Button
+      action={async () => {
+        await gate.promise;
+      }}
+      variant="primary"
+    >
+      {({ isPending }) => (isPending ? "保存しています" : "保存")}
+    </Button>
+  );
+
+  const element = page.getByRole("button", { name: "保存" }).element();
+
+  await userEvent.click(element);
+
+  // ラベルの差し替え（"保存" → "保存しています"）で幅が伸びる。CSS の transition では
+  // auto のままの幅は繋がらないので、Web Animations が動いていることを見る。
+  await expect
+    .poll(() => element.getAnimations().length, { timeout: 1000 })
+    .toBeGreaterThan(0);
+});
