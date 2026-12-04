@@ -1,0 +1,7 @@
+# 依存の解決結果と CI の定義は、変更が黙って通ると影響が大きい。
+# `trustLockfile` により CI では lockfile の中身を検証しないので、
+# ここに触る PR は owner のレビューを必須にする（branch protection 側で
+# "Require review from Code Owners" を有効にして初めて効く）。
+/pnpm-lock.yaml @koralle
+/pnpm-workspace.yaml @koralle
+/.github/ @koralle
