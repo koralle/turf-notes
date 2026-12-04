@@ -1,10 +1,11 @@
-import { ChevronLeft, Plus, Save, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronLeft, Plus, Save, Trash2 } from "lucide-react";
 import type { CSSProperties } from "react";
 import { css } from "styled-system/css";
 
 import { Button } from ".";
 import preview from "../../../.storybook/preview";
 import { IconButton } from "../icon-button";
+import { LoadingSpinner } from "../loading-spinner";
 
 /** 押したときの pending が目で追えるように、どの story も 3 秒かかる action にする。 */
 const slow = async () => {
@@ -48,6 +49,30 @@ const stack = css({ display: "grid", gap: "1.25rem" });
 
 const caption = css({ color: "faint", fontSize: "0.65rem", mt: "0.25rem" });
 
+/**
+ * pending のあいだ、幅を高さに合わせて正円にする。高さは `2 * var(--pill)`
+ * （`--pill` は `--py + 0.5lh` なので、`2 * --pill` が高さそのもの）。
+ * 幅の伸縮は Button が中身の変化に合わせて走らせるので、ここでは行き先だけを決める。
+ *
+ * ラベルは消しても要素としては残る（中身が空でも flex の `gap` は取られる）ので、
+ * `gap` も 0 にしないとアイコンが真ん中からずれる。
+ *
+ * 枠のある variant は高さに border の 2px が乗るので、正円にはならない（primary 用）。
+ */
+const circle = css({
+  "@media (prefers-reduced-motion: no-preference)": {
+    // 幅（Button 側の 500ms）より先に角丸を終わらせる。角が丸まってから閉じる順になり、
+    // 丸まりながら縮む「2 つの動きが同時」に見えない。幅と同時に終わらせたいなら 500ms。
+    transition: "border-radius 300ms ease-out",
+  },
+  "&[data-pending]": {
+    borderRadius: "var(--pill)",
+    gap: "0",
+    paddingInline: "0",
+    width: "calc(2 * var(--pill))",
+  },
+});
+
 const meta = preview.meta({
   component: Button,
   decorators: [
@@ -72,7 +97,8 @@ const meta = preview.meta({
 export const Primary = meta.story({
   args: {
     action: slow,
-    children: ({ isPending }) => (isPending ? "保存中" : "保存する"),
+    children: ({ isPending }) => (isPending ? "保存中" : "メモを保存する"),
+    startIcon: <LoadingSpinner idle={<Save />} />,
     variant: "primary",
   },
 });
@@ -82,6 +108,7 @@ export const Weak = meta.story({
   args: {
     action: slow,
     children: ({ isPending }) => (isPending ? "追加中" : "パスキーを追加"),
+    startIcon: <LoadingSpinner idle={<Plus />} />,
     variant: "weak",
   },
 });
@@ -90,8 +117,9 @@ export const Weak = meta.story({
 export const Outline = meta.story({
   args: {
     action: slow,
-    children: ({ isPending }) => (isPending ? "..." : "もっと見る"),
+    children: ({ isPending }) => (isPending ? "読み込み中" : "もっと見る"),
     className: css({ w: "100%" }),
+    startIcon: <LoadingSpinner idle={<ChevronDown />} />,
   },
 });
 
@@ -119,13 +147,38 @@ export const PendingLabel = meta.story({
   args: {
     action: slow,
     children: ({ isPending }) => (isPending ? "保存しています" : "保存"),
+    startIcon: <LoadingSpinner idle={<Save />} />,
     variant: "primary",
   },
 });
 
-/** `isPending` を外から渡した場合の見た目（押す前から pending になる）。 */
+/** `isPending` を外から渡した場合の見た目（押す前から pending で、アイコンが回っている）。 */
 export const PendingFromOutside = meta.story({
-  args: { action: slow, children: "保存", isPending: true, variant: "primary" },
+  args: {
+    action: slow,
+    children: "保存しています",
+    isPending: true,
+    startIcon: <LoadingSpinner idle={<Save />} />,
+    variant: "primary",
+  },
+});
+
+/**
+ * 押すと正円に畳んでスピナーだけになり、終わると元の形に戻る。
+ * ラベルは pending のあいだだけ消す（ラベルが縮むと Button が幅の行き先を測り直す）。
+ */
+export const CollapseToCircle = meta.story({
+  render: () => (
+    <Button
+      action={slow}
+      className={circle}
+      startIcon={<LoadingSpinner idle={<Save />} />}
+      variant="primary"
+      widthMotion="morph"
+    >
+      {({ isPending }) => (isPending ? null : "保存する")}
+    </Button>
+  ),
 });
 
 /** 各 variant × 各 size。角丸だけ size で変わる（sm は radii.md、md / lg は radii.lg）。 */
@@ -300,7 +353,9 @@ export const CorrectionBeforeAfter = meta.story({
             <div key={label}>
               <Button
                 action={noop}
-                {...(withIcon ? { icon: <Plus aria-hidden="true" /> } : {})}
+                {...(withIcon
+                  ? { startIcon: <Plus aria-hidden="true" /> }
+                  : {})}
                 style={{ ...style, ...radius(r) }}
                 variant="primary"
               >

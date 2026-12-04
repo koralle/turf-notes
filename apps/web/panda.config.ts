@@ -79,6 +79,10 @@ export default defineConfig({
           },
         },
       },
+      // 回転。待機中のアイコン（LoaderCircle）だけで使う。
+      keyframes: {
+        spin: { to: { transform: "rotate(1turn)" } },
+      },
       tokens: {
         colors: {
           bg: { value: "#fbfbfb" },
