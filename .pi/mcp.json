@@ -34,6 +34,14 @@
         "--isolated"
       ]
     },
+    "react-aria": {
+      "command": "pnpm",
+      "args": [
+        "dlx",
+        "@react-aria/mcp@latest"
+      ],
+      "description": "React Aria Components and hooks documentation: search/read install, props, and accessibility guidance"
+    },
     "valibot": {
       "url": "https://valibot.dev/mcp",
       "protocolVersion": "auto"
