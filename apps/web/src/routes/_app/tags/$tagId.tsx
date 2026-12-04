@@ -9,10 +9,10 @@ import { css } from "styled-system/css";
 
 import { EmptyState } from "../../../components/empty-state";
 import { LoadMore } from "../../../components/load-more";
-import { MemoList, MemoRow } from "../../../components/memo-row";
 import { MobileHeader } from "../../../components/mobile-header";
 import { QueryBoundary } from "../../../components/query-boundary";
 import { ReadError } from "../../../components/query-fallbacks";
+import { MemoList, MemoRow } from "../../../features/memo/memo-row";
 import { kindLabels, tagDotOf } from "../../../lib/tag-kind";
 import { tagMemosQuery, tagsQuery } from "../../../rpc/queries";
 

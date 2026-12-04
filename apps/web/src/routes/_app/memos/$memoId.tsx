@@ -11,8 +11,8 @@ import { css } from "styled-system/css";
 import { Markdown } from "../../../components/markdown";
 import { MobileHeader } from "../../../components/mobile-header";
 import { MissingMemo, ReadError } from "../../../components/query-fallbacks";
-import { RaceBadgeLink } from "../../../components/race-badge";
-import { TagChip } from "../../../components/tag-chip";
+import { RaceBadgeLink } from "../../../features/race/race-badge";
+import { TagChip } from "../../../features/tag/tag-chip";
 import { client, isMissing, orpc } from "../../../rpc/client";
 import { memoQuery } from "../../../rpc/queries";
 

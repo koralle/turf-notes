@@ -156,7 +156,7 @@ export default createOxlintConfig({
     {
       // React Aria の <Label> は htmlFor を field の context から受け取るため、
       // 静的に辿れる関連付けが無い。ラベルの結線は React Aria 側が持つ。
-      files: ["src/components/memo-editor/**/*.tsx"],
+      files: ["src/features/memo/memo-editor/**/*.tsx"],
       rules: { "jsx-a11y/label-has-associated-control": "off" },
     },
     {
