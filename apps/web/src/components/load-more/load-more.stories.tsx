@@ -16,4 +16,4 @@ const meta = preview.meta({
 });
 
 /** 一覧の続きがあるとき。押すと次のページを取る。 */
-export const Default = meta.story({ args: { onClick: () => {} } });
+export const Default = meta.story({ args: { action: () => {} } });

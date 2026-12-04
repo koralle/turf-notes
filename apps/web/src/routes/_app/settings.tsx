@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { canSetPasswordSignIn } from "@turf-notes/domain";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { Button as RacButton } from "react-aria-components";
 import { css } from "styled-system/css";
 
+import { Button } from "../../components/button";
 import { InlineError } from "../../components/inline-error";
 import { authClient } from "../../features/auth/auth-client";
 import { passkeysQuery } from "../../features/auth/queries";
@@ -454,30 +455,28 @@ const PasswordSection = () => {
 };
 
 const DataSection = () => {
-  const [isExporting, startExport] = useTransition();
   const [exportFailed, setExportFailed] = useState(false);
 
-  // サーバーの状態を変えないので mutation ではない。保留状態だけ React に任せる。
-  const exportAll = () => {
+  // サーバーの状態を変えないので mutation ではない。保留状態は Button のトランジションが持つ。
+  const exportAll = async () => {
     setExportFailed(false);
-    startExport(async () => {
-      try {
-        const data = await client.exportAll();
 
-        const blob = new Blob([JSON.stringify(data, null, 2)], {
-          type: "application/json",
-        });
+    try {
+      const data = await client.exportAll();
 
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement("a");
-        anchor.download = `turf-notes-${new Date().toISOString().slice(0, 10)}.json`;
-        anchor.href = url;
-        anchor.click();
-        URL.revokeObjectURL(url);
-      } catch {
-        setExportFailed(true);
-      }
-    });
+      const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: "application/json",
+      });
+
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.download = `turf-notes-${new Date().toISOString().slice(0, 10)}.json`;
+      anchor.href = url;
+      anchor.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setExportFailed(true);
+    }
   };
 
   return (
@@ -497,13 +496,9 @@ const DataSection = () => {
             メモ・タグ・参照をすべて1つのファイルに書き出します。
           </div>
         </div>
-        <RacButton
-          className={smallButton}
-          isDisabled={isExporting}
-          onPress={exportAll}
-        >
+        <Button action={exportAll} variant="weak">
           エクスポート
-        </RacButton>
+        </Button>
       </div>
       {exportFailed ? (
         <InlineError className={errorSpacing}>

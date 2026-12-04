@@ -11,7 +11,7 @@ import { LoadFailed, Loading } from "../query-fallbacks";
 const QueryFallback = () => {
   const { reset } = useErrorBoundaryFallbackProps();
 
-  return <LoadFailed onRetry={reset} />;
+  return <LoadFailed action={reset} />;
 };
 
 /**

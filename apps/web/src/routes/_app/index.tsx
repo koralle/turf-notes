@@ -231,8 +231,8 @@ const Timeline = ({ search }: { search: string }) => {
       </MemoList>
       {list.hasNextPage ? (
         <LoadMore
-          onClick={() => {
-            void list.fetchNextPage();
+          action={async () => {
+            await list.fetchNextPage();
           }}
         />
       ) : null}

@@ -68,6 +68,16 @@ export default defineConfig({
             lineHeight: "snug",
           },
         },
+        button: {
+          description:
+            "ボタンのラベル。太さは bold で、行送りは 1.5。アイコンは 1lh なので、この行送りがアイコンの大きさも決める。字間は本文と同じ 0.02em（12px の太字は詰めると読みにくい）。",
+          value: {
+            fontFamily: "body",
+            fontWeight: "bold",
+            letterSpacing: "0.02em",
+            lineHeight: "normal",
+          },
+        },
       },
       tokens: {
         colors: {
