@@ -53,6 +53,12 @@ export const button = sva({
         outlineWidth: token("spacing.0.5"),
       },
       "&[data-pending]": { cursor: "progress" },
+      // 押した手応え。transform だけなので layout は動かない（隣の要素がずれない）。
+      // 動きを減らす設定のときは縮めない（押したことは pending の見た目で分かる）。
+      "@media (prefers-reduced-motion: no-preference)": {
+        transition: "transform 160ms cubic-bezier(0.23, 1, 0.32, 1)",
+        "&[data-pressed]": { transform: "scale(0.97)" },
+      },
     },
     icon: {
       flexShrink: 0,

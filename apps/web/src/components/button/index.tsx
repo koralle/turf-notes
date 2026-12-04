@@ -9,8 +9,11 @@ import type { Size } from "./styles";
 import { button, defaultTone, sizes } from "./styles";
 import { useAction } from "./use-action";
 
-/** 幅の伸縮にかける時間。どちらの繋ぎ方でも同じ長さにして、速さの違いだけで性格を分ける。 */
-const widthDuration = 500;
+/**
+ * 幅の伸縮にかける時間。どちらの繋ぎ方でも同じ長さにして、速さの違いだけで性格を分ける。
+ * 押した本人が結果を見ている動きなので、UI の上限（300ms）に近い 350ms で終える。
+ */
+const widthDuration = 350;
 
 /**
  * 幅の伸縮のイージング（中身が入れ替わるとき）。減衰振動子（減衰比 ζ = 0.7、角振動数
@@ -25,8 +28,10 @@ const springEasing =
 /**
  * 幅の伸縮のイージング（形そのものが変わるとき）。正円に畳むような場合は、行き過ぎると
  * 円が一瞬だけ縦長に潰れて「押し潰された」ように見えるので、振動させずに減速だけにする。
+ * 押した直後に始まる動きなので、ゆっくり入る曲線（ease-in-out）ではなく、最初に一気に
+ * 動いてから収まる強めの ease-out（iOS のドロワーの曲線）にする。
  */
-const morphEasing = "cubic-bezier(0.4, 0, 0.2, 1)";
+const morphEasing = "cubic-bezier(0.32, 0.72, 0, 1)";
 
 type Props = Omit<ButtonProps, "className" | "onPress"> &
   RecipeVariantProps<typeof button> & {
@@ -45,6 +50,13 @@ type Props = Omit<ButtonProps, "className" | "onPress"> &
      */
     widthMotion?: "morph" | "spring";
   };
+
+/**
+ * 要素が使っている幅（px）。`getBoundingClientRect` と違って、押下の scale で縮んだ値を読まない。
+ */
+const usedWidth = (element: HTMLElement) =>
+  // oxlint-disable-next-line unicorn/prefer-number-coercion -- `Number()` は "112.5px" を読めない
+  Number.parseFloat(getComputedStyle(element).width);
 
 /**
  * 画面のボタン。onClick ではなく action を受け取る（押下はトランジションになり、
@@ -88,16 +100,24 @@ export const Button = ({
       const observer = new ResizeObserver(() => {
         const element = root.current;
 
-        // 中断された場合に、途中の幅を次のはじまりとして覚えないようにする。
-        running.current?.cancel();
-
         if (element === null) {
           return;
         }
 
-        const to = element.getBoundingClientRect().width;
+        // 中断されたときは、止める前の幅（今この瞬間に出ている幅）から次を始める。
+        // 止めたあとの幅から始めると、伸びきる前に縮めたときだけ幅が跳ぶ。
+        const animation = running.current;
 
-        const start = width.current;
+        const start =
+          animation === undefined || animation.playState !== "running"
+            ? width.current
+            : usedWidth(element);
+
+        running.current?.cancel();
+
+        // 止めると幅は中身で決まる値（auto）に戻るので、読み直した値が行き先になる。
+        // 次の観測で前の幅として使うので、行き先のほうを覚えておく。
+        const to = usedWidth(element);
 
         width.current = to;
 

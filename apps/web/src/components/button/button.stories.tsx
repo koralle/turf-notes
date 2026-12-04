@@ -61,9 +61,9 @@ const caption = css({ color: "faint", fontSize: "0.65rem", mt: "0.25rem" });
  */
 const circle = css({
   "@media (prefers-reduced-motion: no-preference)": {
-    // 幅（Button 側の 500ms）より先に角丸を終わらせる。角が丸まってから閉じる順になり、
-    // 丸まりながら縮む「2 つの動きが同時」に見えない。幅と同時に終わらせたいなら 500ms。
-    transition: "border-radius 300ms ease-out",
+    // 幅（Button 側の 350ms で、最初に一気に動く曲線）より先に角丸を終わらせる。角が丸まって
+    // から閉じる順になり、丸まりながら縮む「2 つの動きが同時」に見えない。同時に終わらせるなら 350ms。
+    transition: "border-radius 150ms cubic-bezier(0.32, 0.72, 0, 1)",
   },
   "&[data-pending]": {
     borderRadius: "var(--pill)",

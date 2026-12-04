@@ -79,3 +79,63 @@ test("ラベルの差し替えで幅が変わるとき、アニメーション�
     .poll(() => element.getAnimations().length, { timeout: 1000 })
     .toBeGreaterThan(0);
 });
+
+test("幅の伸縮を中断したときは、今出ている幅から次を始める", async () => {
+  const gate = Promise.withResolvers<undefined>();
+
+  const action = async () => {
+    await gate.promise;
+  };
+
+  const { rerender } = await render(
+    <Button action={action} variant="primary">
+      {({ isPending }) => (isPending ? "送信しています" : "送信")}
+    </Button>
+  );
+
+  const element = page.getByRole("button", { name: "送信" }).element();
+
+  await userEvent.click(element);
+
+  // 時間に頼らず中断する。再生速度を 0 にして 150ms の位置で止める（止めれば幅は
+  // その位置に残る。`pause()` だと「動いていない」扱いになり、中断の経路を通らない）。
+  await expect
+    .poll(() => element.getAnimations().length, { timeout: 1000 })
+    .toBeGreaterThan(0);
+
+  const [growing] = element.getAnimations();
+
+  if (growing === undefined) {
+    throw new Error("幅のアニメーションが始まっていない");
+  }
+
+  growing.playbackRate = 0;
+  growing.currentTime = 150;
+
+  const during = element.getBoundingClientRect().width;
+
+  // 伸びきる前に中身を差し替える（行き先の幅は「やめる」の幅になる）。
+  await rerender(
+    <Button action={action} variant="primary">
+      やめる
+    </Button>
+  );
+
+  // 次に始まるアニメーションの始点が、止めた位置（行き先の幅ではない）になる。
+  await expect
+    .poll(
+      () => {
+        const effect = element
+          .getAnimations()
+          .find(({ playState }) => playState === "running")?.effect;
+
+        const [frame] =
+          effect instanceof KeyframeEffect ? effect.getKeyframes() : [];
+
+        // キーフレームの幅は "105.484px" のような文字列で返る。
+        return Number(String(frame?.["width"]).replace("px", ""));
+      },
+      { timeout: 1000 }
+    )
+    .toBeCloseTo(during, 0);
+});
