@@ -35,7 +35,7 @@ const NotFound = () => (
  */
 const RouteLoadFailed = () => (
   <LoadFailed
-    onRetry={() => {
+    action={() => {
       window.location.reload();
     }}
   />
