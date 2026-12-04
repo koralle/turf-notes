@@ -25,7 +25,8 @@ jobs:
       - uses: ./.github/composite-actions/cache-and-install
       - run: pnpm turbo run test:coverage --filter=@turf-notes/domain
       - name: Report coverage
-        if: (success() || failure()) && github.event_name == 'pull_request' && hashFiles('packages/domain/coverage/coverage-summary.json') != ''
+        if: >-
+          (success() || failure()) && github.event_name == 'pull_request' && hashFiles('packages/domain/coverage/coverage-summary.json') != ''
         uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
         with:
           working-directory: packages/domain
@@ -59,8 +60,12 @@ jobs:
         env:
           TAG: v${{ steps.resolve.outputs.version }}-noble
         run: |
-          if ! docker manifest inspect "mcr.microsoft.com/playwright:$TAG" >/dev/null; then
-            echo "::error::mcr.microsoft.com/playwright:$TAG がまだありません。Playwright のリリース直後はイメージの公開が遅れるので、公開を待つか catalog の playwright を前の版に戻してください。"
+          tag="mcr.microsoft.com/playwright:$TAG"
+          if ! docker manifest inspect "$tag" >/dev/null; then
+            echo "::error::$tag がまだありません。" \
+              "Playwright のリリース直後はイメージの公開が" \
+              "遅れるので、公開を待つか catalog の playwright を" \
+              "前の版に戻してください。"
             exit 1
           fi
 
@@ -74,7 +79,9 @@ jobs:
       - name: Run unit tests
         env:
           VITEST_BLOB_LABEL: unit
-        run: pnpm turbo run test:coverage --filter=@turf-notes/web -- --project=unit --reporter=default --reporter=blob
+        run: |
+          pnpm turbo run test:coverage --filter=@turf-notes/web -- \
+            --project=unit --reporter=default --reporter=blob
       - name: Upload the blob report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -106,7 +113,11 @@ jobs:
       - name: Run browser tests
         env:
           VITEST_BLOB_LABEL: browser-${{ matrix.shard }}
-        run: pnpm turbo run test:coverage --filter=@turf-notes/web -- --project='!unit' --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=default --reporter=blob
+        run: |
+          pnpm turbo run test:coverage --filter=@turf-notes/web -- \
+            --project='!unit' \
+            --shard=${{ matrix.shard }}/${{ strategy.job-total }} \
+            --reporter=default --reporter=blob
       - name: Upload the blob report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -136,7 +147,9 @@ jobs:
           merge-multiple: true
       # coverage も blob からまとめて 1 つの HTML レポートにする。
       - name: Merge the reports
-        run: pnpm --filter @turf-notes/web exec vitest --merge-reports --reporter=html --coverage
+        run: |
+          pnpm --filter @turf-notes/web exec vitest --merge-reports \
+            --reporter=html --coverage
       - name: Upload the merged report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -145,7 +158,8 @@ jobs:
           path: apps/web/.vitest
           retention-days: 14
       - name: Report coverage
-        if: (success() || failure()) && github.event_name == 'pull_request' && hashFiles('apps/web/coverage/coverage-summary.json') != ''
+        if: >-
+          (success() || failure()) && github.event_name == 'pull_request' && hashFiles('apps/web/coverage/coverage-summary.json') != ''
         uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
         with:
           working-directory: apps/web
@@ -163,7 +177,8 @@ jobs:
       - uses: ./.github/composite-actions/cache-and-install
       - run: pnpm turbo run test:coverage --filter=@turf-notes/api
       - name: Report coverage
-        if: (success() || failure()) && github.event_name == 'pull_request' && hashFiles('apps/api/coverage/coverage-summary.json') != ''
+        if: >-
+          (success() || failure()) && github.event_name == 'pull_request' && hashFiles('apps/api/coverage/coverage-summary.json') != ''
         uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
         with:
           working-directory: apps/api
@@ -181,7 +196,8 @@ jobs:
       - uses: ./.github/composite-actions/cache-and-install
       - run: pnpm turbo run test:coverage --filter=@turf-notes/oxlint-plugin
       - name: Report coverage
-        if: (success() || failure()) && github.event_name == 'pull_request' && hashFiles('packages/oxlint-plugin/coverage/coverage-summary.json') != ''
+        if: >-
+          (success() || failure()) && github.event_name == 'pull_request' && hashFiles('packages/oxlint-plugin/coverage/coverage-summary.json') != ''
         uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
         with:
           working-directory: packages/oxlint-plugin

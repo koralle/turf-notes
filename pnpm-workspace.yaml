@@ -3,6 +3,10 @@ packages:
   - "packages/*"
 
 catalogMode: strict
+# CI の `pnpm install --frozen-lockfile` がロックファイル全体（1200 エントリ超）を
+# 毎回ネットワーク越しに再検証して 80 秒以上かかる。lockfile を作るのは Dependabot と
+# 手元だけなので、ロックファイル自体を信頼して検証パスを省く。
+trustLockfile: true
 saveExact: true
 engineStrict: true
 
