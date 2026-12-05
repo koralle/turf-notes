@@ -64,7 +64,7 @@ const config: KnipConfig = {
         "@fontsource/noto-sans-jp",
         "kiso.css",
         // エージェントが `pnpm --filter @turf-notes/web exec mutator` で回す CLI。
-        // turbo の mutate に載せると全パッケージの `pnpm mutate` が重くなるので script にしない。
+        // turbo の mutate に載せると `pnpm mutate` が重くなるので、`mutate:web` という別 script にしてある。
         "@mizchi/mutator",
       ],
     },

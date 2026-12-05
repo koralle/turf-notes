@@ -54,9 +54,9 @@ pnpm dev
 | `pnpm check` | Ultracite（Oxlint + Oxfmt）の検査 |
 | `pnpm fix` | 自動修正 |
 | `pnpm knip` | 未使用の依存・export・catalog の検出 |
-| `pnpm verify` | 完了前のゲート（check → typecheck → test → knip → doctor → build）。CI と同じ並び |
+| `pnpm verify` | 完了前のゲート（check → typecheck → test → knip → doctor → build）。CI はこれに Storybook・マイグレーション追記・スキル照合を足す |
 | `pnpm test:since` | 書きかけの確認用。前回の実行から変更されたファイルを読むテストだけを回す（全件は `pnpm test`） |
-| `pnpm mutate` | mutation test（`@mizchi/mutator`。CI には載せていない） |
+| `pnpm mutate` | mutation test（`@mizchi/mutator`。対象は `packages/domain` だけ。CI には載せていない） |
 | `pnpm mutate:web` | web の memo-editor/lib に絞った mutation test（ブラウザのテストしか見ていないソースは対象外） |
 | `pnpm --filter @turf-notes/db generate` | スキーマからマイグレーション生成 |
 | `pnpm --filter @turf-notes/db migrate` | マイグレーション適用 |

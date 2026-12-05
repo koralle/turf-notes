@@ -24,7 +24,7 @@
     "typecheck": "turbo run typecheck //#typecheck:root",
     "typecheck:root": "tsrs",
     "test:e2e": "e2e run",
-    "test:since": "pnpm --filter @turf-notes/web exec vitest run --since-last-run --project=unit && pnpm --filter @turf-notes/api exec vitest run --since-last-run",
+    "test:since": "pnpm --filter @turf-notes/web exec vitest run --since-last-run --project=unit --reporter=dot && pnpm --filter @turf-notes/api exec vitest run --since-last-run",
     "verify": "pnpm check && pnpm typecheck && pnpm test && pnpm knip && pnpm run doctor && pnpm build"
   },
   "devDependencies": {

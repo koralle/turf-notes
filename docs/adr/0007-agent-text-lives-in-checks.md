@@ -4,7 +4,7 @@
 
 移したもの:
 
-- 「`apps/web` は DB に触らない」→ `apps/web/oxlint.config.ts` の `no-restricted-imports`（`vite.config.ts` だけ例外）。本文からは消した。
+- 「`apps/web` は DB に触らない」→ `apps/web/oxlint.config.ts` の `no-restricted-imports`（`vite.config.ts` だけ例外）。本文は、その lint を指す 1 文だけに縮めた。
 - 「`apps/web` 以外にネストした `oxlint.config.ts` を置かない」→ CI の `check` ジョブ。ネスト設定は親を置き換えるので、置かれると全パッケージの検査が静かに弱くなる。
 - 「完了前に check / typecheck / test / knip / doctor / build」→ `pnpm verify`。「書きかけは `--since-last-run`」「mutation test は手で回す」→ `pnpm test:since` / `pnpm mutate:web`。コマンドの一覧は `package.json` と `README.md` が持つ。
 - 「適用済みのマイグレーションを編集しない」→ CI の `migrations` ジョブ（既存）。「テストでモック DB を使わない」→ `landmines-testing/no-test-doubles`（既存）。
@@ -38,5 +38,5 @@
 - ルールを足したくなったら、まず lint / 型 / テスト / CI で表現できないかを見る。表現できるならそちらに足す（`AGENTS.md` は増えない）。
 - `apps/web` から `@turf-notes/db` を import すると `pnpm check` が落ちる。`vite.config.ts` の `dev-vars` だけが例外。
 - 新しいパッケージに `oxlint.config.ts` を置くと CI が落ちる。全パッケージに効かせたい設定は `packages/forge` に置く。
-- 完了前の検査は `pnpm verify` 1 つ。CI と同じ並びなので、手元で通れば CI も通る（e2e を除く）。
+- 完了前の検査は `pnpm verify` 1 つ。ただし CI はこれに Storybook のビルド・マイグレーションの追記・スキルの照合を足すので、緑でもそこで落ちうる（e2e も別）。
 - スキルは 31 個（`SKILL.md` だけで 196 KB）あるが、アブレーションの 16 本の実行で 1 つも開かれなかった。索引の行数だけが常時のコストなので、`apm.yml` を足すときは「そのタスクで本当に読むか」を先に確かめる。
