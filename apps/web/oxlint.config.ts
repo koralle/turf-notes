@@ -63,7 +63,7 @@ const builtInReactRuleNames = new Set(
 // 満たせないルールを落とし、入っていないライブラリ向けのルールを走らせない。
 // 移植版（oxc の react / jsx-a11y / react_perf 由来）は、組み込み側が有効な
 // ものだけ落とす。同じ指摘を 2 回出さないため。
-export const isReactDoctorRuleEnabled = (key: string): boolean => {
+const isReactDoctorRuleEnabled = (key: string): boolean => {
   const entry = reactDoctorEntryByKey.get(key);
 
   if (entry === undefined) {
