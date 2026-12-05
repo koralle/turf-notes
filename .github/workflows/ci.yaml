@@ -21,6 +21,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/composite-actions/cache-and-install
       - run: pnpm run check
+      # ネストした oxlint 設定は親設定を置き換える（マージされない）。置いてよいのは
+      # react / tanstack を持つ apps/web だけ。
+      - name: Only apps/web may override the lint config
+        run: |
+          nested=$(git ls-files '*oxlint.config.ts' \
+            | grep -vxF -e 'oxlint.config.ts' \
+              -e 'apps/web/oxlint.config.ts' || true)
+          if [ -n "$nested" ]; then
+            echo "::error::ネストした oxlint 設定は親設定を置き換えます: $nested"
+            exit 1
+          fi
 
   doctor:
     name: React Doctor

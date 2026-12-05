@@ -1,6 +1,13 @@
 import { describe, expect, test } from "vitest";
 
-import { isReactDoctorRuleEnabled } from "./oxlint.config";
+import config, { isReactDoctorRuleEnabled } from "./oxlint.config";
+
+// 設定からルールが消えても `pnpm check` は緑のままなので、要るものが残っているかを固定する。
+test("web から DB パッケージを import できない", () => {
+  expect(JSON.stringify(config.rules?.["no-restricted-imports"])).toContain(
+    "@turf-notes/db"
+  );
+});
 
 // ここが false に変わると、そのルールは静かに検査されなくなる。
 // 減る方向の取り違えは `pnpm check` を緑のまま通すので、期待値を固定する。

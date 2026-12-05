@@ -128,8 +128,25 @@ export default createOxlintConfig({
     ...asErrors(RECOMMENDED_RULES),
     ...asErrors(TANSTACK_START_RULES),
     ...asErrors(TANSTACK_QUERY_RULES),
+    // web は DB に触らない（AGENTS.md の層の境界）。DB へは `/rpc/*` 経由で api に聞く。
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: [
+          {
+            group: ["@turf-notes/db", "@turf-notes/db/*"],
+            message: "web から DB には触らない。api の RPC を経由する。",
+          },
+        ],
+      },
+    ],
   },
   overrides: [
+    {
+      // 開発サーバーの起動時に .dev.vars を書くためだけに db のスクリプトを使う。
+      files: ["vite.config.ts"],
+      rules: { "no-restricted-imports": "off" },
+    },
     {
       // ルートのコンポーネントはフレームワークが関数宣言で置く（`function XxxPage()`）。
       // ルート定義がコンポーネントを下で宣言するのは file-based routing の定型なので、

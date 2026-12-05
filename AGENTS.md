@@ -16,73 +16,32 @@ Use the repository’s installed Intent. If it is unavailable, report the missin
 
 ## プロジェクト概要
 
-競馬についての個人的なメモを書き溜めるアプリ。競馬の事実データ（出馬表・結果・オッズ）は扱わない。要件は `docs/requirements.md`、用語は `GLOSSARY.md`、決定は `docs/adr/` が正。
+競馬についての個人的なメモアプリ。競馬の事実データ（出馬表・結果・オッズ）は扱わない。要件は `docs/requirements.md`、用語は `GLOSSARY.md`、決定は `docs/adr/` が正。
 
 ## 規範
 
-- **用語を勝手に作らない**。`GLOSSARY.md` にある語を使い、新しい概念が要るときは glossary を先に更新する。
-- **要件にないものを作らない**。`docs/requirements.md` の §7 スコープ外を確認する。
-- **pantry の負債を持ち込まない**。未使用依存、`DynamicLink` のような過渡期コード、UI でしか止めていない制限、実体のない e2e 前提を作らない。
+- **用語を勝手に作らない**。`GLOSSARY.md` の語を使い、新しい概念が要るときは glossary を先に直す。
+- **要件にないものを作らない**。`docs/requirements.md` の §7（スコープ外）を見る。
+- テストを通すためにテスト・型・リントを弱めない。近道は検査側で止める（この文書ではなく lint / CI / テストに足す）。
 
-## ディレクトリ
+## 層
 
-- `apps/web` — TanStack Start + Panda CSS。DB に触らない。`/rpc/*` と `/api/auth/*` は `src/server.ts` が Service Binding で `apps/api` へ流す。`@turf-notes/db` を import してよいのは `vite.config.ts` の `dev-vars`（開発用ツール）だけで、`src/` からは触らない。lint は `apps/web/oxlint.config.ts` がルート設定を置き換える（react / tanstack はここだけ）
-- `apps/api` — Hono + oRPC + Better Auth。`src/rpc/base.ts` の `requireAuth` で認証と DB を注入する。lint はルート設定をそのまま使う（`oxlint.config.ts` を置くと親設定を置き換えてしまうため）
-- `packages/api-contract` — oRPC contract と Valibot スキーマ。input / output / 型付きエラーはここだけ
-- `packages/db` — Drizzle スキーマとマイグレーション、開発用の DB スクリプト（compose / migrate / seed）とそのテスト。**適用済みのマイグレーションは手で編集しない** （変更は CI の `migrations` ジョブが落とす。スキーマ変更は新しいマイグレーションを足す）
-- `packages/forge` — tsconfig / oxlint / oxfmt の共通設定。全パッケージに効かせたい lint 設定はここ
+- `apps/web` — TanStack Start + Panda CSS。DB に触らない（lint が `@turf-notes/db` の import を止める。例外は `vite.config.ts` の `dev-vars`）。`/rpc/*` と `/api/auth/*` は `src/server.ts` が Service Binding で `apps/api` へ流す。
+- `apps/api` — Hono + oRPC + Better Auth。`src/rpc/base.ts` の `requireAuth` が認証と DB を注入する。
+- `packages/api-contract` — input / output / 型付きエラーはここだけ。
+- `packages/db` — スキーマ変更は新しいマイグレーションを足す（適用済みの編集は CI が落とす）。
+- `packages/forge` — tsconfig / oxlint / oxfmt の共通設定。**ネストした oxlint 設定は親を置き換える**ので、全パッケージに効かせたいものは forge に置く（`apps/web` 以外のネスト設定は CI が落とす）。
+
+## 完了前
+
+`pnpm verify`（check → typecheck → test → knip → doctor → build）。e2e（`pnpm test:e2e`）は Docker とモデルのログインが要るので任意。オフラインでは `pnpm run doctor --no-supply-chain`。
+
+書きかけの確認は `pnpm test:since`（前回の実行から変更されたファイルを読むテストだけ。新しい `.env` などは追えない）。mutation test は CI に載せていないので手で回す（`pnpm mutate` / `pnpm mutate:web`）。
 
 ## スキル
 
-`.agents/skills/` は APM が `apm.yml` から配置する生成物。手で編集しない。e2e のスキル（`.agents/skills/e2e/`）だけは例外で `e2e init` が置く（git 管理外）。消えたら `pnpm exec e2e init --yes --skills .agents/skills --mcp none` で戻す。スキルの追加・削除は `apm.yml` を直して `apm install`、更新は `apm update`。npm パッケージ同梱のスキルは Intent が読む（`package.json` の `intent.skills`）。
-
-## コマンド
-
-| コマンド | 説明 |
-| --- | --- |
-| `pnpm dev` | web を Portless 経由で起動（`https://turf-notes.localhost`、linked worktree では `https://<hash8>.turf-notes.localhost`）+ api（auxiliary worker） |
-| `pnpm dev:setup` | ローカル DB の作り直し（down → up → migrate → 開発ユーザー → seed） |
-| `pnpm db:up` / `pnpm db:down` | ローカル DB の起動（migrate 込み）／停止（worktree ごとに独立したコンテナ） |
-| `pnpm db:seed` | 開発用のサンプルデータ（メモ・タグ・参照）を投入 |
-| `pnpm check` / `pnpm fix` | Ultracite（Oxlint + Oxfmt。型情報を使うため先に `panda codegen` を回す） |
-| `pnpm run doctor` | React Doctor（`doctor.config.ts`。apps/web の React 診断） |
-| `pnpm typecheck` | ルート + 全パッケージの型検査 |
-| `pnpm test` | Vitest |
-| `pnpm test:e2e` | e2e（ブラウザ e2e。使い捨て DB を Testcontainers で立てるので `pnpm db:up` は不要。ポートは自動割り当て。テストは書き直し中で未整備） |
-| `pnpm knip` | 未使用依存・export の検出 |
-| `pnpm mutate` | mutation test（`@mizchi/mutator`。対象は `packages/domain` だけ。api は Testcontainers と判定の揺れで数字にならないので入れていない）。CI では回さず、手で回す。web は `pnpm --filter @turf-notes/web exec mutator --config vitest.mutate.config.ts --include 'src/features/memo/memo-editor/lib/**'` で範囲を絞って回す（mutator の setup はブラウザのプロジェクトに読み込めないので、ブラウザのテストでしか見ていないソースは対象外） |
-| `pnpm build` | 全パッケージのビルド |
-
-書きかけの変更で全件を回さない。Vitest の `--since-last-run` は「前回の実行から変更されたファイルを読むテスト」だけを選ぶ（記録は各パッケージの `node_modules/.vite/vitest`。初回だけ全件）。該当が無ければ api の Testcontainers も起動しない。前回の実行で読まれなかったファイル（新しい `.env` や `__mocks__`）は追えないので、完了前の `pnpm test` は省かない。
-
-```sh
-# web は unit だけ（browser と Storybook は完了前の全件で回す）
-pnpm --filter @turf-notes/web exec vitest run --since-last-run --project=unit
-pnpm --filter @turf-notes/api exec vitest run --since-last-run
-```
-
-コードを変更したら、完了前に `pnpm check && pnpm typecheck && pnpm test && pnpm knip && pnpm run doctor && pnpm build` を通す（e2e は Docker とモデルのログインが要るため任意: `pnpm test:e2e`）。CI はこれに Storybook のビルドとマイグレーションの追記チェックを足したものを回す。ネットワークが無い環境では、Socket への問い合わせをする供給網スコアだけ `pnpm run doctor --no-supply-chain` で切る。
-
-## 認証の復旧
-
-本番はパスキーのみで運用している（`users.password_sign_in_enabled = false`）。復旧はサーバー上でのみ可能: `enable-password` で戻し、必要なら `set-password` で差し替える。
-
-## ローカル DB
-
-`pnpm db:up` で libSQL サーバーを起動し、続けて同じパッケージのマイグレーションを適用する（`tmpfs` でコンテナを作るたびに空になるため）。DB ごと作り直すときは `pnpm dev:setup`（down → up → migrate → 開発ユーザー → seed）。コンテナは worktree ごとに独立している（compose のプロジェクト名は作業ツリーのパスから作る）ので、worktree を並べて開発しても衝突しない。ホスト側のポートは Docker の自動割り当てで、`pnpm db:up` が実際の番号を `apps/api/.dev.vars` に書く。Node のスクリプトは `@turf-notes/db/dev` の `resolveDevDbUrl()` で Docker に問い合わせる。停止は `pnpm db:down`。
-
-開発用のサンプルデータは `pnpm db:seed`（`packages/db/scripts/seed.ts`）。既存のユーザーに紐づけるので、先に `create-user` でユーザーを作る。seed は自分のメモ・タグ・参照を固定 ID で作り直すので、何度流しても同じ結果になる（手で作ったメモは消さない）。
-
-テストも同じく実 libSQL を使う（モック DB は使わない）。Vitest の `globalSetup`（`apps/api/src/test-global-setup.ts`）が Testcontainers でコンテナを立て、開発用（`pnpm db:up`）のコンテナとは別の使い捨て DB になる。テストは各ケースの前に全テーブルを消す。
+`.agents/skills/` は `apm.yml` からの生成物（CI が `apm.lock.yaml` と照合する）。足す・消すは `apm.yml` を直して `apm install`。e2e だけ `pnpm exec e2e init` が置く（git 管理外）ので、書く前に `.agents/skills/e2e/SKILL.md` を読む。npm パッケージ同梱のスキルは Intent が読む（`package.json` の `intent.skills`）。
 
 ## UI
 
-UIの変更時には以下のルールを適用する。
-
-- PRには変更前後におけるスクリーンショットを付与する。
-  - PCレイアウト
-  - タブレットのレイアウト（縦・横）
-  - スマホのレイアウト（縦・横）
-- Playwright MCP または Chrome DevTools MCP で検証する
-
-End-to-end tests use e2e; read .agents/skills/e2e/SKILL.md before writing or running one. そのスキルは `pnpm exec e2e init` が配置する生成物なので git 管理外。
+UI を変えたら PR に変更前後のスクリーンショット（PC / タブレット縦横 / スマホ縦横）を付け、Playwright MCP か Chrome DevTools MCP で確認する。

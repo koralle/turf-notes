@@ -18,11 +18,14 @@
     "fix": "turbo run panda:codegen && ultracite fix --type-aware --no-error-on-unmatched-pattern",
     "knip": "turbo run //#knip:run",
     "mutate": "turbo run mutate",
+    "mutate:web": "pnpm --filter @turf-notes/web exec mutator --config vitest.mutate.config.ts --include 'src/features/memo/memo-editor/lib/**'",
     "knip:run": "knip",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck //#typecheck:root",
     "typecheck:root": "tsrs",
-    "test:e2e": "e2e run"
+    "test:e2e": "e2e run",
+    "test:since": "pnpm --filter @turf-notes/web exec vitest run --since-last-run --project=unit && pnpm --filter @turf-notes/api exec vitest run --since-last-run",
+    "verify": "pnpm check && pnpm typecheck && pnpm test && pnpm knip && pnpm run doctor && pnpm build"
   },
   "devDependencies": {
     "@ai-sdk/openai-compatible": "catalog:e2e",
