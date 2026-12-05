@@ -22,7 +22,7 @@ Use the repository’s installed Intent. If it is unavailable, report the missin
 
 - **用語を勝手に作らない**。`GLOSSARY.md` の語を使い、新しい概念が要るときは glossary を先に直す。
 - **要件にないものを作らない**。`docs/requirements.md` の §7（スコープ外）を見る。
-- テストを通すためにテスト・型・リントを弱めない。近道は検査側で止める（この文書ではなく lint / CI / テストに足す）。
+- テストを通すためにテスト・型・リントを弱めない。**新しい決まりはまず lint / CI / テストで表現する**（ADR-0007）。近道は検査側で止める（この文書ではなく lint / CI / テストに足す）。
 
 ## 層
 
