@@ -53,6 +53,7 @@ const config: KnipConfig = {
       // Storybook 専用の Vite 設定は main.ts からパス文字列で参照している。
       // vitest.mutate.config.ts は mutator の --config からだけ読む。
       entry: [
+        "cloudflare.config.ts",
         ".storybook/vite.config.ts",
         "src/**/*.stories.tsx",
         "vitest.mutate.config.ts",

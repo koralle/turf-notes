@@ -126,11 +126,13 @@ TURSO_CONNECTION_URL='libsql://...' TURSO_AUTH_TOKEN='...' \
 TURSO_CONNECTION_URL='libsql://...' TURSO_AUTH_TOKEN='...' \
   pnpm --filter @turf-notes/api create-user <email> <name> <password>
 
-# 3) シークレットを登録
-pnpm --filter @turf-notes/api exec wrangler secret put TURSO_CONNECTION_URL
-pnpm --filter @turf-notes/api exec wrangler secret put TURSO_AUTH_TOKEN
-pnpm --filter @turf-notes/api exec wrangler secret put BETTER_AUTH_SECRET
-pnpm --filter @turf-notes/api exec wrangler secret put BETTER_AUTH_URL   # https://turf-notes.koralle-mgmg.com
+# 3) 本番のシークレットを .env 形式で用意する（git 管理外）
+cat > apps/api/.secrets.env <<'DOTENV'
+TURSO_CONNECTION_URL=libsql://...
+TURSO_AUTH_TOKEN=...
+BETTER_AUTH_SECRET=...
+BETTER_AUTH_URL=https://turf-notes.koralle-mgmg.com
+DOTENV
 
 # 4) API → Web の順にデプロイ（Web の Service Binding が API を参照する）
 pnpm run deploy
@@ -146,7 +148,7 @@ pnpm run deploy
 - 開発サーバーは Portless 経由で起動する（`https://turf-notes.localhost`）。ポートは毎回変わるが URL は固定で、linked worktree では作業ツリーのパスから作った 8 桁のハッシュが subdomain になる（`apps/web/scripts/portless-prefix.ts`）。プロキシを通したくないときは `PORTLESS=0 pnpm dev`（この場合だけ `http://localhost:3000`）。
 - ローカル DB は libSQL の HTTP サーバー（`packages/db/compose.yaml`）。`pnpm db:up` が worktree ごとに別のコンテナを立て、ホスト側のポートは Docker が空いている番号を割り当てるので、worktree を並べても衝突しない。本番は Turso を想定している。
 - テストは Testcontainers で使い捨ての libSQL コンテナを立てる。`pnpm test` に Docker 以外の準備は要らない（モック DB は使わない）。方式の図: `docs/test-strategy.png`
-- `XDG_CONFIG_HOME` をワークスペース内に向けると、wrangler が `~/.config` に書けない環境でも動く。
+- `XDG_CONFIG_HOME` をワークスペース内に向けると、cf が `~/.config` に書けない環境でも動く。
   ```sh
   XDG_CONFIG_HOME=$PWD/.tmp/xdg pnpm dev
   ```

@@ -8,8 +8,11 @@ import {
   setApiDevVar,
 } from "@turf-notes/db/dev-vars";
 import viteReact from "@vitejs/plugin-react";
+import { bindings } from "cf/config";
 import { defineConfig } from "vite";
 import type { Plugin } from "vite";
+
+import apiConfig from "../api/cloudflare.config.ts";
 
 const apiRoot = path.resolve(import.meta.dirname, "../api");
 const devServerPort = 3000;
@@ -34,9 +37,19 @@ const devDbUrlPlugin = (): Plugin => ({
   },
 });
 
+/**
+ * dev では API を auxiliary worker として同梱する。設定は API 側の
+ * `cloudflare.config.ts` から借り、`.dev.vars` の値だけを vars として渡す
+ * （secret の実体は本番のアカウントにあり、ローカルでは読めない）。
+ */
 const apiAuxiliaryWorker = (vars: Record<string, string>) => ({
-  config: { vars },
-  configPath: path.join(apiRoot, "wrangler.jsonc"),
+  config: {
+    ...apiConfig.worker,
+    entrypoint: path.join(apiRoot, apiConfig.worker.entrypoint ?? ""),
+    env: Object.fromEntries(
+      Object.entries(vars).map(([key, value]) => [key, bindings.text(value)])
+    ),
+  },
 });
 
 export default defineConfig(({ command }) => {

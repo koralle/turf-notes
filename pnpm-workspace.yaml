@@ -37,7 +37,6 @@ catalogs:
   cloudflare:
     "@cloudflare/vite-plugin": 2.0.1
     cf: 1.0.0
-    wrangler: 4.172.1
 
   date:
     "@internationalized/date": 3.12.4

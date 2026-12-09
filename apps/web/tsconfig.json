@@ -6,6 +6,8 @@
     // 解決できず、ここに書かないと node10 の解決に落ちる。
     "module": "preserve",
     "moduleResolution": "bundler",
+    // API の cloudflare.config.ts を拡張子付きで import する（dev の auxiliary worker）
+    "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
     "types": ["vite/client", "msw/vite/client"],
     "paths": {
@@ -19,6 +21,7 @@
     ".storybook/**/*.ts",
     ".storybook/**/*.tsx",
     "vite.config.ts",
+    "cloudflare.config.ts",
     "panda.config.ts",
     "oxlint.config.ts",
     "oxlint.config.test.ts"
