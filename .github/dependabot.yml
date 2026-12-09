@@ -50,13 +50,13 @@ updates:
           - "drizzle-*"
           - "@libsql/client"
 
-      # @cloudflare/vite-plugin が vite と wrangler の両方を peer に持つビルド・Workers 基盤
+      # @cloudflare/vite-plugin が vite を peer に持つビルド・Workers 基盤と cf CLI
       vite-and-cloudflare:
         patterns:
           - "vite"
           - "@vitejs/*"
           - "@cloudflare/*"
-          - "wrangler"
+          - "cf"
         update-types:
           - "minor"
           - "patch"

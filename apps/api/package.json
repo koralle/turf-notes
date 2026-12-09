@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build",
+    "build": "cf build",
     "create-user": "tsx scripts/create-user.ts",
-    "deploy": "vite build && wrangler deploy --keep-vars",
+    "deploy": "cf deploy --secrets-file .secrets.env",
     "dev": "vite dev",
     "enable-password": "tsx scripts/enable-password.ts",
     "set-password": "tsx scripts/set-password.ts",
@@ -33,11 +33,11 @@
     "@turf-notes/forge": "workspace:*",
     "@types/node": "catalog:typescript",
     "@vitest/coverage-v8": "catalog:test",
+    "cf": "catalog:cloudflare",
     "testcontainers": "catalog:test",
     "tsrs": "catalog:typescript",
     "tsx": "catalog:tooling",
     "vite": "catalog:vite",
-    "vitest": "catalog:test",
-    "wrangler": "catalog:cloudflare"
+    "vitest": "catalog:test"
   }
 }

@@ -10,8 +10,7 @@
     },
     "build": {
       "dependsOn": ["^build", "panda:codegen"],
-      // `.wrangler/deploy` は @cloudflare/vite-plugin が build 時に書く wrangler の redirect。無いと `wrangler deploy` がソースを直接バンドルして落ちる
-      "outputs": ["dist/**", ".wrangler/deploy/**"]
+      "outputs": ["dist/**", ".cloudflare/output/**"]
     },
     "build-storybook": {
       "dependsOn": ["^build", "panda:codegen"],
@@ -38,7 +37,7 @@
         "!**/storybook-static/**",
         "!**/styled-system/**",
         "!**/.turbo/**",
-        "!**/.wrangler/**",
+        "!**/.cloudflare/**",
         "!**/.tanstack/**"
       ],
       "outputs": []
@@ -55,7 +54,7 @@
         "!**/storybook-static/**",
         "!**/styled-system/**",
         "!**/.turbo/**",
-        "!**/.wrangler/**",
+        "!**/.cloudflare/**",
         "!**/.tanstack/**"
       ],
       "outputs": []

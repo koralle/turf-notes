@@ -9,9 +9,10 @@ dist-ssr
 .env.production
 .env.production.local
 .env.local
+.secrets.env
 .nitro
 .tanstack
-.wrangler
+.cloudflare
 .output
 .vinxi
 __unconfig*

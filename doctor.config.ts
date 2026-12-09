@@ -4,6 +4,10 @@ import { defineConfig } from "react-doctor/api";
 // 厳し目: 既定では warning どまりの診断も error に引き上げ、警告でも exit 1 にする。
 export default defineConfig({
   rootDir: "apps/web",
+  // ビルド成果物は診断しない（cf の出力は `.cloudflare/output`）。
+  ignore: {
+    files: ["**/dist/**", "**/.cloudflare/**", "**/storybook-static/**"],
+  },
   categories: {
     Accessibility: "error",
     Bugs: "error",
