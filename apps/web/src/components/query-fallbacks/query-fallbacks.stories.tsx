@@ -11,7 +11,7 @@ export const LoadingState = meta.story();
 
 /** 取得が失敗したとき。再試行の入口を持つ。 */
 export const LoadFailedState = meta.story({
-  render: () => <LoadFailed onRetry={() => {}} />,
+  render: () => <LoadFailed action={() => {}} />,
 });
 
 /** メモが無いとき。再試行ではなくホームへの道を出す。 */

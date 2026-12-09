@@ -8,6 +8,7 @@ import { memoIdOf } from "@turf-notes/domain";
 import { useState } from "react";
 import { css } from "styled-system/css";
 
+import { Button } from "../../../components/button";
 import { Markdown } from "../../../components/markdown";
 import { MobileHeader } from "../../../components/mobile-header";
 import { MissingMemo, ReadError } from "../../../components/query-fallbacks";
@@ -114,22 +115,7 @@ const mobileDanger = css({
   pt: "8px",
 });
 
-const dangerButton = css({
-  alignItems: "center",
-  color: "danger",
-  display: "flex",
-  fontSize: "13px",
-  h: "44px",
-});
-
-const cancelButton = css({
-  alignItems: "center",
-  color: "muted",
-  display: "flex",
-  fontSize: "13px",
-  h: "44px",
-});
-
+// 指で押す前提の行なので、行内に置く text variant でも 44px の高さを確保する。
 function MemoDetailPage() {
   const { missing } = Route.useLoaderData();
   const { memoId } = Route.useParams();
@@ -205,25 +191,21 @@ const MemoDetail = ({ memoId }: { memoId: string }) => {
         >
           編集
         </Link>
-        <button
-          className={css({
-            color: "danger",
-            cursor: "pointer",
-            fontSize: "12.5px",
-          })}
-          onClick={() => {
-            if (confirmingDelete) {
-              remove.mutate();
+        <Button
+          action={async () => {
+            if (!confirmingDelete) {
+              setConfirmingDelete(true);
 
               return;
             }
 
-            setConfirmingDelete(true);
+            await remove.mutateAsync();
           }}
-          type="button"
+          tone="danger"
+          variant="text"
         >
           {confirmingDelete ? "本当に削除" : "削除"}
-        </button>
+        </Button>
       </div>
 
       <h1 className={h1}>{item.heading}</h1>
@@ -274,36 +256,34 @@ const MemoDetail = ({ memoId }: { memoId: string }) => {
       <div className={mobileDanger}>
         {confirmingDelete ? (
           <>
-            <button
-              className={dangerButton}
-              disabled={remove.isPending}
-              onClick={() => {
-                remove.mutate();
+            <Button
+              action={async () => {
+                await remove.mutateAsync();
               }}
-              type="button"
+              tone="danger"
+              variant="text"
             >
               本当に削除
-            </button>
-            <button
-              className={cancelButton}
-              onClick={() => {
+            </Button>
+            <Button
+              action={() => {
                 setConfirmingDelete(false);
               }}
-              type="button"
+              variant="text"
             >
               やめる
-            </button>
+            </Button>
           </>
         ) : (
-          <button
-            className={dangerButton}
-            onClick={() => {
+          <Button
+            action={() => {
               setConfirmingDelete(true);
             }}
-            type="button"
+            tone="danger"
+            variant="text"
           >
             このメモを削除
-          </button>
+          </Button>
         )}
       </div>
     </div>
