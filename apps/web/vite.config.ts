@@ -45,10 +45,16 @@ const devDbUrlPlugin = (): Plugin => ({
 const apiAuxiliaryWorker = (vars: Record<string, string>) => ({
   config: {
     ...apiConfig.worker,
-    entrypoint: path.join(apiRoot, apiConfig.worker.entrypoint ?? ""),
-    env: Object.fromEntries(
-      Object.entries(vars).map(([key, value]) => [key, bindings.text(value)])
-    ),
+    entrypoint: path.join(apiRoot, "src/index.ts"),
+    env: {
+      ...Object.fromEntries(
+        Object.entries(vars).map(([key, value]) => [key, bindings.text(value)])
+      ),
+      // `.dev.vars` の値は dev サーバーの起動時に書き換わるので、これから使う URL を渡す。
+      BETTER_AUTH_URL: bindings.text(
+        process.env["PORTLESS_URL"] ?? devServerUrl
+      ),
+    },
   },
 });
 

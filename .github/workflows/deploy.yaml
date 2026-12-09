@@ -33,7 +33,6 @@ jobs:
     environment: production
     env:
       CF_SEND_TELEMETRY: "false"
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -51,25 +50,28 @@ jobs:
           TURSO_CONNECTION_URL: ${{ secrets.TURSO_CONNECTION_URL }}
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
 
-      # Web の Service Binding が API を参照するため、API を先にデプロイする。
-      - name: Deploy API Worker
-        working-directory: apps/api
+      # トークンはデプロイのステップにだけ渡す（install と build には渡さない）。
+      - name: Deploy
         env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TURSO_CONNECTION_URL: ${{ secrets.TURSO_CONNECTION_URL }}
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
           BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
           BETTER_AUTH_URL: ${{ vars.BETTER_AUTH_URL }}
-        # 値を空にしたファイルを渡すと同名の環境変数の値が使われる（秘密は env 側だけに置く）。
         run: |
+          for v in TURSO_CONNECTION_URL TURSO_AUTH_TOKEN \
+            BETTER_AUTH_SECRET BETTER_AUTH_URL; do
+            if [ -z "${!v}" ]; then
+              echo "::error::$v が空です（GitHub の secrets / vars を確認する）"
+              exit 1
+            fi
+          done
+          # 値を空にしたファイルを渡すと同名の環境変数の値が使われる（秘密は env 側だけに置く）。
           {
             echo TURSO_CONNECTION_URL=
             echo TURSO_AUTH_TOKEN=
             echo BETTER_AUTH_SECRET=
             echo BETTER_AUTH_URL=
-          } > "$RUNNER_TEMP/api-secrets.env"
-          pnpm exec cf deploy --prebuilt \
-            --secrets-file "$RUNNER_TEMP/api-secrets.env"
-
-      - name: Deploy web Worker
-        working-directory: apps/web
-        run: pnpm exec cf deploy --prebuilt
+          } > apps/api/.secrets.env
+          # Web の Service Binding が API を参照するため、deploy は API が先。
+          pnpm run deploy

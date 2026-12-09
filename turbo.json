@@ -37,7 +37,6 @@
         "!**/storybook-static/**",
         "!**/styled-system/**",
         "!**/.turbo/**",
-        "!**/.wrangler/**",
         "!**/.cloudflare/**",
         "!**/.tanstack/**"
       ],
@@ -55,7 +54,6 @@
         "!**/storybook-static/**",
         "!**/styled-system/**",
         "!**/.turbo/**",
-        "!**/.wrangler/**",
         "!**/.cloudflare/**",
         "!**/.tanstack/**"
       ],

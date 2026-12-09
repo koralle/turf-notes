@@ -172,4 +172,3 @@ minimumReleaseAgeExclude:
   - "@cloudflare/workers-utils@0.63.0"
   - cf@1.0.0
   - miniflare@5.20261207.0 || 5.20261207.1
-  - wrangler@4.172.1

@@ -12,7 +12,6 @@ dist-ssr
 .secrets.env
 .nitro
 .tanstack
-.wrangler
 .cloudflare
 .output
 .vinxi
