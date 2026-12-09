@@ -59,19 +59,16 @@ jobs:
           BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
           BETTER_AUTH_URL: ${{ vars.BETTER_AUTH_URL }}
         run: |
+          # 値を空にしたファイルを渡すと同名の環境変数の値が使われる（秘密は env 側だけに置く）。
+          # 名前の一覧は `${!v}`（bash の間接展開）で読むので、ここが唯一の場所になる。
+          : > apps/api/.secrets.env
           for v in TURSO_CONNECTION_URL TURSO_AUTH_TOKEN \
             BETTER_AUTH_SECRET BETTER_AUTH_URL; do
             if [ -z "${!v}" ]; then
               echo "::error::$v が空です（GitHub の secrets / vars を確認する）"
               exit 1
             fi
+            echo "$v=" >> apps/api/.secrets.env
           done
-          # 値を空にしたファイルを渡すと同名の環境変数の値が使われる（秘密は env 側だけに置く）。
-          {
-            echo TURSO_CONNECTION_URL=
-            echo TURSO_AUTH_TOKEN=
-            echo BETTER_AUTH_SECRET=
-            echo BETTER_AUTH_URL=
-          } > apps/api/.secrets.env
           # Web の Service Binding が API を参照するため、deploy は API が先。
           pnpm run deploy
