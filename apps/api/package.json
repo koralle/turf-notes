@@ -28,6 +28,7 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "catalog:cloudflare",
+    "cf": "catalog:cloudflare",
     "@fast-check/vitest": "catalog:test",
     "@hono/cli": "catalog:tooling",
     "@turf-notes/forge": "workspace:*",
