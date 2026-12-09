@@ -3,13 +3,11 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import type { MemoSummary } from "@turf-notes/api-contract/schemas";
 import type { RaceKey } from "@turf-notes/domain";
 import { raceKeyOf } from "@turf-notes/domain";
+import { EmptyState, MobileHeader, fullDate } from "@turf-notes/ui-react";
 import { css } from "styled-system/css";
 
-import { EmptyState } from "../../../../../components/empty-state";
-import { MobileHeader } from "../../../../../components/mobile-header";
 import { ReadError } from "../../../../../components/query-fallbacks";
 import { MemoList, MemoRow } from "../../../../../features/memo/memo-row";
-import { fullDate } from "../../../../../lib/date";
 import { raceMemosQuery } from "../../../../../rpc/queries";
 
 export const Route = createFileRoute("/_app/races/$date/$venue/$raceNumber")({

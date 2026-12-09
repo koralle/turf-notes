@@ -1,11 +1,10 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { tagKinds } from "@turf-notes/domain";
+import { EmptyState, kindLabels, tagDotOf } from "@turf-notes/ui-react";
 import { css } from "styled-system/css";
 
-import { EmptyState } from "../../../components/empty-state";
 import { QueryBoundary } from "../../../components/query-boundary";
-import { kindLabels, tagDotOf } from "../../../lib/tag-kind";
 import { tagsQuery } from "../../../rpc/queries";
 
 export const Route = createFileRoute("/_app/tags/")({

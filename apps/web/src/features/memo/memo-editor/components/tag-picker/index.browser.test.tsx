@@ -1,6 +1,13 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { tagId } from "@turf-notes/domain";
 import type { TagId, TagKind } from "@turf-notes/domain";
+import {
+  addPendingTagIfNew,
+  addTagId,
+  removePendingTagAt,
+  removeTagId,
+} from "@turf-notes/ui-react";
+import type { PendingTag } from "@turf-notes/ui-react";
 import { useState } from "react";
 import { describe, expect, test } from "vitest";
 import { render } from "vitest-browser-react";
@@ -8,13 +15,6 @@ import { page, userEvent } from "vitest/browser";
 
 import { TagPicker } from ".";
 import { createAppQueryClient } from "../../../../../rpc/query-client";
-import {
-  addPendingTagIfNew,
-  addTagId,
-  removePendingTagAt,
-  removeTagId,
-} from "../../lib/draft";
-import type { PendingTag } from "../../lib/draft";
 
 const search = () => page.getByLabelText("タグを検索");
 

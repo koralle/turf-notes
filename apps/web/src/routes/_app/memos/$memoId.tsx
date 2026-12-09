@@ -5,14 +5,12 @@ import {
 } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { memoIdOf } from "@turf-notes/domain";
+import { Markdown, MobileHeader, TagChip } from "@turf-notes/ui-react";
 import { useState } from "react";
 import { css } from "styled-system/css";
 
-import { Markdown } from "../../../components/markdown";
-import { MobileHeader } from "../../../components/mobile-header";
 import { MissingMemo, ReadError } from "../../../components/query-fallbacks";
 import { RaceBadgeLink } from "../../../features/race/race-badge";
-import { TagChip } from "../../../features/tag/tag-chip";
 import { client, isMissing, orpc } from "../../../rpc/client";
 import { memoQuery } from "../../../rpc/queries";
 

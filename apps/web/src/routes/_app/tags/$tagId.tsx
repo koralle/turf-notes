@@ -5,15 +5,18 @@ import {
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import type { TagId } from "@turf-notes/domain";
 import { tagIdOf } from "@turf-notes/domain";
+import {
+  EmptyState,
+  LoadMore,
+  MobileHeader,
+  kindLabels,
+  tagDotOf,
+} from "@turf-notes/ui-react";
 import { css } from "styled-system/css";
 
-import { EmptyState } from "../../../components/empty-state";
-import { LoadMore } from "../../../components/load-more";
-import { MobileHeader } from "../../../components/mobile-header";
 import { QueryBoundary } from "../../../components/query-boundary";
 import { ReadError } from "../../../components/query-fallbacks";
 import { MemoList, MemoRow } from "../../../features/memo/memo-row";
-import { kindLabels, tagDotOf } from "../../../lib/tag-kind";
 import { tagMemosQuery, tagsQuery } from "../../../rpc/queries";
 
 export const Route = createFileRoute("/_app/tags/$tagId")({

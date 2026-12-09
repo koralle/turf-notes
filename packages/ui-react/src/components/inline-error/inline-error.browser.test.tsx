@@ -1,0 +1,38 @@
+import { describe, expect, test } from "vitest";
+import { render } from "vitest-browser-react";
+
+import { InlineError } from ".";
+
+describe("InlineError", () => {
+  test("支援技術に読まれる output として文言を出す", async () => {
+    const screen = await render(
+      <InlineError>
+        保存に失敗しました。読み込み直してもう一度お試しください。
+      </InlineError>
+    );
+
+    const error = screen.getByRole("status");
+
+    await expect
+      .element(error)
+      .toHaveTextContent(
+        "保存に失敗しました。読み込み直してもう一度お試しください。"
+      );
+  });
+
+  test("id を渡すとその要素が aria-describedby から指せる", async () => {
+    const screen = await render(
+      <>
+        <input aria-describedby="title-error" aria-label="タイトル" />
+        <InlineError id="title-error">レース名が長すぎます。</InlineError>
+      </>
+    );
+
+    await expect
+      .element(screen.getByLabelText("タイトル"))
+      .toHaveAttribute("aria-describedby", "title-error");
+    expect(document.querySelector("#title-error")?.textContent).toBe(
+      "レース名が長すぎます。"
+    );
+  });
+});

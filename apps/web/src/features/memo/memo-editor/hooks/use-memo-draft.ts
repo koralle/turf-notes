@@ -1,26 +1,27 @@
 import { useBlocker } from "@tanstack/react-router";
 import type { MemoDetail, MemoRef } from "@turf-notes/api-contract/schemas";
 import type { TagId } from "@turf-notes/domain";
-import { useEffect, useMemo, useRef, useState } from "react";
-
-import type { MemoDraft, PendingTag } from "../lib/draft";
 import {
   addLink as addLinkTo,
   addPendingTagIfNew,
   addTagId,
   initialDraft,
   isDraftDirty,
+  linkLimit,
+  linkLimitMessage,
   removeLink as removeLinkFrom,
   removePendingTagAt,
   removeTagId,
-} from "../lib/draft";
-import type { FieldErrorKey, MemoDraftErrors } from "../lib/validation";
-import {
-  linkLimit,
-  linkLimitMessage,
   tagLimit,
   tagLimitMessage,
-} from "../lib/validation";
+} from "@turf-notes/ui-react";
+import type {
+  FieldErrorKey,
+  MemoDraft,
+  MemoDraftErrors,
+  PendingTag,
+} from "@turf-notes/ui-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 const withoutKeys = (
   errors: MemoDraftErrors,

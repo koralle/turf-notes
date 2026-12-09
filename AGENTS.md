@@ -30,6 +30,7 @@ Use the repository’s installed Intent. If it is unavailable, report the missin
 - `apps/api` — Hono + oRPC + Better Auth。`src/rpc/base.ts` の `requireAuth` で認証と DB を注入する。lint はルート設定をそのまま使う（`oxlint.config.ts` を置くと親設定を置き換えてしまうため）
 - `packages/api-contract` — oRPC contract と Valibot スキーマ。input / output / 型付きエラーはここだけ
 - `packages/db` — Drizzle スキーマとマイグレーション、開発用の DB スクリプト（compose / migrate / seed）とそのテスト。**適用済みのマイグレーションは手で編集しない** （変更は CI の `migrations` ジョブが落とす。スキーマ変更は新しいマイグレーションを足す）
+- `packages/ui-react` — データ取得もルーティングも持たない React の UI 部品。デザイントークン（色・フォント・textStyles）の正本は `panda-preset.ts` で、`apps/web/panda.config.ts` はそれを `presets` の最後に置いて参照する。一覧・候補・文言・id は props で受ける（`useQuery` を持つ器はアプリ側）。Storybook はアプリの `.storybook` が `src/**/*.stories.tsx` を拾う
 - `packages/forge` — tsconfig / oxlint / oxfmt の共通設定。全パッケージに効かせたい lint 設定はここ
 
 ## スキル

@@ -1,4 +1,5 @@
 import { useForm } from "@conform-to/react/future";
+import { InlineError } from "@turf-notes/ui-react";
 import { Button as RacButton } from "react-aria-components";
 import { css } from "styled-system/css";
 
@@ -6,7 +7,6 @@ import { useSignIn } from "../-hooks/use-sign-in";
 import { primaryButton } from "../-lib/button";
 import type { SignInFormSchema } from "../-lib/schema";
 import { signInFormSchema } from "../-lib/schema";
-import { InlineError } from "../../../components/inline-error";
 import { ErrorBanner } from "./error-banner";
 
 const field = css({

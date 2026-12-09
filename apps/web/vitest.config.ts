@@ -86,7 +86,12 @@ export default defineConfig({
           include: ["src/**/*.browser.test.{ts,tsx}"],
           setupFiles: ["src/test-browser-setup.ts"],
           passWithNoTests: true,
-          browser: chromiumBrowser("browser-chromium"),
+          // 既定の viewport は 414x896（モバイル）。このプロジェクトのテストは
+          // デスクトップを既定として書かれている（モバイルは個別に page.viewport で切り替える）。
+          browser: {
+            ...chromiumBrowser("browser-chromium"),
+            viewport: { height: 720, width: 1280 },
+          },
         },
       },
       {

@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { canSetPasswordSignIn } from "@turf-notes/domain";
+import { InlineError } from "@turf-notes/ui-react";
 import { useState, useTransition } from "react";
 import { Button as RacButton } from "react-aria-components";
 import { css } from "styled-system/css";
 
-import { InlineError } from "../../components/inline-error";
 import { authClient } from "../../features/auth/auth-client";
 import { passkeysQuery } from "../../features/auth/queries";
 import { client, errorCode, orpc } from "../../rpc/client";

@@ -1,0 +1,46 @@
+{
+  "name": "@turf-notes/ui-react",
+  "private": true,
+  "description": "Turf Notes の UI 部品。データ取得とルーティングを持たない",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./panda-preset": "./panda-preset.ts"
+  },
+  "scripts": {
+    "panda:codegen": "panda codegen --max-warnings=0",
+    "test": "vitest run",
+    "typecheck": "tsrs"
+  },
+  "dependencies": {
+    "@internationalized/date": "catalog:date",
+    "@turf-notes/api-contract": "workspace:*",
+    "@turf-notes/domain": "workspace:*",
+    "lucide-react": "catalog:ui",
+    "markdown-it": "catalog:ui",
+    "react": "catalog:react",
+    "react-aria-components": "catalog:ui",
+    "valibot": "catalog:validation"
+  },
+  "devDependencies": {
+    "@fast-check/vitest": "catalog:test",
+    "@pandacss/dev": "catalog:ui",
+    "@pandacss/preset-base": "catalog:ui",
+    "@pandacss/preset-panda": "catalog:ui",
+    "@storybook/tanstack-react": "catalog:storybook",
+    "@turf-notes/forge": "workspace:*",
+    "@types/react": "catalog:react",
+    "@types/react-dom": "catalog:react",
+    "@vitejs/plugin-react": "catalog:vite",
+    "@vitest/browser-playwright": "catalog:test",
+    "playwright": "catalog:test",
+    "postcss": "catalog:ui",
+    "react-dom": "catalog:react",
+    "storybook": "catalog:storybook",
+    "tsrs": "catalog:typescript",
+    "typescript": "catalog:typescript",
+    "vite": "catalog:vite",
+    "vitest": "catalog:test",
+    "vitest-browser-react": "catalog:test"
+  }
+}

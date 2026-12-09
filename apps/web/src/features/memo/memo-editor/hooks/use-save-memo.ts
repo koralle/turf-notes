@@ -2,10 +2,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import type { MemoDetail } from "@turf-notes/api-contract/schemas";
 import type { TagId } from "@turf-notes/domain";
+import type { MemoPayload, PendingTag } from "@turf-notes/ui-react";
 
 import { client, errorCode, orpc } from "../../../../rpc/client";
-import type { PendingTag } from "../lib/draft";
-import type { MemoPayload } from "../lib/validation";
 
 const saveErrorMessages = new Map([
   ["memo-conflict", "他の画面で更新されています。読み込み直してください"],
