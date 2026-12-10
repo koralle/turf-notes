@@ -135,8 +135,8 @@ catalogs:
     react-aria-components: 1.23.0
 
   validation:
-    "@conform-to/react": 1.21.3
-    valibot: 1.5.0
+    "@conform-to/react": 1.21.4
+    valibot: 1.6.0
 
   vite:
     "@vitejs/plugin-react": 6.3.0
