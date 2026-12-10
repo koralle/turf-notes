@@ -1,11 +1,10 @@
 import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { EmptyState, LoadMore } from "@turf-notes/ui-react";
 import { Plus, Search, X } from "lucide-react";
 import { useState } from "react";
 import { css } from "styled-system/css";
 
-import { EmptyState } from "../../components/empty-state";
-import { LoadMore } from "../../components/load-more";
 import { QueryBoundary } from "../../components/query-boundary";
 import { ReadError } from "../../components/query-fallbacks";
 import { MemoList, MemoRow } from "../../features/memo/memo-row";

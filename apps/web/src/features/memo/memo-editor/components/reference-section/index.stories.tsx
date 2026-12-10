@@ -1,5 +1,6 @@
 import type { MemoRef } from "@turf-notes/api-contract/schemas";
 import { memoId } from "@turf-notes/domain";
+import { linkLimitMessage } from "@turf-notes/ui-react";
 import type { ComponentProps } from "react";
 import { useState } from "react";
 import { expect, userEvent, within } from "storybook/test";
@@ -7,7 +8,6 @@ import { css } from "styled-system/css";
 
 import { ReferenceSection } from ".";
 import preview from "../../../../../../.storybook/preview";
-import { linkLimitMessage } from "../../lib/validation";
 
 const linked: MemoRef = {
   heading: "三連複の1点あたりの金額が多すぎる",

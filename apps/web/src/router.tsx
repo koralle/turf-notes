@@ -4,9 +4,9 @@ import {
   createRouter as createTanStackRouter,
 } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
+import { LoadFailed } from "@turf-notes/ui-react";
 import { css } from "styled-system/css";
 
-import { LoadFailed } from "./components/query-fallbacks";
 import { actionLink } from "./lib/action-link";
 import { routeTree } from "./routeTree.gen";
 import { createAppQueryClient } from "./rpc/query-client";

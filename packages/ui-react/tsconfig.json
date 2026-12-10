@@ -1,0 +1,21 @@
+{
+  "extends": "@turf-notes/forge/tsconfig/base.json",
+  "compilerOptions": {
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
+    "paths": {
+      "styled-system/*": ["./styled-system/*"]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "panda.config.ts",
+    "panda-preset.ts",
+    "vitest.config.ts",
+    "oxlint.config.ts"
+  ]
+}

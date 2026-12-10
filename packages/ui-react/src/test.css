@@ -1,0 +1,3 @@
+/* テストでも本番と同じユーティリティを効かせる（display: none のような
+   メディアクエリ付きの見た目を、振る舞いとして確認するため）。 */
+@layer reset, base, tokens, recipes, utilities;

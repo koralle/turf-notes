@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
+import { TagKindIcon } from "@turf-notes/ui-react";
 import { Home, SlidersHorizontal, Tag } from "lucide-react";
 import { useId, useRef } from "react";
 import type { ReactNode } from "react";
@@ -7,7 +8,6 @@ import { css } from "styled-system/css";
 
 import { selectSidebarTags } from "../../lib/sidebar-tags";
 import { tagsQuery } from "../../rpc/queries";
-import { TagKindIcon } from "../tag/tag-kind-icon";
 
 const shell = css({
   display: "flex",

@@ -1,4 +1,6 @@
-import { LoadFailed, Loading, MissingMemo } from ".";
+import { LoadFailed, Loading } from "@turf-notes/ui-react";
+
+import { MissingMemo } from ".";
 import preview from "../../../.storybook/preview";
 
 const meta = preview.meta({

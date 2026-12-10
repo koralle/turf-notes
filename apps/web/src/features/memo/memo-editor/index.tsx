@@ -1,31 +1,31 @@
 import { useNavigate } from "@tanstack/react-router";
 import type { MemoDetail } from "@turf-notes/api-contract/schemas";
+import {
+  BodyField,
+  DiscardBar,
+  InlineError,
+  MobileHeader,
+  RaceFields,
+  TagSection,
+  TitleField,
+  label,
+  resolveFocusTarget,
+  validateMemoDraft,
+} from "@turf-notes/ui-react";
+import type { FocusTarget, TagPickerProps } from "@turf-notes/ui-react";
 import { ChevronLeft, Clock, Save } from "lucide-react";
 import type { SyntheticEvent } from "react";
 import { useId } from "react";
-import {
-  Button,
-  FieldError,
-  Input,
-  Label,
-  Text,
-  TextArea,
-  TextField,
-} from "react-aria-components";
+import { Button } from "react-aria-components";
 import { css } from "styled-system/css";
 
-import { InlineError } from "../../../components/inline-error";
-import { MobileHeader } from "../../../components/mobile-header";
-import { DiscardBar } from "./components/discard-bar";
-import { RaceFields } from "./components/race-fields";
 import { ReferenceSection } from "./components/reference-section";
-import { TagSection } from "./components/tag-section";
+import { TagPicker } from "./components/tag-picker";
 import { useMemoDraft } from "./hooks/use-memo-draft";
 import { useSaveMemo } from "./hooks/use-save-memo";
-import { preventSubmitOnEnter } from "./lib/draft";
-import type { FocusTarget } from "./lib/validation";
-import { resolveFocusTarget, validateMemoDraft } from "./lib/validation";
-import { errorSpacing, hiddenLabel, label } from "./styles";
+
+/** タグ追加の中身。一覧を取りに行く器はアプリ側に置く。 */
+const renderTagPicker = (props: TagPickerProps) => <TagPicker {...props} />;
 
 const root = css({
   display: "flex",
@@ -92,44 +92,6 @@ const rail = css({
   width: { base: "auto", lg: "296px" },
 });
 
-const titleInput = css({
-  bg: "bg",
-  border: "none",
-  color: "ink",
-  fontSize: { base: "19px", md: "21px" },
-  outline: "none",
-  p: "0",
-  textStyle: "heading",
-  w: "100%",
-  _placeholder: { color: "faint" },
-});
-
-const bodyArea = css({
-  borderColor: "line",
-  borderRadius: "8px",
-  borderStyle: "solid",
-  borderWidth: "1px",
-  color: "ink",
-  fontSize: { base: "16px", md: "14px" },
-  mt: "18px",
-  minHeight: { base: "320px", md: "360px" },
-  outline: "none",
-  p: "14px",
-  resize: { base: "none", md: "vertical" },
-  textStyle: "body",
-  w: "100%",
-  _focus: { borderColor: "accent" },
-});
-
-const titleHint = css({
-  color: "faint",
-  display: "block",
-  fontSize: "11.5px",
-  mt: "6px",
-});
-
-const bodyErrorSpacing = css({ display: "block", mt: "12px" });
-
 const primaryBtn = css({
   alignItems: "center",
   bg: "accent",
@@ -172,8 +134,6 @@ const primaryBtnFull = css({
 });
 
 const saveErrorSpacing = css({ mb: "6px", textAlign: "center" });
-
-const block = css({ display: "block" });
 
 const focusableSelector =
   "button, input, select, textarea, [tabindex]:not([tabindex='-1'])";
@@ -305,49 +265,23 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
         <div className={scrollArea}>
           <div className={body}>
             <div className={editorCol}>
-              <TextField
-                className={block}
+              <TitleField
+                error={editor.errors.title}
                 id={ids.title}
-                isInvalid={editor.errors.title !== undefined}
                 onChange={(value) => {
                   editor.setTitle(value);
                 }}
                 value={editor.draft.title}
-              >
-                <Label className={hiddenLabel}>タイトル</Label>
-                <FieldError className={errorSpacing}>
-                  {editor.errors.title}
-                </FieldError>
-                <Input
-                  className={titleInput}
-                  name="title"
-                  onKeyDown={preventSubmitOnEnter}
-                  placeholder="タイトル（任意）"
-                />
-                <Text className={titleHint} slot="description">
-                  本文は Markdown。タイトルが空なら本文の1行目が見出しになる
-                </Text>
-              </TextField>
+              />
 
-              <TextField
-                className={block}
+              <BodyField
+                error={editor.errors.body}
                 id={ids.body}
-                isInvalid={editor.errors.body !== undefined}
                 onChange={(value) => {
                   editor.setBody(value);
                 }}
                 value={editor.draft.body}
-              >
-                <Label className={hiddenLabel}>本文</Label>
-                <FieldError className={bodyErrorSpacing}>
-                  {editor.errors.body}
-                </FieldError>
-                <TextArea
-                  className={bodyArea}
-                  name="body"
-                  placeholder="レースの感想、馬の観察、買い方の反省など"
-                />
-              </TextField>
+              />
             </div>
 
             <aside className={rail}>
@@ -395,6 +329,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
                   editor.removePendingTag(index);
                 }}
                 pendingTags={editor.draft.pendingTags}
+                renderPicker={renderTagPicker}
                 selectedIds={editor.draft.tagIds}
               />
               <ReferenceSection

@@ -24,7 +24,11 @@ export default defineMain({
     sidebarOnboardingChecklist: false,
   },
   framework: { name: "@storybook/tanstack-react", options: {} },
-  stories: ["../src/**/*.stories.@(ts|tsx)"],
+  // UI パッケージの story もこの Storybook で見る（設定はここ 1 つに保つ）。
+  stories: [
+    "../src/**/*.stories.@(ts|tsx)",
+    "../../../packages/ui-react/src/**/*.stories.@(ts|tsx)",
+  ],
   viteFinal: (viteConfig) =>
     mergeConfig(viteConfig, {
       plugins: [viteReact(), msw()],
