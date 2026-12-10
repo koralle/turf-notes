@@ -154,12 +154,6 @@ export default createOxlintConfig({
       },
     },
     {
-      // React Aria の <Label> は htmlFor を field の context から受け取るため、
-      // 静的に辿れる関連付けが無い。ラベルの結線は React Aria 側が持つ。
-      files: ["src/features/memo/memo-editor/**/*.tsx"],
-      rules: { "jsx-a11y/label-has-associated-control": "off" },
-    },
-    {
       // better-auth のパスキーは WebAuthn（ブラウザ API）を要り、実物をテストで動かせないので
       // authClient を差し替えている。MSW で HTTP を置き換える形へ寄せるのは別作業。
       files: ["src/routes/sign-in/-lib/passkey-sign-in.test.ts"],
