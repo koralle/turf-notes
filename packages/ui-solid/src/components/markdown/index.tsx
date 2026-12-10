@@ -1,0 +1,16 @@
+import MarkdownIt from "markdown-it";
+import { css } from "styled-system/css";
+
+/** 生の HTML は通さない（`html: false`）。リンクは自動リンクのみ。 */
+const md = new MarkdownIt({ breaks: true, html: false, linkify: true });
+
+// markdown-it 15 の linkify-it 6 は素のドメインをリンクにしない。14 までの挙動に戻す。
+md.linkify.set({ fuzzyLink: true });
+
+export const Markdown = (props: { source: string }) => (
+  <div
+    class={`markdown ${css({ fontSize: "14.5px", textStyle: "body" })}`}
+    // markdown-it は html:false で生 HTML をエスケープするため、出力は安全
+    innerHTML={md.render(props.source)}
+  />
+);

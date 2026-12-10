@@ -28,6 +28,7 @@
     "//#check:ultracite": {
       "dependsOn": [
         "@turf-notes/ui-react#panda:codegen",
+        "@turf-notes/ui-solid#panda:codegen",
         "@turf-notes/web#panda:codegen"
       ],
       "inputs": [
@@ -48,6 +49,7 @@
     "//#knip:run": {
       "dependsOn": [
         "@turf-notes/ui-react#panda:codegen",
+        "@turf-notes/ui-solid#panda:codegen",
         "@turf-notes/web#panda:codegen"
       ],
       "inputs": [

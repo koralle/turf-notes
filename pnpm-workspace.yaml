@@ -78,6 +78,16 @@ catalogs:
     "@orpc/server": 1.16.7
     hono: 4.13.23
 
+  # Solid 2 版の UI パッケージ（packages/ui-solid）用。Kobalte 2 系は Solid 2 専用。
+  solid:
+    "@kobalte/core": 2.1.0
+    "@lucide/solid": 1.89.0
+    "@solidjs/vite-plugin": 3.0.1
+    "@solidjs/web": 2.0.5
+    solid-js: 2.0.5
+    storybook-solidjs-vite: 11.0.1
+    vitest-browser-solid: 1.0.1
+
   storybook:
     "@storybook/addon-docs": 11.0.1
     "@storybook/addon-vitest": 11.0.1

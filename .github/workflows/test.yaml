@@ -265,6 +265,35 @@ jobs:
           working-directory: packages/ui-react
           vite-config-path: vitest.config.ts
 
+  ui-solid:
+    name: UI package (Solid)
+    needs: playwright-version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
+      options: --user 1001 --ipc=host
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: ./.github/composite-actions/cache-and-install
+      # 部品を Solid 2 + Kobalte で写したパッケージ。カバレッジは ui-react と同じ 100% を要求する。
+      - run: |
+          pnpm turbo run test:coverage --filter=@turf-notes/ui-solid \
+            $(bash .github/scripts/affected-flag.sh)
+      - name: Report coverage
+        if: >-
+          (success() || failure()) && github.event_name == 'pull_request' && hashFiles('packages/ui-solid/coverage/coverage-summary.json') != ''
+        uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
+        with:
+          working-directory: packages/ui-solid
+          vite-config-path: vitest.config.ts
+
   api:
     name: API
     runs-on: ubuntu-24.04
