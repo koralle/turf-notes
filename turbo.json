@@ -26,7 +26,10 @@
       "outputs": []
     },
     "//#check:ultracite": {
-      "dependsOn": ["@turf-notes/web#panda:codegen"],
+      "dependsOn": [
+        "@turf-notes/ui-react#panda:codegen",
+        "@turf-notes/web#panda:codegen"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "apps/**",
