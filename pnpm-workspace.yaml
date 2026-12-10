@@ -124,12 +124,12 @@ catalogs:
     typescript: 6.0.3
 
   ui:
-    "@fontsource/noto-sans-jp": 5.3.1
+    "@fontsource/noto-sans-jp": 5.3.2
     "@pandacss/dev": 2.6.0
     "@pandacss/preset-base": 2.6.0
     "@pandacss/preset-panda": 2.6.0
     kiso.css: 1.2.5
-    lucide-react: 1.87.0
+    lucide-react: 1.88.0
     markdown-it: 15.0.3
     postcss: 8.5.34
     react-aria-components: 1.23.0
