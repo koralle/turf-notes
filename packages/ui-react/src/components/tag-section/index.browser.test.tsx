@@ -76,8 +76,8 @@ const Harness = ({
 };
 
 /** チップの × はホバー/フォーカスで出すため、押せるかどうかは要素を直接渡して確かめる。 */
-const removeButton = (name: string): HTMLElement => {
-  const button = document.querySelector<HTMLElement>(
+const removeButton = (container: HTMLElement, name: string): HTMLElement => {
+  const button = container.querySelector<HTMLElement>(
     `[aria-label="${name} を外す"]`
   );
 
@@ -106,7 +106,7 @@ describe("TagSection", () => {
   test("チップの × で選択済みのタグを外す", async () => {
     const onRemove = vi.fn<(id: TagId) => void>();
 
-    await render(
+    const screen = await render(
       <Harness
         initialSelected={[tagId(1)]}
         initialTags={[horseTag]}
@@ -114,7 +114,7 @@ describe("TagSection", () => {
       />
     );
 
-    await userEvent.click(removeButton("ソダシ"));
+    await userEvent.click(removeButton(screen.container, "ソダシ"));
 
     expect(onRemove).toHaveBeenLastCalledWith(tagId(1));
     expect(page.getByText("ソダシ").query()).toBeNull();
@@ -123,7 +123,7 @@ describe("TagSection", () => {
   test("保留タグの × で、その位置を親に伝える", async () => {
     const onRemovePending = vi.fn<(index: number) => void>();
 
-    await render(
+    const screen = await render(
       <Harness
         initialSelected={[]}
         initialTags={[]}
@@ -131,7 +131,7 @@ describe("TagSection", () => {
       />
     );
 
-    await userEvent.click(removeButton("イクイノックス"));
+    await userEvent.click(removeButton(screen.container, "イクイノックス"));
 
     expect(onRemovePending).toHaveBeenLastCalledWith(0);
   });

@@ -45,7 +45,7 @@ describe("InlineError", () => {
     await expect
       .element(screen.getByLabelText("タイトル"))
       .toHaveAttribute("aria-describedby", "title-error");
-    expect(document.querySelector("#title-error")?.textContent).toBe(
+    expect(screen.container.querySelector("#title-error")?.textContent).toBe(
       "レース名が長すぎます。"
     );
   });

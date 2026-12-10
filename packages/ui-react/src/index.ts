@@ -40,7 +40,18 @@ export { TitleField } from "./components/title-field";
 
 export { dateStamp, fullDate } from "./lib/date";
 
-export * from "./lib/draft";
+export type { MemoDraft, PendingTag } from "./lib/draft";
+
+export {
+  addLink,
+  addPendingTagIfNew,
+  addTagId,
+  initialDraft,
+  isDraftDirty,
+  removeLink,
+  removePendingTagAt,
+  removeTagId,
+} from "./lib/draft";
 
 export { kindLabels, tagDotOf } from "./lib/tag-kind";
 
@@ -48,4 +59,18 @@ export { fallbackBox } from "./components/query-fallbacks/styles";
 
 export { label } from "./styles";
 
-export * from "./lib/validation";
+export type {
+  FieldErrorKey,
+  FocusTarget,
+  MemoDraftErrors,
+  MemoPayload,
+} from "./lib/validation";
+
+export {
+  linkLimit,
+  linkLimitMessage,
+  resolveFocusTarget,
+  tagLimit,
+  tagLimitMessage,
+  validateMemoDraft,
+} from "./lib/validation";
