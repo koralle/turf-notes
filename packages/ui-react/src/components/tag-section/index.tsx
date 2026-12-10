@@ -99,6 +99,7 @@ export const TagSection = ({
 
       const id = tagIdOf(raw);
 
+      /* v8 ignore else -- @preserve 保留タグの key は手前で処理済みで、残りは必ずタグの id */
       if (id !== null) {
         onRemove(id);
       }

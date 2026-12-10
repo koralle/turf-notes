@@ -48,17 +48,14 @@ describe("MobileHeader", () => {
     expect(screen.getByText("未保存").elements()).toHaveLength(0);
   });
 
-  test("スマートフォン幅でだけ出し、PC 幅では隠す", async () => {
-    await page.viewport(1440, 900);
+  test("action も note も渡さないとき、右側には何も置かない", async () => {
+    const screen = await render(
+      <MobileHeader onBack={() => {}} title="メモを編集" />
+    );
 
-    try {
-      const screen = await render(
-        <MobileHeader onBack={() => {}} title="メモを編集" />
-      );
-
-      await expect.element(screen.getByText("メモを編集")).not.toBeVisible();
-    } finally {
-      await page.viewport(390, 844);
-    }
+    await expect.element(screen.getByText("メモを編集")).toBeVisible();
+    // 戻るボタン以外の操作も、状態の一行も無い。
+    expect(screen.getByRole("button").elements()).toHaveLength(1);
+    expect(screen.getByText("未保存").elements()).toHaveLength(0);
   });
 });

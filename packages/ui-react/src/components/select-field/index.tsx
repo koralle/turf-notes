@@ -46,6 +46,7 @@ export const SelectField = ({
     className={root}
     id={id}
     onChange={(key) => {
+      /* v8 ignore next -- @preserve 選択解除を出していないので null は来ない（型を満たすためだけの分岐） */
       onChange(key === null ? "" : String(key));
     }}
     placeholder={placeholder}

@@ -107,6 +107,7 @@ export const TagPickerCore = ({
   const canCreate = typed !== "" && nameError === null && !exists;
 
   const create = () => {
+    /* v8 ignore if -- @preserve 作成ボタンと検索欄の Enter は canCreate で gate 済みのため到達しない */
     if (!canCreate) {
       return;
     }
@@ -156,6 +157,7 @@ export const TagPickerCore = ({
               onChange={(value) => {
                 const next = tagKinds.find((candidate) => candidate === value);
 
+                /* v8 ignore else -- @preserve 選択肢は tagKinds から作るので、当たらない値は来ない */
                 if (next !== undefined) {
                   onKindChange(next);
                 }
@@ -177,10 +179,11 @@ export const TagPickerCore = ({
               onRemovePending(index);
             }}
           >
-            {({ isSelected }) => (
+            {() => (
               <CheckboxButton className={row}>
-                <span className={cx(box, isSelected && boxChecked)}>
-                  {isSelected ? <Check aria-hidden="true" size={12} /> : null}
+                {/* 保留タグは常に選択済みなので、チェックの有無で分岐しない。 */}
+                <span className={cx(box, boxChecked)}>
+                  <Check aria-hidden="true" size={12} />
                 </span>
                 <TagKindIcon kind={tag.kind} />
                 <span className={nameClass}>{tag.name}</span>

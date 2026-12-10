@@ -32,6 +32,18 @@ describe("TitleField", () => {
       .toBeVisible();
   });
 
+  test("Markdown の説明文が入力欄の説明として読める", async () => {
+    const screen = await render(<Harness />);
+
+    const input = screen.getByRole("textbox", { name: "タイトル" }).element();
+    const describedBy = input.getAttribute("aria-describedby");
+
+    expect(describedBy).not.toBeNull();
+    expect(
+      document.querySelector(`[id="${describedBy ?? ""}"]`)?.textContent
+    ).toContain("本文は Markdown");
+  });
+
   test("エラーを渡すと入力欄の上に出し、欄が invalid になる", async () => {
     const screen = await render(<Harness error="タイトルは60文字までです" />);
 

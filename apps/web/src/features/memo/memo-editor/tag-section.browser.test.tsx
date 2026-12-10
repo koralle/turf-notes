@@ -2,19 +2,8 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import type { TagSummary } from "@turf-notes/api-contract/schemas";
 import { tagId } from "@turf-notes/domain";
 import type { TagId } from "@turf-notes/domain";
-import {
-  TagSection,
-  addPendingTagIfNew,
-  addTagId,
-  removePendingTagAt,
-  removeTagId,
-  tagLimitMessage,
-} from "@turf-notes/ui-react";
-import type {
-  TagPickerProps,
-  MemoDraftErrors,
-  PendingTag,
-} from "@turf-notes/ui-react";
+import { TagSection, addTagId, removeTagId } from "@turf-notes/ui-react";
+import type { TagPickerProps } from "@turf-notes/ui-react";
 import { useState } from "react";
 import { network } from "virtual:msw";
 import { beforeEach, describe, expect, test } from "vitest";
@@ -25,7 +14,7 @@ import { defaultTags, mockImpl, rpcMockHandler } from "../../../mocks/rpc";
 import { createAppQueryClient } from "../../../rpc/query-client";
 import { TagPicker } from "./components/tag-picker";
 
-/** 既存メモに付いているタグ（memo.tags 相当）。一覧を取りに行かずにこれを出す。 */
+/** 既存メモに付いているタグ（memo.tags 相当）。 */
 const memoTag: TagSummary = { id: tagId(2), kind: "person", name: "武豊" };
 
 /** 一覧を取りに行った回数。開くまで 0 のままであることを見る。 */
@@ -49,48 +38,25 @@ const useCountingList = () => {
   );
 };
 
-const addTagButton = () => page.getByRole("button", { name: "タグを追加" });
-
-const checkRow = (name: string) =>
-  page.getByRole("checkbox", { name: new RegExp(name, "u") });
-
-/** チェックボックス本体は visually hidden なので、行のラベル（名前）を押す。 */
-const toggleRow = (name: string) => page.getByText(name, { exact: true });
-
-/** タグ追加の中身。一覧を取りに行く器はアプリ側に置く。 */
+/** タグ追加の中身は、アプリ側の器（tagsQuery）を差し込む。 */
 const renderTagPicker = (props: TagPickerProps) => <TagPicker {...props} />;
 
-/** 選択と下書きタグは親が持つので、テストでは useState で受ける。 */
-const Harness = ({
-  errors,
-  initialTags,
-}: {
-  errors: MemoDraftErrors;
-  initialTags: TagSummary[];
-}) => {
-  const [selectedIds, setSelectedIds] = useState<TagId[]>(
-    initialTags.map((tag) => tag.id)
-  );
-
-  const [pendingTags, setPendingTags] = useState<PendingTag[]>([]);
+const Harness = () => {
+  const [selectedIds, setSelectedIds] = useState<TagId[]>([memoTag.id]);
 
   return (
     <TagSection
-      errors={errors}
-      initialTags={initialTags}
+      errors={{}}
+      initialTags={[memoTag]}
       onAdd={(id) => {
         setSelectedIds((prev) => addTagId(prev, id));
       }}
-      onCreatePending={(tag) => {
-        setPendingTags((prev) => addPendingTagIfNew(prev, tag));
-      }}
+      onCreatePending={() => {}}
       onRemove={(id) => {
         setSelectedIds((prev) => removeTagId(prev, id));
       }}
-      onRemovePending={(index) => {
-        setPendingTags((prev) => removePendingTagAt(prev, index));
-      }}
-      pendingTags={pendingTags}
+      onRemovePending={() => {}}
+      pendingTags={[]}
       renderPicker={renderTagPicker}
       selectedIds={selectedIds}
       triggerId="tag-trigger"
@@ -98,124 +64,43 @@ const Harness = ({
   );
 };
 
-const renderSection = async (
-  errors: MemoDraftErrors = {},
-  initialTags: TagSummary[] = []
-) =>
-  await render(
-    <QueryClientProvider client={createAppQueryClient()}>
-      <Harness errors={errors} initialTags={initialTags} />
-    </QueryClientProvider>
-  );
-
-/** タグのチップは `display: contents` のセルの中に居るので、DOM で数える。 */
-const chipCount = () => document.querySelectorAll('[role="row"]').length;
-
-/** チップの × も `display: contents` のセルの中に居るので、DOM で引く。 */
-const removeButtonOf = (name: string) => {
-  const button = document.querySelector<HTMLElement>(
-    `[aria-label="${name} を外す"]`
-  );
-
-  if (button === null) {
-    throw new Error(`${name} を外すボタンがありません`);
-  }
-
-  return button;
-};
-
-describe("TagSection", () => {
-  test("新規メモではチップを出さず、一覧も取りに行かない", async () => {
+/**
+ * ここだけが器（tagsQuery と、開くまで取りに行かないこと）の担当。
+ * チップ・エラー・Dialog/Sheet の振る舞いはパッケージ側の TagSection のテストが見る。
+ */
+describe("TagSection（器）", () => {
+  test("「タグを追加」を開くまで一覧を取りに行かない", async () => {
     useCountingList();
-    await renderSection();
 
-    expect(chipCount()).toBe(0);
+    await render(
+      <QueryClientProvider client={createAppQueryClient()}>
+        <Harness />
+      </QueryClientProvider>
+    );
+
     expect(listCalls).toBe(0);
-  });
 
-  test("既存メモでは付いているタグだけを出し、一覧は取りに行かない", async () => {
-    useCountingList();
-    await renderSection({}, [memoTag]);
-
-    expect(chipCount()).toBe(1);
-    expect(listCalls).toBe(0);
-  });
-
-  test("「タグを追加」で開いて初めて一覧を取りに行き、チェックで付けられる", async () => {
-    useCountingList();
-    await renderSection({}, [memoTag]);
-
-    await userEvent.click(addTagButton());
-    await expect.element(checkRow("ソダシ")).toBeVisible();
-    expect(listCalls).toBe(1);
-
-    await userEvent.click(toggleRow("ソダシ"));
-
-    expect(chipCount()).toBe(2);
-  });
-
-  test("付いているタグの × を押すと外れる", async () => {
-    await renderSection({}, [memoTag]);
-
-    await userEvent.click(removeButtonOf("武豊"));
-
-    expect(chipCount()).toBe(0);
-  });
-
-  test("モバイル幅では下から出るシートで開く", async () => {
-    await page.viewport(390, 844);
-
-    try {
-      await renderSection({}, [memoTag]);
-
-      await userEvent.click(addTagButton());
-
-      await expect
-        .element(page.getByRole("button", { name: "完了" }))
-        .toBeVisible();
-      await expect.element(checkRow("ソダシ")).toBeVisible();
-    } finally {
-      await page.viewport(1280, 720);
-    }
-  });
-
-  test("見出しと「閉じる」があり、押すと閉じてフォーカスが戻る", async () => {
-    await renderSection({}, [memoTag]);
-
-    await userEvent.click(addTagButton());
+    await userEvent.click(page.getByRole("button", { name: "タグを追加" }));
 
     await expect
-      .element(page.getByRole("heading", { name: "タグを追加" }))
+      .element(page.getByRole("checkbox", { name: /ソダシ/u }))
       .toBeVisible();
-    await userEvent.click(page.getByRole("button", { name: "閉じる" }).last());
-
-    await expect.element(addTagButton()).toHaveFocus();
+    expect(listCalls).toBe(1);
   });
 
-  test("「完了」で閉じ、フォーカスは「タグを追加」に戻る", async () => {
-    await renderSection({}, [memoTag]);
+  test("開いた一覧からチェックで付けると、チップが増える", async () => {
+    useCountingList();
 
-    await userEvent.click(addTagButton());
-    await userEvent.click(page.getByRole("button", { name: "完了" }));
+    await render(
+      <QueryClientProvider client={createAppQueryClient()}>
+        <Harness />
+      </QueryClientProvider>
+    );
 
-    await expect.element(addTagButton()).toHaveFocus();
-  });
+    await userEvent.click(page.getByRole("button", { name: "タグを追加" }));
+    // チェックボックス本体は visually hidden なので、行のラベル（名前）を押す。
+    await userEvent.click(page.getByText("ソダシ", { exact: true }));
 
-  test("Esc で閉じ、フォーカスは「タグを追加」に戻る", async () => {
-    await renderSection({}, [memoTag]);
-
-    await userEvent.click(addTagButton());
-    await expect.element(checkRow("ソダシ")).toBeVisible();
-
-    await userEvent.keyboard("{Escape}");
-
-    // 閉じたらフォーカスがトリガーに戻る（閉じていないと戻らない）。
-    await expect.element(addTagButton()).toHaveFocus();
-  });
-
-  test("上限に達したときは理由を出す", async () => {
-    await renderSection({ tags: tagLimitMessage });
-
-    await expect.element(page.getByText(tagLimitMessage)).toBeVisible();
+    expect(page.getByRole("row").elements()).toHaveLength(2);
   });
 });

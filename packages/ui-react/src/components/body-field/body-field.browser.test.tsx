@@ -22,6 +22,16 @@ describe("BodyField", () => {
     await expect.element(area).toHaveValue("道中で力みが出た。");
   });
 
+  test("改行を入れたまま値になる（複数行の本文）", async () => {
+    const screen = await render(<Harness />);
+
+    const area = screen.getByRole("textbox", { name: "本文" });
+
+    await userEvent.type(area, "1行目{Enter}2行目");
+
+    await expect.element(area).toHaveValue("1行目\n2行目");
+  });
+
   test("エラーを渡すと欄の上に出し、欄が invalid になる", async () => {
     const screen = await render(<Harness error="本文を入力してください" />);
 

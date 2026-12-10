@@ -12,6 +12,15 @@ export default defineConfig({
     },
   },
   test: {
+    coverage: {
+      provider: "v8",
+      // 移植仕様として見るのは部品のコードだけ。styles（css 定義）・stories・
+      // re-export の index・テストは数えない。
+      include: ["src/components/**/*.tsx"],
+      exclude: ["**/*.test.tsx", "**/*.stories.tsx"],
+      reporter: ["text", "json-summary", "json"],
+      reportOnFailure: true,
+    },
     projects: [
       {
         test: {

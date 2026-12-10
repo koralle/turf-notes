@@ -10,7 +10,8 @@
   "scripts": {
     "panda:codegen": "panda codegen --max-warnings=0",
     "test": "vitest run",
-    "typecheck": "tsrs"
+    "typecheck": "tsrs",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@internationalized/date": "catalog:date",
@@ -33,6 +34,7 @@
     "@types/react-dom": "catalog:react",
     "@vitejs/plugin-react": "catalog:vite",
     "@vitest/browser-playwright": "catalog:test",
+    "@vitest/coverage-v8": "catalog:test",
     "playwright": "catalog:test",
     "postcss": "catalog:ui",
     "react-dom": "catalog:react",

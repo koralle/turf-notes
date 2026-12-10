@@ -46,6 +46,20 @@ describe("Markdown", () => {
       .toHaveAttribute("href", "https://www.jra.go.jp/");
   });
 
+  test("1 つの改行も改行として出す（breaks: true）", async () => {
+    await render(<Markdown source={"1行目\n2行目"} />);
+
+    expect(document.querySelectorAll("br")).toHaveLength(1);
+    expect(document.body.textContent).toContain("1行目");
+    expect(document.body.textContent).toContain("2行目");
+  });
+
+  test("空文字でも壊れず、何も描かない", async () => {
+    const screen = await render(<Markdown source="" />);
+
+    expect(screen.container.textContent).toBe("");
+  });
+
   test("生の HTML はタグとして通さず、文字として出す", async () => {
     const screen = await render(<Markdown source={rawHtml} />);
 
