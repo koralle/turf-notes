@@ -121,7 +121,7 @@ catalogs:
     tsrs: 0.22.0-ts7.1.0-beta
     type-fest: 6.0.3
     # Storybook の docgen は TypeScript 7 の compiler API が使えないので 6 系を渡す。
-    typescript: 6.0.3
+    typescript: 7.0.2
 
   ui:
     "@fontsource/noto-sans-jp": 5.3.1
