@@ -34,7 +34,7 @@ const presetFonts = {
  * UI パッケージとアプリの両方がこの preset を使う。`presets` の最後に置くこと
  * （後に書いた preset が先のものを上書きする）。
  */
-export default definePreset({
+const uiPreset = definePreset({
   name: "turf-notes-ui",
   theme: {
     tokens: {
@@ -135,3 +135,15 @@ export default definePreset({
     },
   },
 });
+
+/**
+ * アプリとパッケージが同じ preset 列を使う。片方だけに preset や condition を足すと、
+ * 型は通るのに CSS が出ない（逆も起きる）ので、列ごと 1 か所に置く。
+ */
+export const uiPresets = [
+  "@pandacss/preset-base",
+  "@pandacss/preset-panda",
+  uiPreset,
+];
+
+export default uiPreset;

@@ -4,9 +4,8 @@ import {
   useErrorBoundaryFallbackProps,
 } from "@suspensive/react";
 import { useQueryClient } from "@tanstack/react-query";
+import { LoadFailed, Loading } from "@turf-notes/ui-react";
 import type { ReactNode } from "react";
-
-import { LoadFailed, Loading } from "../query-fallbacks";
 
 const QueryFallback = () => {
   const { reset } = useErrorBoundaryFallbackProps();

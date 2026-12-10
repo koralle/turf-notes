@@ -55,4 +55,8 @@ export { kindLabels, tagColorOf, tagDotOf } from "./lib/tag-kind";
 
 export { useMediaQuery } from "./lib/use-media-query";
 
+export { fallbackBox } from "./components/query-fallbacks/styles";
+
+export { label } from "./styles";
+
 export * from "./lib/validation";

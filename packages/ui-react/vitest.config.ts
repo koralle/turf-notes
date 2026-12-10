@@ -31,6 +31,19 @@ export default defineConfig({
         },
       },
       {
+        // テスト実行中のオンザフライ最適化によるリロードを防ぐ（初回の CI で
+        // "Vite unexpectedly reloaded a test" になり、ファイルが import できない）。
+        optimizeDeps: {
+          include: [
+            "@internationalized/date",
+            "lucide-react",
+            "markdown-it",
+            "react",
+            "react-aria-components",
+            "react-aria-components/Sheet",
+            "react-dom",
+          ],
+        },
         test: {
           name: "browser",
           include: ["src/**/*.browser.test.{ts,tsx}"],

@@ -893,9 +893,6 @@ importers:
       markdown-it:
         specifier: catalog:ui
         version: 15.0.3
-      react:
-        specifier: catalog:react
-        version: 19.3.1
       react-aria-components:
         specifier: catalog:ui
         version: 1.23.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -942,6 +939,9 @@ importers:
       postcss:
         specifier: catalog:ui
         version: 8.5.34
+      react:
+        specifier: catalog:react
+        version: 19.3.1
       react-dom:
         specifier: catalog:react
         version: 19.3.1(react@19.3.1)

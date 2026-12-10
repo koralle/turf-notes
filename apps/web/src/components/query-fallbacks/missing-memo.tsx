@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import { fallbackBox } from "@turf-notes/ui-react";
 
 import { actionLink } from "../../lib/action-link";
-import { fallbackBox } from "./styles";
 
 /** メモが無い（削除済み・URL の誤り）ときの表示。 */
 export const MissingMemo = () => (

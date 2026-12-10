@@ -21,9 +21,12 @@ describe("Markdown", () => {
     await expect
       .element(screen.getByRole("heading", { level: 2 }))
       .toHaveTextContent("道中の力み");
-    expect(document.querySelector("strong")?.textContent).toBe("行き脚");
-    expect(document.querySelectorAll("li")).toHaveLength(2);
-    expect(document.querySelector("blockquote")?.textContent).toContain(
+    // 見るのは描いた Markdown の出力だけ（同じページに残る他の render を拾わない）。
+    const output = screen.container;
+
+    expect(output.querySelector("strong")?.textContent).toBe("行き脚");
+    expect(output.querySelectorAll("li")).toHaveLength(2);
+    expect(output.querySelector("blockquote")?.textContent).toContain(
       "折り合いを欠いた時点で"
     );
   });
@@ -47,11 +50,11 @@ describe("Markdown", () => {
   });
 
   test("1 つの改行も改行として出す（breaks: true）", async () => {
-    await render(<Markdown source={"1行目\n2行目"} />);
+    const screen = await render(<Markdown source={"1行目\n2行目"} />);
 
-    expect(document.querySelectorAll("br")).toHaveLength(1);
-    expect(document.body.textContent).toContain("1行目");
-    expect(document.body.textContent).toContain("2行目");
+    expect(screen.container.querySelectorAll("br")).toHaveLength(1);
+    expect(screen.container.textContent).toContain("1行目");
+    expect(screen.container.textContent).toContain("2行目");
   });
 
   test("空文字でも壊れず、何も描かない", async () => {
@@ -66,7 +69,7 @@ describe("Markdown", () => {
     await expect
       .element(screen.getByText(/<b>太字にしない<\/b>/u))
       .toBeVisible();
-    expect(document.querySelector("b")).toBeNull();
-    expect(document.querySelector("img")).toBeNull();
+    expect(screen.container.querySelector("b")).toBeNull();
+    expect(screen.container.querySelector("img")).toBeNull();
   });
 });

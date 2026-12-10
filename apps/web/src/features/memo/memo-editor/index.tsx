@@ -8,6 +8,7 @@ import {
   RaceFields,
   TagSection,
   TitleField,
+  label,
   resolveFocusTarget,
   validateMemoDraft,
 } from "@turf-notes/ui-react";
@@ -22,7 +23,6 @@ import { ReferenceSection } from "./components/reference-section";
 import { TagPicker } from "./components/tag-picker";
 import { useMemoDraft } from "./hooks/use-memo-draft";
 import { useSaveMemo } from "./hooks/use-save-memo";
-import { label } from "./styles";
 
 /** タグ追加の中身。一覧を取りに行く器はアプリ側に置く。 */
 const renderTagPicker = (props: TagPickerProps) => <TagPicker {...props} />;
