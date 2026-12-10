@@ -20,6 +20,8 @@ export default defineConfig({
       exclude: ["**/*.test.tsx", "**/*.stories.tsx"],
       reporter: ["text", "json-summary", "json"],
       reportOnFailure: true,
+      // 100% を「報告」で終わらせず、下回ったらテストを落とす。
+      thresholds: { 100: true },
     },
     projects: [
       {

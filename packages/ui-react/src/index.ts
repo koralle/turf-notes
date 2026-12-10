@@ -24,8 +24,6 @@ export type { ReferenceSectionCoreProps } from "./components/reference-section/c
 
 export { ReferenceSectionCore } from "./components/reference-section/core";
 
-export { SelectField } from "./components/select-field";
-
 export { TagChip } from "./components/tag-chip";
 
 export { TagKindIcon } from "./components/tag-kind-icon";
