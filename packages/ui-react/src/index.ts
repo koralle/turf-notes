@@ -26,22 +26,13 @@ export { ReferenceSectionCore } from "./components/reference-section/core";
 
 export { SelectField } from "./components/select-field";
 
-export type { SelectOption } from "./components/select-field";
-
 export { TagChip } from "./components/tag-chip";
 
 export { TagKindIcon } from "./components/tag-kind-icon";
 
 export { TagPickerCore } from "./components/tag-picker/core";
 
-export type {
-  TagPickerCoreProps,
-  TagPickerProps,
-} from "./components/tag-picker/core";
-
-export { TagPickerDialog } from "./components/tag-picker/dialog";
-
-export { TagPickerSheet } from "./components/tag-picker/sheet";
+export type { TagPickerProps } from "./components/tag-picker/core";
 
 export { TagSection } from "./components/tag-section";
 
@@ -51,9 +42,7 @@ export { dateStamp, fullDate } from "./lib/date";
 
 export * from "./lib/draft";
 
-export { kindLabels, tagColorOf, tagDotOf } from "./lib/tag-kind";
-
-export { useMediaQuery } from "./lib/use-media-query";
+export { kindLabels, tagDotOf } from "./lib/tag-kind";
 
 export { fallbackBox } from "./components/query-fallbacks/styles";
 
