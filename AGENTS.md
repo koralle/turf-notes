@@ -35,7 +35,14 @@ Use the repository’s installed Intent. If it is unavailable, report the missin
 
 ## スキル
 
-`.agents/skills/` は APM が `apm.yml` から配置する生成物。手で編集しない。e2e のスキル（`.agents/skills/e2e/`）だけは例外で `e2e init` が置く（git 管理外）。消えたら `pnpm exec e2e init --yes --skills .agents/skills --mcp none` で戻す。スキルの追加・削除は `apm.yml` を直して `apm install`、更新は `apm update`。npm パッケージ同梱のスキルは Intent が読む（`package.json` の `intent.skills`）。
+`.agents/skills/` は `skills` CLI が `skills-lock.json` から配置する生成物。手で編集しない。e2e のスキル（`.agents/skills/e2e/`）だけは例外で `e2e init` が置く（git 管理外）。消えたら `pnpm exec e2e init --yes --skills .agents/skills --mcp none` で戻す。`skills` は root の devDependency（バージョンは `pnpm-workspace.yaml` の `tooling` catalog で固定）。
+
+- 復元: `pnpm skills:install`（= `skills install -a pi -y`）。`-a pi` は `.agents/skills` を直接書く指定で、省くと `.claude/skills` に symlink を作る
+- 追加: `pnpm exec skills add <owner>/<repo>@<commit> -s <name> [-s <name>...] -a pi -y`。`-s` はカンマ区切り不可。1 repo から複数取るなら `-s` を繰り返す
+- 更新: 新しい commit を指定して `add` し直す（`skills update` は commit pin 済みの lock では no-op）。上げる前に `.agents/skills/<name>` の `name:` がディレクトリ名と一致しているか確認する
+- 検査: `pnpm skills:check`（配置物の改変・欠落）。lock に無いディレクトリは `skills check` が見ないので、CI の `skills` ジョブが `jq` でキー集合と突き合わせている
+
+npm パッケージ同梱のスキルは Intent が読む（`package.json` の `intent.skills`）。
 
 ## コマンド
 
@@ -51,6 +58,8 @@ Use the repository’s installed Intent. If it is unavailable, report the missin
 | `pnpm test` | Vitest |
 | `pnpm test:e2e` | e2e（ブラウザ e2e。使い捨て DB を Testcontainers で立てるので `pnpm db:up` は不要。ポートは自動割り当て。テストは書き直し中で未整備） |
 | `pnpm knip` | 未使用依存・export の検出 |
+| `pnpm skills:install` | `.agents/skills` を `skills-lock.json` から復元する |
+| `pnpm skills:check` | 配置物が `skills-lock.json` と一致しているか確認する |
 | `pnpm mutate` | mutation test（`@mizchi/mutator`。対象は `packages/domain` だけ。api は Testcontainers と判定の揺れで数字にならないので入れていない）。CI では回さず、手で回す。web は `pnpm --filter @turf-notes/web exec mutator --config vitest.mutate.config.ts --include 'src/features/memo/memo-editor/lib/**'` で範囲を絞って回す（mutator の setup はブラウザのプロジェクトに読み込めないので、ブラウザのテストでしか見ていないソースは対象外） |
 | `pnpm build` | 全パッケージのビルド |
 

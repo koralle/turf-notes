@@ -108,16 +108,29 @@ jobs:
         run: pnpm install --frozen-lockfile
 
   skills:
-    name: Skills match apm.lock.yaml
+    name: Skills match skills-lock.json
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # .agents/skills は apm の生成物。手で直すとロックとずれるので CI で検出する。
-      # `apm audit --ci` は drift 判定のため毎回全依存をクローンし直す（40 秒・約 2GB）
-      # ので、配置物を lockfile のハッシュと突き合わせるだけにしている。
-      - name: Check deployed skills against apm.lock.yaml
-        run: bash .github/scripts/check-deployed-skills.sh
+      - uses: ./.github/composite-actions/cache-and-install
+        with:
+          turbo-cache: "false"
+      # .agents/skills は skills CLI が skills-lock.json から配置する生成物。手で直すと
+      # ずれるので CI で検出する。`skills check` は改変・欠落を見る。
+      - name: Check deployed skills against skills-lock.json
+        run: pnpm skills:check
+      # `skills check` は lock に無いディレクトリを無視するので、こちらで集合を見る。
+      - name: Check for skills that skills-lock.json does not track
+        run: |
+          set -euo pipefail
+          locked=$(jq -r '.skills | keys[]' skills-lock.json | sort)
+          installed=$(ls .agents/skills | grep -vx e2e | sort)
+          extra=$(comm -13 <(echo "$locked") <(echo "$installed"))
+          if [ -n "$extra" ]; then
+            echo "::error::lock に無いスキル: $extra"
+            exit 1
+          fi
 
   build:
     name: Build
