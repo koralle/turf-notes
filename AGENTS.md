@@ -40,8 +40,7 @@ Use the repository’s installed Intent. If it is unavailable, report the missin
 - 復元: `pnpm skills:install`（= `skills install -a pi -y`）。`-a pi` は `.agents/skills` を直接書く指定で、省くと `.claude/skills` に symlink を作る
 - 追加: `pnpm exec skills add <owner>/<repo>@<commit> -s <name> [-s <name>...] -a pi -y`。`-s` はカンマ区切り不可。1 repo から複数取るなら `-s` を繰り返す
 - 更新: 新しい commit を指定して `add` し直す（`skills update` は commit pin 済みの lock では no-op）。上げる前に `.agents/skills/<name>` の `name:` がディレクトリ名と一致しているか確認する
-- 検査: `pnpm skills:check`（配置物の改変・欠落）。lock に無いエントリは `skills check` が見ないので、CI の `skills` ジョブが `jq` でキー集合と突き合わせている
-- `skills` のバージョンを上げたら、`pnpm skills:check` が「`SKILL.md` を 1 行書き換えると exit 1」「`.agents/skills` を退避すると exit 1」になることを手で確かめる。この終了コードが CI のゲートそのものなので、挙動が変わるとゲートが黙って無効になる
+- 検査: `pnpm skills:check`（配置物の改変・欠落）。lock に無いエントリは `skills check` が見ないので、CI の `skills` ジョブが `jq` でキー集合と突き合わせている。この終了コードがゲートそのものなので、`skills` を上げたら「`SKILL.md` を 1 行書き換えると exit 1」「`.agents/skills` を退避すると exit 1」になることを手で確かめる
 
 npm パッケージ同梱のスキルは Intent が読む（`package.json` の `intent.skills`）。
 
