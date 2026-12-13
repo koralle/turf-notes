@@ -55,7 +55,9 @@
   "packageManager": "pnpm@12.23.0",
   "intent": {
     "skills": [
+      "@pandacss/dev",
       "@tanstack/*",
+      "chrome-devtools-mcp",
       "drizzle-kit",
       "ultracite"
     ]
