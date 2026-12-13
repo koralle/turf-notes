@@ -371,6 +371,9 @@ catalogs:
     react-doctor:
       specifier: 0.9.23
       version: 0.9.23
+    skills:
+      specifier: 1.10.1
+      version: 1.10.1
     tsx:
       specifier: 4.23.15
       version: 4.23.15
@@ -436,6 +439,9 @@ catalogs:
       specifier: 8.4.0
       version: 8.4.0
 
+overrides:
+  skills>tar: 8.1.8
+
 importers:
 
   .:
@@ -485,6 +491,9 @@ importers:
       react-doctor:
         specifier: catalog:tooling
         version: 0.9.23(@opentelemetry/core@2.12.0(@opentelemetry/api@1.9.1))(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2))(react@19.3.1)(supports-color@10.2.2)
+      skills:
+        specifier: catalog:tooling
+        version: 1.10.1
       testcontainers:
         specifier: catalog:test
         version: 12.2.2(bare-buffer@3.7.1)(supports-color@10.2.2)
@@ -6396,6 +6405,9 @@ packages:
     resolution: {integrity: sha512-6eZs5Ls3WtCisHWp9S2GUy8dqkpGi4BVSz3GaqiE6ezub0512ESztXUwUB6C6IKbQkY2Pnb/mD4WYojCRwcwLA==}
     engines: {node: '>=0.10.0'}
 
+  nostics@1.4.0:
+    resolution: {integrity: sha512-WjXHOuNuzY3MPKOoCT2zL1Sa3cS2mOUe4o8F94JvBOH2cGfyNItbQmCb2pNHIxoodd5O+vtmmHq7PoSZVGgCHA==}
+
   npm-run-path@6.0.0:
     resolution: {integrity: sha512-9qny7Z9DsQU8Ou39ERsPU4OZQlSTP47ShQzuKZ6PRXpYLtIFgl/DEBYEXKlvcEa+9tHVcK8CF81Y2V72qaZhWA==}
     engines: {node: '>=18'}
@@ -6869,6 +6881,11 @@ packages:
     resolution: {integrity: sha512-Xeg0ma58PRiVJnAZKotI4Re8LKcjRIvle3ynYviPguyb7NVYgMqnhCf0zQxxkKj26vxL0ZPsC9cicDyRDeZbwA==}
     engines: {node: '>=20'}
 
+  skills@1.10.1:
+    resolution: {integrity: sha512-1MeCSbmkj2h67upAOckv0Wvo22hjnghhJGp7NeBWkmWe0+1Pmmat5apbNd+RfmzpJZHMyD00Ztk+YojglGS6bQ==}
+    engines: {node: '>=22.20.0'}
+    hasBin: true
+
   slice-ansi@9.0.1:
     resolution: {integrity: sha512-aBY19bn/XA+hKOKX0qL7Z0UfdBsbQvc9hn993U8ALUjzxCvDcuZqLoRXjGJrUARWAlwMnsRVD9sw2AFNOYvalA==}
     engines: {node: '>=22'}
@@ -6991,6 +7008,10 @@ packages:
 
   tar-stream@3.2.2:
     resolution: {integrity: sha512-+8NeqHRjQWH9nYlwo2gamAMImZCVzI4UoEgDpWorBt9OEfppiZn+uSkskzQKPWIZyji/C8fpWO7u69G0DX0tbg==}
+
+  tar@8.1.8:
+    resolution: {integrity: sha512-VXHSeNtzzt82VTI7WeGKcCtH1KiYYYcGk6aghfJpVlIlqxzM6TV9oI7cgJede3gEOkUMDHXBQZ8vnvr7ztvSLw==}
+    engines: {node: '>=22'}
 
   teex@1.0.1:
     resolution: {integrity: sha512-eYE6iEI62Ni1H8oIa7KlDU6uQBtqr4Eajni3wX7rpfXD8ysFx8z0+dri+KWEPWpBsxXfxu58x/0jvTVT1ekOSg==}
@@ -12065,6 +12086,8 @@ snapshots:
 
   normalize-path@3.0.0: {}
 
+  nostics@1.4.0: {}
+
   npm-run-path@6.0.0:
     dependencies:
       path-key: 4.0.0
@@ -12798,6 +12821,12 @@ snapshots:
 
   sisteransi@2.0.1: {}
 
+  skills@1.10.1:
+    dependencies:
+      nostics: 1.4.0
+      tar: 8.1.8
+      yaml: 2.9.1
+
   slice-ansi@9.0.1:
     dependencies:
       ansi-styles: 6.2.3
@@ -12943,6 +12972,8 @@ snapshots:
       - bare-abort-controller
       - bare-buffer
       - react-native-b4a
+
+  tar@8.1.8: {}
 
   teex@1.0.1:
     dependencies:

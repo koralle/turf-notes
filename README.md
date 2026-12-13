@@ -23,12 +23,14 @@
 - Node 26.x（`devEngines` で担保）
 - pnpm 12.14.0
 - Docker（ローカルの libSQL サーバー用）
-- apm 0.35.0 以上（`.agents/skills` の取得用。アプリの開発自体には不要）
 
 ## セットアップ
 
 ```sh
 pnpm install
+
+# agent スキル（.agents/skills）を skills-lock.json から配置する
+pnpm skills:install
 
 # ローカル DB（worktree ごとに独立したコンテナ）を用意し、
 # migrate → 開発ユーザー → サンプルデータまで一括で流す
@@ -53,6 +55,8 @@ pnpm dev
 | `pnpm typecheck` | 型検査（ルート + 全パッケージ） |
 | `pnpm check` | Ultracite（Oxlint + Oxfmt）の検査 |
 | `pnpm fix` | 自動修正 |
+| `pnpm skills:install` | `.agents/skills` を `skills-lock.json` から復元する |
+| `pnpm skills:check` | 配置物が lockfile と一致しているか確認する |
 | `pnpm knip` | 未使用の依存・export・catalog の検出 |
 | `pnpm --filter @turf-notes/db generate` | スキーマからマイグレーション生成 |
 | `pnpm --filter @turf-notes/db migrate` | マイグレーション適用 |

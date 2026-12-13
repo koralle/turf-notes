@@ -6,7 +6,7 @@ export default defineConfig({
   ...oxfmtConfig,
   ignorePatterns: [
     ...(oxfmtConfig.ignorePatterns ?? []),
-    // apm が生成するロックファイル（手で整形しない）
-    "apm.lock.yaml",
+    // skills CLI が生成するロックファイル（手で整形しない）
+    "skills-lock.json",
   ],
 });
