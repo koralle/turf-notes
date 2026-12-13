@@ -125,7 +125,7 @@ jobs:
         run: |
           set -euo pipefail
           locked=$(jq -r '.skills | keys[]' skills-lock.json | sort)
-          installed=$(ls .agents/skills | grep -vx e2e | sort)
+          installed=$(ls -A .agents/skills | grep -vx e2e | sort)
           extra=$(comm -13 <(echo "$locked") <(echo "$installed"))
           if [ -n "$extra" ]; then
             echo "::error::lock に無いスキル: $extra"
