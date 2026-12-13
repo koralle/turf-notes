@@ -28,6 +28,13 @@ allowBuilds:
 skills:
   dirs: []
 
+# skills は tar@^7.5.22 を宣言しているが、7.5.24 には既知の脆弱性が 22 件あり、
+# 修正は 8 系にしか入っていない。GitHub からの取得では tar の展開経路を
+# 通らないため、8 系に寄せても動く（add / install / check を確認済み）。
+# skills が tar 8 を宣言したらこの行は消す。
+overrides:
+  skills>tar: 8.1.8
+
 catalogs:
   auth:
     "@better-auth/drizzle-adapter": 1.7.28
@@ -173,3 +180,4 @@ minimumReleaseAgeExclude:
   - "@cloudflare/workers-utils@0.63.0"
   - cf@1.0.0
   - miniflare@5.20261207.0 || 5.20261207.1
+  - tar@8.1.8
