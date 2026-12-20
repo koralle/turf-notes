@@ -101,6 +101,26 @@ describe("Button", () => {
     expect(getComputedStyle(button.element()).color).toBe("rgb(82, 82, 91)");
   });
 
+  test("subtleとghostの無効色もコントラストを保つ", async () => {
+    const screen = await render(
+      <>
+        <Button isDisabled variant="subtle">
+          追加
+        </Button>
+        <Button isDisabled variant="ghost">
+          やめる
+        </Button>
+      </>
+    );
+
+    // subtle は surfaceSubtle の面に fgMuted、ghost は fgFaint。
+    const subtle = screen.getByRole("button", { name: "追加" }).element();
+    expect(getComputedStyle(subtle).backgroundColor).toBe("rgb(244, 244, 245)");
+    expect(getComputedStyle(subtle).color).toBe("rgb(82, 82, 91)");
+    const ghost = screen.getByRole("button", { name: "やめる" }).element();
+    expect(getComputedStyle(ghost).color).toBe("rgb(113, 113, 122)");
+  });
+
   test("pending 時は読み込み中のプログレスバーが同居する", async () => {
     const screen = await render(<Button isPending>保存しています</Button>);
 

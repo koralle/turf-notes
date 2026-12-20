@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import {
   Button as AriaButton,
   Label,
@@ -33,6 +33,7 @@ export const buttonClass = cva({
     "&[data-pressed]": { transform: "scale(0.97)" },
     // 無効時は opacity で薄めず、variant ごとの灰色へ寄せてコントラストを保つ。
     "&[data-disabled]": { cursor: "default" },
+    "&[data-pending]": { cursor: "wait" },
     _focusVisible: {
       outline: "2px solid",
       outlineColor: "accent",
@@ -110,8 +111,9 @@ export const buttonClass = cva({
 // ref と isPending を通すため、レンダリングする要素の props から作る。
 export type ButtonProps = Omit<
   ComponentProps<typeof AriaButton>,
-  "className"
+  "children" | "className"
 > & {
+  children?: ReactNode;
   className?: string;
   size?: RecipeVariantProps<typeof buttonClass>["size"];
   variant?: RecipeVariantProps<typeof buttonClass>["variant"];
@@ -128,12 +130,8 @@ export const Button = ({
 }: ButtonProps) => {
   // pending 時、RAC はこの ProgressBar の id をボタンの aria-labelledby に足す。
   // 描画しないと参照先が消えて a11y 違反になるため、非表示で同居させる。
-  // 関数形式の children はそのまま通す（ProgressBar は差し込まない）。
-  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- RACの関数形式children判定
-  const isFunctionChildren = typeof children === "function";
-
   const contents =
-    isPending === true && !isFunctionChildren ? (
+    isPending === true ? (
       <>
         <ProgressBar className={visuallyHidden()} isIndeterminate>
           <Label>読み込み中</Label>
