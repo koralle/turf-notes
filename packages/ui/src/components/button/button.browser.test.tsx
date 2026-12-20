@@ -1,0 +1,194 @@
+import { ChevronRight, Save } from "lucide-react";
+import { css } from "styled-system/css";
+import { describe, expect, test, vi } from "vitest";
+import { render } from "vitest-browser-react";
+import { userEvent } from "vitest/browser";
+
+import { Button, buttonClass } from ".";
+
+describe("Button", () => {
+  test("既定は主要ボタンで、押すと onPress が発火する", async () => {
+    const onPress = vi.fn<() => void>();
+
+    const screen = await render(<Button onPress={onPress}>保存</Button>);
+    const button = screen.getByRole("button", { name: "保存" }).element();
+
+    // accent は preset の #15803d。
+    expect(getComputedStyle(button).backgroundColor).toBe("rgb(21, 128, 61)");
+    expect(getComputedStyle(button).fontWeight).toBe("600");
+    // form の中に置いても、押したときに送信しない既定。
+    expect(button.getAttribute("type")).toBe("button");
+
+    await userEvent.click(screen.getByRole("button", { name: "保存" }));
+
+    expect(onPress).toHaveBeenCalledOnce();
+  });
+
+  test("キーボードの Enter でも発火する", async () => {
+    const onPress = vi.fn<() => void>();
+
+    const screen = await render(<Button onPress={onPress}>保存</Button>);
+
+    screen.getByRole("button", { name: "保存" }).element().focus();
+    await userEvent.keyboard("{Enter}");
+
+    expect(onPress).toHaveBeenCalledOnce();
+  });
+
+  test("Tab でフォーカスでき、輪郭が出て、Space でも発火する", async () => {
+    const onPress = vi.fn<() => void>();
+
+    const screen = await render(<Button onPress={onPress}>保存</Button>);
+
+    await userEvent.tab();
+
+    const button = screen.getByRole("button", { name: "保存" }).element();
+
+    expect(button).toBe(document.activeElement);
+
+    const style = getComputedStyle(button);
+
+    expect(style.outlineStyle).toBe("solid");
+    expect(style.outlineOffset).toBe("2px");
+
+    await userEvent.keyboard("{ }");
+
+    expect(onPress).toHaveBeenCalledOnce();
+  });
+
+  test("variant で見た目が変わる", async () => {
+    const screen = await render(
+      <>
+        <Button variant="outline">もっと見る</Button>
+        <Button variant="subtle">追加</Button>
+        <Button variant="ghost">やめる</Button>
+        <Button variant="danger">削除</Button>
+      </>
+    );
+
+    const outline = screen
+      .getByRole("button", { name: "もっと見る" })
+      .element();
+
+    // surface #ffffff の上に line #e7e7ea の枠。
+    expect(getComputedStyle(outline).backgroundColor).toBe(
+      "rgb(255, 255, 255)"
+    );
+    expect(getComputedStyle(outline).borderTopColor).toBe("rgb(231, 231, 234)");
+
+    const subtle = screen.getByRole("button", { name: "追加" }).element();
+    // accentSubtle #ecfdf3。
+    expect(getComputedStyle(subtle).backgroundColor).toBe("rgb(236, 253, 243)");
+
+    const ghost = screen.getByRole("button", { name: "やめる" }).element();
+    // muted #52525b。
+    expect(getComputedStyle(ghost).color).toBe("rgb(82, 82, 91)");
+
+    const danger = screen.getByRole("button", { name: "削除" }).element();
+    // danger #b45309。
+    expect(getComputedStyle(danger).color).toBe("rgb(180, 83, 9)");
+  });
+
+  test("無効時は data-disabled が付き、薄くなる", async () => {
+    const screen = await render(<Button isDisabled>保存</Button>);
+
+    const button = screen.getByRole("button", { name: "保存" });
+
+    await expect.element(button).toHaveAttribute("data-disabled", "true");
+    expect(button.element().hasAttribute("disabled")).toBe(true);
+    expect(getComputedStyle(button.element()).opacity).toBe("0.4");
+  });
+
+  test("className は既定の見た目に足される", async () => {
+    const screen = await render(
+      <Button className="custom-marker">保存</Button>
+    );
+
+    const button = screen.getByRole("button", { name: "保存" }).element();
+
+    expect(button.classList.contains("custom-marker")).toBe(true);
+    expect(getComputedStyle(button).backgroundColor).toBe("rgb(21, 128, 61)");
+  });
+
+  test("buttonClass は button 以外の要素（リンク）にも付けられる", async () => {
+    const screen = await render(
+      <a className={buttonClass({ variant: "primary" })} href="/">
+        新規メモ
+      </a>
+    );
+
+    const link = screen.getByRole("link", { name: "新規メモ" }).element();
+
+    expect(getComputedStyle(link).backgroundColor).toBe("rgb(21, 128, 61)");
+  });
+
+  test("ラベルの左右のアイコンは潰れず、間隔が付いて、ラベルは折り返さない", async () => {
+    const screen = await render(
+      <Button>
+        <Save aria-hidden="true" size={14} />
+        保存
+        <ChevronRight aria-hidden="true" size={14} />
+      </Button>
+    );
+
+    const button = screen.getByRole("button", { name: "保存" }).element();
+
+    expect(getComputedStyle(button).columnGap).toBe("3px");
+    expect(getComputedStyle(button).whiteSpace).toBe("nowrap");
+
+    for (const icon of button.querySelectorAll("svg")) {
+      expect(getComputedStyle(icon).flexShrink).toBe("0");
+    }
+  });
+
+  test("size で文字・余白・アイコンとの間隔が変わる", async () => {
+    const screen = await render(
+      <>
+        <Button size="sm">小</Button>
+        <Button size="lg">大</Button>
+      </>
+    );
+
+    const small = screen.getByRole("button", { name: "小" }).element();
+
+    expect(getComputedStyle(small).fontSize).toBe("12px");
+    expect(getComputedStyle(small).paddingTop).toBe("6px");
+
+    const large = screen.getByRole("button", { name: "大" }).element();
+
+    expect(getComputedStyle(large).fontSize).toBe("15px");
+    expect(getComputedStyle(large).paddingTop).toBe("10px");
+    expect(getComputedStyle(large).columnGap).toBe("6px");
+  });
+
+  test("全幅でもラベルが横・縦とも中央に来る", async () => {
+    const screen = await render(
+      <div style={{ width: "320px" }}>
+        <Button className={css({ w: "100%" })}>
+          <span>保存</span>
+        </Button>
+      </div>
+    );
+
+    const button = screen.getByRole("button", { name: "保存" }).element();
+    const range = document.createRange();
+    range.selectNodeContents(button);
+
+    const labelRect = range.getBoundingClientRect();
+    const buttonRect = button.getBoundingClientRect();
+
+    const labelCenterX = (labelRect?.left ?? 0) + (labelRect?.width ?? 0) / 2;
+    const labelCenterY = (labelRect?.top ?? 0) + (labelRect?.height ?? 0) / 2;
+    const buttonCenterX = buttonRect.left + buttonRect.width / 2;
+    const buttonCenterY = buttonRect.top + buttonRect.height / 2;
+
+    expect(
+      Math.abs(labelCenterX - buttonCenterX),
+      `横ずれ ${labelCenterX - buttonCenterX}px`
+    ).toBeLessThanOrEqual(1);
+    expect(
+      Math.abs(labelCenterY - buttonCenterY),
+      `縦ずれ ${labelCenterY - buttonCenterY}px`
+    ).toBeLessThanOrEqual(1);
+  });
+});

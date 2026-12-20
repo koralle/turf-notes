@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { fallbackBox } from "@turf-notes/ui-react";
+import { fallbackBox } from "@turf-notes/ui";
 
 import { actionLink } from "../../lib/action-link";
 

@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import type { MemoDetail } from "@turf-notes/api-contract/schemas";
 import type { TagId } from "@turf-notes/domain";
-import type { MemoPayload, PendingTag } from "@turf-notes/ui-react";
+import type { MemoPayload, PendingTag } from "@turf-notes/ui";
 
 import { client, errorCode, orpc } from "../../../../rpc/client";
 

@@ -3,7 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import type { MemoSummary } from "@turf-notes/api-contract/schemas";
 import type { RaceKey } from "@turf-notes/domain";
 import { raceKeyOf } from "@turf-notes/domain";
-import { EmptyState, MobileHeader, fullDate } from "@turf-notes/ui-react";
+import { EmptyState, MobileHeader, fullDate } from "@turf-notes/ui";
 import { css } from "styled-system/css";
 
 import { ReadError } from "../../../../../components/query-fallbacks";
@@ -104,7 +104,7 @@ const RaceView = ({
       <div className={head}>
         <div
           className={css({
-            color: "faint",
+            color: "fgFaint",
             display: { base: "none", md: "block" },
             fontSize: "11px",
             letterSpacing: "0.08em",
@@ -124,7 +124,7 @@ const RaceView = ({
         </h1>
         {raceName === undefined || raceName === null ? null : (
           <div
-            className={css({ color: "muted", fontSize: "12.5px", mt: "4px" })}
+            className={css({ color: "fgMuted", fontSize: "12.5px", mt: "4px" })}
           >
             {raceName}
           </div>

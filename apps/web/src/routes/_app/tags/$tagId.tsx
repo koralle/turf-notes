@@ -11,7 +11,7 @@ import {
   MobileHeader,
   kindLabels,
   tagDotOf,
-} from "@turf-notes/ui-react";
+} from "@turf-notes/ui";
 import { css } from "styled-system/css";
 
 import { QueryBoundary } from "../../../components/query-boundary";
@@ -44,7 +44,7 @@ const timeline = css({
 
 const kindLine = css({
   alignItems: "center",
-  color: "muted",
+  color: "fgMuted",
   display: { base: "flex", md: "none" },
   fontSize: "11.5px",
   gap: "6px",
@@ -122,7 +122,7 @@ const TagBody = ({ id }: { id: TagId }) => {
       <div className={head}>
         <div
           className={css({
-            color: "faint",
+            color: "fgFaint",
             display: { base: "none", md: "block" },
             fontSize: "11px",
             letterSpacing: "0.08em",

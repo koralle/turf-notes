@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { canSetPasswordSignIn } from "@turf-notes/domain";
-import { Button, InlineError } from "@turf-notes/ui-react";
+import { Button, InlineError, TextField } from "@turf-notes/ui";
 import { useState, useTransition } from "react";
 import { css } from "styled-system/css";
 
@@ -33,7 +33,7 @@ const wrap = css({
 });
 
 const section = css({
-  borderTopColor: "line",
+  borderTopColor: "border",
   borderTopStyle: "solid",
   borderTopWidth: "1px",
   mt: { base: "22px", md: "26px" },
@@ -41,26 +41,15 @@ const section = css({
 });
 
 const label = css({
-  color: "faint",
+  color: "fgFaint",
   fontSize: "10px",
   letterSpacing: "0.1em",
   textTransform: "uppercase",
 });
 
-const field = css({
-  borderColor: "line",
-  borderRadius: "7px",
-  borderStyle: "solid",
-  borderWidth: "1px",
-  fontFamily: "inherit",
-  fontSize: { base: "16px", md: "13px" },
-  minH: { base: "44px", md: "auto" },
-  p: "7px 9px",
-});
-
 const row = css({
   alignItems: { base: "stretch", md: "center" },
-  borderBottomColor: "line",
+  borderBottomColor: "border",
   borderBottomStyle: "solid",
   borderBottomWidth: "1px",
   display: "flex",
@@ -69,7 +58,7 @@ const row = css({
   py: "10px",
 });
 
-const muted = css({ color: "muted", fontSize: "12px" });
+const muted = css({ color: "fgMuted", fontSize: "12px" });
 const errorSpacing = css({ mt: "8px" });
 
 const accountRow = css({
@@ -133,7 +122,7 @@ const AccountSection = () => {
         </div>
         <Button
           className={css({
-            borderColor: "line",
+            borderColor: "border",
             borderRadius: "7px",
             borderStyle: "solid",
             borderWidth: "1px",
@@ -213,12 +202,14 @@ const PasskeySection = () => {
   return (
     <div className={section}>
       <div className={label}>パスキー</div>
-      <div className={css({ color: "muted", fontSize: "12px", mt: "6px" })}>
+      <div className={css({ color: "fgMuted", fontSize: "12px", mt: "6px" })}>
         パスキーは端末の生体認証やセキュリティキーでサインインする手段です。
       </div>
 
       {passkeyList.length === 0 ? (
-        <div className={css({ color: "faint", fontSize: "12px", mt: "12px" })}>
+        <div
+          className={css({ color: "fgFaint", fontSize: "12px", mt: "12px" })}
+        >
           まだ登録されていません。
         </div>
       ) : (
@@ -226,13 +217,11 @@ const PasskeySection = () => {
           <div className={row} key={passkey.id}>
             {renamingId === passkey.id ? (
               <>
-                <input
+                <TextField
                   aria-label="パスキーの名前"
+                  className={renameInput}
                   name="passkeyName"
-                  className={`${field} ${renameInput}`}
-                  onChange={(event) => {
-                    setRenameValue(event.target.value);
-                  }}
+                  onChange={setRenameValue}
                   value={renameValue}
                 />
                 <div className={passkeyActions}>
@@ -265,7 +254,7 @@ const PasskeySection = () => {
                   <div className={css({ fontSize: "13px" })}>
                     {passkey.name ?? "パスキー"}
                   </div>
-                  <div className={css({ color: "faint", fontSize: "11px" })}>
+                  <div className={css({ color: "fgFaint", fontSize: "11px" })}>
                     {formatDate(passkey.createdAt)} 登録
                     {passkey.backedUp ? " ・ バックアップ済み" : ""}
                   </div>
@@ -299,21 +288,20 @@ const PasskeySection = () => {
       )}
 
       {lastPasskeyLocked ? (
-        <div className={css({ color: "faint", fontSize: "11px", mt: "10px" })}>
+        <div
+          className={css({ color: "fgFaint", fontSize: "11px", mt: "10px" })}
+        >
           パスワードサインインが無効なので、最後のパスキーは削除できません。先にパスキーを追加するか、パスワードサインインを有効にしてください。
         </div>
       ) : null}
 
       <div className={passkeyAdd}>
-        <input
+        <TextField
           aria-label="パスキーに付ける名前"
+          className={css({ flex: 1, minWidth: 0 })}
           name="newPasskeyName"
-          className={field}
-          onChange={(event) => {
-            setNewPasskeyName(event.target.value);
-          }}
+          onChange={setNewPasskeyName}
           placeholder="パスキーに付ける名前（任意）"
-          style={{ flex: 1 }}
           value={newPasskeyName}
         />
         <Button
@@ -396,7 +384,7 @@ const PasswordSection = () => {
           {passwordEnabled ? "無効にする" : "有効にする"}
         </Button>
       </div>
-      <div className={css({ color: "faint", fontSize: "11px", mt: "10px" })}>
+      <div className={css({ color: "fgFaint", fontSize: "11px", mt: "10px" })}>
         パスキーを全部失った場合は、サーバー上で
         <code> pnpm --filter @turf-notes/api enable-password </code>
         を実行すると戻せます。

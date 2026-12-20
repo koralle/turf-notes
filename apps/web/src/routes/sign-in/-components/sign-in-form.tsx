@@ -1,26 +1,11 @@
 import { useForm } from "@conform-to/react/future";
-import { Button, InlineError } from "@turf-notes/ui-react";
+import { Button, TextField } from "@turf-notes/ui";
 import { css } from "styled-system/css";
 
 import { useSignIn } from "../-hooks/use-sign-in";
 import type { SignInFormSchema } from "../-lib/schema";
 import { signInFormSchema } from "../-lib/schema";
 import { ErrorBanner } from "./error-banner";
-
-const field = css({
-  borderColor: "line",
-  borderRadius: "7px",
-  borderStyle: "solid",
-  borderWidth: "1px",
-  fontFamily: "inherit",
-  fontSize: { base: "16px", md: "13.5px" },
-  minH: { base: "44px", md: "auto" },
-  mt: "6px",
-  p: "9px 11px",
-  w: "100%",
-});
-
-const errorSpacing = css({ mt: "10px" });
 
 const bannerSpacing = css({ mt: "14px" });
 
@@ -53,56 +38,33 @@ export const SignInForm = ({ onSignIn, onSuccessSignIn }: SignInFormProps) => {
         <ErrorBanner className={bannerSpacing}>{error}</ErrorBanner>
       )}
 
-      <label
-        className={css({
-          display: "block",
-          fontSize: "12px",
-          mt: "14px",
-        })}
-      >
-        メールアドレス
-        <input
-          aria-describedby={fields.email.ariaDescribedBy}
-          aria-invalid={fields.email.ariaInvalid}
-          autoComplete="username"
-          className={field}
-          id={fields.email.id}
-          name={fields.email.name}
-          required
-          spellCheck={false}
-          type="email"
-        />
-      </label>
-      {fields.email.errors === undefined ? null : (
-        <InlineError className={errorSpacing} id={fields.email.errorId}>
-          {fields.email.errors}
-        </InlineError>
-      )}
+      <TextField
+        ariaDescribedBy={fields.email.ariaDescribedBy}
+        ariaInvalid={fields.email.ariaInvalid}
+        autoComplete="username"
+        className={css({ mt: "14px" })}
+        error={fields.email.errors}
+        errorId={fields.email.errorId}
+        id={fields.email.id}
+        label="メールアドレス"
+        name={fields.email.name}
+        required
+        type="email"
+      />
 
-      <label
-        className={css({
-          display: "block",
-          fontSize: "12px",
-          mt: "12px",
-        })}
-      >
-        パスワード
-        <input
-          aria-describedby={fields.password.ariaDescribedBy}
-          aria-invalid={fields.password.ariaInvalid}
-          autoComplete="current-password"
-          className={field}
-          id={fields.password.id}
-          name={fields.password.name}
-          required
-          type="password"
-        />
-      </label>
-      {fields.password.errors === undefined ? null : (
-        <InlineError className={errorSpacing} id={fields.password.errorId}>
-          {fields.password.errors}
-        </InlineError>
-      )}
+      <TextField
+        ariaDescribedBy={fields.password.ariaDescribedBy}
+        ariaInvalid={fields.password.ariaInvalid}
+        autoComplete="current-password"
+        className={css({ mt: "12px" })}
+        error={fields.password.errors}
+        errorId={fields.password.errorId}
+        id={fields.password.id}
+        label="パスワード"
+        name={fields.password.name}
+        required
+        type="password"
+      />
 
       <Button
         // 保留に入ると RAC がボタン名を assertive で読み上げるので、名前を進行中の文言に差し替える。

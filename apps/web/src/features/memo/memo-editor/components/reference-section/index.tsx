@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { ReferenceSectionCore } from "@turf-notes/ui-react";
-import type { ReferenceSectionCoreProps } from "@turf-notes/ui-react";
+import { ReferenceSectionCore } from "@turf-notes/ui";
+import type { ReferenceSectionCoreProps } from "@turf-notes/ui";
 import { useState } from "react";
 
 import { useDebouncedValue } from "../../../../../hooks/use-debounced-value";

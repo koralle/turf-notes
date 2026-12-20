@@ -14,8 +14,8 @@ body {
      フォーム部品だけは UA スタイルシートが書体を持つため、`inherit` で受け直す。 */
   font-family: var(--fonts-body);
   -webkit-font-smoothing: antialiased;
-  color: #18181b;
-  background: #fbfbfb;
+  color: var(--colors-fg);
+  background: var(--colors-canvas);
 }
 
 /* preflight は切っている。kiso.css が拾わない、この画面固有の既定だけここで落とす。
@@ -100,20 +100,20 @@ body {
   }
 
   .markdown a {
-    color: #15803d;
+    color: var(--colors-accent);
     text-decoration: underline;
     text-underline-offset: 2px;
   }
 
   .markdown code {
-    background: #f4f4f5;
+    background: var(--colors-surface-subtle);
     border-radius: 4px;
     font-size: 0.92em;
     padding: 1px 5px;
   }
 
   .markdown pre {
-    background: #f4f4f5;
+    background: var(--colors-surface-subtle);
     border-radius: 8px;
     overflow: auto;
     padding: 12px;
@@ -125,15 +125,15 @@ body {
   }
 
   .markdown blockquote {
-    border-inline-start: 3px solid #e7e7ea;
-    color: #71717a;
+    border-inline-start: 3px solid var(--colors-border);
+    color: var(--colors-fg-faint);
     margin: 0 0 1em;
     padding-inline-start: 14px;
   }
 
   .markdown hr {
     border: none;
-    border-block-start: 1px solid #e7e7ea;
+    border-block-start: 1px solid var(--colors-border);
     margin: 24px 0;
   }
 }

@@ -1,6 +1,6 @@
 import type { MemoRef } from "@turf-notes/api-contract/schemas";
 import { memoId } from "@turf-notes/domain";
-import { linkLimitMessage } from "@turf-notes/ui-react";
+import { linkLimitMessage } from "@turf-notes/ui";
 import type { ComponentProps } from "react";
 import { useState } from "react";
 import { expect, userEvent, within } from "storybook/test";

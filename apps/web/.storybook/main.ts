@@ -8,7 +8,11 @@ import { mergeConfig } from "vite";
 const dirname = import.meta.dirname;
 
 export default defineMain({
-  addons: ["@storybook/addon-docs", "@storybook/addon-vitest"],
+  addons: [
+    "@storybook/addon-a11y",
+    "@storybook/addon-docs",
+    "@storybook/addon-vitest",
+  ],
   core: {
     builder: {
       name: "@storybook/builder-vite",
@@ -27,7 +31,7 @@ export default defineMain({
   // UI パッケージの story もこの Storybook で見る（設定はここ 1 つに保つ）。
   stories: [
     "../src/**/*.stories.@(ts|tsx)",
-    "../../../packages/ui-react/src/**/*.stories.@(ts|tsx)",
+    "../../../packages/ui/src/**/*.stories.@(ts|tsx)",
   ],
   viteFinal: (viteConfig) =>
     mergeConfig(viteConfig, {

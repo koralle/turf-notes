@@ -1,3 +1,4 @@
+import addonA11y from "@storybook/addon-a11y";
 import addonDocs from "@storybook/addon-docs";
 import { definePreview } from "@storybook/tanstack-react";
 
@@ -28,6 +29,8 @@ export default definePreview({
     },
   ],
   parameters: {
+    // a11y はゲートとして効かせる（既定の todo では違反しても落ちない）。
+    a11y: { test: "error" },
     layout: "fullscreen",
     tanstack: {
       router: {
@@ -35,5 +38,5 @@ export default definePreview({
       },
     },
   },
-  addons: [addonDocs()],
+  addons: [addonA11y(), addonDocs()],
 });

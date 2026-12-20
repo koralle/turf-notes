@@ -4,7 +4,7 @@ import {
   createRouter as createTanStackRouter,
 } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
-import { LoadFailed } from "@turf-notes/ui-react";
+import { LoadFailed } from "@turf-notes/ui";
 import { css } from "styled-system/css";
 
 import { actionLink } from "./lib/action-link";
@@ -12,7 +12,7 @@ import { routeTree } from "./routeTree.gen";
 import { createAppQueryClient } from "./rpc/query-client";
 
 const notFound = css({
-  color: "muted",
+  color: "fgMuted",
   fontSize: "13px",
   p: "40px",
   textAlign: "center",

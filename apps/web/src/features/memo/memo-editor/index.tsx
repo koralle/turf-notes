@@ -12,8 +12,8 @@ import {
   label,
   resolveFocusTarget,
   validateMemoDraft,
-} from "@turf-notes/ui-react";
-import type { FocusTarget, TagPickerProps } from "@turf-notes/ui-react";
+} from "@turf-notes/ui";
+import type { FocusTarget, TagPickerProps } from "@turf-notes/ui";
 import { ChevronLeft, Clock, Save } from "lucide-react";
 import type { SyntheticEvent } from "react";
 import { useId } from "react";
@@ -44,8 +44,8 @@ const formLayout = css({
 
 const topbar = css({
   alignItems: "center",
-  bg: "panel",
-  borderBottomColor: "line",
+  bg: "surface",
+  borderBottomColor: "border",
   borderBottomStyle: "solid",
   borderBottomWidth: "1px",
   display: { base: "none", md: "flex" },
@@ -77,11 +77,11 @@ const editorCol = css({
 });
 
 const rail = css({
-  bg: "panel",
-  borderLeftColor: "line",
+  bg: "surface",
+  borderLeftColor: "border",
   borderLeftStyle: "solid",
   borderLeftWidth: { base: "0", lg: "1px" },
-  borderTopColor: "line",
+  borderTopColor: "border",
   borderTopStyle: "solid",
   borderTopWidth: { base: "1px", lg: "0" },
   display: "flex",
@@ -95,8 +95,8 @@ const rail = css({
 const saveErrorSpacing = css({ mb: "6px", textAlign: "center" });
 
 const mobileBar = css({
-  bg: "panel",
-  borderTopColor: "line",
+  bg: "surface",
+  borderTopColor: "border",
   borderTopStyle: "solid",
   borderTopWidth: "1px",
   display: { base: "block", md: "none" },

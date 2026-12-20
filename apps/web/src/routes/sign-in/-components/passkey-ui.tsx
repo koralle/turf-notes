@@ -1,4 +1,4 @@
-import { Button } from "@turf-notes/ui-react";
+import { Button } from "@turf-notes/ui";
 import { css } from "styled-system/css";
 
 import { useSignIn } from "../-hooks/use-sign-in";
@@ -6,7 +6,7 @@ import type { PasskeySignInOutcome } from "../-lib/passkey-sign-in";
 import { ErrorBanner } from "./error-banner";
 
 const hint = css({
-  color: "muted",
+  color: "fgMuted",
   fontSize: { base: "13px", md: "12px" },
   lineHeight: 1.8,
   mb: "16px",
@@ -18,7 +18,7 @@ const secondary = css({
 });
 
 const recoveryNote = css({
-  color: "faint",
+  color: "fgFaint",
   fontSize: "11px",
   lineHeight: 1.7,
   mt: "12px",
