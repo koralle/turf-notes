@@ -34,25 +34,17 @@ const newButton = css({
   display: { base: "none", md: "block" },
   fontSize: "12.5px",
   fontWeight: 600,
-  ml: "auto",
   px: "14px",
   py: "8px",
   textDecoration: "none",
-});
-
-const toolbar = css({
-  alignItems: "center",
-  display: "flex",
-  gap: "8px",
-  px: { base: "18px", md: "32px" },
-  pt: { base: "10px", md: "14px" },
 });
 
 const searchWrap = css({
   alignItems: "center",
   bg: "panel",
   borderColor: "line",
-  borderRadius: "999px",
+  // 角丸は他の入力欄（ui-react の `field`）と同じ6pxに揃える。
+  borderRadius: "6px",
   borderStyle: "solid",
   borderWidth: "1px",
   display: "flex",
@@ -141,18 +133,6 @@ function HomePage() {
         >
           メモ
         </h1>
-        <button
-          className={newButton}
-          onClick={() => {
-            void navigate({ to: "/memos/new" });
-          }}
-          type="button"
-        >
-          新規メモ
-        </button>
-      </div>
-
-      <div className={toolbar}>
         <div className={searchWrap}>
           <span className={searchIcon}>
             <Search size={17} />
@@ -180,6 +160,15 @@ function HomePage() {
             </button>
           )}
         </div>
+        <button
+          className={newButton}
+          onClick={() => {
+            void navigate({ to: "/memos/new" });
+          }}
+          type="button"
+        >
+          新規メモ
+        </button>
       </div>
 
       <div className={timeline}>
