@@ -42,6 +42,77 @@ describe("TextField", () => {
     expect(document.activeElement).toBe(input.element());
   });
 
+  test("aria-labelで欄を引け、defaultValueが初期値になる", async () => {
+    const screen = await render(
+      <TextField
+        aria-label="パスキーの名前"
+        defaultValue="MacBook"
+        name="passkeyName"
+        placeholder="名前を入れてください"
+      />
+    );
+
+    const input = screen.getByRole("textbox", { name: "パスキーの名前" });
+
+    await expect.element(input).toHaveValue("MacBook");
+    await expect
+      .element(screen.getByPlaceholder("名前を入れてください"))
+      .toBeVisible();
+  });
+
+  test("labelもaria-labelも無ければnameで隠しラベルを付け、無ければ入力欄になる", async () => {
+    const screen = await render(
+      <>
+        <TextField name="passkeyName" />
+        <TextField />
+      </>
+    );
+
+    await expect
+      .element(screen.getByRole("textbox", { name: "passkeyName" }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("textbox", { name: "入力欄" }))
+      .toBeVisible();
+  });
+
+  test("ヒント・errorId・必須・パスワード型を渡せる", async () => {
+    const screen = await render(
+      <TextField
+        ariaDescribedBy="ext-desc"
+        ariaInvalid
+        autoComplete="current-password"
+        error="間違っています"
+        errorId="pw-error"
+        hint="半角で入れてください"
+        id="pw"
+        label="パスワード"
+        name="password"
+        required
+        type="password"
+      />
+    );
+
+    await expect
+      .element(screen.getByText("半角で入れてください"))
+      .toBeVisible();
+    expect(document.querySelector("#pw-error")?.textContent).toContain(
+      "間違っています"
+    );
+    expect(screen.getByLabelText("パスワード").element()).toBeTruthy();
+  });
+
+  test("isDisabledで欄を無効化でき、classNameを足せる", async () => {
+    const screen = await render(
+      <TextField className="tf-custom" isDisabled label="名前" name="name" />
+    );
+
+    const input = screen.getByRole("textbox", { name: "名前" });
+
+    await expect.element(input).toBeDisabled();
+    expect(input.element().closest(".tf-custom")).not.toBeNull();
+  });
+
   test("エラーを渡すと欄が invalid になり、エラー文言が見える", async () => {
     const screen = await render(<Harness error="形式が違います" />);
 
