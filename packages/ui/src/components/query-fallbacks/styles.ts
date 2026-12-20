@@ -9,9 +9,13 @@ export const fallbackBox = css({
   textAlign: "center",
 });
 
-/** 枠の中に置く、リンクに見えるボタン。 */
+/** 枠の中に置く、リンクに見えるボタン。アイコンと文字を1行に並べる。 */
 export const fallbackAction = css({
+  alignItems: "center",
   bg: "transparent",
+  display: "inline-flex",
+  gap: "4px",
+  verticalAlign: "baseline",
   border: "none",
   color: "accent",
   cursor: "pointer",

@@ -1,4 +1,5 @@
 import type { TagSummary } from "@turf-notes/api-contract/schemas";
+import { X } from "lucide-react";
 import { Button } from "react-aria-components";
 import { css } from "styled-system/css";
 
@@ -26,7 +27,7 @@ export const TagChip = ({
         })}
         onPress={onRemove}
       >
-        ×
+        <X aria-hidden="true" size={12} />
       </Button>
     )}
   </span>

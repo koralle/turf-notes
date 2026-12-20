@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button, Heading } from "react-aria-components";
 import {
@@ -41,6 +41,7 @@ export const TagPickerSheet = ({
           </Heading>
           {children}
           <Button className={doneButton} slot="close">
+            <Check aria-hidden="true" size={16} />
             完了
           </Button>
         </SheetContent>

@@ -1,5 +1,6 @@
 import { useForm } from "@conform-to/react/future";
 import { Button, TextField } from "@turf-notes/ui";
+import { Lock } from "lucide-react";
 import { css } from "styled-system/css";
 
 import { useSignIn } from "../-hooks/use-sign-in";
@@ -74,6 +75,7 @@ export const SignInForm = ({ onSignIn, onSuccessSignIn }: SignInFormProps) => {
         size="lg"
         type="submit"
       >
+        <Lock aria-hidden="true" size={16} />
         {label}
       </Button>
     </form>

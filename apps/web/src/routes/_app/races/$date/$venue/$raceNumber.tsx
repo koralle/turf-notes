@@ -4,6 +4,7 @@ import type { MemoSummary } from "@turf-notes/api-contract/schemas";
 import type { RaceKey } from "@turf-notes/domain";
 import { raceKeyOf } from "@turf-notes/domain";
 import { EmptyState, MobileHeader, fullDate } from "@turf-notes/ui";
+import { Flag } from "lucide-react";
 import { css } from "styled-system/css";
 
 import { ReadError } from "../../../../../components/query-fallbacks";
@@ -104,12 +105,15 @@ const RaceView = ({
       <div className={head}>
         <div
           className={css({
+            alignItems: "center",
             color: "fgFaint",
-            display: { base: "none", md: "block" },
+            display: { base: "none", md: "flex" },
             fontSize: "11px",
+            gap: "4px",
             letterSpacing: "0.08em",
           })}
         >
+          <Flag aria-hidden="true" size={12} />
           レース
         </div>
         <h1
@@ -132,7 +136,9 @@ const RaceView = ({
       </div>
       <div className={timeline}>
         {items.length === 0 ? (
-          <EmptyState>このレースのメモはまだありません。</EmptyState>
+          <EmptyState icon={<Flag size={28} />}>
+            このレースのメモはまだありません。
+          </EmptyState>
         ) : (
           <MemoList>
             {items.map((memo) => (

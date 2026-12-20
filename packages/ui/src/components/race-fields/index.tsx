@@ -1,7 +1,7 @@
 import type { CalendarDate } from "@internationalized/date";
 import { parseDate } from "@internationalized/date";
 import { raceNumbers, venues } from "@turf-notes/domain";
-import { CalendarDays, Flag } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Flag } from "lucide-react";
 import {
   Button,
   Calendar,
@@ -139,12 +139,16 @@ export const RaceFields = ({
             <Popover className={calendarPopover}>
               <Calendar>
                 <header className={calendarHeader}>
-                  <Button className={calendarNav} slot="previous">
-                    ◀
+                  <Button
+                    aria-label="前月"
+                    className={calendarNav}
+                    slot="previous"
+                  >
+                    <ChevronLeft aria-hidden="true" size={14} />
                   </Button>
                   <Heading className={calendarHeading} />
-                  <Button className={calendarNav} slot="next">
-                    ▶
+                  <Button aria-label="次月" className={calendarNav} slot="next">
+                    <ChevronRight aria-hidden="true" size={14} />
                   </Button>
                 </header>
                 <CalendarGrid className={calendarGrid}>

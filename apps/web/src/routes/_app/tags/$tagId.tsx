@@ -12,6 +12,7 @@ import {
   kindLabels,
   tagDotOf,
 } from "@turf-notes/ui";
+import { Tag } from "lucide-react";
 import { css } from "styled-system/css";
 
 import { QueryBoundary } from "../../../components/query-boundary";
@@ -58,7 +59,23 @@ const missing = css({
   p: { base: "18px", md: "32px" },
 });
 
-const missingLink = css({ color: "accent", textDecoration: "underline" });
+const missingLink = css({
+  alignItems: "center",
+  color: "accent",
+  display: "inline-flex",
+  gap: "4px",
+  textDecoration: "underline",
+  verticalAlign: "baseline",
+});
+
+const eyebrow = css({
+  alignItems: "center",
+  color: "fgFaint",
+  display: { base: "none", md: "flex" },
+  fontSize: "11px",
+  gap: "4px",
+  letterSpacing: "0.08em",
+});
 
 /** 数字でない id や、存在しないタグは空の一覧ではなく「見つからない」を出す。 */
 const MissingTag = () => {
@@ -75,6 +92,7 @@ const MissingTag = () => {
       <div className={missing}>
         タグが見つかりません。{" "}
         <Link className={missingLink} to="/tags">
+          <Tag aria-hidden="true" size={13} />
           タグ一覧へ戻る
         </Link>
       </div>
@@ -120,14 +138,8 @@ const TagBody = ({ id }: { id: TagId }) => {
         title="タグ"
       />
       <div className={head}>
-        <div
-          className={css({
-            color: "fgFaint",
-            display: { base: "none", md: "block" },
-            fontSize: "11px",
-            letterSpacing: "0.08em",
-          })}
-        >
+        <div className={eyebrow}>
+          <Tag aria-hidden="true" size={12} />
           タグ
         </div>
         <h1
@@ -147,7 +159,9 @@ const TagBody = ({ id }: { id: TagId }) => {
       </div>
       <div className={timeline}>
         {items.length === 0 ? (
-          <EmptyState>このタグのメモはまだありません。</EmptyState>
+          <EmptyState icon={<Tag size={28} />}>
+            このタグのメモはまだありません。
+          </EmptyState>
         ) : (
           <MemoList>
             {items.map((memo) => (
