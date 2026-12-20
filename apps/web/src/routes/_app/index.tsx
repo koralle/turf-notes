@@ -1,6 +1,6 @@
 import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { EmptyState, LoadMore } from "@turf-notes/ui-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { EmptyState, LoadMore, buttonClass } from "@turf-notes/ui-react";
 import { Plus, Search, X } from "lucide-react";
 import { useState } from "react";
 import { css } from "styled-system/css";
@@ -27,17 +27,8 @@ const topbar = css({
   pt: { base: "16px", md: "20px" },
 });
 
-const newButton = css({
-  bg: "accent",
-  borderRadius: "9px",
-  color: "#fff",
-  display: { base: "none", md: "block" },
-  fontSize: "12.5px",
-  fontWeight: 600,
-  px: "14px",
-  py: "8px",
-  textDecoration: "none",
-});
+// 見た目はボタンだが、することは遷移なのでリンク。
+const newButtonWrap = css({ display: { base: "none", md: "block" } });
 
 const searchWrap = css({
   alignItems: "center",
@@ -116,7 +107,6 @@ const fab = css({
 });
 
 function HomePage() {
-  const navigate = useNavigate();
   const [query, setQuery] = useState("");
   // 1文字ごとに API を叩かないよう、入力が止まってから検索する。
   const search = useDebouncedValue(query).trim();
@@ -160,15 +150,11 @@ function HomePage() {
             </button>
           )}
         </div>
-        <button
-          className={newButton}
-          onClick={() => {
-            void navigate({ to: "/memos/new" });
-          }}
-          type="button"
-        >
-          新規メモ
-        </button>
+        <div className={newButtonWrap}>
+          <Link className={buttonClass()} to="/memos/new">
+            新規メモ
+          </Link>
+        </div>
       </div>
 
       <div className={timeline}>

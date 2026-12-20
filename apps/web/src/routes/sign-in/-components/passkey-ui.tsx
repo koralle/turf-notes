@@ -1,8 +1,7 @@
-import { Button as RacButton } from "react-aria-components";
+import { Button } from "@turf-notes/ui-react";
 import { css } from "styled-system/css";
 
 import { useSignIn } from "../-hooks/use-sign-in";
-import { primaryButton } from "../-lib/button";
 import type { PasskeySignInOutcome } from "../-lib/passkey-sign-in";
 import { ErrorBanner } from "./error-banner";
 
@@ -14,19 +13,7 @@ const hint = css({
 });
 
 const secondary = css({
-  alignItems: "center",
-  bg: "accentWeak",
-  border: "none",
-  borderRadius: "9px",
-  color: "accent",
-  cursor: "pointer",
-  display: "flex",
-  fontSize: "13px",
-  fontWeight: 600,
-  justifyContent: "center",
-  minH: { base: "44px", md: "auto" },
   mt: "10px",
-  py: "10px",
   w: "100%",
 });
 
@@ -92,25 +79,27 @@ export const PasskeyUI = ({
       {passkey.error === null ? null : (
         <ErrorBanner className={bannerSpacing}>{passkey.error}</ErrorBanner>
       )}
-      <RacButton
+      <Button
         // 保留に入ると RAC がボタン名を assertive で読み上げるので、名前を進行中の文言に差し替える。
         aria-label={passkey.isPending ? `${label}しています` : label}
-        className={primaryButton}
+        className={css({ w: "100%" })}
         isPending={passkey.isPending}
         onPress={() => {
           passkey.signIn();
         }}
+        size="lg"
       >
         {label}
-      </RacButton>
+      </Button>
       {passwordEnabled ? (
-        <RacButton
+        <Button
           aria-expanded={passwordExpanded}
           className={secondary}
           onPress={onTogglePassword}
+          variant="subtle"
         >
           その他の方法でログインする
-        </RacButton>
+        </Button>
       ) : (
         <RecoveryNote />
       )}

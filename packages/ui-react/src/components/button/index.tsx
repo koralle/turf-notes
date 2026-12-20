@@ -1,5 +1,5 @@
+import type { ComponentProps } from "react";
 import { Button as AriaButton } from "react-aria-components";
-import type { ButtonProps as AriaButtonProps } from "react-aria-components";
 import { cva, cx } from "styled-system/css";
 import type { RecipeVariantProps } from "styled-system/css";
 
@@ -15,14 +15,13 @@ export const buttonClass = cva({
     alignItems: "safe center",
     cursor: "pointer",
     display: "inline-flex",
-    fontWeight: 700,
+    fontWeight: 600,
     justifyContent: "safe center",
+    // リンクに同じ見た目を付けたときに下線が出ないようにする（トップの「新規メモ」）。
+    textDecoration: "none",
     whiteSpace: "nowrap",
     // ラベルの左右に入る lucide アイコンが、幅が足りないときに潰れないようにする。
     "& svg": { flexShrink: 0 },
-    // 行ボックスの前後の余白（ghost space）を除き、字面の高さで中央を見る。
-    // text-box は継承されないためラベルの要素に直接付ける。素のテキストには付かない。
-    "& span": { textBoxEdge: "cap alphabetic", textBoxTrim: "trim-both" },
     "&[data-disabled]": { cursor: "default", opacity: 0.4 },
     _focusVisible: {
       outline: "2px solid",
@@ -37,25 +36,30 @@ export const buttonClass = cva({
   variants: {
     size: {
       lg: {
-        fontSize: "15px",
+        fontSize: { base: "15px", md: "13px" },
         gap: "6px",
-        minH: { base: "48px", md: "auto" },
+        minH: "48px",
         px: "18px",
         py: "10px",
+        // 指で触る端末では触れる高さを保ち、マウスの端末では字面の高さに合わせる。
+        // 768px は panda の md。タブレット（768px 以上）も指で触るので消さない。
+        "@media (pointer: fine) and (min-width: 768px)": { minH: "auto" },
       },
       md: {
         fontSize: "12.5px",
         gap: "3px",
-        minH: { base: "44px", md: "auto" },
+        minH: "44px",
         px: "14px",
         py: "8px",
+        "@media (pointer: fine) and (min-width: 768px)": { minH: "auto" },
       },
       sm: {
         fontSize: "12px",
         gap: "3px",
-        minH: { base: "40px", md: "auto" },
+        minH: "40px",
         px: "11px",
         py: "6px",
+        "@media (pointer: fine) and (min-width: 768px)": { minH: "auto" },
       },
     },
     variant: {
@@ -88,7 +92,11 @@ export const buttonClass = cva({
   },
 });
 
-export type ButtonProps = Omit<AriaButtonProps, "className"> & {
+// ref と isPending を通すため、レンダリングする要素の props から作る。
+export type ButtonProps = Omit<
+  ComponentProps<typeof AriaButton>,
+  "className"
+> & {
   className?: string;
   size?: RecipeVariantProps<typeof buttonClass>["size"];
   variant?: RecipeVariantProps<typeof buttonClass>["variant"];

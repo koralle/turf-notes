@@ -15,7 +15,9 @@ describe("Button", () => {
 
     // accent は preset の #15803d。
     expect(getComputedStyle(button).backgroundColor).toBe("rgb(21, 128, 61)");
-    expect(getComputedStyle(button).fontWeight).toBe("700");
+    expect(getComputedStyle(button).fontWeight).toBe("600");
+    // form の中に置いても、押したときに送信しない既定。
+    expect(button.getAttribute("type")).toBe("button");
 
     await userEvent.click(screen.getByRole("button", { name: "保存" }));
 
@@ -97,7 +99,7 @@ describe("Button", () => {
     expect(getComputedStyle(button.element()).opacity).toBe("0.4");
   });
 
-  test("className は既定の見た目に足される（置き換えない）", async () => {
+  test("className は既定の見た目に足される", async () => {
     const screen = await render(
       <Button className="custom-marker">保存</Button>
     );
@@ -169,20 +171,12 @@ describe("Button", () => {
     );
 
     const button = screen.getByRole("button", { name: "保存" }).element();
-    const label = button.querySelector("span");
+    const range = document.createRange();
+    range.selectNodeContents(button);
 
-    expect(label).not.toBeNull();
-    // 字面の高さで中央を見るための trim がラベル要素に実際に付いていること。
-    expect(
-      label === null
-        ? ""
-        : getComputedStyle(label).getPropertyValue("text-box-trim")
-    ).toBe("trim-both");
-
+    const labelRect = range.getBoundingClientRect();
     const buttonRect = button.getBoundingClientRect();
-    const labelRect = label?.getBoundingClientRect();
 
-    // label が null の場合は上の not.toBeNull で落ちているため、ここでは数値として扱う。
     const labelCenterX = (labelRect?.left ?? 0) + (labelRect?.width ?? 0) / 2;
     const labelCenterY = (labelRect?.top ?? 0) + (labelRect?.height ?? 0) / 2;
     const buttonCenterX = buttonRect.left + buttonRect.width / 2;
