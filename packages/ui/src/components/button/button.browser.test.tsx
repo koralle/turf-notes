@@ -101,7 +101,7 @@ describe("Button", () => {
     expect(getComputedStyle(button.element()).color).toBe("rgb(82, 82, 91)");
   });
 
-  test("subtleとghostの無効色もコントラストを保つ", async () => {
+  test("subtleとghostとdangerの無効色もコントラストを保つ", async () => {
     const screen = await render(
       <>
         <Button isDisabled variant="subtle">
@@ -109,6 +109,9 @@ describe("Button", () => {
         </Button>
         <Button isDisabled variant="ghost">
           やめる
+        </Button>
+        <Button isDisabled variant="danger">
+          削除
         </Button>
       </>
     );
@@ -119,6 +122,8 @@ describe("Button", () => {
     expect(getComputedStyle(subtle).color).toBe("rgb(82, 82, 91)");
     const ghost = screen.getByRole("button", { name: "やめる" }).element();
     expect(getComputedStyle(ghost).color).toBe("rgb(113, 113, 122)");
+    const danger = screen.getByRole("button", { name: "削除" }).element();
+    expect(getComputedStyle(danger).color).toBe("rgb(113, 113, 122)");
   });
 
   test("pending 時は読み込み中のプログレスバーが同居する", async () => {
