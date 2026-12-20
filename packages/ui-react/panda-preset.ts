@@ -64,23 +64,13 @@ const uiPreset = definePreset({
           },
         },
       },
+      // トークンは3層。primitive は値そのもの（gray / green の11段、fonts.sans、
+      // preset-panda の spacing / radii / fontSizes 等）、semantic は用途（下の
+      // semanticTokens）、component は recipe 側（必要なときだけ足す）。単色14色は
+      // gray / green スケール上の値ではないため、中間のスケールを作らず semantic 層に
+      // 値のまま置く。名前と値は従来の primitive トークンから変えない。
       tokens: {
         colors: {
-          bg: { value: "#fbfbfb" },
-          panel: { value: "#ffffff" },
-          ink: { value: "#18181b" },
-          // 補助テキストは小さく（10〜12px）出すので、WCAG AA の 4.5:1 を満たす濃さにする。
-          muted: { value: "#52525b" },
-          faint: { value: "#71717a" },
-          line: { value: "#e7e7ea" },
-          accent: { value: "#15803d" },
-          accentWeak: { value: "#ecfdf3" },
-          chip: { value: "#f4f4f5" },
-          chipInk: { value: "#3f3f46" },
-          horse: { value: "#15803d" },
-          person: { value: "#2563eb" },
-          theme: { value: "#a16207" },
-          danger: { value: "#b45309" },
           // 無彩色（R=G=B）の 11 段のスケール（明るい側から 10 → 110）。
           // preset の gray は上の tokens.colors で消しているので、`gray.*` はこの 1 系統だけ。
           gray: {
@@ -112,9 +102,52 @@ const uiPreset = definePreset({
             110: { value: "#001b00" },
           },
         },
+        // モーション（Phase 3 で凍結）。UI の既定は 300ms 未満、400ms は
+        // モーダル／シートの入場だけ。退場は入場より一段短くする。
+        durations: {
+          fastest: { value: "70ms" },
+          faster: { value: "110ms" },
+          fast: { value: "150ms" },
+          moderate: { value: "240ms" },
+          slow: { value: "400ms" },
+        },
+        easings: {
+          standard: { value: "cubic-bezier(0.2, 0, 0, 1)" },
+          enter: { value: "cubic-bezier(0, 0, 0.38, 0.9)" },
+          exit: { value: "cubic-bezier(0.3, 0, 1, 1)" },
+          drawer: { value: "cubic-bezier(0.32, 0.72, 0, 1)" },
+          linear: { value: "linear" },
+        },
+      },
+      keyframes: {
+        enter: {
+          from: { opacity: "0", transform: "scale(0.97)" },
+          to: { opacity: "1", transform: "scale(1)" },
+        },
+        exit: {
+          from: { opacity: "1", transform: "scale(1)" },
+          to: { opacity: "0", transform: "scale(0.97)" },
+        },
       },
       semanticTokens: {
         colors: {
+          bg: { value: "#fbfbfb" },
+          panel: { value: "#ffffff" },
+          ink: { value: "#18181b" },
+          // 補助テキストは小さく（10〜12px）出すので、WCAG AA の 4.5:1 を満たす濃さにする。
+          muted: { value: "#52525b" },
+          faint: { value: "#71717a" },
+          line: { value: "#e7e7ea" },
+          accent: { value: "#15803d" },
+          accentWeak: { value: "#ecfdf3" },
+          chip: { value: "#f4f4f5" },
+          chipInk: { value: "#3f3f46" },
+          horse: { value: "#15803d" },
+          person: { value: "#2563eb" },
+          theme: { value: "#a16207" },
+          danger: { value: "#b45309" },
+          // shortcut: 参照先 gray.30 は本文色として不自然。使用箇所は0件だが、
+          // 直す（ink へ再定義するか削除するか）判断はハードストップの承認待ち。
           text: {
             DEFAULT: {
               value: {
