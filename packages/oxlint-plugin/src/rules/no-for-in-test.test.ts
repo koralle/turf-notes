@@ -1,5 +1,5 @@
-import { RuleTester } from "oxlint/plugins-dev";
-import { describe, expect, test } from "vitest";
+import { RuleTester } from "vite-plus/lint/plugins-dev";
+import { describe, expect, test } from "vite-plus/test";
 
 import { noForInTest } from "./no-for-in-test";
 

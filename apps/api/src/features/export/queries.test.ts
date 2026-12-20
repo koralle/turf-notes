@@ -1,7 +1,7 @@
 import { memoLinks, memos, memoTags, tags, users } from "@turf-notes/db/schema";
 import { memoId, userId } from "@turf-notes/domain";
 import type { MemoId } from "@turf-notes/domain";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { resetTestDb, testDb } from "../../test-db";
 import { exportAll } from "./queries";

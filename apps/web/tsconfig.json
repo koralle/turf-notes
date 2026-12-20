@@ -23,7 +23,7 @@
     "vite.config.ts",
     "cloudflare.config.ts",
     "panda.config.ts",
-    "oxlint.config.ts",
-    "oxlint.config.test.ts"
+    "lint.ts",
+    "lint.test.ts"
   ]
 }

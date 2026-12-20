@@ -9,8 +9,8 @@ import {
 } from "@turf-notes/db/dev-vars";
 import viteReact from "@vitejs/plugin-react";
 import { bindings } from "cf/config";
-import { defineConfig } from "vite";
-import type { Plugin } from "vite";
+import { defineConfig, lazyPlugins } from "vite-plus";
+import type { Plugin } from "vite-plus";
 
 import apiConfig from "../api/cloudflare.config.ts";
 
@@ -69,14 +69,14 @@ export default defineConfig(({ command }) => {
       : cloudflare({ viteEnvironment: { name: "ssr" } });
 
   return {
-    plugins: [
+    plugins: lazyPlugins(() => [
       devDbUrlPlugin(),
       cloudflarePlugin,
       tanstackStart({
         router: { routeFileIgnorePattern: String.raw`\.stories\.(ts|tsx)$` },
       }),
       viteReact(),
-    ],
+    ]),
     resolve: {
       alias: {
         "styled-system": path.resolve(import.meta.dirname, "styled-system"),

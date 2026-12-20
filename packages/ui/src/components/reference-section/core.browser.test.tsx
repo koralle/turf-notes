@@ -1,9 +1,9 @@
 import type { MemoRef, MemoSummary } from "@turf-notes/api-contract/schemas";
 import { memoId } from "@turf-notes/domain";
 import { useState } from "react";
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vite-plus/test";
+import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
-import { page, userEvent } from "vitest/browser";
 
 import { ReferenceSectionCore } from "./core";
 

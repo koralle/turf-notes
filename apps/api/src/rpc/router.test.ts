@@ -1,5 +1,5 @@
 import { createRouterClient } from "@orpc/server";
-import { expect } from "vitest";
+import { expect } from "vite-plus/test";
 
 import { owner, test } from "../api.fixture";
 import type { RouterDeps } from "./base";

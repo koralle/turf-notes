@@ -4,7 +4,7 @@ import { memos, tags, users } from "@turf-notes/db/schema";
 import { memoId, userId } from "@turf-notes/domain";
 import type { MemoId } from "@turf-notes/domain";
 import { eq } from "drizzle-orm";
-import { beforeEach, describe, expect } from "vitest";
+import { beforeEach, describe, expect } from "vite-plus/test";
 
 import { resetTestDb, testDb } from "../../test-db";
 import { createMemo, softDeleteMemo, updateMemo } from "./mutations";

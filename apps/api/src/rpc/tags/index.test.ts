@@ -1,7 +1,7 @@
 import { createRouterClient } from "@orpc/server";
 import { memos as memoTable } from "@turf-notes/db/schema";
 import { eq } from "drizzle-orm";
-import { expect } from "vitest";
+import { expect } from "vite-plus/test";
 
 import { test } from "../../api.fixture";
 import { testDb } from "../../test-db";
@@ -99,5 +99,7 @@ test("他人のタグは付けられない（tag-not-found）", async ({
 
   await expect(
     mine.create({ body: "本文", tagIds: [foreign.id] })
-  ).rejects.toMatchObject({ code: "tag-not-found" });
+  ).rejects.toMatchObject({
+    code: "tag-not-found",
+  });
 });

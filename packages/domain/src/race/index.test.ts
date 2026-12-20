@@ -1,6 +1,6 @@
 import { fc, test } from "@fast-check/vitest";
 import * as v from "valibot";
-import { describe, expect } from "vitest";
+import { describe, expect } from "vite-plus/test";
 
 import {
   raceKey,
@@ -72,7 +72,10 @@ describe("raceSchema", () => {
   test("開催日・競馬場・レース番号の3つ組と任意のレース名を受け付ける", () => {
     expect(
       v.parse(raceSchema, { ...tokyo11, name: "  天皇賞（秋） " })
-    ).toStrictEqual({ ...tokyo11, name: "天皇賞（秋）" });
+    ).toStrictEqual({
+      ...tokyo11,
+      name: "天皇賞（秋）",
+    });
     expect(v.parse(raceSchema, tokyo11)).toStrictEqual(tokyo11);
   });
 
@@ -231,7 +234,11 @@ describe("raceOf", () => {
   test("レース名が未指定でもレースを返す", () => {
     expect(
       raceOf({ date: "2026-11-02", number: 11, venue: "東京" })
-    ).toStrictEqual({ date: "2026-11-02", number: 11, venue: "東京" });
+    ).toStrictEqual({
+      date: "2026-11-02",
+      number: 11,
+      venue: "東京",
+    });
   });
 
   test("レース名の前後の空白を取り除いて返す", () => {
@@ -313,10 +320,14 @@ describe("raceOfInput", () => {
   test("4項目とも空なら absent。レース名だけなら incomplete", () => {
     expect(
       raceOfInput({ date: "", name: "", number: "", venue: "" })
-    ).toStrictEqual({ kind: "absent" });
+    ).toStrictEqual({
+      kind: "absent",
+    });
     expect(
       raceOfInput({ date: "", name: "天皇賞（秋）", number: "", venue: "" })
-    ).toStrictEqual({ kind: "incomplete" });
+    ).toStrictEqual({
+      kind: "incomplete",
+    });
   });
 
   test.each([

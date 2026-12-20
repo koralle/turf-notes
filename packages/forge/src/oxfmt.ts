@@ -5,7 +5,7 @@ export const oxfmtConfig = defineConfig({
   ...ultracite,
   ignorePatterns: [
     ...(ultracite.ignorePatterns ?? []),
-    // リポジトリ固有のパスはここに置かない（各リポジトリの oxfmt.config.ts 側で足す）。
+    // リポジトリ固有のパスはここに置かない（ルートの vite.config.ts 側で足す）。
     "**/.agents/**",
     // エージェントの実行時状態。リポジトリの整形対象ではない
     "**/.pi/**",

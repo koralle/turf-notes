@@ -1,8 +1,8 @@
 import { ChevronRight, Save } from "lucide-react";
 import { css } from "styled-system/css";
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vite-plus/test";
+import { userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
 
 import { Button, buttonClass } from ".";
 

@@ -1,7 +1,7 @@
 import { passkeys, users } from "@turf-notes/db/schema";
 import { userId } from "@turf-notes/domain";
 import { eq } from "drizzle-orm";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
 
 import { resetTestDb, testDb } from "../../test-db";
 import {

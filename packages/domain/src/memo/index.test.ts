@@ -1,6 +1,6 @@
 import { fc, test } from "@fast-check/vitest";
 import * as v from "valibot";
-import { describe, expect, expectTypeOf } from "vitest";
+import { describe, expect, expectTypeOf } from "vite-plus/test";
 
 import {
   excerptOf,
@@ -98,7 +98,10 @@ describe("memoSchema", () => {
     });
     expect(
       v.parse(memoSchema, { ...memo, title: "天皇賞（秋）" })
-    ).toStrictEqual({ ...memo, title: "天皇賞（秋）" });
+    ).toStrictEqual({
+      ...memo,
+      title: "天皇賞（秋）",
+    });
   });
 
   test("タイトルは200文字まで受け付け、201文字以上はエラーになる", () => {

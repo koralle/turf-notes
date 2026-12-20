@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { defineConfig } from "vite";
+import { defineConfig } from "vite-plus";
 
 /**
  * Storybook 専用の Vite 設定。アプリ本体の `vite.config.ts`（Cloudflare / TanStack Start）は

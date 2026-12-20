@@ -1,6 +1,6 @@
 import { fc, test } from "@fast-check/vitest";
 import * as v from "valibot";
-import { describe, expect, expectTypeOf } from "vitest";
+import { describe, expect, expectTypeOf } from "vite-plus/test";
 
 import {
   normalizeTagName,

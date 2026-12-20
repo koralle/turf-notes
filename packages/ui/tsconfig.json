@@ -16,6 +16,6 @@
     "panda.config.ts",
     "panda-preset.ts",
     "vitest.config.ts",
-    "oxlint.config.ts"
+    "lint.ts"
   ]
 }

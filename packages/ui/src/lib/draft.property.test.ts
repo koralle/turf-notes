@@ -1,7 +1,7 @@
 import { fc, test } from "@fast-check/vitest";
 import type { MemoRef } from "@turf-notes/api-contract/schemas";
 import { memoId, normalizeTagName, tagId, tagKinds } from "@turf-notes/domain";
-import { describe, expect } from "vitest";
+import { describe, expect } from "vite-plus/test";
 
 import type { PendingTag } from "./draft";
 import {

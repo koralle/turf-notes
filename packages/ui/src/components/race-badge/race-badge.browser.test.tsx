@@ -1,6 +1,6 @@
 import type { Race } from "@turf-notes/api-contract/schemas";
 import { raceOf } from "@turf-notes/domain";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 import { render } from "vitest-browser-react";
 
 import { RaceBadge } from ".";

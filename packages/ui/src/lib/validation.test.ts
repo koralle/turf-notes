@@ -1,5 +1,5 @@
 import { memoId, tagId } from "@turf-notes/domain";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
 import type { MemoDraft } from "./draft";
 import { initialDraft } from "./draft";

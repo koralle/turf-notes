@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
+import { userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
-import { userEvent } from "vitest/browser";
 
 import { BodyField } from ".";
 

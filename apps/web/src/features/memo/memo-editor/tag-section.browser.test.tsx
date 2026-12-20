@@ -6,9 +6,9 @@ import { TagSection, addTagId, removeTagId } from "@turf-notes/ui";
 import type { TagPickerProps } from "@turf-notes/ui";
 import { useState } from "react";
 import { network } from "virtual:msw";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
+import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
-import { page, userEvent } from "vitest/browser";
 
 import { defaultTags, mockImpl, rpcMockHandler } from "../../../mocks/rpc";
 import { createAppQueryClient } from "../../../rpc/query-client";

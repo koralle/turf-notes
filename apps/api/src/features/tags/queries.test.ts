@@ -7,7 +7,7 @@ import {
   userId,
 } from "@turf-notes/domain";
 import { and, eq } from "drizzle-orm";
-import { beforeEach, describe, expect } from "vitest";
+import { beforeEach, describe, expect } from "vite-plus/test";
 
 import { resetTestDb, testDb } from "../../test-db";
 import { createTag } from "./queries";
