@@ -58,6 +58,10 @@
       ],
       "description": "React Aria Components and hooks documentation: search/read install, props, and accessibility guidance"
     },
+    "ui-pocket": {
+      "url": "https://www.ui-pocket.com/api/mcp",
+      "description": "UI Pocket — アプリUIの参考例のギャラリー（画面検索・類似画面・フロー検索）"
+    },
     "valibot": {
       "url": "https://valibot.dev/mcp",
       "protocolVersion": "auto"
