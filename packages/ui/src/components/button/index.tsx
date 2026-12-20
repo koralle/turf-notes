@@ -1,7 +1,13 @@
 import type { ComponentProps } from "react";
-import { Button as AriaButton } from "react-aria-components";
+import { useState } from "react";
+import {
+  Button as AriaButton,
+  Label,
+  ProgressBar,
+} from "react-aria-components";
 import { cva, cx } from "styled-system/css";
 import type { RecipeVariantProps } from "styled-system/css";
+import { visuallyHidden } from "styled-system/patterns";
 
 /**
  * ボタンの見た目。variant は色・枠・角丸、size は文字・余白・触れる高さを担う。
@@ -26,7 +32,9 @@ export const buttonClass = cva({
     transitionProperty: "transform, opacity",
     transitionTimingFunction: "standard",
     "&[data-pressed]": { transform: "scale(0.97)" },
-    "&[data-disabled]": { cursor: "default", opacity: 0.4 },
+    // 無効ボタンの文字は opacity で薄めない。薄めるとコントラストが落ちるため、
+    // 無効はカーソルと操作不可で示す（a11yゲートの color-contrast 対応）。
+    "&[data-disabled]": { cursor: "default" },
     _focusVisible: {
       outline: "2px solid",
       outlineColor: "accent",
@@ -107,9 +115,47 @@ export type ButtonProps = Omit<
 };
 
 /** 基本のボタン。データ取得と遷移は持たず、押下と見た目だけを担う。 */
-export const Button = ({ className, size, variant, ...props }: ButtonProps) => (
-  <AriaButton
-    {...props}
-    className={cx(buttonClass({ size, variant }), className)}
-  />
-);
+export const Button = ({
+  children,
+  className,
+  isPending,
+  size,
+  variant,
+  ...props
+}: ButtonProps) => {
+  // pending 時、RAC はこの ProgressBar の id をボタンの aria-labelledby に足す。
+  // 描画しないと参照先が消えて a11y 違反になるため、非表示で同居させる。
+  // RAC の読み上げ用要素は pending 終了後も DOM に残るため、一度 pending になったら
+  // ProgressBar も残し、参照先が宙ぶらりんにならないようにする。
+  // 関数形式の children はそのまま通す（ProgressBar は差し込まない）。
+  const [showProgress, setShowProgress] = useState(isPending === true);
+
+  if (isPending === true && !showProgress) {
+    setShowProgress(true);
+  }
+
+  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- RACの関数形式children判定
+  const isFunctionChildren = typeof children === "function";
+
+  const contents =
+    showProgress && !isFunctionChildren ? (
+      <>
+        <ProgressBar className={visuallyHidden()} isIndeterminate>
+          <Label>読み込み中</Label>
+        </ProgressBar>
+        {children}
+      </>
+    ) : (
+      children
+    );
+
+  return (
+    <AriaButton
+      {...props}
+      className={cx(buttonClass({ size, variant }), className)}
+      {...(isPending === undefined ? {} : { isPending })}
+    >
+      {contents}
+    </AriaButton>
+  );
+};

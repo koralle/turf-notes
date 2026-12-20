@@ -89,14 +89,15 @@ describe("Button", () => {
     expect(getComputedStyle(danger).color).toBe("rgb(180, 83, 9)");
   });
 
-  test("無効時は data-disabled が付き、薄くなる", async () => {
+  test("無効時は data-disabled が付き、文字は薄くならない", async () => {
     const screen = await render(<Button isDisabled>保存</Button>);
 
     const button = screen.getByRole("button", { name: "保存" });
 
     await expect.element(button).toHaveAttribute("data-disabled", "true");
     expect(button.element().hasAttribute("disabled")).toBe(true);
-    expect(getComputedStyle(button.element()).opacity).toBe("0.4");
+    // opacity で薄めるとコントラストが落ちるため、無効でも文字は薄くしない。
+    expect(getComputedStyle(button.element()).opacity).toBe("1");
   });
 
   test("className は既定の見た目に足される", async () => {

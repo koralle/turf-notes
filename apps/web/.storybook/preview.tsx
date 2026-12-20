@@ -30,7 +30,14 @@ export default definePreview({
   ],
   parameters: {
     // a11y はゲートとして効かせる（既定の todo では違反しても落ちない）。
-    a11y: { test: "error" },
+    // RAC の pending ボタン告知用 live-region（role="log" の内部要素）は
+    // 自分自身を aria-labelledby で参照するため axe が role-img-alt の
+    // 違反と判定する（ブラウザの accname では名前が解決できることを確認済み）。
+    // アプリの DOM ではないため、監査コンテキストからこの内部要素だけを除く。
+    a11y: {
+      context: { exclude: ["div[role='log'][aria-live='assertive']"] },
+      test: "error",
+    },
     layout: "fullscreen",
     tanstack: {
       router: {
