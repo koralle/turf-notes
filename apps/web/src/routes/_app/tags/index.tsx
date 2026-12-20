@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { tagKinds } from "@turf-notes/domain";
 import { EmptyState, kindLabels, tagDotOf } from "@turf-notes/ui";
+import { Tag } from "lucide-react";
 import { css } from "styled-system/css";
 
 import { QueryBoundary } from "../../../components/query-boundary";
@@ -87,7 +88,7 @@ const TagGroups = () => {
   const all = tags.data;
 
   return all.length === 0 ? (
-    <EmptyState>
+    <EmptyState icon={<Tag size={28} />}>
       タグはまだありません。メモを作るときにタグを付けられます。
     </EmptyState>
   ) : (

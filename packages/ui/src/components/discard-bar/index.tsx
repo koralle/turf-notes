@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { css } from "styled-system/css";
 
@@ -41,6 +41,7 @@ export const DiscardBar = ({
         破棄して移動
       </Button>
       <Button onPress={onContinue} ref={continueRef} variant="ghost">
+        <Pencil aria-hidden="true" size={12} />
         編集を続ける
       </Button>
     </div>

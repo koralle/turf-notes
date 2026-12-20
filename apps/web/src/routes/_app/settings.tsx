@@ -2,6 +2,19 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { canSetPasswordSignIn } from "@turf-notes/domain";
 import { Button, InlineError, TextField } from "@turf-notes/ui";
+import {
+  Database,
+  Download,
+  Fingerprint,
+  Lock,
+  LogOut,
+  Pencil,
+  Plus,
+  Save,
+  Trash2,
+  User,
+  X,
+} from "lucide-react";
 import { useState, useTransition } from "react";
 import { css } from "styled-system/css";
 
@@ -41,8 +54,11 @@ const section = css({
 });
 
 const label = css({
+  alignItems: "center",
   color: "fgFaint",
+  display: "flex",
   fontSize: "10px",
+  gap: "4px",
   letterSpacing: "0.1em",
   textTransform: "uppercase",
 });
@@ -112,7 +128,10 @@ const AccountSection = () => {
 
   return (
     <div className={section}>
-      <div className={label}>アカウント</div>
+      <div className={label}>
+        <User aria-hidden="true" size={12} />
+        アカウント
+      </div>
       <div className={accountRow}>
         <div className={css({ flex: 1, minWidth: 0 })}>
           <div className={css({ fontSize: "13px" })}>
@@ -136,6 +155,7 @@ const AccountSection = () => {
           size="sm"
           variant="danger"
         >
+          <LogOut aria-hidden="true" size={13} />
           サインアウト
         </Button>
       </div>
@@ -201,7 +221,10 @@ const PasskeySection = () => {
 
   return (
     <div className={section}>
-      <div className={label}>パスキー</div>
+      <div className={label}>
+        <Fingerprint aria-hidden="true" size={12} />
+        パスキー
+      </div>
       <div className={css({ color: "fgMuted", fontSize: "12px", mt: "6px" })}>
         パスキーは端末の生体認証やセキュリティキーでサインインする手段です。
       </div>
@@ -235,6 +258,7 @@ const PasskeySection = () => {
                     size="sm"
                     variant="subtle"
                   >
+                    <Save aria-hidden="true" size={13} />
                     保存
                   </Button>
                   <Button
@@ -244,6 +268,7 @@ const PasskeySection = () => {
                     size="sm"
                     variant="ghost"
                   >
+                    <X aria-hidden="true" size={13} />
                     やめる
                   </Button>
                 </div>
@@ -268,6 +293,7 @@ const PasskeySection = () => {
                     size="sm"
                     variant="subtle"
                   >
+                    <Pencil aria-hidden="true" size={13} />
                     名前を変更
                   </Button>
                   <Button
@@ -278,6 +304,7 @@ const PasskeySection = () => {
                     size="sm"
                     variant="danger"
                   >
+                    <Trash2 aria-hidden="true" size={13} />
                     削除
                   </Button>
                 </div>
@@ -312,6 +339,7 @@ const PasskeySection = () => {
           size="sm"
           variant="subtle"
         >
+          <Plus aria-hidden="true" size={13} />
           パスキーを追加
         </Button>
       </div>
@@ -350,7 +378,10 @@ const PasswordSection = () => {
 
   return (
     <div className={section}>
-      <div className={label}>パスワードサインイン</div>
+      <div className={label}>
+        <Lock aria-hidden="true" size={12} />
+        パスワードサインイン
+      </div>
       <div
         className={css({
           alignItems: "center",
@@ -429,7 +460,10 @@ const DataSection = () => {
 
   return (
     <div className={section}>
-      <div className={label}>データ</div>
+      <div className={label}>
+        <Database aria-hidden="true" size={12} />
+        データ
+      </div>
       <div
         className={css({
           alignItems: "center",
@@ -450,6 +484,7 @@ const DataSection = () => {
           size="sm"
           variant="subtle"
         >
+          <Download aria-hidden="true" size={13} />
           エクスポート
         </Button>
       </div>

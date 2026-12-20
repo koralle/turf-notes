@@ -1,4 +1,5 @@
 import { Button } from "@turf-notes/ui";
+import { ChevronDown, ChevronUp, Fingerprint } from "lucide-react";
 import { css } from "styled-system/css";
 
 import { useSignIn } from "../-hooks/use-sign-in";
@@ -89,6 +90,7 @@ export const PasskeyUI = ({
         }}
         size="lg"
       >
+        <Fingerprint aria-hidden="true" size={16} />
         {label}
       </Button>
       {passwordEnabled ? (
@@ -98,6 +100,11 @@ export const PasskeyUI = ({
           onPress={onTogglePassword}
           variant="subtle"
         >
+          {passwordExpanded ? (
+            <ChevronUp aria-hidden="true" size={14} />
+          ) : (
+            <ChevronDown aria-hidden="true" size={14} />
+          )}
           その他の方法でログインする
         </Button>
       ) : (

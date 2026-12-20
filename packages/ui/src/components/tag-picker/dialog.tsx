@@ -1,4 +1,4 @@
-import { Plus, X } from "lucide-react";
+import { Check, Plus, X } from "lucide-react";
 import type { ReactNode } from "react";
 import {
   Button,
@@ -57,6 +57,7 @@ export const TagPickerDialog = ({
               {children}
               {/* Sheet と同じく、明示的な締めくくりを置く。 */}
               <Button className={doneButton} onPress={close}>
+                <Check aria-hidden="true" size={16} />
                 完了
               </Button>
             </>

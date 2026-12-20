@@ -1,7 +1,7 @@
 import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { EmptyState, LoadMore, buttonClass } from "@turf-notes/ui";
-import { Plus, Search, X } from "lucide-react";
+import { NotebookText, Plus, Search, SearchX, X } from "lucide-react";
 import { useState } from "react";
 import { css } from "styled-system/css";
 
@@ -49,7 +49,7 @@ const searchWrap = css({
 
 const searchIcon = css({
   color: "fgFaint",
-  display: { base: "flex", md: "none" },
+  display: "flex",
   flexShrink: 0,
 });
 
@@ -69,7 +69,7 @@ const searchInput = css({
 const clearButton = css({
   alignItems: "center",
   color: "fgFaint",
-  display: { base: "flex", md: "none" },
+  display: "flex",
   flexShrink: 0,
   h: "100%",
   justifyContent: "center",
@@ -152,6 +152,7 @@ function HomePage() {
         </div>
         <div className={newButtonWrap}>
           <Link className={buttonClass()} to="/memos/new">
+            <Plus aria-hidden="true" size={14} />
             新規メモ
           </Link>
         </div>
@@ -183,7 +184,11 @@ const Timeline = ({ search }: { search: string }) => {
 
   if (items.length === 0) {
     return (
-      <EmptyState>
+      <EmptyState
+        icon={
+          search === "" ? <NotebookText size={28} /> : <SearchX size={28} />
+        }
+      >
         {search === ""
           ? "まだメモがありません。新規メモから始めてください。"
           : "見つかりませんでした。"}

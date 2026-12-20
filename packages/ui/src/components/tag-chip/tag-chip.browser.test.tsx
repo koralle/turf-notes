@@ -21,7 +21,7 @@ describe("TagChip", () => {
     expect(screen.getByRole("button").elements()).toHaveLength(0);
   });
 
-  test("× を押すと onRemove を呼ぶ", async () => {
+  test("外すボタンを押すと onRemove を呼ぶ", async () => {
     const onRemove = vi.fn<() => void>();
 
     const screen = await render(

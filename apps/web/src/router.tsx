@@ -5,6 +5,7 @@ import {
 } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { LoadFailed } from "@turf-notes/ui";
+import { Home } from "lucide-react";
 import { css } from "styled-system/css";
 
 import { actionLink } from "./lib/action-link";
@@ -23,6 +24,7 @@ const NotFound = () => (
   <div className={notFound}>
     ページが見つかりません。{" "}
     <Link className={actionLink} to="/">
+      <Home aria-hidden="true" size={13} />
       ホームへ戻る
     </Link>
   </div>

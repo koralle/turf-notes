@@ -6,6 +6,15 @@ import {
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { memoIdOf } from "@turf-notes/domain";
 import { Markdown, MobileHeader, TagChip } from "@turf-notes/ui";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Home,
+  Link2,
+  Pencil,
+  Trash2,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import { css } from "styled-system/css";
 
@@ -69,12 +78,17 @@ const bodyText = css({
 const section = css({ mt: { base: "22px", md: "28px" } });
 
 const sectionLabel = css({
+  alignItems: "center",
   color: "fgFaint",
+  display: "flex",
   fontSize: "10px",
+  gap: "4px",
   letterSpacing: "0.1em",
   mb: "6px",
   textTransform: "uppercase",
 });
+
+const refIcon = css({ flexShrink: 0 });
 
 const desktopActions = css({
   alignItems: "center",
@@ -88,17 +102,20 @@ const editAction = css({
   display: "flex",
   fontSize: "13.5px",
   fontWeight: 600,
+  gap: "6px",
   h: "44px",
   px: "12px",
 });
 
 const refLink = css({
+  alignItems: "center",
   borderBottomColor: "border",
   borderBottomStyle: "solid",
   borderBottomWidth: { base: "1px", md: "0" },
   color: "accent",
-  display: "block",
+  display: "flex",
   fontSize: "13px",
+  gap: "6px",
   py: { base: "10px", md: "4px" },
 });
 
@@ -117,6 +134,7 @@ const dangerButton = css({
   color: "danger",
   display: "flex",
   fontSize: "13px",
+  gap: "6px",
   h: "44px",
 });
 
@@ -125,6 +143,7 @@ const cancelButton = css({
   color: "fgMuted",
   display: "flex",
   fontSize: "13px",
+  gap: "5px",
   h: "44px",
 });
 
@@ -146,6 +165,7 @@ function MemoDetailPage() {
             params={{ memoId }}
             to="/memos/$memoId/edit"
           >
+            <Pencil aria-hidden="true" size={15} />
             編集
           </Link>
         }
@@ -185,29 +205,44 @@ const MemoDetail = ({ memoId }: { memoId: string }) => {
       <div className={desktopActions}>
         <button
           className={css({
+            alignItems: "center",
             color: "fgMuted",
             cursor: "pointer",
+            display: "inline-flex",
             fontSize: "12.5px",
+            gap: "4px",
           })}
           onClick={() => {
             void navigate({ to: "/" });
           }}
           type="button"
         >
-          ← ホーム
+          <Home aria-hidden="true" size={13} />
+          ホーム
         </button>
         <Link
-          className={css({ color: "accent", fontSize: "12.5px", ml: "auto" })}
+          className={css({
+            alignItems: "center",
+            color: "accent",
+            display: "inline-flex",
+            fontSize: "12.5px",
+            gap: "4px",
+            ml: "auto",
+          })}
           params={{ memoId }}
           to="/memos/$memoId/edit"
         >
+          <Pencil aria-hidden="true" size={13} />
           編集
         </Link>
         <button
           className={css({
+            alignItems: "center",
             color: "danger",
             cursor: "pointer",
+            display: "inline-flex",
             fontSize: "12.5px",
+            gap: "4px",
           })}
           onClick={() => {
             if (confirmingDelete) {
@@ -220,6 +255,7 @@ const MemoDetail = ({ memoId }: { memoId: string }) => {
           }}
           type="button"
         >
+          <Trash2 aria-hidden="true" size={13} />
           {confirmingDelete ? "本当に削除" : "削除"}
         </button>
       </div>
@@ -239,7 +275,10 @@ const MemoDetail = ({ memoId }: { memoId: string }) => {
 
       {item.links.length === 0 ? null : (
         <div className={section}>
-          <div className={sectionLabel}>参照しているメモ</div>
+          <div className={sectionLabel}>
+            <Link2 aria-hidden="true" size={12} />
+            参照しているメモ
+          </div>
           {item.links.map((link) => (
             <Link
               className={refLink}
@@ -247,7 +286,8 @@ const MemoDetail = ({ memoId }: { memoId: string }) => {
               params={{ memoId: link.id }}
               to="/memos/$memoId"
             >
-              → {link.heading}
+              <ArrowRight aria-hidden="true" className={refIcon} size={13} />
+              {link.heading}
             </Link>
           ))}
         </div>
@@ -255,7 +295,10 @@ const MemoDetail = ({ memoId }: { memoId: string }) => {
 
       {item.backlinks.length === 0 ? null : (
         <div className={section}>
-          <div className={sectionLabel}>このメモを参照しているメモ</div>
+          <div className={sectionLabel}>
+            <Link2 aria-hidden="true" size={12} />
+            このメモを参照しているメモ
+          </div>
           {item.backlinks.map((link) => (
             <Link
               className={refLink}
@@ -263,7 +306,8 @@ const MemoDetail = ({ memoId }: { memoId: string }) => {
               params={{ memoId: link.id }}
               to="/memos/$memoId"
             >
-              ← {link.heading}
+              <ArrowLeft aria-hidden="true" className={refIcon} size={13} />
+              {link.heading}
             </Link>
           ))}
         </div>
@@ -280,6 +324,7 @@ const MemoDetail = ({ memoId }: { memoId: string }) => {
               }}
               type="button"
             >
+              <Trash2 aria-hidden="true" size={14} />
               本当に削除
             </button>
             <button
@@ -289,6 +334,7 @@ const MemoDetail = ({ memoId }: { memoId: string }) => {
               }}
               type="button"
             >
+              <X aria-hidden="true" size={14} />
               やめる
             </button>
           </>
@@ -300,6 +346,7 @@ const MemoDetail = ({ memoId }: { memoId: string }) => {
             }}
             type="button"
           >
+            <Trash2 aria-hidden="true" size={14} />
             このメモを削除
           </button>
         )}

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { MemoSummary } from "@turf-notes/api-contract/schemas";
 import { RaceBadge, TagChip, dateStamp } from "@turf-notes/ui";
+import { Link2 } from "lucide-react";
 import { css } from "styled-system/css";
 
 const list = css({ display: "flex", flexDirection: "column" });
@@ -67,8 +68,11 @@ const tagRow = css({
 });
 
 const refStyle = css({
+  alignItems: "center",
   color: "fgFaint",
+  display: "inline-flex",
   fontSize: { base: "10.5px", md: "11px" },
+  gap: "3px",
 });
 
 /** メモを縦に並べる。一覧・タグ・レースの各画面で同じ余白にするため共通化する。 */
@@ -100,7 +104,10 @@ export const MemoRow = ({ memo }: { memo: MemoSummary }) => {
                   <TagChip key={tag.id} tag={tag} />
                 ))}
                 {memo.linkCount > 0 ? (
-                  <span className={refStyle}>参照 {memo.linkCount}</span>
+                  <span className={refStyle}>
+                    <Link2 aria-hidden="true" size={11} />
+                    参照 {memo.linkCount}
+                  </span>
                 ) : null}
               </div>
             ) : null}

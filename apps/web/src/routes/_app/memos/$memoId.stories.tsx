@@ -35,7 +35,7 @@ export const Default = meta.story({
     ).toBeInTheDocument();
     await expect(canvas.getByText("参照しているメモ")).toBeInTheDocument();
     await expect(
-      canvas.getByText("→ 三連複の1点あたりの金額が多すぎる")
+      canvas.getByText("三連複の1点あたりの金額が多すぎる")
     ).toBeInTheDocument();
   },
 });
