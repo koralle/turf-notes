@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "file": ".github/dependabot.yml",
+      "rule": "dependabot-cooldown",
+      "fingerprint": "88a7238cd23c97e4",
+      "context": "c72169e0d040d62c",
+      "occurrence": 0,
+      "message": "\"cooldown.default-days\" is 3, which is less than the minimum 7 days. set it to at least 7. set \"default-days\" in the \"dependabot-cooldown\" rule options of the configuration to turn on the --fix fix"
+    },
+    {
+      "file": ".github/dependabot.yml",
+      "rule": "dependabot-cooldown",
+      "fingerprint": "414ab37c24925f50",
+      "context": "56a203d66d3ca17b",
+      "occurrence": 0,
+      "message": "\"cooldown\" is not set in this update, so Dependabot applies its implicit cooldown of 3 days. set \"cooldown.default-days\" to at least 7 to avoid updating to a version right after its release. set \"default-days\" in the \"dependabot-cooldown\" rule options of the configuration to turn on the --fix fix"
+    },
+    {
+      "file": ".github/dependabot.yml",
+      "rule": "dependabot-cooldown",
+      "fingerprint": "66822ec0f3a144bd",
+      "context": "8a981223799c27a1",
+      "occurrence": 0,
+      "message": "\"cooldown\" is not set in this update, so Dependabot applies its implicit cooldown of 3 days. set \"cooldown.default-days\" to at least 7 to avoid updating to a version right after its release. set \"default-days\" in the \"dependabot-cooldown\" rule options of the configuration to turn on the --fix fix"
+    },
+    {
+      "file": ".github/workflows/ci.yaml",
+      "rule": "shellcheck",
+      "fingerprint": "20ccfe77e4f2ab46",
+      "context": "dfde5cdd23255d60",
+      "occurrence": 0,
+      "message": "shellcheck reported issue in this script: SC2010:warning:3:13: Don't use ls | grep. Use a glob or a for loop with a condition to allow non-alphanumeric filenames"
+    },
+    {
+      "file": ".github/workflows/osv-scanner.yaml",
+      "rule": "excessive-permissions",
+      "fingerprint": "0b6d59868cdfff6e",
+      "context": "cc6763796efc9892",
+      "occurrence": 0,
+      "message": "\"security-events: write\" is granted to every job of the workflow, which lets any of them upload and dismiss code scanning alerts. set \"permissions: {}\" at the workflow level and grant \"security-events: write\" only to the job which needs it"
+    },
+    {
+      "file": ".github/workflows/test.yaml",
+      "rule": "shellcheck",
+      "fingerprint": "2be187b9def7c546",
+      "context": "520c707f9e3b12f2",
+      "occurrence": 0,
+      "message": "shellcheck reported issue in this script: SC2046:warning:1:18: Quote this to prevent word splitting"
+    },
+    {
+      "file": ".github/workflows/test.yaml",
+      "rule": "shellcheck",
+      "fingerprint": "0ec9e7ff507637e9",
+      "context": "a6b8e32b67cf5835",
+      "occurrence": 0,
+      "message": "shellcheck reported issue in this script: SC2046:warning:1:18: Quote this to prevent word splitting"
+    },
+    {
+      "file": ".github/workflows/test.yaml",
+      "rule": "shellcheck",
+      "fingerprint": "d114fb730319c81c",
+      "context": "fb19e72927450e27",
+      "occurrence": 0,
+      "message": "shellcheck reported issue in this script: SC2046:warning:1:18: Quote this to prevent word splitting"
+    },
+    {
+      "file": ".github/workflows/test.yaml",
+      "rule": "unpinned-images",
+      "fingerprint": "d877ed6b7a4527d1",
+      "context": "9d61a75a20d0604a",
+      "occurrence": 0,
+      "message": "container image \"mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble\" is not pinned by a digest: it ends with \"-noble\" after the expression, so no value of the expression can add the digest. pin it to a digest like \"image:tag@sha256:{digest}\""
+    },
+    {
+      "file": ".github/workflows/test.yaml",
+      "rule": "shellcheck",
+      "fingerprint": "426bba482e473b79",
+      "context": "ff121bf333e57aa7",
+      "occurrence": 0,
+      "message": "shellcheck reported issue in this script: SC2046:warning:1:18: Quote this to prevent word splitting"
+    },
+    {
+      "file": ".github/workflows/test.yaml",
+      "rule": "unpinned-images",
+      "fingerprint": "7d173030b3cc3819",
+      "context": "3f153891099da17a",
+      "occurrence": 0,
+      "message": "container image \"mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble\" is not pinned by a digest: it ends with \"-noble\" after the expression, so no value of the expression can add the digest. pin it to a digest like \"image:tag@sha256:{digest}\""
+    },
+    {
+      "file": ".github/workflows/test.yaml",
+      "rule": "shellcheck",
+      "fingerprint": "9afd113174b46e05",
+      "context": "bd117bbf91d4415a",
+      "occurrence": 0,
+      "message": "shellcheck reported issue in this script: SC2046:warning:1:18: Quote this to prevent word splitting"
+    },
+    {
+      "file": ".github/workflows/test.yaml",
+      "rule": "shellcheck",
+      "fingerprint": "ba857df9045a6ea5",
+      "context": "b50f2ed2043875a9",
+      "occurrence": 0,
+      "message": "shellcheck reported issue in this script: SC2046:warning:1:18: Quote this to prevent word splitting"
+    },
+    {
+      "file": ".github/workflows/test.yaml",
+      "rule": "shellcheck",
+      "fingerprint": "e619183a5bceb855",
+      "context": "9112103844f2d7a6",
+      "occurrence": 0,
+      "message": "shellcheck reported issue in this script: SC2046:warning:1:18: Quote this to prevent word splitting"
+    }
+  ]
+}

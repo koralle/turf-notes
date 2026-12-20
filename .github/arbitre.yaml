@@ -1,0 +1,3 @@
+# 既存の指摘は .github/arbitre-baseline.json に記録し、新規の指摘だけを落とす。
+# baseline の返済は arbitre --fix の後、arbitre --baseline-write で行う。
+baseline: auto
