@@ -14,13 +14,13 @@ import {
   removeTagId,
   tagLimit,
   tagLimitMessage,
-} from "@turf-notes/ui-react";
+} from "@turf-notes/ui";
 import type {
   FieldErrorKey,
   MemoDraft,
   MemoDraftErrors,
   PendingTag,
-} from "@turf-notes/ui-react";
+} from "@turf-notes/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 const withoutKeys = (

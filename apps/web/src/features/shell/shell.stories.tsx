@@ -51,7 +51,7 @@ const manyTagsFixture: TagWithCount[] = [
 ];
 
 const mainPreviewStyle = css({
-  color: "muted",
+  color: "fgMuted",
   fontSize: "13px",
   p: { base: "18px", md: "32px" },
 });
@@ -65,7 +65,7 @@ const ShellLayout = () => (
 const HomePreview = () => (
   <div className={mainPreviewStyle}>
     <h1
-      className={css({ color: "ink", fontSize: "19px", textStyle: "heading" })}
+      className={css({ color: "fg", fontSize: "19px", textStyle: "heading" })}
     >
       メモ
     </h1>
@@ -76,7 +76,7 @@ const HomePreview = () => (
 const TagsPreview = () => (
   <div className={mainPreviewStyle}>
     <h1
-      className={css({ color: "ink", fontSize: "19px", textStyle: "heading" })}
+      className={css({ color: "fg", fontSize: "19px", textStyle: "heading" })}
     >
       タグ
     </h1>
@@ -87,7 +87,7 @@ const TagsPreview = () => (
 const TagDetailPreview = () => (
   <div className={mainPreviewStyle}>
     <h1
-      className={css({ color: "ink", fontSize: "19px", textStyle: "heading" })}
+      className={css({ color: "fg", fontSize: "19px", textStyle: "heading" })}
     >
       タグ詳細
     </h1>
@@ -98,7 +98,7 @@ const TagDetailPreview = () => (
 const SettingsPreview = () => (
   <div className={mainPreviewStyle}>
     <h1
-      className={css({ color: "ink", fontSize: "19px", textStyle: "heading" })}
+      className={css({ color: "fg", fontSize: "19px", textStyle: "heading" })}
     >
       設定
     </h1>

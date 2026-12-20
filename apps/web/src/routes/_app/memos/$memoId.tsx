@@ -5,7 +5,7 @@ import {
 } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { memoIdOf } from "@turf-notes/domain";
-import { Markdown, MobileHeader, TagChip } from "@turf-notes/ui-react";
+import { Markdown, MobileHeader, TagChip } from "@turf-notes/ui";
 import { useState } from "react";
 import { css } from "styled-system/css";
 
@@ -69,7 +69,7 @@ const bodyText = css({
 const section = css({ mt: { base: "22px", md: "28px" } });
 
 const sectionLabel = css({
-  color: "faint",
+  color: "fgFaint",
   fontSize: "10px",
   letterSpacing: "0.1em",
   mb: "6px",
@@ -93,7 +93,7 @@ const editAction = css({
 });
 
 const refLink = css({
-  borderBottomColor: "line",
+  borderBottomColor: "border",
   borderBottomStyle: "solid",
   borderBottomWidth: { base: "1px", md: "0" },
   color: "accent",
@@ -103,7 +103,7 @@ const refLink = css({
 });
 
 const mobileDanger = css({
-  borderTopColor: "line",
+  borderTopColor: "border",
   borderTopStyle: "solid",
   borderTopWidth: "1px",
   display: { base: "flex", md: "none" },
@@ -122,7 +122,7 @@ const dangerButton = css({
 
 const cancelButton = css({
   alignItems: "center",
-  color: "muted",
+  color: "fgMuted",
   display: "flex",
   fontSize: "13px",
   h: "44px",
@@ -185,7 +185,7 @@ const MemoDetail = ({ memoId }: { memoId: string }) => {
       <div className={desktopActions}>
         <button
           className={css({
-            color: "muted",
+            color: "fgMuted",
             cursor: "pointer",
             fontSize: "12.5px",
           })}

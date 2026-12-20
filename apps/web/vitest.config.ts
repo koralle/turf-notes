@@ -84,12 +84,39 @@ export default defineConfig({
         test: {
           name: "browser",
           include: ["src/**/*.browser.test.{ts,tsx}"],
+          // reduced-motion テストは専用プロジェクトでエミュレーション付きで実行する。
+          exclude: ["src/reduced-motion.browser.test.tsx"],
           setupFiles: ["src/test-browser-setup.ts"],
           passWithNoTests: true,
           // 既定の viewport は 414x896（モバイル）。このプロジェクトのテストは
           // デスクトップを既定として書かれている（モバイルは個別に page.viewport で切り替える）。
           browser: {
             ...chromiumBrowser("browser-chromium"),
+            viewport: { height: 720, width: 1280 },
+          },
+        },
+      },
+      {
+        extends: ".storybook/vite.config.ts",
+        plugins: [viteReact(), msw()],
+        test: {
+          name: "browser-reduced-motion",
+          include: ["src/reduced-motion.browser.test.tsx"],
+          setupFiles: ["src/test-browser-setup.ts"],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright({
+              launchOptions: {
+                args: [
+                  "--enable-features=DeferRendererTasksAfterInput:policy/minimal-types",
+                ],
+              },
+              contextOptions: { reducedMotion: "reduce" },
+            }),
+            instances: [
+              { browser: "chromium", name: "browser-reduced-motion-chromium" },
+            ],
             viewport: { height: 720, width: 1280 },
           },
         },

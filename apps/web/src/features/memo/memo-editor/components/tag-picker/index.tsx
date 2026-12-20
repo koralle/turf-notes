@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { TagPickerCore } from "@turf-notes/ui-react";
-import type { TagPickerProps } from "@turf-notes/ui-react";
+import { TagPickerCore } from "@turf-notes/ui";
+import type { TagPickerProps } from "@turf-notes/ui";
 
 import { tagsQuery } from "../../../../../rpc/queries";
 

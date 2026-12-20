@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import type { MemoSummary } from "@turf-notes/api-contract/schemas";
-import { RaceBadge, TagChip, dateStamp } from "@turf-notes/ui-react";
+import { RaceBadge, TagChip, dateStamp } from "@turf-notes/ui";
 import { css } from "styled-system/css";
 
 const list = css({ display: "flex", flexDirection: "column" });
 
 const row = css({
-  borderBottomColor: "line",
+  borderBottomColor: "border",
   borderBottomStyle: "solid",
   borderBottomWidth: "1px",
   display: "flex",
@@ -25,13 +25,13 @@ const dateCol = css({
 });
 
 const yearStyle = css({
-  color: "faint",
+  color: "fgFaint",
   display: "block",
   fontSize: { base: "10px", md: "9.5px" },
 });
 
 const dayStyle = css({
-  color: { base: "muted", md: "ink" },
+  color: { base: "fgMuted", md: "fg" },
   display: "block",
   fontSize: { base: "11.5px", md: "12.5px" },
   fontVariantNumeric: "tabular-nums",
@@ -40,14 +40,14 @@ const dayStyle = css({
 });
 
 const weekdayStyle = css({
-  color: "faint",
+  color: "fgFaint",
   display: "block",
   fontSize: { base: "10px", md: "10.5px" },
   mt: { base: "0", md: "1px" },
 });
 
 const titleStyle = css({
-  color: "ink",
+  color: "fg",
   fontSize: "14px",
   textStyle: "heading",
 });
@@ -67,7 +67,7 @@ const tagRow = css({
 });
 
 const refStyle = css({
-  color: "faint",
+  color: "fgFaint",
   fontSize: { base: "10.5px", md: "11px" },
 });
 

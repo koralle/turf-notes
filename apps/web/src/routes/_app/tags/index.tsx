@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { tagKinds } from "@turf-notes/domain";
-import { EmptyState, kindLabels, tagDotOf } from "@turf-notes/ui-react";
+import { EmptyState, kindLabels, tagDotOf } from "@turf-notes/ui";
 import { css } from "styled-system/css";
 
 import { QueryBoundary } from "../../../components/query-boundary";
@@ -28,7 +28,7 @@ const title = css({
 const group = css({ mt: "16px" });
 
 const groupLabel = css({
-  color: "faint",
+  color: "fgFaint",
   fontSize: "10.5px",
   mb: "2px",
   pl: "2px",
@@ -37,10 +37,10 @@ const groupLabel = css({
 
 const row = css({
   alignItems: "center",
-  borderBottomColor: "line",
+  borderBottomColor: "border",
   borderBottomStyle: "solid",
   borderBottomWidth: "1px",
-  color: "ink",
+  color: "fg",
   display: "flex",
   fontSize: "14px",
   gap: "9px",
@@ -64,7 +64,7 @@ const name = css({
 });
 
 const count = css({
-  color: "faint",
+  color: "fgFaint",
   fontSize: "12px",
   fontVariantNumeric: "tabular-nums",
 });

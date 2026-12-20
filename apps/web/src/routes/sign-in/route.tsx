@@ -25,10 +25,10 @@ export const Route = createFileRoute("/sign-in")({
 });
 
 const divider = css({
-  borderTopColor: "line",
+  borderTopColor: "border",
   borderTopStyle: "solid",
   borderTopWidth: "1px",
-  color: "faint",
+  color: "fgFaint",
   fontSize: "10.5px",
   letterSpacing: "0.08em",
   mt: "18px",

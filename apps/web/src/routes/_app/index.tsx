@@ -1,6 +1,6 @@
 import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { EmptyState, LoadMore, buttonClass } from "@turf-notes/ui-react";
+import { EmptyState, LoadMore, buttonClass } from "@turf-notes/ui";
 import { Plus, Search, X } from "lucide-react";
 import { useState } from "react";
 import { css } from "styled-system/css";
@@ -32,9 +32,9 @@ const newButtonWrap = css({ display: { base: "none", md: "block" } });
 
 const searchWrap = css({
   alignItems: "center",
-  bg: "panel",
-  borderColor: "line",
-  // 角丸は他の入力欄（ui-react の `field`）と同じ6pxに揃える。
+  bg: "surface",
+  borderColor: "border",
+  // 角丸は他の入力欄（ui の `field`）と同じ6pxに揃える。
   borderRadius: "6px",
   borderStyle: "solid",
   borderWidth: "1px",
@@ -48,27 +48,27 @@ const searchWrap = css({
 });
 
 const searchIcon = css({
-  color: "faint",
+  color: "fgFaint",
   display: { base: "flex", md: "none" },
   flexShrink: 0,
 });
 
 const searchInput = css({
-  bg: "panel",
+  bg: "surface",
   border: "none",
-  color: "ink",
+  color: "fg",
   flex: 1,
   fontFamily: "inherit",
   fontSize: { base: "16px", md: "13px" },
   minWidth: 0,
   outline: "none",
   p: 0,
-  _placeholder: { color: "muted" },
+  _placeholder: { color: "fgMuted" },
 });
 
 const clearButton = css({
   alignItems: "center",
-  color: "faint",
+  color: "fgFaint",
   display: { base: "flex", md: "none" },
   flexShrink: 0,
   h: "100%",
@@ -77,7 +77,7 @@ const clearButton = css({
 });
 
 const resultNote = css({
-  color: "faint",
+  color: "fgFaint",
   display: { base: "block", md: "none" },
   fontSize: "11px",
   mb: "10px",

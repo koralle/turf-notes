@@ -1,4 +1,4 @@
-import { LoadFailed, Loading } from "@turf-notes/ui-react";
+import { LoadFailed, Loading } from "@turf-notes/ui";
 
 import { MissingMemo } from ".";
 import preview from "../../../.storybook/preview";

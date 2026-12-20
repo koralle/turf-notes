@@ -236,7 +236,7 @@ jobs:
           vite-config-path: apps/web/vitest.config.ts
           name: apps/web (browser)
 
-  ui-react:
+  ui:
     name: UI package
     needs: playwright-version
     runs-on: ubuntu-24.04
@@ -255,14 +255,14 @@ jobs:
       - uses: ./.github/composite-actions/cache-and-install
       # 部品のブラウザテストと lib の unit テストを 1 回で回す（18 ファイルなので shard しない）。
       - run: |
-          pnpm turbo run test:coverage --filter=@turf-notes/ui-react \
+          pnpm turbo run test:coverage --filter=@turf-notes/ui \
             $(bash .github/scripts/affected-flag.sh)
       - name: Report coverage
         if: >-
-          (success() || failure()) && github.event_name == 'pull_request' && hashFiles('packages/ui-react/coverage/coverage-summary.json') != ''
+          (success() || failure()) && github.event_name == 'pull_request' && hashFiles('packages/ui/coverage/coverage-summary.json') != ''
         uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
         with:
-          working-directory: packages/ui-react
+          working-directory: packages/ui
           vite-config-path: vitest.config.ts
 
   api:

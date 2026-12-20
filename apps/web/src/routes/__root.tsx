@@ -5,6 +5,7 @@ import {
   Scripts,
   createRootRouteWithContext,
 } from "@tanstack/react-router";
+import { LazyMotion, MotionConfig, domAnimation } from "motion/react";
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
@@ -29,7 +30,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        {children}
+        <LazyMotion features={domAnimation}>
+          <MotionConfig reducedMotion="user">{children}</MotionConfig>
+        </LazyMotion>
         <Scripts />
       </body>
     </html>

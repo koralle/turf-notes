@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { Race } from "@turf-notes/api-contract/schemas";
-import { raceBadgeClass, raceLabel } from "@turf-notes/ui-react";
+import { raceBadgeClass, raceLabel } from "@turf-notes/ui";
 import { css } from "styled-system/css";
 
 const linkBadge = css({ textDecoration: "none" });

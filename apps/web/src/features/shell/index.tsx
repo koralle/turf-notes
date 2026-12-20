@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { TagKindIcon } from "@turf-notes/ui-react";
+import { TagKindIcon } from "@turf-notes/ui";
 import { Home, SlidersHorizontal, Tag } from "lucide-react";
 import { useId, useRef } from "react";
 import type { ReactNode } from "react";
@@ -17,8 +17,8 @@ const shell = css({
 });
 
 const sidebar = css({
-  bg: "panel",
-  borderRightColor: "line",
+  bg: "surface",
+  borderRightColor: "border",
   borderRightStyle: "solid",
   borderRightWidth: "1px",
   display: { base: "none", md: "flex" },
@@ -33,13 +33,13 @@ const sidebar = css({
 
 const skipLink = css({
   alignItems: "center",
-  bg: "panel",
+  bg: "surface",
   borderColor: "accent",
   borderRadius: "8px",
   borderStyle: "solid",
   borderWidth: "2px",
   boxShadow: "0 4px 12px rgba(0, 0, 0, 0.12)",
-  color: "ink",
+  color: "fg",
   display: { base: "none", md: "inline-flex" },
   fontSize: "13px",
   fontWeight: 600,
@@ -54,7 +54,7 @@ const skipLink = css({
 
 const brand = css({
   alignItems: "center",
-  color: "ink",
+  color: "fg",
   display: "flex",
   gap: "9px",
   pb: "18px",
@@ -84,7 +84,7 @@ const navList = css({
 const navItem = css({
   alignItems: "center",
   borderRadius: "6px",
-  color: "muted",
+  color: "fgMuted",
   display: "flex",
   fontSize: "13px",
   gap: "9px",
@@ -93,13 +93,13 @@ const navItem = css({
   px: "9px",
   py: "7px",
   textDecoration: "none",
-  _hover: { bg: "bg", color: "ink" },
-  _currentPage: { bg: "accentWeak", color: "accent", fontWeight: 600 },
+  _hover: { bg: "canvas", color: "fg" },
+  _currentPage: { bg: "accentSubtle", color: "accent", fontWeight: 600 },
   _pointerCoarse: { minH: "44px" },
 });
 
 const sideLabel = css({
-  color: "faint",
+  color: "fgFaint",
   fontSize: "10.5px",
   letterSpacing: "0.09em",
   mt: "18px",
@@ -111,7 +111,7 @@ const sideLabel = css({
 const tagRow = css({
   alignItems: "center",
   borderRadius: "5px",
-  color: "ink",
+  color: "fg",
   display: "flex",
   fontSize: "12.5px",
   gap: "8px",
@@ -120,8 +120,8 @@ const tagRow = css({
   px: "9px",
   py: "4px",
   textDecoration: "none",
-  _hover: { bg: "bg" },
-  _currentPage: { bg: "accentWeak", color: "accent", fontWeight: 600 },
+  _hover: { bg: "canvas" },
+  _currentPage: { bg: "accentSubtle", color: "accent", fontWeight: 600 },
   _pointerCoarse: { minH: "44px" },
 });
 
@@ -134,16 +134,16 @@ const tagName = css({
 });
 
 const countStyle = css({
-  color: "faint",
+  color: "fgFaint",
   flexShrink: 0,
   fontSize: "11px",
   fontVariantNumeric: "tabular-nums",
   ml: "auto",
-  "a[aria-current=page] &": { color: "muted" },
+  "a[aria-current=page] &": { color: "fgMuted" },
 });
 
 const mainCol = css({
-  bg: "bg",
+  bg: "canvas",
   display: "flex",
   flex: 1,
   flexDirection: "column",
@@ -233,8 +233,8 @@ const Sidebar = () => {
 
 const tabBar = css({
   alignItems: "stretch",
-  bg: "panel",
-  borderTopColor: "line",
+  bg: "surface",
+  borderTopColor: "border",
   borderTopStyle: "solid",
   borderTopWidth: "1px",
   display: { base: "flex", md: "none" },
@@ -255,7 +255,7 @@ const tabListItem = css({
 
 const tab = css({
   alignItems: "center",
-  color: "muted",
+  color: "fgMuted",
   display: "flex",
   flex: 1,
   flexDirection: "column",
