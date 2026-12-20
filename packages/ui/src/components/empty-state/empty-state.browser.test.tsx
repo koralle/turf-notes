@@ -13,4 +13,23 @@ describe("EmptyState", () => {
       .element(screen.getByText("このレースのメモはまだありません。"))
       .toBeVisible();
   });
+
+  test("アイコンを渡すと文言の上に出し、読み上げからは隠す", async () => {
+    const screen = await render(
+      <EmptyState icon={<span data-testid="empty-icon">i</span>}>
+        まだメモがありません。
+      </EmptyState>
+    );
+
+    await expect.element(screen.getByTestId("empty-icon")).toBeVisible();
+    expect(
+      screen
+        .getByTestId("empty-icon")
+        .element()
+        .parentElement?.getAttribute("aria-hidden")
+    ).toBe("true");
+    await expect
+      .element(screen.getByText(/まだメモがありません。/u))
+      .toBeVisible();
+  });
 });
