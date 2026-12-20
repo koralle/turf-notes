@@ -25,6 +25,11 @@
         "--screenshot-max-width=1280"
       ]
     },
+    "motion": {
+      "url": "https://mcp.motion.dev",
+      "protocolVersion": "auto",
+      "description": "Motion のドキュメント・例・Motion UI の検索と、CSS の spring / トランジションのプレビュー"
+    },
     "playwright": {
       "command": "npx",
       "args": [

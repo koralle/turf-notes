@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import type { MemoDetail } from "@turf-notes/api-contract/schemas";
 import {
   BodyField,
+  Button,
   DiscardBar,
   InlineError,
   MobileHeader,
@@ -16,7 +17,6 @@ import type { FocusTarget, TagPickerProps } from "@turf-notes/ui-react";
 import { ChevronLeft, Clock, Save } from "lucide-react";
 import type { SyntheticEvent } from "react";
 import { useId } from "react";
-import { Button } from "react-aria-components";
 import { css } from "styled-system/css";
 
 import { ReferenceSection } from "./components/reference-section";
@@ -92,20 +92,7 @@ const rail = css({
   width: { base: "auto", lg: "296px" },
 });
 
-const primaryBtn = css({
-  alignItems: "center",
-  bg: "accent",
-  border: "none",
-  borderRadius: "9px",
-  color: "#fff",
-  cursor: "pointer",
-  display: "inline-flex",
-  fontSize: "12.5px",
-  fontWeight: 600,
-  gap: "3px",
-  px: "14px",
-  py: "8px",
-});
+const saveErrorSpacing = css({ mb: "6px", textAlign: "center" });
 
 const mobileBar = css({
   bg: "panel",
@@ -117,24 +104,6 @@ const mobileBar = css({
   p: "10px 18px",
 });
 
-const primaryBtnFull = css({
-  alignItems: "center",
-  bg: "accent",
-  border: "none",
-  borderRadius: "10px",
-  color: "#fff",
-  cursor: "pointer",
-  display: "flex",
-  fontSize: "15px",
-  fontWeight: "600",
-  gap: "6px",
-  h: "48px",
-  justifyContent: "center",
-  w: "100%",
-});
-
-const saveErrorSpacing = css({ mb: "6px", textAlign: "center" });
-
 const focusableSelector =
   "button, input, select, textarea, [tabindex]:not([tabindex='-1'])";
 
@@ -143,12 +112,6 @@ const firstFocusableInside = (node: HTMLElement) =>
     ? node
     : (node.querySelector<HTMLElement>(focusableSelector) ??
       node.querySelector<HTMLElement>('[role="spinbutton"]'));
-
-const backButton = css({
-  color: "muted",
-  cursor: "pointer",
-  fontSize: "12.5px",
-});
 
 export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
   const navigate = useNavigate();
@@ -239,10 +202,10 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
       >
         <div className={topbar}>
           <Button
-            className={backButton}
             onPress={() => {
               void navigate({ to: "/" });
             }}
+            variant="ghost"
           >
             <ChevronLeft aria-hidden="true" size={14} />
             戻る
@@ -252,7 +215,6 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
           )}
           <Button
             aria-label={saveLabel}
-            className={primaryBtn}
             isPending={save.isPending}
             style={{ marginLeft: "auto" }}
             type="submit"
@@ -375,8 +337,9 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
           )}
           <Button
             aria-label={saveLabel}
-            className={primaryBtnFull}
+            className={css({ w: "100%" })}
             isPending={save.isPending}
+            size="lg"
             type="submit"
           >
             <Save aria-hidden="true" size={14} />

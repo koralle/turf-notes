@@ -1,5 +1,21 @@
 {
   "skills": {
+    "add-component": {
+      "commit": "293de53a125d2f1626a5a315fe33d99b0b5349a6",
+      "computedHash": "d82d1cc8faff998d7a5efa1192c668fc454eed368b1272a7250eda3cb1a91ffd",
+      "ref": "293de53a125d2f1626a5a315fe33d99b0b5349a6",
+      "skillPath": "skills/add-component/SKILL.md",
+      "source": "motiondivision/ai-kit",
+      "sourceType": "github"
+    },
+    "animate": {
+      "commit": "293de53a125d2f1626a5a315fe33d99b0b5349a6",
+      "computedHash": "3ee07b5bd95a236d1150baab3df23ac3cfd0f559001efe51d113f20ec7a42055",
+      "ref": "293de53a125d2f1626a5a315fe33d99b0b5349a6",
+      "skillPath": "skills/animate/SKILL.md",
+      "source": "motiondivision/ai-kit",
+      "sourceType": "github"
+    },
     "component-docs": {
       "commit": "bc28841a7add1ba8ba152816a73f39b94fb11eaa",
       "computedHash": "9023298e1534c5dfc4d807c87374645dc9da4975424ef2caac55222407cd1797",
@@ -17,12 +33,36 @@
       "source": "vercel-labs/agent-skills",
       "sourceType": "github"
     },
+    "css-spring": {
+      "commit": "293de53a125d2f1626a5a315fe33d99b0b5349a6",
+      "computedHash": "b215208d3f5c0d53efd57bee8399f195a458aaaffe9c106bd77ee5fbb68b67fa",
+      "ref": "293de53a125d2f1626a5a315fe33d99b0b5349a6",
+      "skillPath": "skills/css-spring/SKILL.md",
+      "source": "motiondivision/ai-kit",
+      "sourceType": "github"
+    },
+    "docs": {
+      "commit": "293de53a125d2f1626a5a315fe33d99b0b5349a6",
+      "computedHash": "e273fe72a3464c57bf12d706f401d7f2cece354c8f4e6af6f2ad9decabba3882",
+      "ref": "293de53a125d2f1626a5a315fe33d99b0b5349a6",
+      "skillPath": "skills/docs/SKILL.md",
+      "source": "motiondivision/ai-kit",
+      "sourceType": "github"
+    },
     "domain-modeling": {
       "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
       "computedHash": "ac7f5e4da794edf7939deeef09bce56c3e5d24de32d63c04eea2b8adb8b05880",
       "ref": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
       "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "emil-design-eng": {
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "computedHash": "04a0079d8c7ffa2223872da7ec4422608ceefa5e07b714355ed9b7000c028b3d",
+      "ref": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "skillPath": "skills/emil-design-eng/SKILL.md",
+      "source": "emilkowalski/skills",
       "sourceType": "github"
     },
     "grill-with-docs": {
@@ -63,6 +103,14 @@
       "ref": "9eb7c2884b645e85d6da1731fcaa96f5146f01a6",
       "skillPath": "skills/modern-web-guidance/SKILL.md",
       "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github"
+    },
+    "performance-audit": {
+      "commit": "293de53a125d2f1626a5a315fe33d99b0b5349a6",
+      "computedHash": "64843fca3721988c3fbdae19b75171dd7b80536566f1267f0992fcb6fed0dfbc",
+      "ref": "293de53a125d2f1626a5a315fe33d99b0b5349a6",
+      "skillPath": "skills/performance-audit/SKILL.md",
+      "source": "motiondivision/ai-kit",
       "sourceType": "github"
     },
     "ponytail": {
@@ -147,6 +195,14 @@
       "source": "storybookjs/skills",
       "sourceType": "github"
     },
+    "transition-preview": {
+      "commit": "293de53a125d2f1626a5a315fe33d99b0b5349a6",
+      "computedHash": "f55921ce84c2a6756abc0a6715404063d11861744d95cdcddd95b2bc8ca3d16b",
+      "ref": "293de53a125d2f1626a5a315fe33d99b0b5349a6",
+      "skillPath": "skills/transition-preview/SKILL.md",
+      "source": "motiondivision/ai-kit",
+      "sourceType": "github"
+    },
     "turborepo": {
       "commit": "750d47b3c9783a0627c93282f0fd0df937caedfc",
       "computedHash": "49bb6427015253ce5d93f15dfa6c9ade3f8528f0fbe54769b6da1e1458f058d4",
@@ -161,6 +217,14 @@
       "ref": "bc28841a7add1ba8ba152816a73f39b94fb11eaa",
       "skillPath": "skills/ui-review/SKILL.md",
       "source": "storybookjs/skills",
+      "sourceType": "github"
+    },
+    "upgrade": {
+      "commit": "293de53a125d2f1626a5a315fe33d99b0b5349a6",
+      "computedHash": "fe825fff728d1303edc37ca1fc57abeece631acb6b250cc04b549db34a76ad0c",
+      "ref": "293de53a125d2f1626a5a315fe33d99b0b5349a6",
+      "skillPath": "skills/upgrade/SKILL.md",
+      "source": "motiondivision/ai-kit",
       "sourceType": "github"
     },
     "valibot": {

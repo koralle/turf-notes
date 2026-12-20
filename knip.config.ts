@@ -67,6 +67,8 @@ const config: KnipConfig = {
         // エージェントが `pnpm --filter @turf-notes/web exec mutator` で回す CLI。
         // turbo の mutate に載せると全パッケージの `pnpm mutate` が重くなるので script にしない。
         "@mizchi/mutator",
+        // まだ画面で使っていない。最初のアニメーションを書くときにこの行を消す。
+        "motion",
       ],
     },
   },

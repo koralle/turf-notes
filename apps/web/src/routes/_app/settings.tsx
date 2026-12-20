@@ -1,9 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { canSetPasswordSignIn } from "@turf-notes/domain";
-import { InlineError } from "@turf-notes/ui-react";
+import { Button, InlineError } from "@turf-notes/ui-react";
 import { useState, useTransition } from "react";
-import { Button as RacButton } from "react-aria-components";
 import { css } from "styled-system/css";
 
 import { authClient } from "../../features/auth/auth-client";
@@ -59,23 +58,6 @@ const field = css({
   p: "7px 9px",
 });
 
-const smallButton = css({
-  alignItems: "center",
-  bg: "accentWeak",
-  border: "none",
-  borderRadius: "7px",
-  color: "accent",
-  cursor: "pointer",
-  display: "inline-flex",
-  fontSize: "12px",
-  fontWeight: 600,
-  justifyContent: "center",
-  minH: { base: "40px", md: "auto" },
-  px: "11px",
-  py: "6px",
-  whiteSpace: "nowrap",
-});
-
 const row = css({
   alignItems: { base: "stretch", md: "center" },
   borderBottomColor: "line",
@@ -106,28 +88,11 @@ const passkeyActions = css({
 
 const renameInput = css({ flex: 1, minWidth: 0 });
 
-const mutedButton = css({
-  alignItems: "center",
-  color: "muted",
-  display: "flex",
-  fontSize: "12px",
-  minH: { base: "40px", md: "auto" },
-});
-
 const passkeyAdd = css({
   display: "flex",
   flexDirection: { base: "column", md: "row" },
   gap: "6px",
   mt: "14px",
-});
-
-const dangerButton = css({
-  alignItems: "center",
-  color: "danger",
-  display: "flex",
-  fontSize: "12px",
-  minH: { base: "40px", md: "auto" },
-  _disabled: { cursor: "default", opacity: 0.4 },
 });
 
 const formatDate = (value: Date | number | string): string => {
@@ -166,32 +131,24 @@ const AccountSection = () => {
           </div>
           <div className={muted}>{me.data?.email ?? ""}</div>
         </div>
-        <RacButton
+        <Button
           className={css({
-            alignItems: "center",
             borderColor: "line",
             borderRadius: "7px",
             borderStyle: "solid",
             borderWidth: "1px",
-            color: "danger",
-            cursor: "pointer",
-            display: "inline-flex",
             flexShrink: 0,
-            fontSize: "12px",
-            fontWeight: 600,
-            justifyContent: "center",
-            minH: { base: "44px", md: "auto" },
-            px: "11px",
-            py: "6px",
             w: { base: "100%", md: "auto" },
           })}
           isDisabled={signOut.isPending}
           onPress={() => {
             signOut.mutate();
           }}
+          size="sm"
+          variant="danger"
         >
           サインアウト
-        </RacButton>
+        </Button>
       </div>
     </div>
   );
@@ -279,27 +236,27 @@ const PasskeySection = () => {
                   value={renameValue}
                 />
                 <div className={passkeyActions}>
-                  <button
-                    className={smallButton}
-                    onClick={() => {
+                  <Button
+                    onPress={() => {
                       renamePasskey.mutate({
                         id: passkey.id,
                         name: renameValue,
                       });
                     }}
-                    type="button"
+                    size="sm"
+                    variant="subtle"
                   >
                     保存
-                  </button>
-                  <button
-                    className={mutedButton}
-                    onClick={() => {
+                  </Button>
+                  <Button
+                    onPress={() => {
                       setRenamingId(null);
                     }}
-                    type="button"
+                    size="sm"
+                    variant="ghost"
                   >
                     やめる
-                  </button>
+                  </Button>
                 </div>
               </>
             ) : (
@@ -314,26 +271,26 @@ const PasskeySection = () => {
                   </div>
                 </div>
                 <div className={passkeyActions}>
-                  <button
-                    className={smallButton}
-                    onClick={() => {
+                  <Button
+                    onPress={() => {
                       setRenamingId(passkey.id);
                       setRenameValue(passkey.name ?? "");
                     }}
-                    type="button"
+                    size="sm"
+                    variant="subtle"
                   >
                     名前を変更
-                  </button>
-                  <button
-                    className={dangerButton}
-                    disabled={lastPasskeyLocked}
-                    onClick={() => {
+                  </Button>
+                  <Button
+                    isDisabled={lastPasskeyLocked}
+                    onPress={() => {
                       deletePasskey.mutate(passkey.id);
                     }}
-                    type="button"
+                    size="sm"
+                    variant="danger"
                   >
                     削除
-                  </button>
+                  </Button>
                 </div>
               </>
             )}
@@ -359,15 +316,16 @@ const PasskeySection = () => {
           style={{ flex: 1 }}
           value={newPasskeyName}
         />
-        <RacButton
-          className={smallButton}
+        <Button
           isDisabled={addPasskey.isPending}
           onPress={() => {
             addPasskey.mutate();
           }}
+          size="sm"
+          variant="subtle"
         >
           パスキーを追加
-        </RacButton>
+        </Button>
       </div>
 
       {addPasskey.isError ? (
@@ -422,8 +380,7 @@ const PasswordSection = () => {
             {hasPasskey ? "" : "先にパスキーを登録してください。"}
           </div>
         </div>
-        <RacButton
-          className={smallButton}
+        <Button
           isDisabled={
             !canSetPasswordSignIn({
               hasPasskey,
@@ -433,9 +390,11 @@ const PasswordSection = () => {
           onPress={() => {
             togglePassword.mutate(!passwordEnabled);
           }}
+          size="sm"
+          variant="subtle"
         >
           {passwordEnabled ? "無効にする" : "有効にする"}
-        </RacButton>
+        </Button>
       </div>
       <div className={css({ color: "faint", fontSize: "11px", mt: "10px" })}>
         パスキーを全部失った場合は、サーバー上で
@@ -497,13 +456,14 @@ const DataSection = () => {
             メモ・タグ・参照をすべて1つのファイルに書き出します。
           </div>
         </div>
-        <RacButton
-          className={smallButton}
+        <Button
           isDisabled={isExporting}
           onPress={exportAll}
+          size="sm"
+          variant="subtle"
         >
           エクスポート
-        </RacButton>
+        </Button>
       </div>
       {exportFailed ? (
         <InlineError className={errorSpacing}>

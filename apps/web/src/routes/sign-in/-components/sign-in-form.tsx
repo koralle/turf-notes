@@ -1,10 +1,8 @@
 import { useForm } from "@conform-to/react/future";
-import { InlineError } from "@turf-notes/ui-react";
-import { Button as RacButton } from "react-aria-components";
+import { Button, InlineError } from "@turf-notes/ui-react";
 import { css } from "styled-system/css";
 
 import { useSignIn } from "../-hooks/use-sign-in";
-import { primaryButton } from "../-lib/button";
 import type { SignInFormSchema } from "../-lib/schema";
 import { signInFormSchema } from "../-lib/schema";
 import { ErrorBanner } from "./error-banner";
@@ -26,7 +24,7 @@ const errorSpacing = css({ mt: "10px" });
 
 const bannerSpacing = css({ mt: "14px" });
 
-const buttonSpacing = css({ mt: "18px" });
+const buttonSpacing = css({ mt: "18px", w: "100%" });
 
 interface SignInFormProps {
   onSignIn: (value: SignInFormSchema) => Promise<void>;
@@ -106,15 +104,16 @@ export const SignInForm = ({ onSignIn, onSuccessSignIn }: SignInFormProps) => {
         </InlineError>
       )}
 
-      <RacButton
+      <Button
         // 保留に入ると RAC がボタン名を assertive で読み上げるので、名前を進行中の文言に差し替える。
         aria-label={isPending ? `${label}しています` : label}
-        className={`${primaryButton} ${buttonSpacing}`}
+        className={buttonSpacing}
         isPending={isPending}
+        size="lg"
         type="submit"
       >
         {label}
-      </RacButton>
+      </Button>
     </form>
   );
 };

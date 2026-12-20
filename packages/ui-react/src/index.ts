@@ -1,5 +1,9 @@
 export { BodyField } from "./components/body-field";
 
+export { Button, buttonClass } from "./components/button";
+
+export type { ButtonProps } from "./components/button";
+
 export { DiscardBar } from "./components/discard-bar";
 
 export { EmptyState } from "./components/empty-state";
