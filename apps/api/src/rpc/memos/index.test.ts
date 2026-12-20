@@ -1,7 +1,7 @@
 import { createRouterClient } from "@orpc/server";
 import { memoId, raceKeySchema } from "@turf-notes/domain";
 import * as v from "valibot";
-import { expect } from "vitest";
+import { expect } from "vite-plus/test";
 
 import { test } from "../../api.fixture";
 import type { RouterKit } from "../base";
@@ -103,7 +103,9 @@ test("古い版番号で保存すると memo-conflict", async ({ kit, ownerHeade
 
   await expect(
     memos.update({ body: "2回目。", id, version: 0 })
-  ).rejects.toMatchObject({ code: "memo-conflict" });
+  ).rejects.toMatchObject({
+    code: "memo-conflict",
+  });
 });
 
 test("他人のメモは見えない（memo-not-found）", async ({
@@ -157,7 +159,10 @@ test("存在しないタグを付けると tag-not-found", async ({
 
   await expect(
     memos.create({ body: "存在しないタグ。", tagIds: [999] })
-  ).rejects.toMatchObject({ code: "tag-not-found", status: 404 });
+  ).rejects.toMatchObject({
+    code: "tag-not-found",
+    status: 404,
+  });
 });
 
 test("他人のメモは更新できない（memo-not-found）", async ({
@@ -172,7 +177,10 @@ test("他人のメモは更新できない（memo-not-found）", async ({
 
   await expect(
     theirs.update({ body: "書き換え。", id, version: 0 })
-  ).rejects.toMatchObject({ code: "memo-not-found", status: 404 });
+  ).rejects.toMatchObject({
+    code: "memo-not-found",
+    status: 404,
+  });
 });
 
 test("更新で存在しないタグを付けると tag-not-found", async ({

@@ -1,6 +1,6 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "vite-plus/test";
 
-import { isReactDoctorRuleEnabled } from "./oxlint.config";
+import { isReactDoctorRuleEnabled } from "./lint";
 
 // ここが false に変わると、そのルールは静かに検査されなくなる。
 // 減る方向の取り違えは `pnpm check` を緑のまま通すので、期待値を固定する。

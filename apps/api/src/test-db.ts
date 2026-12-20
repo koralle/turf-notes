@@ -11,7 +11,7 @@ import {
   verifications,
 } from "@turf-notes/db/schema";
 import { getTableName } from "drizzle-orm";
-import { afterAll } from "vitest";
+import { afterAll } from "vite-plus/test";
 
 /**
  * テストは実物の libSQL を使う（モック DB は使わない）。

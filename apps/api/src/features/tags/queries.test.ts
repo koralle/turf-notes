@@ -7,7 +7,7 @@ import {
   userId,
 } from "@turf-notes/domain";
 import { and, eq } from "drizzle-orm";
-import { beforeEach, describe, expect } from "vitest";
+import { beforeEach, describe, expect } from "vite-plus/test";
 
 import { resetTestDb, testDb } from "../../test-db";
 import { createTag } from "./queries";
@@ -35,6 +35,10 @@ beforeEach(async () => {
     .values({ email: "owner@example.com", id: owner, name: "Owner" });
 });
 
+// DB への往復を伴うプロパティテストは反復回数を絞る（既定の100回は CI では制限時間を超える）。
+// 純粋なプロパティテストは domain 側で既定回数のまま回す。
+const dbPropParams = { numRuns: 20 };
+
 describe("createTag", () => {
   test("同じ名前のタグは増やさず、既存を返す", async () => {
     const first = await createTag(testDb, owner, "ソダシ", "horse");
@@ -44,7 +48,7 @@ describe("createTag", () => {
     await expect(testDb.select().from(tags)).resolves.toHaveLength(1);
   });
 
-  test.prop([anyName])(
+  test.prop([anyName], dbPropParams)(
     "同じ名前を何度作ってもタグを増やさず、同じタグを返す",
     async (name) => {
       // Arrange
@@ -69,7 +73,7 @@ describe("createTag", () => {
     }
   );
 
-  test.prop([anyName])(
+  test.prop([anyName], dbPropParams)(
     "前後の空白・連続空白・大文字小文字・互換等価な表記揺れが違っても同じタグに集まる（要件 §4.2）",
     async (name) => {
       // Arrange
@@ -98,7 +102,7 @@ describe("createTag", () => {
     }
   );
 
-  test.prop([anyName, fc.constantFrom(...tagKinds)])(
+  test.prop([anyName, fc.constantFrom(...tagKinds)], dbPropParams)(
     "返るタグの名前は表示形になっている",
     async (name, kind) => {
       // Act

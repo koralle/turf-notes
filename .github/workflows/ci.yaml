@@ -29,8 +29,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/composite-actions/cache-and-install
-        with:
-          turbo-cache: "false"
       # Socket への問い合わせは CI の外（手元とスコア API）でだけ行う。
       - run: pnpm run doctor --no-supply-chain
 
@@ -114,8 +112,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/composite-actions/cache-and-install
-        with:
-          turbo-cache: "false"
       # .agents/skills は skills CLI が skills-lock.json から配置する生成物。手で直すと
       # ずれるので CI で検出する。`skills check` は改変・欠落を見る。
       - name: Check deployed skills against skills-lock.json
@@ -148,4 +144,4 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/composite-actions/cache-and-install
-      - run: pnpm turbo run build-storybook
+      - run: pnpm run build-storybook

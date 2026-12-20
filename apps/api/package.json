@@ -4,13 +4,13 @@
   "type": "module",
   "scripts": {
     "build": "cf build",
-    "create-user": "tsx scripts/create-user.ts",
+    "create-user": "vpx scripts/create-user.ts",
     "deploy": "cf deploy --secrets-file .secrets.env",
-    "dev": "vite dev",
-    "enable-password": "tsx scripts/enable-password.ts",
-    "set-password": "tsx scripts/set-password.ts",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
+    "dev": "vp dev",
+    "enable-password": "vpx scripts/enable-password.ts",
+    "set-password": "vpx scripts/set-password.ts",
+    "test": "vp test run",
+    "test:coverage": "vp test run --coverage",
     "typecheck": "tsrs"
   },
   "dependencies": {
@@ -32,12 +32,12 @@
     "@hono/cli": "catalog:tooling",
     "@turf-notes/forge": "workspace:*",
     "@types/node": "catalog:typescript",
-    "@vitest/coverage-v8": "catalog:test",
+    "@vitest/coverage-v8": "catalog:vite",
     "cf": "catalog:cloudflare",
     "testcontainers": "catalog:test",
     "tsrs": "catalog:typescript",
-    "tsx": "catalog:tooling",
     "vite": "catalog:vite",
+    "vite-plus": "catalog:vite",
     "vitest": "catalog:test"
   }
 }

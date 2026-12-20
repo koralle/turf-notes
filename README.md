@@ -53,7 +53,7 @@ pnpm dev
 | `pnpm build` | 全パッケージのビルド |
 | `pnpm test` | 単体テスト（Vitest） |
 | `pnpm typecheck` | 型検査（ルート + 全パッケージ） |
-| `pnpm check` | Ultracite（Oxlint + Oxfmt）の検査 |
+| `pnpm check` | Vite+ の検査（`vp check`。Oxlint + Oxfmt + 型検査） |
 | `pnpm fix` | 自動修正 |
 | `pnpm skills:install` | `.agents/skills` を `skills-lock.json` から復元する |
 | `pnpm skills:check` | 配置物が lockfile と一致しているか確認する |
@@ -65,7 +65,7 @@ pnpm dev
 | `pnpm --filter @turf-notes/api enable-password` | パスワードサインインを再有効化（復旧用） |
 | `pnpm --filter @turf-notes/api set-password <email> <password>` | パスワードを差し替える（セッション不要） |
 | `pnpm --filter @turf-notes/web storybook` | Storybook（http://localhost:6006） |
-| `pnpm turbo run build-storybook` | Storybook の静的ビルド |
+| `pnpm run build-storybook` | Storybook の静的ビルド |
 
 ## 実装済み
 

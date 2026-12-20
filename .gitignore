@@ -56,8 +56,6 @@ storybook-static
 # e2e のスキルは `pnpm exec e2e init` が配置する生成物（skills の管理外）
 .agents/skills/e2e/
 
-# Turborepo
-.turbo
 .e2e/results/
 .e2e/cache/
 .e2e/sessions/

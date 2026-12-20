@@ -2,9 +2,9 @@ import type { TagSummary } from "@turf-notes/api-contract/schemas";
 import { tagId } from "@turf-notes/domain";
 import type { TagId } from "@turf-notes/domain";
 import { useState } from "react";
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "vite-plus/test";
+import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
-import { page, userEvent } from "vitest/browser";
 
 import { TagSection } from ".";
 import { addTagId, removeTagId } from "../../lib/draft";

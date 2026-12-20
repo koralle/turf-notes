@@ -5,7 +5,7 @@ import { memoId, raceKeySchema, userId } from "@turf-notes/domain";
 import type { MemoId, UserId } from "@turf-notes/domain";
 import { uuidv7 } from "uuidv7";
 import * as v from "valibot";
-import { beforeEach, describe, expect } from "vitest";
+import { beforeEach, describe, expect } from "vite-plus/test";
 
 import { resetTestDb, testDb } from "../../test-db";
 import { softDeleteMemo } from "./mutations";

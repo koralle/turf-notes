@@ -1,5 +1,5 @@
 import { createRouterClient } from "@orpc/server";
-import { expect } from "vitest";
+import { expect } from "vite-plus/test";
 
 import { test } from "../api.fixture";
 import type { RouterKit } from "./base";
@@ -16,7 +16,10 @@ test("パスキーが無ければ無効化できず no-passkey（FR-A4）", asyn
 
   await expect(
     settings.setPasswordSignIn({ enabled: false })
-  ).rejects.toMatchObject({ code: "no-passkey", status: 409 });
+  ).rejects.toMatchObject({
+    code: "no-passkey",
+    status: 409,
+  });
 });
 
 test("パスキーが無くても有効化できる", async ({ kit, ownerHeaders }) => {

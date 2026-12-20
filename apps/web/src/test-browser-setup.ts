@@ -1,6 +1,6 @@
 import "./index.css";
 import "vitest-browser-react";
-import { afterEach, beforeAll } from "vitest";
+import { afterEach, beforeAll } from "vite-plus/test";
 
 import { resetHandlers, startWorker } from "./mocks/browser";
 

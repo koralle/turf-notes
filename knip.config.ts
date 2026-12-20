@@ -32,9 +32,16 @@ const config: KnipConfig = {
       ],
     },
     "apps/api": {
+      // vpx で実行するスクリプト（knip は vpx を entry と見なさない）。
+      // src/index.ts は cloudflare.config.ts の entrypoint（文字列参照）。
+      entry: ["scripts/*.ts", "src/index.ts"],
       vitest: { config: ["vitest.config.ts"] },
       // エージェントが `hono request` で使う CLI。コードからは import しない。
       ignoreDependencies: ["@hono/cli"],
+    },
+    "packages/db": {
+      // vpx で実行するスクリプト（knip は vpx を entry と見なさない）
+      entry: ["scripts/*.ts"],
     },
     "packages/domain": {
       vitest: { config: ["vitest.config.ts"] },
@@ -54,18 +61,15 @@ const config: KnipConfig = {
       // vitest.mutate.config.ts は mutator の --config からだけ読む。
       entry: [
         "cloudflare.config.ts",
-        ".storybook/vite.config.ts",
         "src/**/*.stories.tsx",
         "vitest.mutate.config.ts",
       ],
-      // Vite alias 経由で参照する空スタブ
-      ignore: [".storybook/cloudflare-workers-stub.ts"],
       ignoreDependencies: [
         // src/index.css の @import で読み込むセルフホスト書体とリセット CSS
         "@fontsource/noto-sans-jp",
         "kiso.css",
         // エージェントが `pnpm --filter @turf-notes/web exec mutator` で回す CLI。
-        // turbo の mutate に載せると全パッケージの `pnpm mutate` が重くなるので script にしない。
+        // `vp run -r mutate` に載せると全パッケージで回って重くなるので script にしない。
         "@mizchi/mutator",
       ],
     },

@@ -9,9 +9,9 @@
   },
   "scripts": {
     "panda:codegen": "panda codegen --max-warnings=0",
-    "test": "vitest run",
-    "typecheck": "tsrs",
-    "test:coverage": "vitest run --coverage"
+    "test": "panda codegen && vp test run",
+    "typecheck": "panda codegen && tsrs",
+    "test:coverage": "panda codegen && vp test run --coverage"
   },
   "dependencies": {
     "@internationalized/date": "catalog:date",
@@ -32,8 +32,8 @@
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",
     "@vitejs/plugin-react": "catalog:vite",
-    "@vitest/browser-playwright": "catalog:test",
-    "@vitest/coverage-v8": "catalog:test",
+    "@vitest/browser-playwright": "catalog:vite",
+    "@vitest/coverage-v8": "catalog:vite",
     "playwright": "catalog:test",
     "postcss": "catalog:ui",
     "react": "catalog:react",
@@ -42,6 +42,7 @@
     "tsrs": "catalog:typescript",
     "typescript": "catalog:typescript",
     "vite": "catalog:vite",
+    "vite-plus": "catalog:vite",
     "vitest": "catalog:test",
     "vitest-browser-react": "catalog:test"
   },

@@ -2,10 +2,10 @@ import path from "node:path";
 
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import viteReact from "@vitejs/plugin-react";
-import { playwright } from "@vitest/browser-playwright";
 import { msw } from "msw/vite";
-import { defineConfig } from "vitest/config";
-import type { BrowserConfigOptions } from "vitest/node";
+import { defineConfig } from "vite-plus";
+import { playwright } from "vite-plus/test/browser-playwright";
+import type { BrowserConfigOptions } from "vite-plus/test/node";
 
 /**
  * ブラウザプロジェクトが2つあるので instance 名を分ける。既定名だとどちらも
@@ -87,7 +87,6 @@ export default defineConfig({
           // reduced-motion テストは専用プロジェクトでエミュレーション付きで実行する。
           exclude: ["src/reduced-motion.browser.test.tsx"],
           setupFiles: ["src/test-browser-setup.ts"],
-          passWithNoTests: true,
           // 既定の viewport は 414x896（モバイル）。このプロジェクトのテストは
           // デスクトップを既定として書かれている（モバイルは個別に page.viewport で切り替える）。
           browser: {

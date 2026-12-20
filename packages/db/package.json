@@ -9,11 +9,11 @@
     "./schema": "./src/schema/index.ts"
   },
   "scripts": {
-    "dev-db": "tsx scripts/dev-db.ts",
+    "dev-db": "vpx scripts/dev-db.ts",
     "generate": "drizzle-kit generate",
-    "migrate": "tsx scripts/migrate.ts",
-    "seed": "tsx scripts/seed.ts",
-    "test": "vitest run",
+    "migrate": "vpx scripts/migrate.ts",
+    "seed": "vpx scripts/seed.ts",
+    "test": "vp test run",
     "typecheck": "tsrs"
   },
   "dependencies": {
@@ -26,7 +26,6 @@
     "@types/node": "catalog:typescript",
     "drizzle-kit": "catalog:db",
     "tsrs": "catalog:typescript",
-    "tsx": "catalog:tooling",
-    "vitest": "catalog:test"
+    "vite-plus": "catalog:vite"
   }
 }

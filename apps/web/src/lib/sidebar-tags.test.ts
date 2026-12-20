@@ -2,7 +2,7 @@ import { fc, test } from "@fast-check/vitest";
 import type { TagWithCount } from "@turf-notes/api-contract/schemas";
 import { tagId, tagKinds } from "@turf-notes/domain";
 import type { TagKind } from "@turf-notes/domain";
-import { describe, expect } from "vitest";
+import { describe, expect } from "vite-plus/test";
 
 import { selectSidebarTags } from "./sidebar-tags";
 

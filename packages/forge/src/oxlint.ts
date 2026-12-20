@@ -82,7 +82,7 @@ const oxlintConfig = defineConfig({
   // Oxlint の既定は correctness を warning で有効にする。warning は `pnpm check` を落とさないので、
   // プリセットが名前で指定していない correctness ルール（新しい版で増える分を含む）も error にする。
   categories: { correctness: "deny" },
-  // react / tanstack は apps/web/oxlint.config.ts が受け持つ（React を使うのは web だけ）。
+  // react / tanstack は apps/web/lint.ts が受け持つ（React を使うのは web だけ）。
   // landmines は「エージェントが green にするための近道」を止める opt-in プリセット。
   // anti-slop は、それとは別の角度から「分かったふり」を止めるプリセット（型の緩め方と
   // 読みにくい詰め込みを禁止する）。どちらも apps に閉じず、パッケージ全体に効かせる。
@@ -169,7 +169,7 @@ type CreateOxlintConfigOptions = Omit<
  * パッケージごとの設定を作る。`extends` と共通 `ignorePatterns` を必ず含むため、
  * 呼び出し側は差分だけを渡せばよい（`ignorePatterns` の再宣言漏れを防ぐ）。
  *
- * 注意: 返した設定はネスト設定として親設定を置き換える。
+ * ルートの vite.config.ts が lint ブロックとして取り込む。
  * 全パッケージに効かせたい設定はここ（forge）に置くこと。
  */
 export const createOxlintConfig = ({

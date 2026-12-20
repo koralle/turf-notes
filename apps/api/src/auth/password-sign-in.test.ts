@@ -1,6 +1,6 @@
 import { users } from "@turf-notes/db/schema";
 import { eq } from "drizzle-orm";
-import { describe, expect } from "vitest";
+import { describe, expect } from "vite-plus/test";
 
 import { baseURL, owner, password, test } from "../api.fixture";
 import type { createApp } from "../app";

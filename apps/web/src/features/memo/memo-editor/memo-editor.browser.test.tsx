@@ -13,9 +13,9 @@ import type {
 import { memoId, tagId } from "@turf-notes/domain";
 import { delay } from "msw";
 import { network } from "virtual:msw";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vite-plus/test";
+import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
-import { page, userEvent } from "vitest/browser";
 
 import { MemoEditor } from ".";
 import { mockImpl, rpcMockHandler } from "../../../mocks/rpc";

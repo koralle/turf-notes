@@ -1,4 +1,9 @@
 {
   "extends": "@turf-notes/forge/tsconfig/base.json",
+  "compilerOptions": {
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true
+  },
   "include": ["*.ts", "e2e/**/*.ts"]
 }

@@ -1,7 +1,7 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
-import { defineConfig } from "vite";
+import { defineConfig, lazyPlugins } from "vite-plus";
 
 export default defineConfig({
-  plugins: [cloudflare()],
+  plugins: lazyPlugins(() => [cloudflare()]),
   server: { port: 8787 },
 });

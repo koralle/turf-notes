@@ -13,7 +13,7 @@ import {
   venues,
 } from "@turf-notes/domain";
 import * as v from "valibot";
-import { describe, expect } from "vitest";
+import { describe, expect } from "vite-plus/test";
 
 import type { MemoDraft, PendingTag } from "./draft";
 import {

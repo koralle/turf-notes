@@ -1,6 +1,6 @@
 import { accounts, users } from "@turf-notes/db/schema";
 import { hashPassword } from "better-auth/crypto";
-import { test as baseTest } from "vitest";
+import { test as baseTest } from "vite-plus/test";
 
 import { createApp } from "./app";
 import { createAuth } from "./auth/create-auth";
