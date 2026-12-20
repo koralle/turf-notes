@@ -30,6 +30,17 @@
       "protocolVersion": "auto",
       "description": "Motion のドキュメント・例・Motion UI の検索と、CSS の spring / トランジションのプレビュー"
     },
+    "panda": {
+      "command": "pnpm",
+      "args": [
+        "dlx",
+        "@pandacss/mcp@2.6.0",
+        "--cwd",
+        "apps/web",
+        "--silent"
+      ],
+      "description": "Panda CSS（apps/web）のトークン・レシピ・設定の検索と検証"
+    },
     "playwright": {
       "command": "npx",
       "args": [
