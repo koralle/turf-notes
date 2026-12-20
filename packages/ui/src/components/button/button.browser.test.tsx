@@ -89,15 +89,26 @@ describe("Button", () => {
     expect(getComputedStyle(danger).color).toBe("rgb(180, 83, 9)");
   });
 
-  test("無効時は data-disabled が付き、文字は薄くならない", async () => {
+  test("無効時は data-disabled が付き、灰色になっても文字は薄くならない", async () => {
     const screen = await render(<Button isDisabled>保存</Button>);
 
     const button = screen.getByRole("button", { name: "保存" });
 
     await expect.element(button).toHaveAttribute("data-disabled", "true");
     expect(button.element().hasAttribute("disabled")).toBe(true);
-    // opacity で薄めるとコントラストが落ちるため、無効でも文字は薄くしない。
+    // opacity では薄めず、fgMuted の文字でコントラストを保つ。
     expect(getComputedStyle(button.element()).opacity).toBe("1");
+    expect(getComputedStyle(button.element()).color).toBe("rgb(82, 82, 91)");
+  });
+
+  test("pending 時は読み込み中のプログレスバーが同居する", async () => {
+    const screen = await render(<Button isPending>保存しています</Button>);
+
+    const progressbar = screen.getByRole("progressbar", {
+      name: "読み込み中",
+    });
+
+    expect(progressbar.element().textContent).toContain("読み込み中");
   });
 
   test("className は既定の見た目に足される", async () => {

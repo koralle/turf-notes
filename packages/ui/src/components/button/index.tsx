@@ -1,5 +1,4 @@
 import type { ComponentProps } from "react";
-import { useState } from "react";
 import {
   Button as AriaButton,
   Label,
@@ -32,8 +31,7 @@ export const buttonClass = cva({
     transitionProperty: "transform, opacity",
     transitionTimingFunction: "standard",
     "&[data-pressed]": { transform: "scale(0.97)" },
-    // 無効ボタンの文字は opacity で薄めない。薄めるとコントラストが落ちるため、
-    // 無効はカーソルと操作不可で示す（a11yゲートの color-contrast 対応）。
+    // 無効時は opacity で薄めず、variant ごとの灰色へ寄せてコントラストを保つ。
     "&[data-disabled]": { cursor: "default" },
     _focusVisible: {
       outline: "2px solid",
@@ -77,9 +75,11 @@ export const buttonClass = cva({
     variant: {
       danger: {
         color: "danger",
+        "&[data-disabled]": { color: "fgFaint" },
       },
       ghost: {
         color: "fgMuted",
+        "&[data-disabled]": { color: "fgFaint" },
       },
       outline: {
         bg: "surface",
@@ -87,18 +87,21 @@ export const buttonClass = cva({
         borderRadius: "8px",
         borderStyle: "solid",
         borderWidth: "1px",
+        "&[data-disabled]": { color: "fgFaint" },
       },
       primary: {
         bg: "accent",
         border: "none",
         borderRadius: "9px",
         color: "#fff",
+        "&[data-disabled]": { bg: "gray.10", color: "fgMuted" },
       },
       subtle: {
         bg: "accentSubtle",
         border: "none",
         borderRadius: "7px",
         color: "accent",
+        "&[data-disabled]": { bg: "surfaceSubtle", color: "fgMuted" },
       },
     },
   },
@@ -125,20 +128,12 @@ export const Button = ({
 }: ButtonProps) => {
   // pending 時、RAC はこの ProgressBar の id をボタンの aria-labelledby に足す。
   // 描画しないと参照先が消えて a11y 違反になるため、非表示で同居させる。
-  // RAC の読み上げ用要素は pending 終了後も DOM に残るため、一度 pending になったら
-  // ProgressBar も残し、参照先が宙ぶらりんにならないようにする。
   // 関数形式の children はそのまま通す（ProgressBar は差し込まない）。
-  const [showProgress, setShowProgress] = useState(isPending === true);
-
-  if (isPending === true && !showProgress) {
-    setShowProgress(true);
-  }
-
   // oxlint-disable-next-line anti-slop/no-runtime-typeof -- RACの関数形式children判定
   const isFunctionChildren = typeof children === "function";
 
   const contents =
-    showProgress && !isFunctionChildren ? (
+    isPending === true && !isFunctionChildren ? (
       <>
         <ProgressBar className={visuallyHidden()} isIndeterminate>
           <Label>読み込み中</Label>

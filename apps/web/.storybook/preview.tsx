@@ -33,9 +33,11 @@ export default definePreview({
     // RAC の pending ボタン告知用 live-region（role="log" の内部要素）は
     // 自分自身を aria-labelledby で参照するため axe が role-img-alt の
     // 違反と判定する（ブラウザの accname では名前が解決できることを確認済み）。
-    // アプリの DOM ではないため、監査コンテキストからこの内部要素だけを除く。
+    // アプリの DOM ではないため、告知用の子要素だけを監査コンテキストから除く。
     a11y: {
-      context: { exclude: ["div[role='log'][aria-live='assertive']"] },
+      context: {
+        exclude: ["div[role='log'][aria-live='assertive'] > div[role='img']"],
+      },
       test: "error",
     },
     layout: "fullscreen",
