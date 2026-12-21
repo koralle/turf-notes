@@ -105,9 +105,9 @@ catalogs:
     "@fast-check/vitest": 0.6.1
     "@mizchi/mutator": 0.5.7
     fast-check: 4.11.0
-    msw: 3.0.8
+    msw: 3.0.11
     playwright: 1.65.1
-    testcontainers: 12.2.2
+    testcontainers: 12.2.3
     vitest: 5.1.2
     vitest-browser-react: 2.3.0
 
