@@ -44,8 +44,8 @@ catalogs:
     better-auth: 1.7.28
 
   cloudflare:
-    "@cloudflare/vite-plugin": 2.0.1
-    cf: 1.0.0
+    "@cloudflare/vite-plugin": 2.2.0
+    cf: 1.1.0
 
   date:
     "@internationalized/date": 3.12.4
@@ -145,7 +145,7 @@ catalogs:
     valibot: 1.5.0
 
   vite:
-    "@vitejs/plugin-react": 6.3.0
+    "@vitejs/plugin-react": 6.3.1
     vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
     vitest: 5.1.2
     vite-plus: 1.11.1
