@@ -123,7 +123,7 @@ catalogs:
 
   typescript:
     "@tsconfig/strictest": 2.0.9
-    "@types/node": 26.6.11
+    "@types/node": 26.6.12
     tsrs: 0.22.0-ts7.1.0-beta
     type-fest: 6.0.3
     # Storybook の docgen は TypeScript 7 の compiler API が使えないので 6 系を渡す。
