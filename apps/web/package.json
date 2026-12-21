@@ -9,7 +9,7 @@
     "dev": "panda codegen && PORTLESS_PREFIX=$(node scripts/portless-prefix.ts) portless run vp dev",
     "panda:codegen": "panda codegen --max-warnings=0",
     "preview": "vp preview",
-    "storybook": "panda codegen && storybook dev -p $(node scripts/free-port.ts)",
+    "storybook": "panda codegen && node scripts/storybook.ts",
     "test": "panda codegen && vp test run",
     "test:coverage": "panda codegen && vp test run --coverage",
     "typecheck": "panda codegen && tsrs"
