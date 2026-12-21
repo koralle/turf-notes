@@ -4,8 +4,9 @@ import { css } from "styled-system/css";
 
 const banner = css({
   alignItems: "flex-start",
+  bg: "red.50",
   borderColor: "danger",
-  borderRadius: "7px",
+  borderRadius: "8px",
   borderStyle: "solid",
   borderWidth: "1px",
   color: "danger",
@@ -26,8 +27,9 @@ const icon = css({
 });
 
 /**
- * 操作の失敗を、画面全体に掛かるものとして枠付きで出す。
- * 項目ごとの検証エラー（`InlineError`）とは別物。余白は呼び出し側で足す。
+ * 操作の失敗を枠付きで出す。欄ごとの検証エラー（`InlineError`）とは別物で、
+ * 送信・削除・読み込み直しのような「その操作が通らなかった」ことを示す。
+ * 余白は呼び出し側で足す。
  */
 export const ErrorBanner = ({
   children,

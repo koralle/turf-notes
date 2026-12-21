@@ -1,12 +1,11 @@
 import { useForm } from "@conform-to/react/future";
-import { Button, TextField } from "@turf-notes/ui";
+import { Button, ErrorBanner, TextField } from "@turf-notes/ui";
 import { Lock } from "lucide-react";
 import { css } from "styled-system/css";
 
 import { useSignIn } from "../-hooks/use-sign-in";
 import type { SignInFormSchema } from "../-lib/schema";
 import { signInFormSchema } from "../-lib/schema";
-import { ErrorBanner } from "./error-banner";
 
 const bannerSpacing = css({ mt: "xl" });
 

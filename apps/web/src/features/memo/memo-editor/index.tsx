@@ -4,7 +4,7 @@ import {
   BodyField,
   Button,
   DiscardBar,
-  InlineError,
+  ErrorBanner,
   MobileHeader,
   RaceFields,
   TagSection,
@@ -104,13 +104,12 @@ const rail = css({
   width: { base: "auto", lg: "296px" },
 });
 
-const saveErrorSpacing = css({ mb: "sm", textAlign: "center" });
+const saveErrorSpacing = css({ mb: "sm" });
 
 // モバイルの保存エラー欄。常に高さを確保し、エラー表示で保存ボタンが押されないようにする。
 const saveErrorSlot = css({
   mb: "sm",
   minHeight: "20px",
-  textAlign: "center",
 });
 
 const topbarError = css({ flex: 1, minWidth: 0 });
@@ -379,7 +378,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
           </Button>
           {save.saveErrorMessage === null ? null : (
             <div className={topbarError}>
-              <InlineError>{save.saveErrorMessage}</InlineError>
+              <ErrorBanner>{save.saveErrorMessage}</ErrorBanner>
             </div>
           )}
           <Button
@@ -467,9 +466,9 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
         >
           <div className={saveErrorSlot}>
             {save.saveErrorMessage === null ? null : (
-              <InlineError className={saveErrorSpacing}>
+              <ErrorBanner className={saveErrorSpacing}>
                 {save.saveErrorMessage}
-              </InlineError>
+              </ErrorBanner>
             )}
           </div>
           <Button
