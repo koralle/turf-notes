@@ -5,6 +5,8 @@ import { CalendarDays, Link2 } from "lucide-react";
 import { ViewTransition, memo, useEffect, useState } from "react";
 import { css } from "styled-system/css";
 
+import { excerptAfterHeading } from "./excerpt";
+
 const list = css({ display: "flex", flexDirection: "column", gap: "lg" });
 
 const group = css({
@@ -231,7 +233,7 @@ export const MemoRow = memo(({ memo: item }: { memo: MemoSummary }) => {
   const hasMeta =
     item.race !== null || item.tags.length > 0 || item.linkCount > 0;
 
-  const excerpt = item.excerpt.trim();
+  const excerpt = excerptAfterHeading(item.heading, item.excerpt);
 
   return (
     <Link
@@ -251,9 +253,7 @@ export const MemoRow = memo(({ memo: item }: { memo: MemoSummary }) => {
           {stamp.month}/{stamp.day} {timeLabel(item.createdAt)}
         </span>
       </div>
-      {excerpt === "" || excerpt === item.heading ? null : (
-        <div className={excerptStyle}>{excerpt}</div>
-      )}
+      {excerpt === "" ? null : <div className={excerptStyle}>{excerpt}</div>}
       {hasMeta ? (
         <div className={metaStyle}>
           {item.race === null ? null : <RaceBadge race={item.race} />}

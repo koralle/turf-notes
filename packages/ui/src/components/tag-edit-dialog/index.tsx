@@ -27,6 +27,8 @@ const overlay = css({
   inset: 0,
   justifyContent: "center",
   overscrollBehavior: "contain",
+  // 横向きスマホのように高さが足りない画面でも、はんれつまで送れるようにする。
+  overflowY: "auto",
   p: "xl",
   position: "fixed",
   zIndex: 30,
@@ -39,6 +41,8 @@ const panel = css({
   borderStyle: "solid",
   borderWidth: "1px",
   boxShadow: "0 12px 32px rgb(0 0 0 / 0.16)",
+  // overflow: auto の器の中で上下中央に置く（align-items: center だけだと上端が切れる）。
+  my: "auto",
   maxW: "100%",
   p: "2xl",
   w: "360px",

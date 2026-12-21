@@ -10,7 +10,7 @@ import { TagSection } from ".";
 import { addTagId, removeTagId } from "../../lib/draft";
 import type { PendingTag } from "../../lib/draft";
 import type { MemoDraftErrors } from "../../lib/validation";
-import type { TagPickerProps } from "../tag-picker/core";
+import type { TagPickerProps } from "../tag-picker/inline";
 
 const horseTag: TagSummary = { id: tagId(1), kind: "horse", name: "ソダシ" };
 const themeTag: TagSummary = { id: tagId(3), kind: "theme", name: "展開" };
@@ -44,16 +44,14 @@ const Harness = ({
   errors?: MemoDraftErrors;
   initialTags: TagSummary[];
   initialSelected: TagId[];
-  onApplyTags?:
-    | ((next: { pendingTags: PendingTag[]; tagIds: TagId[] }) => void)
-    | undefined;
+  onApplyTags?: (next: { pendingTags: PendingTag[]; tagIds: TagId[] }) => void;
   onRemove?: (id: TagId) => void;
   onRemovePending?: (index: number) => void;
 }) => {
   const [selectedIds, setSelectedIds] = useState<TagId[]>(initialSelected);
 
-  const [pendingTags, setPendingTags] = useState([
-    { kind: "horse" as const, name: "イクイノックス" },
+  const [pendingTags, setPendingTags] = useState<PendingTag[]>([
+    { kind: "horse", name: "イクイノックス" },
   ]);
 
   return (
@@ -63,7 +61,13 @@ const Harness = ({
       onAdd={(id) => {
         setSelectedIds((prev) => addTagId(prev, id));
       }}
-      onApplyTags={onApplyTags}
+      onApplyTags={
+        onApplyTags ??
+        ((next) => {
+          setSelectedIds(next.tagIds);
+          setPendingTags(next.pendingTags);
+        })
+      }
       onCreatePending={() => {}}
       onRemove={(id) => {
         setSelectedIds((prev) => removeTagId(prev, id));

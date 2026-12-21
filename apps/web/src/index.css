@@ -42,7 +42,7 @@ body {
   /* 長い一覧でも画面外の行は描画しない（積み増しで200行規模になってもスクロールを軽くする）。 */
   .memo-row {
     content-visibility: auto;
-    contain-intrinsic-size: auto 100px;
+    contain-intrinsic-size: auto 140px;
   }
 }
 

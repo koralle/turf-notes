@@ -25,9 +25,10 @@ export const errorSpacing = css({ display: "block", mb: "sm" });
 export const hiddenLabel = visuallyHidden();
 
 // 入力欄は白い面として置く（地が canvas なので境界で区切れる）。
+// 境界は 3:1 を満たす borderField。フォーカスは他の操作部品と同じ 2px の accent リング。
 export const field = css({
   bg: "surface",
-  borderColor: "border",
+  borderColor: "borderField",
   borderRadius: "10px",
   borderStyle: "solid",
   borderWidth: "1px",
@@ -38,6 +39,13 @@ export const field = css({
   py: "md",
   px: "lg",
   w: "100%",
+  _focus: { borderColor: "accent" },
+  _focusVisible: {
+    borderColor: "accent",
+    outline: "2px solid",
+    outlineColor: "accent",
+    outlineOffset: "1px",
+  },
   // md の自動高さはマウス前提。タブレットの指では幅によらず44pxを保つ。
   _pointerCoarse: { minH: "44px" },
 });
@@ -50,7 +58,7 @@ export const chipWrap = css({ display: "flex", flexWrap: "wrap", gap: "sm" });
 export const selectTrigger = css({
   alignItems: "center",
   bg: "surface",
-  borderColor: "border",
+  borderColor: "borderField",
   borderRadius: "10px",
   borderStyle: "solid",
   borderWidth: "1px",
@@ -116,7 +124,7 @@ export const listItem = css({
 export const dateGroup = css({
   alignItems: "center",
   bg: "surface",
-  borderColor: "border",
+  borderColor: "borderField",
   borderRadius: "10px",
   borderStyle: "solid",
   borderWidth: "1px",

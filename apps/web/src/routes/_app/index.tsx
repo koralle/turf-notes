@@ -45,7 +45,7 @@ const newButtonWrap = css({ display: { base: "none", md: "block" } });
 const searchWrap = css({
   alignItems: "center",
   bg: "surface",
-  borderColor: "border",
+  borderColor: "borderField",
   borderRadius: "10px",
   boxShadow: "0 1px 3px rgb(28 27 23 / 0.05)",
   borderStyle: "solid",

@@ -42,11 +42,9 @@ export type { TagEditValue } from "./components/tag-edit-dialog";
 
 export { TagKindIcon } from "./components/tag-kind-icon";
 
-export { TagPickerCore } from "./components/tag-picker/core";
-
 export { TagPickerInlineCore } from "./components/tag-picker/inline";
 
-export type { TagPickerProps } from "./components/tag-picker/core";
+export type { TagPickerProps } from "./components/tag-picker/inline";
 
 export { TagSection } from "./components/tag-section";
 

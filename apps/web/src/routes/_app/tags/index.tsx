@@ -164,12 +164,7 @@ const TagGroups = () => {
                     >
                       <span className={`${dot} ${tagDotOf[kind]}`} />
                       <span className={name}>{tag.name}</span>
-                      <span className={count}>
-                        <span aria-hidden="true">{tag.memoCount}</span>
-                        <span className="visually-hidden">
-                          {`${tag.memoCount}件`}
-                        </span>
-                      </span>
+                      <span className={count}>{`${tag.memoCount}件`}</span>
                     </Link>
                     <Menu
                       label={`${tag.name}のその他の操作`}

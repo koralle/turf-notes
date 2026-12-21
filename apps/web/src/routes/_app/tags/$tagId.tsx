@@ -57,11 +57,11 @@ const titleRow = css({
   gap: "lg",
 });
 
-const titleBlock = css({ flex: 1, minWidth: 0 });
-
 /** デスクトップでは見出しの右、モバイルではヘッダーに同じ並びを出す（メモ詳細と同じ）。 */
 const headActions = css({
   display: { base: "none", md: "flex" },
+  // 横向きスマホではヘッダーの操作群に切り替える（同じ並びが二重に出ないように）。
+  _shortTouch: { "&&": { display: "none" } },
   flexShrink: 0,
 });
 
@@ -103,6 +103,7 @@ const eyebrow = css({
   fontSize: "11px",
   gap: "xs",
   letterSpacing: "0.08em",
+  mb: "xs",
 });
 
 /** 編集と「…」（削除）を横に並べた操作の組。ヘッダーと見出し行で同じ並びを共有する。 */
@@ -206,27 +207,21 @@ const TagBody = ({ id }: { id: TagId }) => {
         title="タグ"
       />
       <div className={head}>
+        <div className={eyebrow}>
+          <Tag aria-hidden="true" size={12} />
+          タグ
+        </div>
+        {/* 編集と「…」は見出しと同じ行に置く（上に浮かせると見出しと揃わない）。 */}
         <div className={titleRow}>
-          <div className={titleBlock}>
-            <div className={eyebrow}>
-              <Tag aria-hidden="true" size={12} />
-              タグ
-            </div>
-            <h1
-              className={css({
-                fontSize: "19px",
-                m: 0,
-                mt: "xs",
-                textStyle: "heading",
-              })}
-            >
-              {tag.name}
-            </h1>
-            <div className={kindLine}>
-              <span className={`${kindDot} ${tagDotOf[tag.kind]}`} />
-              {kindLabels[tag.kind]}・{tag.memoCount}件のメモ
-            </div>
-          </div>
+          <h1
+            className={css({
+              fontSize: "19px",
+              m: 0,
+              textStyle: "heading",
+            })}
+          >
+            {tag.name}
+          </h1>
           <div className={headActions}>
             <TagActions
               onDeleteRequest={() => {
@@ -237,6 +232,10 @@ const TagBody = ({ id }: { id: TagId }) => {
               }}
             />
           </div>
+        </div>
+        <div className={kindLine}>
+          <span className={`${kindDot} ${tagDotOf[tag.kind]}`} />
+          {kindLabels[tag.kind]}・{tag.memoCount}件のメモ
         </div>
       </div>
       <div className={timeline}>

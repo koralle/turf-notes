@@ -1,3 +1,4 @@
+import type { TagSummary } from "@turf-notes/api-contract/schemas";
 import {
   defaultTagKind,
   extractHashtagNames,
@@ -6,6 +7,7 @@ import {
   tagDisplayName,
   tagKinds,
 } from "@turf-notes/domain";
+import type { TagId, TagKind } from "@turf-notes/domain";
 import { Check, Plus, X } from "lucide-react";
 import type { KeyboardEvent } from "react";
 import { useId, useRef, useState } from "react";
@@ -15,17 +17,20 @@ import {
   SearchField,
   ToggleButton,
 } from "react-aria-components";
+import { cx } from "styled-system/css";
 
 import { isPlainEnter } from "../../lib/draft";
+import type { PendingTag } from "../../lib/draft";
 import { kindLabels } from "../../lib/tag-kind";
 import { tagNameError } from "../../lib/validation";
 import { field } from "../../styles";
 import { SelectField } from "../select-field";
+import { tagChipColorOf } from "../tag-chip/styles";
 import { TagKindIcon } from "../tag-kind-icon";
-import type { TagPickerCoreProps } from "./core";
 import {
   attachedLabel,
   candidateChip,
+  candidateChipNew,
   candidateDismiss,
   candidateKindSlot,
   candidateMain,
@@ -51,6 +56,34 @@ const tagKindOptions = tagKinds.map((kind) => ({
   id: kind,
   label: kindLabels[kind],
 }));
+
+/** 一覧の1件。件数と最終利用日時は任意で、無ければ名前順のまま並ぶ。 */
+export type TagPickerTag = TagSummary & {
+  lastUsedAt?: number | null;
+  memoCount?: number;
+};
+
+/** タグの検索・追加・新規作成の見た目と操作。取得は器（アプリ側）が持つ。 */
+export interface TagPickerProps {
+  /** 直前に作った種類。閉じても親が覚えている。 */
+  kind: TagKind;
+  onAddExisting: (tag: TagSummary) => void;
+  onCreatePending: (tag: PendingTag) => void;
+  onKindChange: (kind: TagKind) => void;
+  onRemoveExisting: (id: TagId) => void;
+  onRemovePending: (index: number) => void;
+  pendingTags: PendingTag[];
+  selectedIds: TagId[];
+  /** 付いているタグを先頭に一覧表示する（モーダルの初期状態の可視化）。 */
+  showAttachedTags?: boolean | undefined;
+  /** 本文・タイトルの原文。候補サジェスト（出現・#宣言）用。無ければ候補は出ない。 */
+  sourceText?: string | undefined;
+}
+
+/** 中核が受け取る props。一覧は props で受け取り、取得は器が持つ。 */
+export interface TagPickerCoreProps extends TagPickerProps {
+  allTags: TagPickerTag[];
+}
 
 /**
  * 試作（案1）。モーダルを開かず、タグ欄の中で検索・付与・作成を完結させる。
@@ -211,7 +244,7 @@ export const TagPickerInlineCore = ({
         <div className={suggestionWrap}>
           {pendingTags.map((tag, index) => (
             <span
-              className={candidateChip}
+              className={cx(candidateChip, tagChipColorOf[tag.kind])}
               key={`pending:${tag.kind}:${tag.name}`}
             >
               <span className={attachedLabel}>
@@ -230,7 +263,10 @@ export const TagPickerInlineCore = ({
             </span>
           ))}
           {attachedTags.map((tag) => (
-            <span className={candidateChip} key={tag.id}>
+            <span
+              className={cx(candidateChip, tagChipColorOf[tag.kind])}
+              key={tag.id}
+            >
               <span className={attachedLabel}>
                 <TagKindIcon kind={tag.kind} />
                 {tag.name}
@@ -255,7 +291,10 @@ export const TagPickerInlineCore = ({
       <span className={inlineLabel}>本文の候補</span>
       <div className={suggestionWrap}>
         {hashtagExisting.map((tag) => (
-          <span className={candidateChip} key={tag.id}>
+          <span
+            className={cx(candidateChip, tagChipColorOf[tag.kind])}
+            key={tag.id}
+          >
             <Button
               className={candidateMain}
               onPress={() => {
@@ -268,7 +307,7 @@ export const TagPickerInlineCore = ({
           </span>
         ))}
         {hashtagNew.map((name) => (
-          <span className={candidateChip} key={name}>
+          <span className={cx(candidateChip, candidateChipNew)} key={name}>
             <Button
               className={candidateMain}
               onPress={() => {
@@ -280,7 +319,10 @@ export const TagPickerInlineCore = ({
           </span>
         ))}
         {mentioned.map((tag) => (
-          <span className={candidateChip} key={tag.id}>
+          <span
+            className={cx(candidateChip, tagChipColorOf[tag.kind])}
+            key={tag.id}
+          >
             <Button
               className={candidateMain}
               onPress={() => {
@@ -412,6 +454,7 @@ export const TagPickerInlineCore = ({
             {...(nameError === null
               ? {}
               : { "aria-describedby": searchErrorId, "aria-invalid": true })}
+            autoFocus
             className={field}
             onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
               // Enter は確定。完全一致する既存タグがあれば付与し、無ければ作成する。

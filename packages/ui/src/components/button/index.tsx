@@ -82,6 +82,17 @@ export const buttonClass = cva({
         "&[data-disabled]": { color: "fgFaint" },
         "&[data-disabled]:hover": { bg: "transparent" },
       },
+      // 確認ダイアログの「削除」など、押すと取り返しがつかない確定。
+      // 赤い文字だけだとキャンセルより弱く見えるので、塗りで押せる場所だと分かる形にする。
+      dangerSolid: {
+        bg: "danger",
+        border: "none",
+        borderRadius: "10px",
+        color: "#fff",
+        _hover: { filter: "brightness(0.92)" },
+        "&[data-disabled]": { bg: "gray.10", color: "fgMuted" },
+        "&[data-disabled]:hover": { filter: "none" },
+      },
       ghost: {
         color: "fgMuted",
         _hover: { bg: "surfaceSubtle", color: "fg" },

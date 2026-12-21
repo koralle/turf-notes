@@ -154,6 +154,9 @@ const uiPreset = definePreset({
           fgFaint: { value: "#6e6c64" },
           fgOnSubtle: { value: "#403f38" },
           border: { value: "#e3e0d5" },
+          // 入力欄・セレクトの境界。面と地のどちらに対しても 3:1 以上にする（WCAG 1.4.11）。
+          // カードや区切り線は border のままでよい（面の影が境界を担う）。
+          borderField: { value: "#8f8b7d" },
           // accentSubtle の面に載せても AA (4.5:1) を満たす濃さにする。
           accent: { value: "#166534" },
           accentSubtle: { value: "#e7f4ec" },
@@ -203,6 +206,8 @@ const uiPreset = definePreset({
         "&:is(:hover, [data-hover])": "@slot",
       },
     },
+    // 横向きスマホ。幅は広いが高さが足りないので、PC 用の2カラム（サイドバー・上部バー）をやめる。
+    shortTouch: "@media (max-height: 520px) and (pointer: coarse)",
   },
   // reduced-motion はここ1か所。utilities レイヤーに勝つため !important で止める。
   // View Transition 疑似要素と scroll-driven animation も防御的に止める。

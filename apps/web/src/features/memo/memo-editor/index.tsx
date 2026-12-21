@@ -56,6 +56,8 @@ const topbar = css({
   borderBottomStyle: "solid",
   borderBottomWidth: "1px",
   display: { base: "none", md: "flex" },
+  // 横向きスマホではモバイル用の下部バーに切り替える（バーが二重にならないように）。
+  _shortTouch: { "&&": { display: "none" } },
   gap: "lg",
   px: "4xl",
   py: "lg",
@@ -119,6 +121,7 @@ const mobileBar = css({
   borderTopStyle: "solid",
   borderTopWidth: "1px",
   display: { base: "block", md: "none" },
+  _shortTouch: { "&&": { display: "block" } },
   flex: "0 0 auto",
   py: "lg",
   px: "xl",

@@ -12,6 +12,8 @@ import { tagsQuery } from "../../rpc/queries";
 const shell = css({
   display: "flex",
   flexDirection: { base: "column", md: "row" },
+  // 横向きスマホではサイドバーをやめるので、タブバーが下に来るよう縦積みに戻す。
+  _shortTouch: { "&&": { flexDirection: "column" } },
   // レイアウト高は svh（ツールバー表示時の安定値）。dvh はツールバーの開閉で伸縮する。
   height: "100svh",
   overflow: "hidden",
@@ -23,6 +25,9 @@ const sidebar = css({
   borderRightStyle: "solid",
   borderRightWidth: "1px",
   display: { base: "none", md: "flex" },
+  // 横向きスマホ（高さが足りないタッチ端末）はタブバー側に切り替える。
+  // `&&` は md の display に勝つため（同じ詳細度だと条件の並び順で負ける）。
+  _shortTouch: { "&&": { display: "none" } },
   flex: "0 0 244px",
   flexDirection: "column",
   gap: "2px",
@@ -252,6 +257,7 @@ const tabBar = css({
   borderTopStyle: "solid",
   borderTopWidth: "1px",
   display: { base: "flex", md: "none" },
+  _shortTouch: { "&&": { display: "flex" } },
   flex: "0 0 auto",
   minH: "60px",
 });

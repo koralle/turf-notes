@@ -14,10 +14,26 @@ const base = {
 } as const;
 
 /** 種類色の淡い面＋濃い文字。ドットだけでは種類が見分けづらいので面ごと色づける（Notion のタグ表示）。 */
+const colorStyle = {
+  horse: { bg: "horseSubtle", color: "horse" },
+  person: { bg: "personSubtle", color: "person" },
+  theme: { bg: "themeSubtle", color: "theme" },
+} as const;
+
+/**
+ * 形を持たない（余白を子が持つ）チップ用の色だけのクラス。
+ * モーダル内の候補チップは中身がボタンなので、形は呼び出し側が持つ。
+ */
+export const tagChipColorOf = {
+  horse: css(colorStyle.horse),
+  person: css(colorStyle.person),
+  theme: css(colorStyle.theme),
+} satisfies Record<TagKind, string>;
+
 export const tagChipClassOf = {
-  horse: css({ ...base, bg: "horseSubtle", color: "horse" }),
-  person: css({ ...base, bg: "personSubtle", color: "person" }),
-  theme: css({ ...base, bg: "themeSubtle", color: "theme" }),
+  horse: css({ ...base, ...colorStyle.horse }),
+  person: css({ ...base, ...colorStyle.person }),
+  theme: css({ ...base, ...colorStyle.theme }),
 } satisfies Record<TagKind, string>;
 
 export const tagDotClass = css({

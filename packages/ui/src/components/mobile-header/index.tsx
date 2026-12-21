@@ -9,6 +9,7 @@ const headerStyle = css({
   borderBottomStyle: "solid",
   borderBottomWidth: "1px",
   display: { base: "flex", md: "none" },
+  _shortTouch: { "&&": { display: "flex" } },
   flex: "0 0 auto",
   gap: "xs",
   minH: "54px",

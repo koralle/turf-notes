@@ -1,11 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import type { MemoDetail } from "@turf-notes/api-contract/schemas";
-import {
-  defaultTagKind,
-  extractHashtagNames,
-  normalizeTagName,
-} from "@turf-notes/domain";
 import type { TagId } from "@turf-notes/domain";
 import type { MemoPayload, PendingTag } from "@turf-notes/ui";
 
@@ -41,22 +36,10 @@ export const useSaveMemo = ({
 
   const save = useMutation({
     mutationFn: async (payload: MemoPayload) => {
-      // 本文・タイトルの #名前 のうち保留タグに無いものは既定の種類で作る。
-      // 種類を選んだ分は候補操作で保留タグに入っている。既存の名前でも作成は冪等。
-      const pendingNames = new Set(
-        pendingTags.map((tag) => normalizeTagName(tag.name))
-      );
-
-      const hashtagPendings: PendingTag[] = extractHashtagNames(
-        `${payload.title ?? ""}\n${payload.body}`
-      )
-        .filter((name) => !pendingNames.has(normalizeTagName(name)))
-        .map((name) => ({ kind: defaultTagKind, name }));
-
-      const createdTagIds = await createPendingTags([
-        ...pendingTags,
-        ...hashtagPendings,
-      ]);
+      // 作るのは画面で明示的に追加した保留タグだけ。本文の #名前 はサーバーが
+      // 既存タグを付ける（無い名前は作らない）。ここで作ると、消したタグ・変えた名前が
+      // 古い #名前 から復活する（ADR-0007）。
+      const createdTagIds = await createPendingTags(pendingTags);
 
       const body = {
         ...payload,

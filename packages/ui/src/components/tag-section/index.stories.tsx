@@ -1,5 +1,5 @@
-import type { TagSummary } from "@turf-notes/api-contract/schemas";
 import { tagId } from "@turf-notes/domain";
+import type { TagId } from "@turf-notes/domain";
 import type { ComponentProps } from "react";
 import { useState } from "react";
 import { expect, screen, userEvent, within } from "storybook/test";
@@ -15,22 +15,10 @@ import {
 } from "../../lib/draft";
 import type { PendingTag } from "../../lib/draft";
 import { tagLimitMessage } from "../../lib/validation";
-import { TagPickerCore } from "../tag-picker/core";
-import type { TagPickerProps, TagPickerTag } from "../tag-picker/core";
 import { TagPickerInlineCore } from "../tag-picker/inline";
+import type { TagPickerProps, TagPickerTag } from "../tag-picker/inline";
 
-/** 一覧は固定。story は取得を持たない（器はアプリ側にある）。 */
-const storyTags: TagSummary[] = [
-  { id: tagId(1), kind: "horse", name: "ソダシ" },
-  { id: tagId(2), kind: "person", name: "武豊" },
-  { id: tagId(3), kind: "theme", name: "展開" },
-];
-
-const renderTagPicker = (props: TagPickerProps) => (
-  <TagPickerCore allTags={storyTags} {...props} />
-);
-
-/** 試作3案用。最終利用日時をずらし、最近順と種類の偏りが見えるようにする。 */
+/** 一覧は固定。story は取得を持たない（器はアプリ側にある）。最終利用日時をずらして最近順を見せる。 */
 const richTags: TagPickerTag[] = [
   {
     id: tagId(1),
@@ -94,6 +82,10 @@ const Stateful = (props: ComponentProps<typeof TagSection>) => {
       onRemovePending={(index) => {
         setPendingTags((prev) => removePendingTagAt(prev, index));
       }}
+      onApplyTags={(next: { pendingTags: PendingTag[]; tagIds: TagId[] }) => {
+        setPendingTags(next.pendingTags);
+        setSelectedIds(next.tagIds);
+      }}
       pendingTags={pendingTags}
       selectedIds={selectedIds}
     />
@@ -109,8 +101,9 @@ const meta = preview.meta({
     onCreatePending: () => {},
     onRemove: () => {},
     onRemovePending: () => {},
+    onApplyTags: () => {},
     pendingTags: [],
-    renderPicker: renderTagPicker,
+    renderPicker: renderInlinePicker,
     selectedIds: [],
   },
   component: TagSection,
@@ -159,7 +152,7 @@ export const AddFromList = meta.story({
       await canvas.findByRole("button", { name: "タグを追加" })
     );
     await userEvent.click(
-      await screen.findByRole("checkbox", { name: /ソダシ/u })
+      await screen.findByRole("button", { name: /ソダシ/u })
     );
     await userEvent.click(await screen.findByRole("button", { name: "完了" }));
 
@@ -180,7 +173,7 @@ export const CreateNew = meta.story({
       await canvas.findByRole("button", { name: "タグを追加" })
     );
     await userEvent.type(
-      await screen.findByLabelText("タグを検索"),
+      await screen.findByLabelText("タグを検索・追加"),
       "イクイノックス{Enter}"
     );
     await userEvent.click(await screen.findByRole("button", { name: "完了" }));

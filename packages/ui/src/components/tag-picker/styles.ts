@@ -38,44 +38,9 @@ export const triggerLabel = css({
   transform: "translateY(1px)",
 });
 
-export const root = css({
-  display: "flex",
-  flex: 1,
-  flexDirection: "column",
-  minHeight: 0,
-});
-
 export const searchSlot = css({ display: "grid", gap: "xs", pb: "lg" });
 
 export const searchError = css({ color: "danger", fontSize: "11.5px" });
-
-export const createRow = css({
-  alignItems: "center",
-  borderBottomColor: "border",
-  borderBottomStyle: "solid",
-  borderBottomWidth: "1px",
-  display: "flex",
-  gap: "sm",
-});
-
-export const createButton = css({
-  alignItems: "center",
-  color: "accent",
-  cursor: "pointer",
-  display: "flex",
-  flex: 1,
-  fontSize: "12.5px",
-  gap: "xs",
-  minH: "44px",
-  minWidth: 0,
-  textAlign: "left",
-});
-
-export const createLabel = css({
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  whiteSpace: "nowrap",
-});
 
 export const kindSlot = css({ flex: "0 0 92px", w: "92px" });
 
@@ -88,38 +53,6 @@ export const list = css({
   minHeight: 0,
   overflowY: "auto",
   overscrollBehavior: "contain",
-});
-
-export const row = css({
-  alignItems: "center",
-  borderRadius: "6px",
-  cursor: "pointer",
-  display: "flex",
-  gap: "md",
-  minH: "44px",
-  px: "sm",
-  w: "100%",
-  "&:hover": { bg: "accentSubtle" },
-  "&:focus-within": { outline: "2px solid", outlineColor: "accent" },
-});
-
-export const box = css({
-  alignItems: "center",
-  borderColor: "border",
-  borderRadius: "4px",
-  borderStyle: "solid",
-  borderWidth: "1px",
-  display: "flex",
-  flex: "0 0 18px",
-  h: "18px",
-  justifyContent: "center",
-  w: "18px",
-});
-
-export const boxChecked = css({
-  bg: "accent",
-  borderColor: "accent",
-  color: "#fff",
 });
 
 export const name = css({
@@ -141,6 +74,8 @@ export const overlay = css({
   inset: 0,
   justifyContent: "center",
   overscrollBehavior: "contain",
+  // 横向きスマホのように高さが足りない画面でも、はんれつまで送れるようにする。
+  overflowY: "auto",
   p: "xl",
   position: "fixed",
   zIndex: 30,
@@ -198,7 +133,9 @@ export const panel = css({
   gap: "lg",
   maxH: "80dvh",
   minHeight: 0,
-  overflow: "hidden",
+  // 中身が入りきらないときはパネルごとスクロールする（完了ボタンが画面外に出ない）。
+  overflow: "auto",
+  my: "auto",
   p: "xl",
   // 画面幅に対して相対的に決め、上限で頭打ちにする。
   w: "min(440px, calc(100vi - 32px))",
@@ -344,23 +281,28 @@ export const doneButton = css({
   h: "48px",
   justifyContent: "center",
   w: "100%",
+  _focusVisible: {
+    outline: "2px solid",
+    outlineColor: "accent",
+    outlineOffset: "2px",
+  },
+  _hover: { filter: "brightness(0.92)" },
 });
 
 /** 本文候補チップの器。付与ボタンと×を内包するので pill は span 側に持たせる。 */
 export const candidateChip = css({
   alignItems: "center",
-  bg: "surfaceSubtle",
-  borderColor: "border",
   borderRadius: "999px",
-  borderStyle: "solid",
-  borderWidth: "1px",
   display: "inline-flex",
   overflow: "hidden",
 });
 
+/** まだタグが無い `#名前` の候補。色は種類が決まっていないので作成ボタンと同じ配色にする。 */
+export const candidateChipNew = css({ bg: "accentSubtle", color: "accent" });
+
 export const candidateMain = css({
   alignItems: "center",
-  color: "fg",
+  color: "inherit",
   cursor: "pointer",
   display: "inline-flex",
   fontSize: "11.5px",
@@ -368,7 +310,7 @@ export const candidateMain = css({
   minH: "32px",
   px: "md",
   _focusVisible: { outline: "2px solid", outlineColor: "accent" },
-  _hover: { bg: "accentSubtle" },
+  _hover: { filter: "brightness(0.96)" },
   _pointerCoarse: { minH: "44px" },
 });
 

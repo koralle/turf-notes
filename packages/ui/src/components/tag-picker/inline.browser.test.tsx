@@ -7,7 +7,7 @@ import { render } from "vitest-browser-react";
 
 import { addPendingTagIfNew, addTagId, removeTagId } from "../../lib/draft";
 import type { PendingTag } from "../../lib/draft";
-import type { TagPickerTag } from "./core";
+import type { TagPickerTag } from "./inline";
 import { TagPickerInlineCore } from "./inline";
 
 const allTags: TagPickerTag[] = [

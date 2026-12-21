@@ -1,5 +1,5 @@
 import type { TagSummary } from "@turf-notes/api-contract/schemas";
-import { defaultTagKind, normalizeTagName, tagIdOf } from "@turf-notes/domain";
+import { defaultTagKind, tagIdOf } from "@turf-notes/domain";
 import type { TagId, TagKind } from "@turf-notes/domain";
 import { Tag as TagIcon, X } from "lucide-react";
 import type { ReactNode } from "react";
@@ -20,8 +20,8 @@ import type { MemoDraftErrors } from "../../lib/validation";
 import { chipWrap, errorSpacing, label } from "../../styles";
 import { InlineError } from "../inline-error";
 import { tagChipClassOf, tagDotClass } from "../tag-chip/styles";
-import type { TagPickerProps } from "../tag-picker/core";
 import { TagPickerDialog } from "../tag-picker/dialog";
+import type { TagPickerProps } from "../tag-picker/inline";
 
 /** チップと「＋ タグ」を同じ行に置く。付いているタグが無くてもボタンだけが残る。 */
 const chipRow = css({
@@ -51,20 +51,12 @@ const removeButton = css({
 
 const pendingPrefix = "pending:";
 
-const pendingKey = (tag: PendingTag) =>
-  `${tag.kind}:${normalizeTagName(tag.name)}`;
-
 interface TagSectionProps {
   errors: MemoDraftErrors;
   initialTags: TagSummary[];
   onAdd: (id: TagId) => void;
-  /**
-   * モーダルの下書きを「完了」で確定するときに、タグ一式をまとめて適用する。
-   * 省略時は差分で適用する。
-   */
-  onApplyTags?:
-    | ((next: { pendingTags: PendingTag[]; tagIds: TagId[] }) => void)
-    | undefined;
+  /** モーダルの下書きを「完了」で確定するときに、タグ一式をまとめて適用する。 */
+  onApplyTags: (next: { pendingTags: PendingTag[]; tagIds: TagId[] }) => void;
   onCreatePending: (tag: PendingTag) => void;
   onRemove: (id: TagId) => void;
   onRemovePending: (index: number) => void;
@@ -137,44 +129,10 @@ const TagSectionBase = ({
       return;
     }
 
-    if (onApplyTags === undefined) {
-      for (const id of modalDraft.tagIds) {
-        if (!selectedIds.includes(id)) {
-          onAdd(id);
-        }
-      }
-
-      for (const id of selectedIds) {
-        if (!modalDraft.tagIds.includes(id)) {
-          onRemove(id);
-        }
-      }
-
-      for (const tag of modalDraft.pendingTags) {
-        if (
-          !pendingTags.some(
-            (current) => pendingKey(current) === pendingKey(tag)
-          )
-        ) {
-          onCreatePending(tag);
-        }
-      }
-
-      for (const [index, tag] of [...pendingTags.entries()].toReversed()) {
-        if (
-          !modalDraft.pendingTags.some(
-            (next) => pendingKey(next) === pendingKey(tag)
-          )
-        ) {
-          onRemovePending(index);
-        }
-      }
-    } else {
-      onApplyTags({
-        pendingTags: modalDraft.pendingTags,
-        tagIds: modalDraft.tagIds,
-      });
-    }
+    onApplyTags({
+      pendingTags: modalDraft.pendingTags,
+      tagIds: modalDraft.tagIds,
+    });
 
     setAddedTags((prev) => [
       ...prev,

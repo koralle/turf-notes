@@ -105,6 +105,8 @@ const h1 = css({
 /** デスクトップではカードのタイトル行右、モバイルではヘッダーに同じ並びを出す。 */
 const cardActions = css({
   display: { base: "none", md: "flex" },
+  // 横向きスマホではヘッダーの操作群に切り替える（同じ並びが二重に出ないように）。
+  _shortTouch: { "&&": { display: "none" } },
   flexShrink: 0,
 });
 
@@ -205,11 +207,13 @@ function MemoDetailPage() {
     mutationFn: async () => await client.memos.delete({ id: memoId }),
     onSuccess: async () => {
       setDeleteDialogOpen(false);
+      // 先に画面を離れる。表示中にキャッシュを捨てると、この画面が消したメモを
+      // 取り直して 404 になる（React の use() もエラーになる）。
+      await navigate({ to: "/" });
       // 削除したメモはもう取れないので、無効化ではなく捨てる（取り直すと 404 になる）。
       queryClient.removeQueries({ queryKey: orpc.memos.key() });
       // タグの件数はタグ一覧・サイドバーが出している。
       await queryClient.invalidateQueries({ queryKey: orpc.tags.key() });
-      await navigate({ to: "/" });
     },
   });
 

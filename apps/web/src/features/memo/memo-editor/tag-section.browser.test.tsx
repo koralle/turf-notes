@@ -51,6 +51,9 @@ const Harness = () => {
       onAdd={(id) => {
         setSelectedIds((prev) => addTagId(prev, id));
       }}
+      onApplyTags={(next) => {
+        setSelectedIds(next.tagIds);
+      }}
       onCreatePending={() => {}}
       onRemove={(id) => {
         setSelectedIds((prev) => removeTagId(prev, id));
