@@ -1,10 +1,9 @@
-import { Button } from "@turf-notes/ui";
+import { Button, ErrorBanner } from "@turf-notes/ui";
 import { ChevronDown, ChevronUp, Fingerprint } from "lucide-react";
 import { css } from "styled-system/css";
 
 import { useSignIn } from "../-hooks/use-sign-in";
 import type { PasskeySignInOutcome } from "../-lib/passkey-sign-in";
-import { ErrorBanner } from "./error-banner";
 
 const hint = css({
   color: "fgMuted",

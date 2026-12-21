@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { canSetPasswordSignIn } from "@turf-notes/domain";
-import { Button, ConfirmDialog, InlineError, TextField } from "@turf-notes/ui";
+import { Button, ConfirmDialog, ErrorBanner, TextField } from "@turf-notes/ui";
 import {
   Database,
   Download,
@@ -376,9 +376,9 @@ const PasskeySection = () => {
       </div>
 
       {addPasskey.isError ? (
-        <InlineError className={errorSpacing}>
+        <ErrorBanner className={errorSpacing}>
           パスキーを登録できませんでした
-        </InlineError>
+        </ErrorBanner>
       ) : null}
       <ConfirmDialog
         confirmLabel="削除"
@@ -483,11 +483,11 @@ const PasswordSection = () => {
         を実行すると戻せます。
       </div>
       {togglePassword.isError && !staleNoPasskeyError ? (
-        <InlineError className={errorSpacing}>
+        <ErrorBanner className={errorSpacing}>
           {toggleErrorCode === "no-passkey"
             ? "パスキーを1つ登録するまで、パスワードサインインは無効化できません"
             : "設定を保存できませんでした"}
-        </InlineError>
+        </ErrorBanner>
       ) : null}
     </div>
   );
@@ -553,9 +553,9 @@ const DataSection = () => {
         </Button>
       </div>
       {exportFailed ? (
-        <InlineError className={errorSpacing}>
+        <ErrorBanner className={errorSpacing}>
           エクスポートに失敗しました
-        </InlineError>
+        </ErrorBanner>
       ) : null}
     </div>
   );

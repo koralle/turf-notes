@@ -10,7 +10,7 @@ import {
 import { css, cva } from "styled-system/css";
 
 import { Button } from "../button";
-import { InlineError } from "../inline-error";
+import { ErrorBanner } from "../error-banner";
 
 /** 背景。tag-picker のダイアログと同じ濃さと重ね順に揃える。 */
 const overlay = css({
@@ -162,7 +162,7 @@ export const ConfirmDialog = ({
               </Text>
             )}
             {error === undefined || error === null ? null : (
-              <InlineError>{error}</InlineError>
+              <ErrorBanner>{error}</ErrorBanner>
             )}
             <div className={actions}>
               <Button autoFocus onPress={close} variant="outline">

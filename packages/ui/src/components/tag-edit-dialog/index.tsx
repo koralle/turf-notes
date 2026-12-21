@@ -16,6 +16,7 @@ import { css } from "styled-system/css";
 import { kindLabels } from "../../lib/tag-kind";
 import { tagNameError } from "../../lib/validation";
 import { Button } from "../button";
+import { ErrorBanner } from "../error-banner";
 import { SelectField } from "../select-field";
 import { TextField } from "../text-field";
 
@@ -121,23 +122,6 @@ const fieldErrorLine = css({
   alignItems: "flex-start",
   display: "inline-flex",
   gap: "xs",
-});
-
-/** 送信そのものの失敗を出す箱。サインイン画面の ErrorBanner と同じ作り。 */
-const serverErrorBanner = css({
-  alignItems: "flex-start",
-  bg: "red.50",
-  borderColor: "danger",
-  borderRadius: "8px",
-  borderStyle: "solid",
-  borderWidth: "1px",
-  color: "danger",
-  display: "flex",
-  fontSize: "0.75rem",
-  gap: "md",
-  lineHeight: 1.7,
-  py: "md",
-  px: "lg",
 });
 
 const bannerIcon = css({
@@ -363,12 +347,7 @@ export const TagEditDialog = ({
                 />
               </div>
               {error === undefined || error === null ? null : (
-                <div className={serverErrorBanner} role="alert">
-                  <span aria-hidden="true" className={bannerIcon}>
-                    <CircleAlert size={14} />
-                  </span>
-                  {error}
-                </div>
+                <ErrorBanner>{error}</ErrorBanner>
               )}
               <div className={actions}>
                 <Button onPress={close} type="button" variant="outline">

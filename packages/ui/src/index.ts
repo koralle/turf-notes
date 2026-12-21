@@ -10,6 +10,8 @@ export { DiscardBar } from "./components/discard-bar";
 
 export { EmptyState } from "./components/empty-state";
 
+export { ErrorBanner } from "./components/error-banner";
+
 export { InlineError } from "./components/inline-error";
 
 export { LoadMore } from "./components/load-more";
