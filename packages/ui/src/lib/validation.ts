@@ -1,6 +1,8 @@
 import type { MemoId, Race, RaceInputResult, TagId } from "@turf-notes/domain";
 import {
+  extractHashtagNames,
   memoLimits,
+  normalizeTagName,
   raceNameLimit,
   raceOfInput,
   tagNameLimit,
@@ -102,7 +104,20 @@ const raceErrors = (draft: MemoDraft): MemoDraftErrors => {
 const countErrors = (draft: MemoDraft): MemoDraftErrors => {
   const errors: MemoDraftErrors = {};
 
-  if (draft.tagIds.length + draft.pendingTags.length > tagLimit) {
+  // 本文・タイトルの #名前 は保存時にタグになる。保留タグとして選んだ分を除いて数える。
+  // 既存タグとして選んだ分とは同一視できないため多めに数える（上限付近だけ保守的）。
+  const pendingNames = new Set(
+    draft.pendingTags.map((tag) => normalizeTagName(tag.name))
+  );
+
+  const hashtagCount = extractHashtagNames(
+    `${draft.title}\n${draft.body}`
+  ).filter((name) => !pendingNames.has(normalizeTagName(name))).length;
+
+  if (
+    draft.tagIds.length + draft.pendingTags.length + hashtagCount >
+    tagLimit
+  ) {
     errors.tags = tagLimitMessage;
   }
 

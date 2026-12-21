@@ -1,4 +1,4 @@
-import { skipToken } from "@tanstack/react-query";
+import { keepPreviousData, skipToken } from "@tanstack/react-query";
 import type { RaceKey, TagId } from "@turf-notes/domain";
 
 import { orpc } from "./client";
@@ -25,9 +25,11 @@ export const authMethodsQuery = orpc.auth.methods.queryOptions({
   staleTime: FRESH_FOR,
 });
 
-/** タイムライン。検索語ごとに 1 本の無限クエリになる。 */
+/** タイムライン。検索語ごとに 1 本の無限クエリになる。
+ * 検索語が変わっても前の結果を出し続ける（全置換のローディングにしない）。 */
 export const memoListQuery = (q: string) =>
   orpc.memos.list.infiniteOptions({
+    placeholderData: keepPreviousData,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     // SAFETY: 最初のページはカーソル無しから始まる。ここだけ `undefined` を
     // `string | undefined` として渡す（次のページからはサーバーの値が入る）。
@@ -43,6 +45,7 @@ export const memoListQuery = (q: string) =>
 /** タグページ。 */
 export const tagMemosQuery = (tagId: TagId) =>
   orpc.memos.list.infiniteOptions({
+    placeholderData: keepPreviousData,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     // SAFETY: 最初のページはカーソル無しから始まる（`memoListQuery` と同じ）。
     initialPageParam: undefined as string | undefined,
@@ -62,9 +65,11 @@ export const raceMemosQuery = (race: RaceKey) =>
 export const memoQuery = (id: string) =>
   orpc.memos.detail.queryOptions({ input: { id }, staleTime: FRESH_FOR });
 
-/** 編集画面の参照検索。1ページ目だけを候補に使う。空文字では問い合わせない。 */
+/** 編集画面の参照検索。1ページ目だけを候補に使う。空文字では問い合わせない。
+ * 入力のたびに候補が空へ潰れないよう、前の結果を出し続ける。 */
 export const memoRefSearchQuery = (q: string) =>
   orpc.memos.list.queryOptions({
     input: q === "" ? skipToken : { q },
+    placeholderData: keepPreviousData,
     staleTime: FRESH_FOR,
   });

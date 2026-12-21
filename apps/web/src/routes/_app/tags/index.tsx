@@ -29,11 +29,21 @@ const title = css({
 const group = css({ mt: "16px" });
 
 const groupLabel = css({
-  color: "fgFaint",
-  fontSize: "10.5px",
-  mb: "2px",
+  color: "fgMuted",
+  fontSize: "12.5px",
+  fontWeight: 600,
+  mb: "8px",
   pl: "2px",
-  textStyle: "heading",
+});
+
+const groupCard = css({
+  bg: "surface",
+  borderColor: "border",
+  borderRadius: "14px",
+  borderStyle: "solid",
+  borderWidth: "1px",
+  boxShadow: "0 1px 3px rgb(28 27 23 / 0.05)",
+  overflow: "hidden",
 });
 
 const row = css({
@@ -43,10 +53,18 @@ const row = css({
   borderBottomWidth: "1px",
   color: "fg",
   display: "flex",
-  fontSize: "14px",
+  fontSize: "14.5px",
   gap: "9px",
-  minH: "46px",
+  minH: "50px",
+  px: "16px",
   textDecoration: "none",
+  _hover: { bg: "canvas" },
+  _focusVisible: {
+    outline: "2px solid",
+    outlineColor: "accent",
+    outlineOffset: "-2px",
+  },
+  "&:last-child": { borderBottomWidth: "0" },
 });
 
 const dot = css({
@@ -65,9 +83,14 @@ const name = css({
 });
 
 const count = css({
-  color: "fgFaint",
+  bg: "surfaceSubtle",
+  borderRadius: "999px",
+  color: "fgMuted",
   fontSize: "12px",
   fontVariantNumeric: "tabular-nums",
+  fontWeight: 600,
+  px: "8px",
+  py: "2px",
 });
 
 function TagsPage() {
@@ -102,18 +125,23 @@ const TagGroups = () => {
       return (
         <section className={group} key={kind}>
           <h2 className={groupLabel}>{kindLabels[kind]}</h2>
-          {groupTags.map((tag) => (
-            <Link
-              className={row}
-              key={tag.id}
-              params={{ tagId: String(tag.id) }}
-              to="/tags/$tagId"
-            >
-              <span className={`${dot} ${tagDotOf[kind]}`} />
-              <span className={name}>{tag.name}</span>
-              <span className={count}>{tag.memoCount}</span>
-            </Link>
-          ))}
+          <div className={groupCard}>
+            {groupTags.map((tag) => (
+              <Link
+                className={row}
+                key={tag.id}
+                params={{ tagId: String(tag.id) }}
+                to="/tags/$tagId"
+              >
+                <span className={`${dot} ${tagDotOf[kind]}`} />
+                <span className={name}>{tag.name}</span>
+                <span className={count}>
+                  <span aria-hidden="true">{tag.memoCount}</span>
+                  <span className="visually-hidden">{`${tag.memoCount}件`}</span>
+                </span>
+              </Link>
+            ))}
+          </div>
         </section>
       );
     })

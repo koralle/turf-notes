@@ -12,14 +12,14 @@ export const raceLabel = (race: Race) =>
 export const raceBadgeClass = css({
   alignSelf: "flex-start",
   bg: "accentSubtle",
-  borderRadius: "4px",
+  borderRadius: "999px",
   color: "accent",
-  fontSize: "11px",
+  fontSize: "11.5px",
   fontVariantNumeric: "tabular-nums",
   fontWeight: 600,
   maxWidth: "100%",
-  px: "7px",
-  py: "2px",
+  px: "9px",
+  py: "3px",
 });
 
 /** 一覧の行は行全体がメモへのリンクなので、バッジ自体はリンクにしない。 */

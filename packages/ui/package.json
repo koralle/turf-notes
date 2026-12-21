@@ -3,6 +3,7 @@
   "private": true,
   "description": "Turf Notes の UI 部品。データ取得とルーティングを持たない",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
     "./panda-preset": "./panda-preset.ts"

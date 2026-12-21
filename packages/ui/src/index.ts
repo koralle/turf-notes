@@ -4,6 +4,8 @@ export { Button, buttonClass } from "./components/button";
 
 export type { ButtonProps } from "./components/button";
 
+export { ConfirmDialog } from "./components/confirm-dialog";
+
 export { DiscardBar } from "./components/discard-bar";
 
 export { EmptyState } from "./components/empty-state";
@@ -17,6 +19,10 @@ export { LoadFailed } from "./components/query-fallbacks/load-failed";
 export { Loading } from "./components/query-fallbacks/loading";
 
 export { Markdown } from "./components/markdown";
+
+export { Menu, MenuItem } from "./components/menu";
+
+export type { MenuItemProps } from "./components/menu";
 
 export { MobileHeader } from "./components/mobile-header";
 
@@ -33,6 +39,8 @@ export { TagChip } from "./components/tag-chip";
 export { TagKindIcon } from "./components/tag-kind-icon";
 
 export { TagPickerCore } from "./components/tag-picker/core";
+
+export { TagPickerInlineCore } from "./components/tag-picker/inline";
 
 export type { TagPickerProps } from "./components/tag-picker/core";
 

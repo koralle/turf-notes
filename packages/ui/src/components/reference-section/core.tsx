@@ -1,5 +1,6 @@
 import type { MemoRef, MemoSummary } from "@turf-notes/api-contract/schemas";
 import { ArrowRight, Link2, Plus, X } from "lucide-react";
+import { memo } from "react";
 import { Button, Input, Label, SearchField } from "react-aria-components";
 import { css } from "styled-system/css";
 
@@ -73,7 +74,7 @@ export interface ReferenceSectionCoreProps {
 /**
  * 参照の一覧と検索欄。候補は props で受け取り、取得と debounce は器が持つ。
  */
-export const ReferenceSectionCore = ({
+const ReferenceSectionCoreBase = ({
   candidates,
   errors,
   inputId,
@@ -149,3 +150,7 @@ export const ReferenceSectionCore = ({
       ))}
   </section>
 );
+
+export const ReferenceSectionCore = memo(ReferenceSectionCoreBase);
+
+ReferenceSectionCore.displayName = "ReferenceSectionCore";

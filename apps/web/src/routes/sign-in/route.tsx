@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { ViewTransition, startTransition, useState } from "react";
 import { css } from "styled-system/css";
 
 import { authMethodsQuery } from "../../rpc/queries";
@@ -67,22 +67,26 @@ function SignInPage() {
         onSignIn={signInWithPasskey}
         onSuccessSignIn={onSuccessPasskeySignIn}
         onTogglePassword={() => {
-          setShowPassword((prev) => !prev);
+          startTransition(() => {
+            setShowPassword((prev) => !prev);
+          });
         }}
         passwordExpanded={showPassword}
         passwordEnabled={passwordEnabled}
       />
 
       {passwordFormShown ? (
-        <>
-          {dividerShown ? (
-            <div className={divider}>パスワードでサインイン</div>
-          ) : null}
-          <SignInForm
-            onSignIn={signInWithPassword}
-            onSuccessSignIn={onSuccessPasswordSignIn}
-          />
-        </>
+        <ViewTransition default="none" enter="auto" exit="auto">
+          <>
+            {dividerShown ? (
+              <div className={divider}>パスワードでサインイン</div>
+            ) : null}
+            <SignInForm
+              onSignIn={signInWithPassword}
+              onSuccessSignIn={onSuccessPasswordSignIn}
+            />
+          </>
+        </ViewTransition>
       ) : null}
     </SignInCard>
   );

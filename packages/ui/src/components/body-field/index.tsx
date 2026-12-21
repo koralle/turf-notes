@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { FieldError, Label, TextArea, TextField } from "react-aria-components";
 import { css } from "styled-system/css";
 
@@ -6,26 +7,35 @@ import { hiddenLabel } from "../../styles";
 const block = css({ display: "block" });
 
 const area = css({
+  bg: "surface",
   borderColor: "border",
-  borderRadius: "8px",
+  borderRadius: "12px",
   borderStyle: "solid",
   borderWidth: "1px",
+  boxShadow: "0 1px 3px rgb(28 27 23 / 0.05)",
   color: "fg",
-  fontSize: { base: "16px", md: "14px" },
+  fontSize: { base: "16px", md: "15px" },
+  lineHeight: "loose",
   mt: "18px",
   minHeight: { base: "320px", md: "360px" },
   outline: "none",
-  p: "14px",
-  resize: { base: "none", md: "vertical" },
+  p: "16px",
+  resize: "vertical",
   textStyle: "body",
   w: "100%",
   _focus: { borderColor: "accent" },
+  _focusVisible: {
+    borderColor: "accent",
+    outline: "2px solid",
+    outlineColor: "accent",
+    outlineOffset: "1px",
+  },
 });
 
 const errorSpacing = css({ display: "block", mt: "12px" });
 
 /** メモの本文欄。Markdown をそのまま書く。 */
-export const BodyField = ({
+const BodyFieldBase = ({
   error,
   id,
   onChange,
@@ -46,11 +56,15 @@ export const BodyField = ({
     value={value}
   >
     <Label className={hiddenLabel}>本文</Label>
-    <FieldError className={errorSpacing}>{error}</FieldError>
     <TextArea
       className={area}
       name="body"
       placeholder="レースの感想、馬の観察、買い方の反省など"
     />
+    <FieldError className={errorSpacing}>{error}</FieldError>
   </TextField>
 );
+
+export const BodyField = memo(BodyFieldBase);
+
+BodyField.displayName = "BodyField";

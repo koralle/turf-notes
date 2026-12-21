@@ -56,6 +56,10 @@ export interface TagPickerProps {
   onRemovePending: (index: number) => void;
   pendingTags: PendingTag[];
   selectedIds: TagId[];
+  /** 付いているタグを先頭に一覧表示する（モーダルの初期状態の可視化）。 */
+  showAttachedTags?: boolean | undefined;
+  /** 本文・タイトルの原文。候補サジェスト（出現・#宣言）用。無ければ候補は出ない。 */
+  sourceText?: string | undefined;
 }
 
 /**
@@ -64,8 +68,17 @@ export interface TagPickerProps {
  */
 export interface TagPickerCoreProps extends TagPickerProps {
   /** 一覧。取得は器（アプリ側）が持つので、中核は props だけで描ける。 */
-  allTags: TagSummary[];
+  allTags: TagPickerTag[];
 }
+
+/**
+ * 一覧の1件。件数と最終利用日時は任意で、無ければ名前順のまま並ぶ。
+ * サーバーは TagWithCount を返すので、器がそのまま渡せる。
+ */
+export type TagPickerTag = TagSummary & {
+  lastUsedAt?: number | null;
+  memoCount?: number;
+};
 
 export const TagPickerCore = ({
   allTags,
@@ -94,11 +107,18 @@ export const TagPickerCore = ({
       (tag) =>
         normalized === "" || normalizeTagName(tag.name).includes(normalized)
     )
-    // 付いているものを上に集める。toSorted は安定なので、同じ順位では一覧の順を保つ。
-    .toSorted(
-      (a, b) =>
-        Number(selectedIdSet.has(b.id)) - Number(selectedIdSet.has(a.id))
-    );
+    // 付いているものを上に集める。空検索のときだけ、次に最終利用日時の新しい順。
+    // toSorted は安定なので、同じ順位では一覧の順を保つ。
+    .toSorted((a, b) => {
+      const selectedOrder =
+        Number(selectedIdSet.has(b.id)) - Number(selectedIdSet.has(a.id));
+
+      if (selectedOrder !== 0 || normalized !== "") {
+        return selectedOrder;
+      }
+
+      return (b.lastUsedAt ?? -1) - (a.lastUsedAt ?? -1);
+    });
 
   const exists = [...allTags, ...pendingTags].some(
     (tag) => normalizeTagName(tag.name) === normalized
@@ -124,8 +144,28 @@ export const TagPickerCore = ({
           <Input
             className={field}
             onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
-              // 検索欄の Enter は新規作成に使う（メモの保存は明示的な操作のまま。FR-M2）。
-              if (isPlainEnter(event.nativeEvent) && canCreate) {
+              // 検索欄の Enter は確定に使う。完全一致する既存タグがあれば付与し、
+              // 無ければ新規作成する（メモの保存は明示的な操作のまま。FR-M2）。
+              if (!isPlainEnter(event.nativeEvent)) {
+                return;
+              }
+
+              const exact = allTags.find(
+                (tag) =>
+                  normalizeTagName(tag.name) === normalized &&
+                  !selectedIdSet.has(tag.id)
+              );
+
+              if (exact !== undefined && nameError === null) {
+                event.preventDefault();
+                onAddExisting(exact);
+                setQuery("");
+                inputRef.current?.focus();
+
+                return;
+              }
+
+              if (canCreate) {
                 event.preventDefault();
                 create();
               }

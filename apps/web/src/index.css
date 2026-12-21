@@ -13,6 +13,7 @@ body {
      子孫はすべて継承するので、ここ以外に font-family は書かない。
      フォーム部品だけは UA スタイルシートが書体を持つため、`inherit` で受け直す。 */
   font-family: var(--fonts-body);
+  color-scheme: light;
   -webkit-font-smoothing: antialiased;
   color: var(--colors-fg);
   background: var(--colors-canvas);

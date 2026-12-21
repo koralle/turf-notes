@@ -27,7 +27,7 @@ export const buttonClass = cva({
     whiteSpace: "nowrap",
     // ラベルの左右に入る lucide アイコンが、幅が足りないときに潰れないようにする。
     "& svg": { flexShrink: 0 },
-    transitionDuration: "fastest",
+    transitionDuration: "faster",
     transitionProperty: "transform, opacity",
     transitionTimingFunction: "standard",
     "&[data-pressed]": { transform: "scale(0.97)" },
@@ -47,7 +47,7 @@ export const buttonClass = cva({
   variants: {
     size: {
       lg: {
-        fontSize: { base: "15px", md: "13px" },
+        fontSize: { base: "15px", md: "14px" },
         gap: "6px",
         minH: "48px",
         px: "18px",
@@ -57,7 +57,7 @@ export const buttonClass = cva({
         "@media (pointer: fine) and (min-width: 768px)": { minH: "auto" },
       },
       md: {
-        fontSize: "12.5px",
+        fontSize: "13.5px",
         gap: "3px",
         minH: "44px",
         px: "14px",
@@ -65,7 +65,7 @@ export const buttonClass = cva({
         "@media (pointer: fine) and (min-width: 768px)": { minH: "auto" },
       },
       sm: {
-        fontSize: "12px",
+        fontSize: "13px",
         gap: "3px",
         minH: "40px",
         px: "11px",
@@ -85,7 +85,7 @@ export const buttonClass = cva({
       outline: {
         bg: "surface",
         borderColor: "border",
-        borderRadius: "8px",
+        borderRadius: "10px",
         borderStyle: "solid",
         borderWidth: "1px",
         "&[data-disabled]": { color: "fgFaint" },
@@ -93,14 +93,15 @@ export const buttonClass = cva({
       primary: {
         bg: "accent",
         border: "none",
-        borderRadius: "9px",
+        borderRadius: "10px",
+        boxShadow: "0 1px 2px rgb(28 27 23 / 0.12)",
         color: "#fff",
         "&[data-disabled]": { bg: "gray.10", color: "fgMuted" },
       },
       subtle: {
         bg: "accentSubtle",
         border: "none",
-        borderRadius: "7px",
+        borderRadius: "8px",
         color: "accent",
         "&[data-disabled]": { bg: "surfaceSubtle", color: "fgMuted" },
       },

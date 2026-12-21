@@ -32,7 +32,6 @@
     "better-auth": "catalog:auth",
     "kiso.css": "catalog:ui",
     "lucide-react": "catalog:ui",
-    "motion": "catalog:ui",
     "react": "catalog:react",
     "react-dom": "catalog:react",
     "valibot": "catalog:validation"

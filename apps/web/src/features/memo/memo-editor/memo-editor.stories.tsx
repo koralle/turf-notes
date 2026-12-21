@@ -133,9 +133,10 @@ export const PendingTag = meta.story({
       await canvas.findByRole("button", { name: "タグを追加" })
     );
     await userEvent.type(
-      await screen.findByLabelText("タグを検索"),
+      await screen.findByLabelText("タグを検索・追加"),
       "イクイノックス{Enter}"
     );
+    await userEvent.click(await screen.findByRole("button", { name: "完了" }));
 
     await expect(
       canvas

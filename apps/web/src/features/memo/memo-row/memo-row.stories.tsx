@@ -17,9 +17,7 @@ const withRouter = (memo: MemoSummary) => {
     routeTree: createRootRoute({
       component: () => (
         <div className={css({ maxWidth: "900px", px: "24px", py: "16px" })}>
-          <MemoList>
-            <MemoRow memo={memo} />
-          </MemoList>
+          <MemoList memos={[memo]} />
         </div>
       ),
     }),

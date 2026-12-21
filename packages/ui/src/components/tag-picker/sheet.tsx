@@ -16,6 +16,7 @@ import {
   sheetContent,
   title,
   trigger,
+  triggerLabel,
 } from "./styles";
 
 /** モバイル。下から出し、スワイプか「完了」で閉じる。 */
@@ -29,8 +30,8 @@ export const TagPickerSheet = ({
 }) => (
   <SheetTrigger>
     <Button className={trigger} id={triggerId}>
-      <Plus aria-hidden="true" size={12} />
-      タグを追加
+      <Plus aria-hidden="true" size={12} strokeWidth={3} />
+      <span className={triggerLabel}>タグを追加</span>
     </Button>
     <SheetOverlay position="bottom">
       <SheetBackdrop className={backdrop} />

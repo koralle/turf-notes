@@ -27,6 +27,11 @@ const withoutKeys = (
   errors: MemoDraftErrors,
   keys: FieldErrorKey[]
 ): MemoDraftErrors => {
+  // 消すエラーが無い場合は同じ参照を返す（入力のたびに子へ新しい props が流れるのを防ぐ）。
+  if (keys.every((key) => errors[key] === undefined)) {
+    return errors;
+  }
+
   const next = { ...errors };
 
   for (const key of keys) {
@@ -98,6 +103,9 @@ export const useMemoDraft = (memo?: MemoDetail) => {
       }
 
       update({ tagIds: addTagId(draft.tagIds, id) }, ["tags"]);
+    },
+    applyTags: (next: { pendingTags: PendingTag[]; tagIds: TagId[] }) => {
+      update({ pendingTags: next.pendingTags, tagIds: next.tagIds }, ["tags"]);
     },
     blocker,
     draft,

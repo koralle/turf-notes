@@ -1,15 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
-import { TagPickerCore } from "@turf-notes/ui";
+import { TagPickerInlineCore } from "@turf-notes/ui";
 import type { TagPickerProps } from "@turf-notes/ui";
 
 import { tagsQuery } from "../../../../../rpc/queries";
 
 /**
- * 一覧を取りに行く器。編集画面の初期表示では読まず、開いたときに初めて取りに行く。
- * 中核（`TagPickerCore`）は props だけで描けるので UI パッケージ側に置く。
+ * 一覧を取りに行く器。インライン表示のため編集画面を開いた時点で取りに行く
+ * （数百件規模で、本文候補の照合にも一覧が要る）。
  */
 export const TagPicker = (props: TagPickerProps) => {
   const tags = useQuery(tagsQuery);
 
-  return <TagPickerCore allTags={tags.data ?? []} {...props} />;
+  return <TagPickerInlineCore allTags={tags.data ?? []} {...props} />;
 };

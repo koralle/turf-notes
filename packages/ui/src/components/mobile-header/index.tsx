@@ -26,9 +26,14 @@ const backStyle = css({
   h: "44px",
   justifyContent: "center",
   w: "44px",
+  _focusVisible: {
+    outline: "2px solid",
+    outlineColor: "accent",
+    outlineOffset: "-2px",
+  },
 });
 
-const titleStyle = css({ fontSize: "14.5px", textStyle: "heading" });
+const titleStyle = css({ fontSize: "16px", textStyle: "heading" });
 
 const actionSlot = css({
   alignItems: "center",
@@ -75,7 +80,7 @@ export const MobileHeader = ({
         onClick={onBack}
         type="button"
       >
-        <ChevronLeft size={21} />
+        <ChevronLeft aria-hidden="true" size={21} />
       </button>
       <span className={titleStyle}>{title}</span>
       {trailing}

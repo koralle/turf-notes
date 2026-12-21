@@ -46,21 +46,25 @@ const wrap = css({
 });
 
 const section = css({
-  borderTopColor: "border",
-  borderTopStyle: "solid",
-  borderTopWidth: "1px",
-  mt: { base: "22px", md: "26px" },
-  pt: { base: "16px", md: "20px" },
+  bg: "surface",
+  borderColor: "border",
+  borderRadius: "16px",
+  borderStyle: "solid",
+  borderWidth: "1px",
+  boxShadow: "0 1px 3px rgb(28 27 23 / 0.05)",
+  mt: { base: "16px", md: "18px" },
+  p: { base: "18px", md: "22px" },
 });
 
 const label = css({
   alignItems: "center",
-  color: "fgFaint",
+  color: "fgMuted",
   display: "flex",
-  fontSize: "10px",
-  gap: "4px",
-  letterSpacing: "0.1em",
-  textTransform: "uppercase",
+  fontSize: "13px",
+  fontWeight: 600,
+  gap: "5px",
+  letterSpacing: "0.02em",
+  m: "0",
 });
 
 const row = css({
@@ -128,10 +132,10 @@ const AccountSection = () => {
 
   return (
     <div className={section}>
-      <div className={label}>
+      <h2 className={label}>
         <User aria-hidden="true" size={12} />
         アカウント
-      </div>
+      </h2>
       <div className={accountRow}>
         <div className={css({ flex: 1, minWidth: 0 })}>
           <div className={css({ fontSize: "13px" })}>
@@ -221,10 +225,10 @@ const PasskeySection = () => {
 
   return (
     <div className={section}>
-      <div className={label}>
+      <h2 className={label}>
         <Fingerprint aria-hidden="true" size={12} />
         パスキー
-      </div>
+      </h2>
       <div className={css({ color: "fgMuted", fontSize: "12px", mt: "6px" })}>
         パスキーは端末の生体認証やセキュリティキーでサインインする手段です。
       </div>
@@ -378,10 +382,10 @@ const PasswordSection = () => {
 
   return (
     <div className={section}>
-      <div className={label}>
+      <h2 className={label}>
         <Lock aria-hidden="true" size={12} />
         パスワードサインイン
-      </div>
+      </h2>
       <div
         className={css({
           alignItems: "center",
@@ -460,10 +464,10 @@ const DataSection = () => {
 
   return (
     <div className={section}>
-      <div className={label}>
+      <h2 className={label}>
         <Database aria-hidden="true" size={12} />
         データ
-      </div>
+      </h2>
       <div
         className={css({
           alignItems: "center",

@@ -7,18 +7,22 @@ const page = css({
   alignItems: "center",
   display: "flex",
   justifyContent: "center",
-  minHeight: "100dvh",
+  minHeight: "100svh",
   p: { base: "24px", md: "20px" },
 });
 
 const card = css({
   bg: { base: "canvas", md: "surface" },
   borderColor: "border",
-  borderRadius: { base: "0", md: "14px" },
+  borderRadius: { base: "0", md: "20px" },
   borderStyle: "solid",
   borderWidth: { base: "0", md: "1px" },
-  maxWidth: "380px",
-  p: { base: "0", md: "28px" },
+  boxShadow: {
+    base: "none",
+    md: "0 12px 32px rgb(28 27 23 / 0.10), 0 2px 8px rgb(28 27 23 / 0.06)",
+  },
+  maxWidth: "400px",
+  p: { base: "0", md: "32px" },
   w: "100%",
 });
 

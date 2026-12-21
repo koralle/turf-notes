@@ -40,12 +40,14 @@ export interface TextFieldProps {
   errorId?: string | undefined;
   hint?: string | undefined;
   id?: string | undefined;
+  inputMode?: "email" | "text" | "search" | "tel" | "url" | undefined;
   isDisabled?: boolean | undefined;
   label?: string | undefined;
   name?: string | undefined;
   onChange?: ((value: string) => void) | undefined;
   placeholder?: string | undefined;
   required?: boolean | undefined;
+  spellCheck?: boolean | undefined;
   type?: string | undefined;
   value?: string | undefined;
 }
@@ -65,11 +67,15 @@ const FieldInput = (props: TextFieldProps) => (
       ? {}
       : { autoComplete: props.autoComplete })}
     className={props.label === undefined ? field : cx(field, inputWithMargin)}
+    {...(props.inputMode === undefined ? {} : { inputMode: props.inputMode })}
     {...(props.name === undefined ? {} : { name: props.name })}
     {...(props.placeholder === undefined
       ? {}
       : { placeholder: props.placeholder })}
     {...(props.required === undefined ? {} : { required: props.required })}
+    {...(props.spellCheck === undefined
+      ? {}
+      : { spellCheck: props.spellCheck })}
     {...(props.type === undefined ? {} : { type: props.type })}
   />
 );
@@ -101,6 +107,7 @@ export const TextField = (props: TextFieldProps) => (
     {props.label === undefined && props["aria-label"] === undefined ? (
       <Label className={hiddenLabel}>{props.name ?? "入力欄"}</Label>
     ) : null}
+    <FieldInput {...props} />
     {props.error === undefined ? null : (
       <FieldError
         className={errorStyle}
@@ -109,7 +116,6 @@ export const TextField = (props: TextFieldProps) => (
         {props.error}
       </FieldError>
     )}
-    <FieldInput {...props} />
     {props.hint === undefined ? null : (
       <Text className={hintStyle} slot="description">
         {props.hint}

@@ -1,125 +1,269 @@
 import { Link } from "@tanstack/react-router";
 import type { MemoSummary } from "@turf-notes/api-contract/schemas";
 import { RaceBadge, TagChip, dateStamp } from "@turf-notes/ui";
-import { Link2 } from "lucide-react";
+import { CalendarDays, Link2 } from "lucide-react";
+import { ViewTransition, memo, useEffect, useState } from "react";
 import { css } from "styled-system/css";
 
-const list = css({ display: "flex", flexDirection: "column" });
+const list = css({ display: "flex", flexDirection: "column", gap: "10px" });
+
+const group = css({
+  mt: "24px",
+  "&:first-child": { mt: "8px" },
+});
+
+const groupLabel = css({
+  alignItems: "baseline",
+  color: "fg",
+  display: "flex",
+  fontSize: "15px",
+  fontWeight: 600,
+  justifyContent: "space-between",
+  letterSpacing: "0.02em",
+  mb: "10px",
+});
+
+const groupLabelText = css({
+  alignItems: "center",
+  display: "inline-flex",
+  gap: "6px",
+});
+
+const groupIcon = css({ color: "fgMuted", flexShrink: 0 });
+
+const groupCount = css({
+  color: "fgFaint",
+  fontSize: "12px",
+  fontVariantNumeric: "tabular-nums",
+});
 
 const row = css({
-  borderBottomColor: "border",
-  borderBottomStyle: "solid",
-  borderBottomWidth: "1px",
-  display: "flex",
-  flexDirection: { base: "column", md: "row" },
-  gap: { base: "3px", md: "18px" },
-  py: { base: "14px", md: "15px" },
+  bg: "surface",
+  borderColor: "border",
+  borderRadius: "14px",
+  borderStyle: "solid",
+  borderWidth: "1px",
+  boxShadow: "0 1px 3px rgb(28 27 23 / 0.05)",
+  display: "block",
+  p: { base: "14px 16px", md: "16px 20px" },
   textDecoration: "none",
+  transitionDuration: "faster",
+  transitionProperty: "box-shadow, border-color",
+  transitionTimingFunction: "standard",
+  _hover: {
+    borderColor: "accent",
+    boxShadow: "0 4px 14px rgb(28 27 23 / 0.10)",
+  },
+  _focusVisible: {
+    outline: "2px solid",
+    outlineColor: "accent",
+    outlineOffset: "2px",
+  },
 });
 
-const dateCol = css({
+const headRow = css({
   alignItems: "baseline",
-  display: { base: "flex", md: "block" },
-  flex: { base: "none", md: "0 0 52px" },
-  gap: "5px",
-  textAlign: { base: "left", md: "right" },
-});
-
-const yearStyle = css({
-  color: "fgFaint",
-  display: "block",
-  fontSize: { base: "10px", md: "9.5px" },
-});
-
-const dayStyle = css({
-  color: { base: "fgMuted", md: "fg" },
-  display: "block",
-  fontSize: { base: "11.5px", md: "12.5px" },
-  fontVariantNumeric: "tabular-nums",
-  fontWeight: 600,
-  mt: { base: "0", md: "1px" },
-});
-
-const weekdayStyle = css({
-  color: "fgFaint",
-  display: "block",
-  fontSize: { base: "10px", md: "10.5px" },
-  mt: { base: "0", md: "1px" },
+  display: "flex",
+  gap: "12px",
 });
 
 const titleStyle = css({
   color: "fg",
-  fontSize: "14px",
+  flex: 1,
+  fontSize: "15px",
+  lineClamp: 2,
+  minWidth: 0,
   textStyle: "heading",
 });
 
-const metaStyle = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: { base: "4px", md: "6px" },
-  mt: { base: "3px", md: "7px" },
+const timeStyle = css({
+  color: "fgFaint",
+  flexShrink: 0,
+  fontSize: "11.5px",
+  fontVariantNumeric: "tabular-nums",
 });
 
-const tagRow = css({
+const excerptStyle = css({
+  color: "fgMuted",
+  fontSize: "13px",
+  lineClamp: 2,
+  lineHeight: "normal",
+  mt: "5px",
+});
+
+const metaStyle = css({
   alignItems: "center",
   display: "flex",
   flexWrap: "wrap",
   gap: { base: "5px", md: "6px" },
+  mt: "10px",
 });
 
 const refStyle = css({
   alignItems: "center",
   color: "fgFaint",
   display: "inline-flex",
-  fontSize: { base: "10.5px", md: "11px" },
+  fontSize: "11.5px",
   gap: "3px",
 });
 
-/** メモを縦に並べる。一覧・タグ・レースの各画面で同じ余白にするため共通化する。 */
-export const MemoList = ({ children }: { children: React.ReactNode }) => (
-  <div className={list}>{children}</div>
-);
+const timeFormatter = new Intl.DateTimeFormat("ja-JP", {
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  month: "2-digit",
+  timeZone: "Asia/Tokyo",
+  weekday: "short",
+});
 
-export const MemoRow = ({ memo }: { memo: MemoSummary }) => {
-  const stamp = dateStamp(memo.createdAt);
-  const hasTagRow = memo.tags.length > 0 || memo.linkCount > 0;
-
-  const content = (
-    <>
-      <div className={dateCol}>
-        <span className={yearStyle}>{stamp.year}</span>
-        <span className={dayStyle}>
-          {stamp.month}/{stamp.day}
-        </span>
-        <span className={weekdayStyle}>{stamp.weekday}</span>
-      </div>
-      <div className={css({ flex: 1, minWidth: 0 })}>
-        <div className={`${titleStyle} memo-heading`}>{memo.heading}</div>
-        {memo.race === null && !hasTagRow ? null : (
-          <div className={metaStyle}>
-            {memo.race === null ? null : <RaceBadge race={memo.race} />}
-            {hasTagRow ? (
-              <div className={tagRow}>
-                {memo.tags.map((tag) => (
-                  <TagChip key={tag.id} tag={tag} />
-                ))}
-                {memo.linkCount > 0 ? (
-                  <span className={refStyle}>
-                    <Link2 aria-hidden="true" size={11} />
-                    参照 {memo.linkCount}
-                  </span>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-        )}
-      </div>
-    </>
+const partsOf = (ms: number) =>
+  Object.fromEntries(
+    timeFormatter
+      .formatToParts(new Date(ms))
+      .filter((part) => part.type !== "literal")
+      .map((part) => [part.type, part.value])
   );
+
+/** 午前9:04 / 午後6:24 ではなく 9:04 形式で短く。 */
+const timeLabel = (ms: number) => {
+  const p = partsOf(ms);
+  const hour = Number(p["hour"] ?? 0);
+
+  return `${hour}:${p["minute"] ?? ""}`;
+};
+
+const dayKey = (ms: number) => {
+  const s = dateStamp(ms);
+
+  return `${s.year}-${s.month}-${s.day}`;
+};
+
+const groupLabelOf = (ms: number, todayKey: string, yesterdayKey: string) => {
+  const key = dayKey(ms);
+  const stamp = dateStamp(ms);
+
+  if (key === todayKey) {
+    return "今日";
+  }
+
+  if (key === yesterdayKey) {
+    return "昨日";
+  }
+
+  return `${stamp.year}年${Number(stamp.month)}月${Number(stamp.day)}日（${stamp.weekday}）`;
+};
+
+/**
+ * メモを日付ごとにまとめて並べる（Apple メモの一覧と同型）。
+ * 日付は JST で「今日／昨日／日付」で区切り、時刻は行頭に残す。
+ */
+export const MemoList = memo(({ memos }: { memos: MemoSummary[] }) => {
+  const [now, setNow] = useState(() => Date.now());
+  // 日をまたいだら「今日／昨日」の区切りを付け直す（日が変わらない間は再描画しない）
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNow((prev) => {
+        const next = Date.now();
+
+        return dayKey(next) === dayKey(prev) ? prev : next;
+      });
+    }, 60_000);
+
+    return () => {
+      clearInterval(timer);
+    };
+  }, []);
+  const todayKey = dayKey(now);
+  const yesterdayKey = dayKey(now - 24 * 60 * 60 * 1000);
+
+  const groups: { key: string; label: string; items: MemoSummary[] }[] = [];
+
+  for (const item of memos) {
+    const key = dayKey(item.createdAt);
+    const last = groups.at(-1);
+
+    if (last?.key === key) {
+      last.items.push(item);
+    } else {
+      groups.push({
+        items: [item],
+        key,
+        label: groupLabelOf(item.createdAt, todayKey, yesterdayKey),
+      });
+    }
+  }
 
   return (
-    <Link className={row} params={{ memoId: memo.id }} to="/memos/$memoId">
-      {content}
+    <div className={css({ display: "flex", flexDirection: "column" })}>
+      {groups.map((groupItem) => (
+        <section className={group} key={groupItem.key}>
+          <h2 className={groupLabel}>
+            <span className={groupLabelText}>
+              <CalendarDays
+                aria-hidden="true"
+                className={groupIcon}
+                size={15}
+              />
+              {groupItem.label}
+            </span>
+            <span className={groupCount}>{`${groupItem.items.length}件`}</span>
+          </h2>
+          <div className={list}>
+            {groupItem.items.map((item) => (
+              <ViewTransition key={item.id}>
+                <MemoRow memo={item} />
+              </ViewTransition>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+});
+
+MemoList.displayName = "MemoList";
+
+export const MemoRow = memo(({ memo: item }: { memo: MemoSummary }) => {
+  const stamp = dateStamp(item.createdAt);
+
+  const hasMeta =
+    item.race !== null || item.tags.length > 0 || item.linkCount > 0;
+
+  const excerpt = item.excerpt.trim();
+
+  return (
+    <Link className={row} params={{ memoId: item.id }} to="/memos/$memoId">
+      <div className={headRow}>
+        <ViewTransition
+          default="none"
+          name={`memo-title-${item.id}`}
+          share="auto"
+        >
+          <div className={titleStyle}>{item.heading}</div>
+        </ViewTransition>
+        <span className={timeStyle}>
+          {stamp.month}/{stamp.day} {timeLabel(item.createdAt)}
+        </span>
+      </div>
+      {excerpt === "" || excerpt === item.heading ? null : (
+        <div className={excerptStyle}>{excerpt}</div>
+      )}
+      {hasMeta ? (
+        <div className={metaStyle}>
+          {item.race === null ? null : <RaceBadge race={item.race} />}
+          {item.tags.map((tag) => (
+            <TagChip key={tag.id} tag={tag} />
+          ))}
+          {item.linkCount > 0 ? (
+            <span className={refStyle}>
+              <Link2 aria-hidden="true" size={12} />
+              参照 {item.linkCount}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
     </Link>
   );
-};
+});
+
+MemoRow.displayName = "MemoRow";

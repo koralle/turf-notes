@@ -8,6 +8,7 @@ import { render } from "vitest-browser-react";
 
 import { TagSection } from ".";
 import { addTagId, removeTagId } from "../../lib/draft";
+import type { PendingTag } from "../../lib/draft";
 import type { MemoDraftErrors } from "../../lib/validation";
 import type { TagPickerProps } from "../tag-picker/core";
 
@@ -36,14 +37,20 @@ const Harness = ({
   errors = noErrors,
   initialTags,
   initialSelected,
+  onApplyTags,
   onRemove,
   onRemovePending,
+  pickerShell,
 }: {
   errors?: MemoDraftErrors;
   initialTags: TagSummary[];
   initialSelected: TagId[];
+  onApplyTags?:
+    | ((next: { pendingTags: PendingTag[]; tagIds: TagId[] }) => void)
+    | undefined;
   onRemove?: (id: TagId) => void;
   onRemovePending?: (index: number) => void;
+  pickerShell?: "auto" | "inline" | "modal" | "popover" | undefined;
 }) => {
   const [selectedIds, setSelectedIds] = useState<TagId[]>(initialSelected);
 
@@ -58,6 +65,7 @@ const Harness = ({
       onAdd={(id) => {
         setSelectedIds((prev) => addTagId(prev, id));
       }}
+      onApplyTags={onApplyTags}
       onCreatePending={() => {}}
       onRemove={(id) => {
         setSelectedIds((prev) => removeTagId(prev, id));
@@ -68,6 +76,7 @@ const Harness = ({
         onRemovePending?.(index);
       }}
       pendingTags={pendingTags}
+      pickerShell={pickerShell}
       renderPicker={renderPicker}
       selectedIds={selectedIds}
       triggerId="tag-trigger"
@@ -192,5 +201,37 @@ describe("TagSection", () => {
     } finally {
       await page.viewport(1280, 720);
     }
+  });
+
+  test("モーダルでは完了するまで外へ反映せず、完了でまとめて反映する", async () => {
+    await page.viewport(1280, 720);
+
+    await render(
+      <Harness initialSelected={[]} initialTags={[]} pickerShell="modal" />
+    );
+
+    await userEvent.click(page.getByRole("button", { name: "タグを追加" }));
+    await userEvent.click(page.getByRole("button", { name: "一覧から追加" }));
+
+    // 下書きの間は外のチップに出ない。
+    expect(page.getByText("武豊").query()).toBeNull();
+
+    await userEvent.click(page.getByRole("button", { name: "完了" }));
+
+    expect(page.getByText("武豊").elements()).toHaveLength(1);
+  });
+
+  test("モーダルを×で閉じると下書きは破棄される", async () => {
+    await page.viewport(1280, 720);
+
+    await render(
+      <Harness initialSelected={[]} initialTags={[]} pickerShell="modal" />
+    );
+
+    await userEvent.click(page.getByRole("button", { name: "タグを追加" }));
+    await userEvent.click(page.getByRole("button", { name: "一覧から追加" }));
+    await userEvent.click(page.getByRole("button", { name: "閉じる" }));
+
+    expect(page.getByText("武豊").query()).toBeNull();
   });
 });

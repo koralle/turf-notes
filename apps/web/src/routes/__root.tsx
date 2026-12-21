@@ -5,7 +5,6 @@ import {
   Scripts,
   createRootRouteWithContext,
 } from "@tanstack/react-router";
-import { LazyMotion, MotionConfig, domAnimation } from "motion/react";
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;
@@ -22,6 +21,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           content="width=device-width, initial-scale=1, viewport-fit=cover"
           name="viewport"
         />
+        <meta content="#f4f3ef" name="theme-color" />
         <title>Turf Notes</title>
         <meta
           content="競馬についてのメモを書き溜める個人用アプリ。"
@@ -30,9 +30,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <LazyMotion features={domAnimation}>
-          <MotionConfig reducedMotion="user">{children}</MotionConfig>
-        </LazyMotion>
+        {children}
         <Scripts />
       </body>
     </html>

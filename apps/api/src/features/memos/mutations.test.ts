@@ -264,3 +264,51 @@ describe("updateMemo の楽観ロック（property）", () => {
     }
   );
 });
+
+describe("本文のハッシュタグ", () => {
+  test("作成時に #名前 の既存タグを付け、素の言及だけでは付けない", async () => {
+    const tagIds = await insertTags(2);
+
+    const declared = await createOk({ body: "直線で伸びた #タグ1 終わり" });
+    const mentioned = await createOk({ body: "タグ0の話" });
+    const unknown = await createOk({ body: "#まだ無いタグ" });
+
+    const declaredDetail = await getMemoDetail(testDb, owner, declared);
+    const mentionedDetail = await getMemoDetail(testDb, owner, mentioned);
+    const unknownDetail = await getMemoDetail(testDb, owner, unknown);
+
+    expect(declaredDetail?.tags.map((tag) => tag.id)).toStrictEqual([
+      at(tagIds, 1),
+    ]);
+    expect(mentionedDetail?.tags).toStrictEqual([]);
+    expect(unknownDetail?.tags).toStrictEqual([]);
+
+    const allTags = await testDb
+      .select({ id: tags.id })
+      .from(tags)
+      .where(eq(tags.userId, owner));
+
+    expect(allTags).toHaveLength(2);
+  });
+
+  test("更新で本文を差し替えるとハッシュタグの付け外しも入れ替わる", async () => {
+    const tagIds = await insertTags(1);
+    const id = await createOk({ body: "差し替え前" });
+
+    await updateMemo(testDb, owner, {
+      body: "差し替え後 #タグ0",
+      id,
+      version: 0,
+    });
+
+    const attached = await getMemoDetail(testDb, owner, id);
+
+    expect(attached?.tags.map((tag) => tag.id)).toStrictEqual([at(tagIds, 0)]);
+
+    await updateMemo(testDb, owner, { body: "宣言なし", id, version: 1 });
+
+    const detached = await getMemoDetail(testDb, owner, id);
+
+    expect(detached?.tags).toStrictEqual([]);
+  });
+});

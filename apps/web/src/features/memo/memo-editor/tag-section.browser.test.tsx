@@ -57,6 +57,7 @@ const Harness = () => {
       }}
       onRemovePending={() => {}}
       pendingTags={[]}
+      pickerShell="modal"
       renderPicker={renderTagPicker}
       selectedIds={selectedIds}
       triggerId="tag-trigger"
@@ -65,11 +66,11 @@ const Harness = () => {
 };
 
 /**
- * ここだけが器（tagsQuery と、開くまで取りに行かないこと）の担当。
- * チップ・エラー・Dialog/Sheet の振る舞いはパッケージ側の TagSection のテストが見る。
+ * ここだけが器（tagsQuery の取得）の担当。
+ * チップ・エラー・殻の振る舞いはパッケージ側の TagSection のテストが見る。
  */
 describe("TagSection（器）", () => {
-  test("「タグを追加」を開くまで一覧を取りに行かない", async () => {
+  test("表示時に一覧を取りに行き、検索・追加の入力欄が出る", async () => {
     useCountingList();
 
     await render(
@@ -77,18 +78,20 @@ describe("TagSection（器）", () => {
         <Harness />
       </QueryClientProvider>
     );
-
-    expect(listCalls).toBe(0);
 
     await userEvent.click(page.getByRole("button", { name: "タグを追加" }));
 
     await expect
-      .element(page.getByRole("checkbox", { name: /ソダシ/u }))
+      .element(page.getByRole("searchbox", { name: "タグを検索・追加" }))
+      .toBeVisible();
+    // 入力欄は取得前に出るので、一覧のチップが出てから数える。
+    await expect
+      .element(page.getByRole("button", { name: /ソダシ/u }))
       .toBeVisible();
     expect(listCalls).toBe(1);
   });
 
-  test("開いた一覧からチェックで付けると、チップが増える", async () => {
+  test("入力して候補を選ぶと、チップが増える", async () => {
     useCountingList();
 
     await render(
@@ -98,8 +101,12 @@ describe("TagSection（器）", () => {
     );
 
     await userEvent.click(page.getByRole("button", { name: "タグを追加" }));
-    // チェックボックス本体は visually hidden なので、行のラベル（名前）を押す。
-    await userEvent.click(page.getByText("ソダシ", { exact: true }));
+    await userEvent.type(
+      page.getByRole("searchbox", { name: "タグを検索・追加" }),
+      "ソダシ"
+    );
+    await userEvent.click(page.getByRole("button", { name: /ソダシ/u }));
+    await userEvent.click(page.getByRole("button", { name: "完了" }));
 
     expect(page.getByRole("row").elements()).toHaveLength(2);
   });

@@ -1,3 +1,4 @@
+import { memo } from "react";
 import {
   FieldError,
   Input,
@@ -21,6 +22,11 @@ const input = css({
   p: "0",
   textStyle: "heading",
   w: "100%",
+  _focusVisible: {
+    outline: "2px solid",
+    outlineColor: "accent",
+    outlineOffset: "4px",
+  },
   _placeholder: { color: "fgFaint" },
 });
 
@@ -32,7 +38,7 @@ const hint = css({
 });
 
 /** メモのタイトル欄。空でも保存できるので、必須の印は出さない。 */
-export const TitleField = ({
+const TitleFieldBase = ({
   error,
   id,
   onChange,
@@ -53,15 +59,19 @@ export const TitleField = ({
     value={value}
   >
     <Label className={hiddenLabel}>タイトル</Label>
-    <FieldError className={errorSpacing}>{error}</FieldError>
     <Input
       className={input}
       name="title"
       onKeyDown={preventSubmitOnEnter}
       placeholder="タイトル（任意）"
     />
+    <FieldError className={errorSpacing}>{error}</FieldError>
     <Text className={hint} slot="description">
       本文は Markdown。タイトルが空なら本文の1行目が見出しになる
     </Text>
   </TextField>
 );
+
+export const TitleField = memo(TitleFieldBase);
+
+TitleField.displayName = "TitleField";

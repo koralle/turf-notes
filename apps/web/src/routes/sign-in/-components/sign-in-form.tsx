@@ -47,9 +47,11 @@ export const SignInForm = ({ onSignIn, onSuccessSignIn }: SignInFormProps) => {
         error={fields.email.errors}
         errorId={fields.email.errorId}
         id={fields.email.id}
+        inputMode="email"
         label="メールアドレス"
         name={fields.email.name}
         required
+        spellCheck={false}
         type="email"
       />
 
@@ -64,6 +66,7 @@ export const SignInForm = ({ onSignIn, onSuccessSignIn }: SignInFormProps) => {
         label="パスワード"
         name={fields.password.name}
         required
+        spellCheck={false}
         type="password"
       />
 

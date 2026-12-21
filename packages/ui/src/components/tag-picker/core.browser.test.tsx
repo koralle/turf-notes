@@ -176,6 +176,27 @@ describe("TagPickerCore", () => {
     await expect.element(row("イクイノックス")).toBeChecked();
   });
 
+  test("Enter で完全一致する既存タグを付けられる（作成にはならない）", async () => {
+    const onAddExisting = vi.fn<(tag: TagSummary) => void>();
+    const onCreatePending = vi.fn<(tag: PendingTag) => void>();
+
+    await render(
+      <Harness
+        onAddExisting={onAddExisting}
+        onCreatePending={onCreatePending}
+      />
+    );
+
+    await userEvent.type(search(), "ソダシ{Enter}");
+
+    expect(onAddExisting).toHaveBeenLastCalledWith(
+      expect.objectContaining({ name: "ソダシ" })
+    );
+    expect(onCreatePending).not.toHaveBeenCalled();
+    await expect.element(row("ソダシ")).toBeChecked();
+    await expect.element(search()).toHaveValue("");
+  });
+
   test("既存タグのチェックで付け外しが親に伝わる", async () => {
     const onAddExisting = vi.fn<(tag: TagSummary) => void>();
     const onRemoveExisting = vi.fn<(id: TagId) => void>();

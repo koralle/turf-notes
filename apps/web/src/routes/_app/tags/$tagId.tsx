@@ -17,7 +17,7 @@ import { css } from "styled-system/css";
 
 import { QueryBoundary } from "../../../components/query-boundary";
 import { ReadError } from "../../../components/query-fallbacks";
-import { MemoList, MemoRow } from "../../../features/memo/memo-row";
+import { MemoList } from "../../../features/memo/memo-row";
 import { tagMemosQuery, tagsQuery } from "../../../rpc/queries";
 
 export const Route = createFileRoute("/_app/tags/$tagId")({
@@ -163,16 +163,12 @@ const TagBody = ({ id }: { id: TagId }) => {
             このタグのメモはまだありません。
           </EmptyState>
         ) : (
-          <MemoList>
-            {items.map((memo) => (
-              <MemoRow key={memo.id} memo={memo} />
-            ))}
-          </MemoList>
+          <MemoList memos={items} />
         )}
         {memoList.hasNextPage ? (
           <LoadMore
-            onClick={() => {
-              void memoList.fetchNextPage();
+            onClick={async () => {
+              await memoList.fetchNextPage();
             }}
           />
         ) : null}

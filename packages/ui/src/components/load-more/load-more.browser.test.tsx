@@ -6,7 +6,7 @@ import { LoadMore } from ".";
 
 describe("LoadMore", () => {
   test("「もっと見る」ボタンを押すと次のページを取りに行く", async () => {
-    const onClick = vi.fn<() => void>();
+    const onClick = vi.fn<() => Promise<void>>();
 
     const screen = await render(<LoadMore onClick={onClick} />);
 
@@ -16,7 +16,7 @@ describe("LoadMore", () => {
   });
 
   test("キーボードの Enter でも発火する", async () => {
-    const onClick = vi.fn<() => void>();
+    const onClick = vi.fn<() => Promise<void>>();
 
     const screen = await render(<LoadMore onClick={onClick} />);
 

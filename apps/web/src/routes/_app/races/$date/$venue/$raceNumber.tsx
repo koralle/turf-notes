@@ -1,5 +1,10 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  useCanGoBack,
+  useNavigate,
+  useRouter,
+} from "@tanstack/react-router";
 import type { MemoSummary } from "@turf-notes/api-contract/schemas";
 import type { RaceKey } from "@turf-notes/domain";
 import { raceKeyOf } from "@turf-notes/domain";
@@ -8,7 +13,7 @@ import { Flag } from "lucide-react";
 import { css } from "styled-system/css";
 
 import { ReadError } from "../../../../../components/query-fallbacks";
-import { MemoList, MemoRow } from "../../../../../features/memo/memo-row";
+import { MemoList } from "../../../../../features/memo/memo-row";
 import { raceMemosQuery } from "../../../../../rpc/queries";
 
 export const Route = createFileRoute("/_app/races/$date/$venue/$raceNumber")({
@@ -89,6 +94,8 @@ const RaceView = ({
   items: MemoSummary[];
 }) => {
   const navigate = useNavigate();
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
 
   const raceName = items.find((item) => item.race?.name !== undefined)?.race
     ?.name;
@@ -98,7 +105,11 @@ const RaceView = ({
       <MobileHeader
         note={items.length === 0 ? undefined : `${items.length}件`}
         onBack={() => {
-          void navigate({ to: "/" });
+          if (canGoBack) {
+            router.history.back();
+          } else {
+            void navigate({ to: "/" });
+          }
         }}
         title="レース"
       />
@@ -140,11 +151,7 @@ const RaceView = ({
             このレースのメモはまだありません。
           </EmptyState>
         ) : (
-          <MemoList>
-            {items.map((memo) => (
-              <MemoRow key={memo.id} memo={memo} />
-            ))}
-          </MemoList>
+          <MemoList memos={items} />
         )}
       </div>
     </>
