@@ -34,18 +34,15 @@ export const TagPickerDialog = ({
 }: {
   /** 中身。一覧を持つ器はアプリ側が差し込む。 */
   children: ReactNode;
-  /** 制御すると開閉を外から持てる。省略時は RAC の内部状態。 */
-  isOpen?: boolean | undefined;
+  /** 開閉は外から持つ（下書きの確定と破棄を呼び出し側が決める）。 */
+  isOpen: boolean;
   /** 「完了」押下時に、閉じる前に呼ばれる（確定処理用）。 */
-  onDone?: (() => void) | undefined;
+  onDone: () => void;
   /** 開閉が変わるとき呼ばれる。 */
-  onOpenChange?: ((open: boolean) => void) | undefined;
+  onOpenChange: (open: boolean) => void;
   triggerId: string;
 }) => (
-  <DialogTrigger
-    {...(isOpen === undefined ? {} : { isOpen })}
-    {...(onOpenChange === undefined ? {} : { onOpenChange })}
-  >
+  <DialogTrigger isOpen={isOpen} onOpenChange={onOpenChange}>
     <Button className={trigger} id={triggerId}>
       <Plus aria-hidden="true" size={12} strokeWidth={3} />
       <span className={triggerLabel}>タグを追加</span>
@@ -73,7 +70,7 @@ export const TagPickerDialog = ({
               <Button
                 className={doneButton}
                 onPress={() => {
-                  onDone?.();
+                  onDone();
                   close();
                 }}
               >

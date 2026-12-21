@@ -277,6 +277,7 @@ export const TagEditDialog = ({
     event.preventDefault();
     markTouched();
 
+    /* v8 ignore if -- @preserve 保存ボタンは canSubmit で disabled になり、Enter の暗黙送信も起きないため到達しない */
     if (!canSubmit) {
       return;
     }

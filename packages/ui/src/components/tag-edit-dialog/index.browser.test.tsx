@@ -129,6 +129,56 @@ describe("TagEditDialog", () => {
       .not.toBeInTheDocument();
   });
 
+  test("サーバーの名前エラーは、届かなくなると消える", async () => {
+    const onSubmit = vi.fn<(value: TagEditValue) => void>();
+
+    const screen = await render(
+      <Harness nameError="重複しています" onSubmit={onSubmit} />
+    );
+
+    await openDialog();
+
+    await expect.element(page.getByText("重複しています")).toBeVisible();
+
+    await screen.rerender(<Harness nameError={null} onSubmit={onSubmit} />);
+
+    await expect
+      .element(page.getByText("重複しています"))
+      .not.toBeInTheDocument();
+  });
+
+  test("isPending を渡さなくても開いて閉じられる", async () => {
+    await render(
+      <TagEditDialog
+        isOpen
+        onOpenChange={() => {}}
+        onSubmit={() => {}}
+        tag={{ kind: "horse", name: "ソダシ" }}
+      />
+    );
+
+    await expect.element(page.getByLabelText("名前")).toHaveValue("ソダシ");
+    await expect
+      .element(page.getByRole("button", { name: "保存" }))
+      .toBeVisible();
+  });
+
+  test("送信中は Escape でも閉じない", async () => {
+    await render(
+      <TagEditDialog
+        isOpen
+        isPending
+        onOpenChange={() => {}}
+        onSubmit={() => {}}
+        tag={{ kind: "horse", name: "ソダシ" }}
+      />
+    );
+
+    await userEvent.keyboard("{Escape}");
+
+    await expect.element(page.getByLabelText("名前")).toBeVisible();
+  });
+
   test("種類を変えただけでも保存できる", async () => {
     const onSubmit = vi.fn<(value: TagEditValue) => void>();
 

@@ -51,13 +51,18 @@ const removeButton = css({
 
 const pendingPrefix = "pending:";
 
+interface ModalDraft {
+  /** 一覧から付けたタグ。チップを描くために名前を覚えておく。 */
+  addedTags: TagSummary[];
+  pendingTags: PendingTag[];
+  tagIds: TagId[];
+}
+
 interface TagSectionProps {
   errors: MemoDraftErrors;
   initialTags: TagSummary[];
-  onAdd: (id: TagId) => void;
   /** モーダルの下書きを「完了」で確定するときに、タグ一式をまとめて適用する。 */
   onApplyTags: (next: { pendingTags: PendingTag[]; tagIds: TagId[] }) => void;
-  onCreatePending: (tag: PendingTag) => void;
   onRemove: (id: TagId) => void;
   onRemovePending: (index: number) => void;
   pendingTags: PendingTag[];
@@ -76,9 +81,7 @@ interface TagSectionProps {
 const TagSectionBase = ({
   errors,
   initialTags,
-  onAdd,
   onApplyTags,
-  onCreatePending,
   onRemove,
   onRemovePending,
   pendingTags,
@@ -94,11 +97,12 @@ const TagSectionBase = ({
   // モーダル内の下書き。開いた時点の選択をコピーし、「完了」でだけ外へ確定する。
   const [modalOpen, setModalOpen] = useState(false);
 
-  const [modalDraft, setModalDraft] = useState<{
-    addedTags: TagSummary[];
-    pendingTags: PendingTag[];
-    tagIds: TagId[];
-  } | null>(null);
+  // モーダルを閉じている間も同じ形で持つ（開くたびに開いた時点の値へ戻す）。
+  const [modalDraft, setModalDraft] = useState<ModalDraft>({
+    addedTags: [],
+    pendingTags: [...pendingTags],
+    tagIds: [...selectedIds],
+  });
 
   const knownTags = [
     ...new Map(
@@ -109,13 +113,6 @@ const TagSectionBase = ({
   const selectedIdSet = new Set(selectedIds);
   const selectedTags = knownTags.filter((tag) => selectedIdSet.has(tag.id));
 
-  const addExisting = (tag: TagSummary) => {
-    onAdd(tag.id);
-    setAddedTags((prev) =>
-      prev.some((added) => added.id === tag.id) ? prev : [...prev, tag]
-    );
-  };
-
   const beginModalDraft = () => {
     setModalDraft({
       addedTags: [],
@@ -125,22 +122,14 @@ const TagSectionBase = ({
   };
 
   const commitModalDraft = () => {
-    if (modalDraft === null) {
-      return;
-    }
-
     onApplyTags({
       pendingTags: modalDraft.pendingTags,
       tagIds: modalDraft.tagIds,
     });
 
-    setAddedTags((prev) => [
-      ...prev,
-      ...modalDraft.addedTags.filter(
-        (tag) => !prev.some((current) => current.id === tag.id)
-      ),
-    ]);
-    setModalDraft(null);
+    // 同じ id は knownTags の Map が畳むので、ここでは足すだけでよい。
+    setAddedTags((prev) => [...prev, ...modalDraft.addedTags]);
+    beginModalDraft();
   };
 
   const removeChips = (keys: Set<Key>) => {
@@ -161,77 +150,42 @@ const TagSectionBase = ({
     }
   };
 
-  const picker: TagPickerProps = {
+  // モーダルの中身は常に下書きを見る。付け外しは「完了」まで外へ出さない。
+  const modalPicker: TagPickerProps = {
     kind,
-    onAddExisting: addExisting,
-    onCreatePending,
+    onAddExisting: (tag) => {
+      setModalDraft((prev) => ({
+        ...prev,
+        addedTags: prev.addedTags.some((current) => current.id === tag.id)
+          ? prev.addedTags
+          : [...prev.addedTags, tag],
+        tagIds: addTagId(prev.tagIds, tag.id),
+      }));
+    },
+    onCreatePending: (tag) => {
+      setModalDraft((prev) => ({
+        ...prev,
+        pendingTags: addPendingTagIfNew(prev.pendingTags, tag),
+      }));
+    },
     onKindChange: setKind,
-    onRemoveExisting: onRemove,
-    onRemovePending,
-    pendingTags,
-    selectedIds,
+    onRemoveExisting: (id) => {
+      setModalDraft((prev) => ({
+        ...prev,
+        tagIds: removeTagId(prev.tagIds, id),
+      }));
+    },
+    onRemovePending: (index) => {
+      setModalDraft((prev) => ({
+        ...prev,
+        pendingTags: removePendingTagAt(prev.pendingTags, index),
+      }));
+    },
+    pendingTags: modalDraft.pendingTags,
+    selectedIds: modalDraft.tagIds,
     showAttachedTags: true,
     sourceText,
   };
-
-  const modalPicker: TagPickerProps =
-    modalDraft === null
-      ? picker
-      : {
-          ...picker,
-          onAddExisting: (tag) => {
-            setModalDraft((prev) => {
-              if (prev === null) {
-                return prev;
-              }
-
-              return {
-                ...prev,
-                addedTags: prev.addedTags.some(
-                  (current) => current.id === tag.id
-                )
-                  ? prev.addedTags
-                  : [...prev.addedTags, tag],
-                tagIds: addTagId(prev.tagIds, tag.id),
-              };
-            });
-          },
-          onCreatePending: (tag) => {
-            setModalDraft((prev) => {
-              if (prev === null) {
-                return prev;
-              }
-
-              return {
-                ...prev,
-                pendingTags: addPendingTagIfNew(prev.pendingTags, tag),
-              };
-            });
-          },
-          onRemoveExisting: (id) => {
-            setModalDraft((prev) => {
-              if (prev === null) {
-                return prev;
-              }
-
-              return { ...prev, tagIds: removeTagId(prev.tagIds, id) };
-            });
-          },
-          onRemovePending: (index) => {
-            setModalDraft((prev) => {
-              if (prev === null) {
-                return prev;
-              }
-
-              return {
-                ...prev,
-                pendingTags: removePendingTagAt(prev.pendingTags, index),
-              };
-            });
-          },
-          pendingTags: modalDraft.pendingTags,
-          selectedIds: modalDraft.tagIds,
-        };
 
   // 画面サイズによらない中央Dialog。付け外しは「完了」まで下書きに留める。
   const pickerTrigger = (
@@ -241,10 +195,9 @@ const TagSectionBase = ({
       onOpenChange={(open) => {
         setModalOpen(open);
 
+        // 開くたびに、その時点の選択から下書きを作り直す（前回の途中を持ち越さない）。
         if (open) {
           beginModalDraft();
-        } else {
-          setModalDraft(null);
         }
       }}
       triggerId={triggerId}

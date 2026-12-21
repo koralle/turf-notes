@@ -187,20 +187,9 @@ const useStableEditorCallbacks = (editor: ReturnType<typeof useMemoDraft>) => {
     []
   );
 
-  const addTag = useCallback((id: Parameters<typeof editor.addTag>[0]) => {
-    editorRef.current.addTag(id);
-  }, []);
-
   const applyTags = useCallback(
     (next: Parameters<typeof editor.applyTags>[0]) => {
       editorRef.current.applyTags(next);
-    },
-    []
-  );
-
-  const addPendingTag = useCallback(
-    (tag: Parameters<typeof editor.addPendingTag>[0]) => {
-      editorRef.current.addPendingTag(tag);
     },
     []
   );
@@ -232,8 +221,6 @@ const useStableEditorCallbacks = (editor: ReturnType<typeof useMemoDraft>) => {
 
   return {
     addLink,
-    addPendingTag,
-    addTag,
     applyTags,
     removeLink,
     removePendingTag,
@@ -276,8 +263,6 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
 
   const {
     addLink,
-    addPendingTag,
-    addTag,
     applyTags,
     removeLink,
     removePendingTag,
@@ -440,9 +425,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
                 errors={editor.errors}
                 initialTags={initialTags}
                 triggerId={ids.tagName}
-                onAdd={addTag}
                 onApplyTags={applyTags}
-                onCreatePending={addPendingTag}
                 onRemove={removeTag}
                 onRemovePending={removePendingTag}
                 pendingTags={editor.draft.pendingTags}

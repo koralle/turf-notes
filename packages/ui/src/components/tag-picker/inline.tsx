@@ -57,6 +57,9 @@ const tagKindOptions = tagKinds.map((kind) => ({
   label: kindLabels[kind],
 }));
 
+/** 最近順の比較。使ったことの無いタグは最後に回す。 */
+const lastUsedOf = (tag: TagPickerTag): number => tag.lastUsedAt ?? -1;
+
 /** 一覧の1件。件数と最終利用日時は任意で、無ければ名前順のまま並ぶ。 */
 export type TagPickerTag = TagSummary & {
   lastUsedAt?: number | null;
@@ -183,7 +186,7 @@ export const TagPickerInlineCore = ({
 
   const recent = allTags
     .filter((tag) => !selectedIdSet.has(tag.id) && !candidateIds.has(tag.id))
-    .toSorted((a, b) => (b.lastUsedAt ?? -1) - (a.lastUsedAt ?? -1))
+    .toSorted((a, b) => lastUsedOf(b) - lastUsedOf(a))
     .slice(0, 8);
 
   const exists = [...allTags, ...pendingTags].some(
@@ -193,7 +196,6 @@ export const TagPickerInlineCore = ({
   const canCreate = typed !== "" && nameError === null && !exists;
 
   const create = () => {
-    /* v8 ignore if -- @preserve 作成ボタンと入力欄の Enter は canCreate で gate 済みのため到達しない */
     if (!canCreate) {
       return;
     }
@@ -356,6 +358,7 @@ export const TagPickerInlineCore = ({
               onChange={(value) => {
                 const next = tagKinds.find((candidate) => candidate === value);
 
+                /* v8 ignore else -- @preserve 選択肢は tagKinds から作るので、当たらない値は来ない */
                 if (next !== undefined) {
                   onKindChange(next);
                   onCreatePending({ kind: next, name: kindTarget });
@@ -427,6 +430,7 @@ export const TagPickerInlineCore = ({
                     (candidate) => candidate === value
                   );
 
+                  /* v8 ignore else -- @preserve 選択肢は tagKinds から作るので、当たらない値は来ない */
                   if (next !== undefined) {
                     onKindChange(next);
                   }
@@ -477,10 +481,9 @@ export const TagPickerInlineCore = ({
                 return;
               }
 
-              if (canCreate) {
-                event.preventDefault();
-                create();
-              }
+              // 完全一致が無ければ作る。作れるかどうかは create が見る。
+              event.preventDefault();
+              create();
             }}
             placeholder="タグを検索・追加"
             ref={inputRef}

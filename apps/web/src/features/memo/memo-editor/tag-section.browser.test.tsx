@@ -2,7 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import type { TagSummary } from "@turf-notes/api-contract/schemas";
 import { tagId } from "@turf-notes/domain";
 import type { TagId } from "@turf-notes/domain";
-import { TagSection, addTagId, removeTagId } from "@turf-notes/ui";
+import { TagSection, removeTagId } from "@turf-notes/ui";
 import type { TagPickerProps } from "@turf-notes/ui";
 import { useState } from "react";
 import { network } from "virtual:msw";
@@ -48,13 +48,9 @@ const Harness = () => {
     <TagSection
       errors={{}}
       initialTags={[memoTag]}
-      onAdd={(id) => {
-        setSelectedIds((prev) => addTagId(prev, id));
-      }}
       onApplyTags={(next) => {
         setSelectedIds(next.tagIds);
       }}
-      onCreatePending={() => {}}
       onRemove={(id) => {
         setSelectedIds((prev) => removeTagId(prev, id));
       }}

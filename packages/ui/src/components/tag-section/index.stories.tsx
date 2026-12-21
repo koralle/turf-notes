@@ -7,12 +7,7 @@ import { css } from "styled-system/css";
 
 import { TagSection } from ".";
 import preview from "../../../.storybook/preview";
-import {
-  addPendingTagIfNew,
-  addTagId,
-  removePendingTagAt,
-  removeTagId,
-} from "../../lib/draft";
+import { removePendingTagAt, removeTagId } from "../../lib/draft";
 import type { PendingTag } from "../../lib/draft";
 import { tagLimitMessage } from "../../lib/validation";
 import { TagPickerInlineCore } from "../tag-picker/inline";
@@ -70,12 +65,6 @@ const Stateful = (props: ComponentProps<typeof TagSection>) => {
   return (
     <TagSection
       {...props}
-      onAdd={(id) => {
-        setSelectedIds((prev) => addTagId(prev, id));
-      }}
-      onCreatePending={(tag) => {
-        setPendingTags((prev) => addPendingTagIfNew(prev, tag));
-      }}
       onRemove={(id) => {
         setSelectedIds((prev) => removeTagId(prev, id));
       }}
@@ -97,8 +86,6 @@ const meta = preview.meta({
     errors: {},
     initialTags: [],
     triggerId: "tag-trigger",
-    onAdd: () => {},
-    onCreatePending: () => {},
     onRemove: () => {},
     onRemovePending: () => {},
     onApplyTags: () => {},

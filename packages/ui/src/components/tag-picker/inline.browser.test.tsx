@@ -24,6 +24,7 @@ const Harness = ({
   onRemoveExisting,
   showAttachedTags,
   sourceText,
+  tags = allTags,
 }: {
   initialPending?: PendingTag[];
   initialSelected?: TagId[];
@@ -32,6 +33,7 @@ const Harness = ({
   onRemoveExisting?: (id: TagId) => void;
   showAttachedTags?: boolean;
   sourceText?: string;
+  tags?: TagPickerTag[];
 }) => {
   const [selectedIds, setSelectedIds] = useState<TagId[]>(
     initialSelected ?? []
@@ -45,7 +47,7 @@ const Harness = ({
 
   return (
     <TagPickerInlineCore
-      allTags={allTags}
+      allTags={tags}
       kind={kind}
       onAddExisting={(tag) => {
         setSelectedIds((prev) => addTagId(prev, tag.id));
@@ -185,6 +187,221 @@ describe("TagPickerInlineCore", () => {
       kind: "horse",
       name: "ゴールドドルフィン",
     });
+  });
+
+  test("打つと候補行になり、押すと付き、もう一度押すと外れる", async () => {
+    const onAddExisting = vi.fn<(tag: TagPickerTag) => void>();
+    const onRemoveExisting = vi.fn<(id: TagId) => void>();
+
+    await render(
+      <Harness
+        onAddExisting={onAddExisting}
+        onRemoveExisting={onRemoveExisting}
+      />
+    );
+
+    await userEvent.type(
+      page.getByRole("searchbox", { name: "タグを検索・追加" }),
+      "ソダシ"
+    );
+    await userEvent.click(page.getByRole("button", { name: "馬 ソダシ" }));
+
+    expect(onAddExisting).toHaveBeenLastCalledWith(
+      expect.objectContaining({ name: "ソダシ" })
+    );
+
+    // 付いた行をもう一度押すと外れる。
+    await userEvent.click(page.getByRole("button", { name: "馬 ソダシ" }));
+
+    expect(onRemoveExisting).toHaveBeenLastCalledWith(tagId(1));
+  });
+
+  test("候補に無い名前は作成ボタンで保留タグにでき、入力欄は空に戻る", async () => {
+    const onCreatePending = vi.fn<(tag: PendingTag) => void>();
+
+    await render(<Harness onCreatePending={onCreatePending} />);
+
+    const search = page.getByRole("searchbox", { name: "タグを検索・追加" });
+
+    await userEvent.type(search, "新種牡馬");
+    await userEvent.click(
+      page.getByRole("button", { name: "『新種牡馬』を作成" })
+    );
+
+    expect(onCreatePending).toHaveBeenLastCalledWith({
+      kind: "theme",
+      name: "新種牡馬",
+    });
+    await expect.element(search).toHaveValue("");
+  });
+
+  test("作成前に種類を選ぶと、その種類で作られる", async () => {
+    const onCreatePending = vi.fn<(tag: PendingTag) => void>();
+
+    await render(<Harness onCreatePending={onCreatePending} />);
+
+    await userEvent.type(
+      page.getByRole("searchbox", { name: "タグを検索・追加" }),
+      "新種牡馬"
+    );
+    await userEvent.click(page.getByRole("button", { name: /種類/u }));
+    await userEvent.click(page.getByRole("option", { name: "馬" }));
+    await userEvent.click(
+      page.getByRole("button", { name: "『新種牡馬』を作成" })
+    );
+
+    expect(onCreatePending).toHaveBeenLastCalledWith({
+      kind: "horse",
+      name: "新種牡馬",
+    });
+  });
+
+  test("候補に無い名前は Enter でも作成できる", async () => {
+    const onCreatePending = vi.fn<(tag: PendingTag) => void>();
+
+    await render(<Harness onCreatePending={onCreatePending} />);
+
+    await userEvent.type(
+      page.getByRole("searchbox", { name: "タグを検索・追加" }),
+      "新種牡馬{Enter}"
+    );
+
+    expect(onCreatePending).toHaveBeenLastCalledWith({
+      kind: "theme",
+      name: "新種牡馬",
+    });
+  });
+
+  test("作れない名前で Enter しても何も起きない", async () => {
+    const onCreatePending = vi.fn<(tag: PendingTag) => void>();
+    const onAddExisting = vi.fn<(tag: TagPickerTag) => void>();
+
+    await render(
+      <Harness
+        onAddExisting={onAddExisting}
+        onCreatePending={onCreatePending}
+      />
+    );
+
+    await userEvent.type(
+      page.getByRole("searchbox", { name: "タグを検索・追加" }),
+      `${"あ".repeat(33)}{Enter}`
+    );
+
+    expect(onCreatePending).not.toHaveBeenCalled();
+    expect(onAddExisting).not.toHaveBeenCalled();
+  });
+
+  test("Enter 以外のキーでは確定しない", async () => {
+    const onAddExisting = vi.fn<(tag: TagPickerTag) => void>();
+    const onCreatePending = vi.fn<(tag: PendingTag) => void>();
+
+    await render(
+      <Harness
+        onAddExisting={onAddExisting}
+        onCreatePending={onCreatePending}
+      />
+    );
+
+    const search = page.getByRole("searchbox", { name: "タグを検索・追加" });
+
+    await userEvent.type(search, "新種牡馬");
+    await userEvent.keyboard("{ArrowLeft}");
+
+    expect(onCreatePending).not.toHaveBeenCalled();
+    expect(onAddExisting).not.toHaveBeenCalled();
+  });
+
+  test("付いている保留タグは×で外せる", async () => {
+    await render(
+      <Harness
+        initialPending={[{ kind: "person", name: "武豊" }]}
+        showAttachedTags
+      />
+    );
+
+    await userEvent.click(page.getByRole("button", { name: "武豊を外す" }));
+
+    expect(page.getByRole("button", { name: "武豊を外す" }).query()).toBeNull();
+  });
+
+  test("本文の #既存タグ も候補に出て、押すと付く", async () => {
+    const onAddExisting = vi.fn<(tag: TagPickerTag) => void>();
+
+    await render(
+      <Harness onAddExisting={onAddExisting} sourceText="#展開 が鍵" />
+    );
+
+    await userEvent.click(page.getByRole("button", { name: "主題 展開" }));
+
+    expect(onAddExisting).toHaveBeenLastCalledWith(
+      expect.objectContaining({ name: "展開" })
+    );
+  });
+
+  test("一覧に無い id が選ばれていても落ちず、チップは出ない", async () => {
+    await render(
+      <Harness initialSelected={[tagId(99)]} showAttachedTags tags={[]} />
+    );
+
+    await expect.element(page.getByText("タグはまだありません")).toBeVisible();
+    expect(page.getByText("付いているタグ").query()).toBeNull();
+  });
+
+  test("最近使ったタグが無く候補だけあるときは、候補だけ出す", async () => {
+    await render(
+      <Harness
+        sourceText="#ソダシ #イクイノックス #展開"
+        tags={[
+          { id: tagId(1), kind: "horse", name: "ソダシ" },
+          { id: tagId(4), kind: "horse", name: "イクイノックス" },
+          { id: tagId(3), kind: "theme", name: "展開" },
+        ]}
+      />
+    );
+
+    await expect.element(page.getByText("本文の候補")).toBeVisible();
+    expect(page.getByText("最近使ったタグ").query()).toBeNull();
+  });
+
+  test("最終利用日時が無いタグは、最近の並びで後ろになる", async () => {
+    await render(
+      <Harness
+        tags={[
+          { id: tagId(3), kind: "theme", name: "展開" },
+          { id: tagId(1), kind: "horse", name: "ソダシ", lastUsedAt: 100 },
+          {
+            id: tagId(4),
+            kind: "horse",
+            name: "イクイノックス",
+            lastUsedAt: 900,
+          },
+        ]}
+      />
+    );
+
+    const names = [...document.querySelectorAll("button")].map((button) =>
+      button.textContent?.trim()
+    );
+
+    expect(names.findIndex((name) => name?.includes("展開"))).toBeGreaterThan(
+      names.findIndex((name) => name?.includes("ソダシ"))
+    );
+  });
+
+  test("#の新しい名前の候補は、もう一度押すと閉じる", async () => {
+    await render(<Harness sourceText="#ゴールドドルフィン が注目された" />);
+
+    const chip = page.getByRole("button", { name: "#ゴールドドルフィン" });
+
+    await userEvent.click(chip);
+    await expect
+      .element(page.getByText("『ゴールドドルフィン』の種類"))
+      .toBeVisible();
+
+    await userEvent.click(chip);
+
+    expect(page.getByText("『ゴールドドルフィン』の種類").query()).toBeNull();
   });
 
   test("付いているタグが先頭に出て、×で外せる（モーダル初期状態）", async () => {
