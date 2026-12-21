@@ -17,7 +17,7 @@ const input = css({
   bg: "canvas",
   border: "none",
   color: "fg",
-  fontSize: { base: "19px", md: "21px" },
+  fontSize: { base: "1.1875rem", md: "1.3125rem" },
   outline: "none",
   p: "0",
   textStyle: "heading",
@@ -33,7 +33,7 @@ const input = css({
 const hint = css({
   color: "fgFaint",
   display: "block",
-  fontSize: "11.5px",
+  fontSize: "0.71875rem",
   mt: "sm",
 });
 

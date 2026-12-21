@@ -29,7 +29,7 @@ const divider = css({
   borderTopStyle: "solid",
   borderTopWidth: "1px",
   color: "fgFaint",
-  fontSize: "10.5px",
+  fontSize: "0.65625rem",
   letterSpacing: "0.08em",
   mt: "xl",
   pt: "xl",

@@ -56,15 +56,15 @@ const section = css({
   p: { base: "xl", md: "3xl" },
 });
 
-const label = css({
+const sectionTitle = css({
+  "& > svg": { color: "fgMuted", flexShrink: 0 },
   alignItems: "center",
-  color: "fgMuted",
+  color: "fg",
   display: "flex",
-  fontSize: "13px",
-  fontWeight: 600,
+  fontSize: "0.9375rem",
   gap: "sm",
-  letterSpacing: "0.02em",
   m: "0",
+  textStyle: "heading",
 });
 
 const row = css({
@@ -78,7 +78,7 @@ const row = css({
   py: "lg",
 });
 
-const muted = css({ color: "fgMuted", fontSize: "12px" });
+const muted = css({ color: "fgMuted", fontSize: "0.75rem" });
 const errorSpacing = css({ mt: "md" });
 
 const accountRow = css({
@@ -132,13 +132,13 @@ const AccountSection = () => {
 
   return (
     <div className={section}>
-      <h2 className={label}>
-        <User aria-hidden="true" size={12} />
+      <h2 className={sectionTitle}>
+        <User aria-hidden="true" size={16} />
         アカウント
       </h2>
       <div className={accountRow}>
         <div className={css({ flex: 1, minWidth: 0 })}>
-          <div className={css({ fontSize: "13px" })}>
+          <div className={css({ fontSize: "0.8125rem" })}>
             {me.data?.name ?? "…"}
           </div>
           <div className={muted}>{me.data?.email ?? ""}</div>
@@ -231,16 +231,18 @@ const PasskeySection = () => {
 
   return (
     <div className={section}>
-      <h2 className={label}>
-        <Fingerprint aria-hidden="true" size={12} />
+      <h2 className={sectionTitle}>
+        <Fingerprint aria-hidden="true" size={16} />
         パスキー
       </h2>
-      <div className={css({ color: "fgMuted", fontSize: "12px", mt: "sm" })}>
+      <div className={css({ color: "fgMuted", fontSize: "0.75rem", mt: "sm" })}>
         パスキーは端末の生体認証やセキュリティキーでサインインする手段です。
       </div>
 
       {passkeyList.length === 0 ? (
-        <div className={css({ color: "fgFaint", fontSize: "12px", mt: "lg" })}>
+        <div
+          className={css({ color: "fgFaint", fontSize: "0.75rem", mt: "lg" })}
+        >
           まだ登録されていません。
         </div>
       ) : (
@@ -299,10 +301,12 @@ const PasskeySection = () => {
             ) : (
               <>
                 <div className={css({ flex: 1, minWidth: 0 })}>
-                  <div className={css({ fontSize: "13px" })}>
+                  <div className={css({ fontSize: "0.8125rem" })}>
                     {passkey.name ?? "パスキー"}
                   </div>
-                  <div className={css({ color: "fgFaint", fontSize: "11px" })}>
+                  <div
+                    className={css({ color: "fgFaint", fontSize: "0.6875rem" })}
+                  >
                     {formatDate(passkey.createdAt)} 登録
                     {passkey.backedUp ? " ・ バックアップ済み" : ""}
                   </div>
@@ -342,7 +346,9 @@ const PasskeySection = () => {
       )}
 
       {lastPasskeyLocked ? (
-        <div className={css({ color: "fgFaint", fontSize: "11px", mt: "lg" })}>
+        <div
+          className={css({ color: "fgFaint", fontSize: "0.6875rem", mt: "lg" })}
+        >
           パスワードサインインが無効なので、最後のパスキーは削除できません。先にパスキーを追加するか、パスワードサインインを有効にしてください。
         </div>
       ) : null}
@@ -432,8 +438,8 @@ const PasswordSection = () => {
 
   return (
     <div className={section}>
-      <h2 className={label}>
-        <Lock aria-hidden="true" size={12} />
+      <h2 className={sectionTitle}>
+        <Lock aria-hidden="true" size={16} />
         パスワードサインイン
       </h2>
       <div
@@ -445,7 +451,7 @@ const PasswordSection = () => {
         })}
       >
         <div className={css({ flex: 1 })}>
-          <div className={css({ fontSize: "13px" })}>
+          <div className={css({ fontSize: "0.8125rem" })}>
             {passwordEnabled ? "有効" : "無効"}
           </div>
           <div className={muted}>
@@ -469,7 +475,9 @@ const PasswordSection = () => {
           {passwordEnabled ? "無効にする" : "有効にする"}
         </Button>
       </div>
-      <div className={css({ color: "fgFaint", fontSize: "11px", mt: "lg" })}>
+      <div
+        className={css({ color: "fgFaint", fontSize: "0.6875rem", mt: "lg" })}
+      >
         パスキーを全部失った場合は、サーバー上で
         <code> pnpm --filter @turf-notes/api enable-password </code>
         を実行すると戻せます。
@@ -514,8 +522,8 @@ const DataSection = () => {
 
   return (
     <div className={section}>
-      <h2 className={label}>
-        <Database aria-hidden="true" size={12} />
+      <h2 className={sectionTitle}>
+        <Database aria-hidden="true" size={16} />
         データ
       </h2>
       <div
@@ -527,7 +535,9 @@ const DataSection = () => {
         })}
       >
         <div className={css({ flex: 1 })}>
-          <div className={css({ fontSize: "13px" })}>JSON エクスポート</div>
+          <div className={css({ fontSize: "0.8125rem" })}>
+            JSON エクスポート
+          </div>
           <div className={muted}>
             メモ・タグ・参照をすべて1つのファイルに書き出します。
           </div>
@@ -556,7 +566,7 @@ function SettingsPage() {
     <div className={wrap}>
       <h1
         className={css({
-          fontSize: { base: "17px", md: "19px" },
+          fontSize: { base: "1.0625rem", md: "1.1875rem" },
           m: 0,
           textStyle: "heading",
         })}

@@ -70,7 +70,7 @@ const itemClass = cva({
     color: "fg",
     cursor: "pointer",
     display: "flex",
-    fontSize: "13.5px",
+    fontSize: "0.84375rem",
     fontWeight: 500,
     gap: "md",
     minH: { base: "44px", md: "36px" },

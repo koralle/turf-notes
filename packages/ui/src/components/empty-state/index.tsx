@@ -30,7 +30,7 @@ export const EmptyState = ({
   <div
     className={css({
       color: "fgMuted",
-      fontSize: "14px",
+      fontSize: "0.875rem",
       lineHeight: "loose",
       px: "xl",
       py: "48px",

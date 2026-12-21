@@ -68,7 +68,7 @@ const kindLine = css({
   alignItems: "center",
   color: "fgMuted",
   display: { base: "flex", md: "none" },
-  fontSize: "11.5px",
+  fontSize: "0.71875rem",
   gap: "sm",
   mt: "sm",
 });
@@ -76,7 +76,7 @@ const kindLine = css({
 const kindDot = css({ borderRadius: "999px", h: "6px", w: "6px" });
 
 const missing = css({
-  fontSize: "13px",
+  fontSize: "0.8125rem",
   p: { base: "xl", md: "4xl" },
 });
 
@@ -93,7 +93,7 @@ const eyebrow = css({
   alignItems: "center",
   color: "fgFaint",
   display: { base: "none", md: "flex" },
-  fontSize: "11px",
+  fontSize: "0.6875rem",
   gap: "xs",
   letterSpacing: "0.08em",
   mb: "xs",
@@ -213,7 +213,7 @@ const TagBody = ({ id }: { id: TagId }) => {
           <h1
             className={css({
               flex: 1,
-              fontSize: "19px",
+              fontSize: "1.1875rem",
               m: 0,
               minWidth: 0,
               textStyle: "heading",

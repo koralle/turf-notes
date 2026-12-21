@@ -44,7 +44,10 @@ export const DiscardBar = ({
 
   return (
     <div className={bar}>
-      <p className={css({ flex: 1, fontSize: "12.5px", m: 0 })} id={messageId}>
+      <p
+        className={css({ flex: 1, fontSize: "0.78125rem", m: 0 })}
+        id={messageId}
+      >
         保存していない変更があります。
       </p>
       <Button

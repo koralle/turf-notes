@@ -14,7 +14,7 @@ const block = css({ display: "block" });
 
 const visibleLabel = css({
   display: "block",
-  fontSize: "12px",
+  fontSize: "0.75rem",
 });
 
 const inputWithMargin = css({ mt: "sm" });
@@ -22,7 +22,7 @@ const inputWithMargin = css({ mt: "sm" });
 const hintStyle = css({
   color: "fgFaint",
   display: "block",
-  fontSize: "11.5px",
+  fontSize: "0.71875rem",
   mt: "sm",
 });
 

@@ -13,7 +13,7 @@ export const Markdown = ({ source }: { source: string }) => {
 
   return (
     <div
-      className={`markdown ${css({ fontSize: "14.5px", textStyle: "body" })}`}
+      className={`markdown ${css({ fontSize: "0.90625rem", textStyle: "body" })}`}
       // markdown-it は html:false で生 HTML をエスケープするため、出力は安全
       // oxlint-disable-next-line react/no-danger
       dangerouslySetInnerHTML={{ __html: html }}

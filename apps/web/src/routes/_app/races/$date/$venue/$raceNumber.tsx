@@ -122,7 +122,7 @@ const RaceView = ({
             alignItems: "center",
             color: "fgFaint",
             display: { base: "none", md: "flex" },
-            fontSize: "11px",
+            fontSize: "0.6875rem",
             gap: "xs",
             letterSpacing: "0.08em",
           })}
@@ -132,7 +132,7 @@ const RaceView = ({
         </div>
         <h1
           className={css({
-            fontSize: "19px",
+            fontSize: "1.1875rem",
             m: 0,
             mt: "xs",
             textStyle: "heading",
@@ -142,7 +142,11 @@ const RaceView = ({
         </h1>
         {raceName === undefined || raceName === null ? null : (
           <div
-            className={css({ color: "fgMuted", fontSize: "12.5px", mt: "xs" })}
+            className={css({
+              color: "fgMuted",
+              fontSize: "0.78125rem",
+              mt: "xs",
+            })}
           >
             {raceName}
           </div>
