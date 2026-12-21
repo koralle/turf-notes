@@ -1,5 +1,5 @@
 import { HttpResponse, http } from "msw/http";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import preview from "../../../.storybook/preview";
 import { mswHandlers } from "../../mocks/browser";
@@ -98,7 +98,10 @@ export const PasswordExpanded = meta.story({
 
     await userEvent.click(toggle);
 
-    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    // 押下後の再描画は次のフレームなので、状態が届くまで待ってから見る。
+    await waitFor(async () => {
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    });
     await expect(canvas.getByLabelText("メールアドレス")).toBeInTheDocument();
   },
 });

@@ -6,7 +6,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import type { TagId } from "@turf-notes/domain";
 import { tagIdOf } from "@turf-notes/domain";
 import {
-  Button,
   EmptyState,
   LoadMore,
   Menu,
@@ -65,12 +64,6 @@ const headActions = css({
   flexShrink: 0,
 });
 
-const actionsCluster = css({
-  alignItems: "center",
-  display: "flex",
-  gap: "xs",
-});
-
 const kindLine = css({
   alignItems: "center",
   color: "fgMuted",
@@ -106,7 +99,7 @@ const eyebrow = css({
   mb: "xs",
 });
 
-/** 編集と「…」（削除）を横に並べた操作の組。ヘッダーと見出し行で同じ並びを共有する。 */
+/** 編集と削除は「…」にまとめる。ヘッダーと見出し行で同じ組を共有する。 */
 const TagActions = ({
   onDeleteRequest,
   onEditRequest,
@@ -114,25 +107,29 @@ const TagActions = ({
   onDeleteRequest: () => void;
   onEditRequest: () => void;
 }) => (
-  <div className={actionsCluster}>
-    <Button onPress={onEditRequest} variant="subtle">
-      <Pencil aria-hidden="true" size={14} />
+  <Menu
+    label="その他の操作"
+    onAction={(id) => {
+      if (id === "edit") {
+        onEditRequest();
+
+        return;
+      }
+
+      if (id === "delete") {
+        onDeleteRequest();
+      }
+    }}
+  >
+    <MenuItem id="edit" textValue="編集">
+      <Pencil aria-hidden="true" size={15} />
       編集
-    </Button>
-    <Menu
-      label="その他の操作"
-      onAction={(id) => {
-        if (id === "delete") {
-          onDeleteRequest();
-        }
-      }}
-    >
-      <MenuItem danger id="delete" textValue="削除">
-        <Trash2 aria-hidden="true" size={15} />
-        削除
-      </MenuItem>
-    </Menu>
-  </div>
+    </MenuItem>
+    <MenuItem danger id="delete" textValue="削除">
+      <Trash2 aria-hidden="true" size={15} />
+      削除
+    </MenuItem>
+  </Menu>
 );
 
 /** 数字でない id や、存在しないタグは空の一覧ではなく「見つからない」を出す。 */
@@ -215,8 +212,10 @@ const TagBody = ({ id }: { id: TagId }) => {
         <div className={titleRow}>
           <h1
             className={css({
+              flex: 1,
               fontSize: "19px",
               m: 0,
+              minWidth: 0,
               textStyle: "heading",
             })}
           >

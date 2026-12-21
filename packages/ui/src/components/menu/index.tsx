@@ -1,4 +1,4 @@
-import { MoreHorizontal } from "lucide-react";
+import { EllipsisVertical } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import {
   Button as AriaButton,
@@ -107,7 +107,7 @@ export const Menu = ({
 }) => (
   <MenuTrigger>
     <AriaButton aria-label={label} className={trigger}>
-      <MoreHorizontal aria-hidden="true" size={20} />
+      <EllipsisVertical aria-hidden="true" size={20} />
     </AriaButton>
     <Popover className={popover} placement="bottom end">
       <AriaMenu

@@ -110,12 +110,6 @@ const cardActions = css({
   flexShrink: 0,
 });
 
-const actionsCluster = css({
-  alignItems: "center",
-  display: "flex",
-  gap: "xs",
-});
-
 const meta = css({
   alignItems: "center",
   display: "flex",
@@ -160,38 +154,42 @@ const refLink = css({
   py: { base: "lg", md: "xs" },
 });
 
-/** 編集と「…」（削除）を横に並べた操作の組。ヘッダーとカードで同じ並びを共有する。 */
+/** 編集と削除は「…」にまとめる。ヘッダーとカードで同じ組を共有する。 */
 const MemoActions = ({
   memoId,
   onDeleteRequest,
 }: {
   memoId: string;
   onDeleteRequest: () => void;
-}) => (
-  <div className={actionsCluster}>
-    <Link
-      className={buttonClass({ size: "md", variant: "subtle" })}
-      params={{ memoId }}
-      to="/memos/$memoId/edit"
-    >
-      <Pencil aria-hidden="true" size={14} />
-      編集
-    </Link>
+}) => {
+  const navigate = useNavigate();
+
+  return (
     <Menu
       label="その他の操作"
       onAction={(id) => {
+        if (id === "edit") {
+          void navigate({ params: { memoId }, to: "/memos/$memoId/edit" });
+
+          return;
+        }
+
         if (id === "delete") {
           onDeleteRequest();
         }
       }}
     >
+      <MenuItem id="edit" textValue="編集">
+        <Pencil aria-hidden="true" size={15} />
+        編集
+      </MenuItem>
       <MenuItem danger id="delete" textValue="削除">
         <Trash2 aria-hidden="true" size={15} />
         削除
       </MenuItem>
     </Menu>
-  </div>
-);
+  );
+};
 
 function MemoDetailPage() {
   const { missing } = Route.useLoaderData();

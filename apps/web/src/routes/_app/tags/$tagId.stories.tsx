@@ -56,7 +56,12 @@ export const EditFlow = meta.story({
   loaders: [mswHandlers(statefulTags())],
   play: async ({ canvas, userEvent }) => {
     current = [...defaultTags];
-    await userEvent.click(await canvas.findByRole("button", { name: /編集/u }));
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "その他の操作" })
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: /編集/u })
+    );
 
     const nameField = await screen.findByLabelText("名前");
 
