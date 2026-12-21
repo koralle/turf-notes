@@ -143,7 +143,7 @@ const overrides: OxlintOverride[] = [
     files: ["apps/web/src/routes/sign-in/-lib/passkey-sign-in.test.ts"],
     rules: {
       "anti-slop/no-module-mocking": "off",
-      "landmines-testing/no-test-doubles": "off",
+      "landmines/no-test-doubles": "off",
     },
   },
   {

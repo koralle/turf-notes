@@ -2,7 +2,7 @@
 # `pnpm db:up`（packages/db/scripts/dev-db.ts）が決める。
 services:
   turso:
-    image: ghcr.io/tursodatabase/libsql-server:latest@sha256:6dd3eb276d9d3604e4a48ac4a999a2e267814732d57d7e94c04ba71482333a67 # yamllint disable-line rule:line-length
+    image: ghcr.io/tursodatabase/libsql-server:latest@sha256:df2fc3d8753aa096b0df0d1f2a16d6009442992f62b2bc6292d96b8a3f5f6de9 # yamllint disable-line rule:line-length
     platform: linux/arm64
     ports:
       # ホスト側は空いている番号を Docker に割り当てさせる。固定すると
