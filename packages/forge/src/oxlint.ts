@@ -2,8 +2,33 @@ import { defineConfig } from "oxlint";
 import type { OxlintConfig } from "oxlint";
 import antiSlop from "ultracite/oxlint/anti-slop";
 import core from "ultracite/oxlint/core";
-import landmines from "ultracite/oxlint/landmines";
 import vitest from "ultracite/oxlint/vitest";
+
+/**
+ * `ultracite/oxlint/landmines` は 0.3 系のサブパス（`@interfere/landmines/structure` など）で
+ * プラグインを宣言しており、1 プラグインに統合された 0.4 系では oxlint が設定を読めない。
+ * プリセットが有効にしていたルールだけを、0.4 系のルール名で宣言する。
+ */
+const landminesPlugin = {
+  name: "landmines",
+  specifier: "@interfere/landmines",
+};
+
+const landminesPreset: OxlintConfig = {
+  jsPlugins: [landminesPlugin],
+  rules: {
+    "landmines/colocated-tests": "error",
+    "landmines/no-comments": ["error", { allow: ["WARNING", "SAFETY"] }],
+    "landmines/no-explicit-return-types": "error",
+    "landmines/no-fixed-sleep": "error",
+    "landmines/no-flake-masking": "error",
+    "landmines/no-test-doubles": "error",
+    "landmines/no-unsignaled-poll": "error",
+    "landmines/package-exports": "error",
+    "landmines/strict-msw": "error",
+    "landmines/test-file-names": "error",
+  },
+};
 
 /**
  * `ultracite/oxlint/vitest` はルールを `overrides` で一括有効化するため、
@@ -86,9 +111,10 @@ const oxlintConfig = defineConfig({
   // landmines は「エージェントが green にするための近道」を止める opt-in プリセット。
   // anti-slop は、それとは別の角度から「分かったふり」を止めるプリセット（型の緩め方と
   // 読みにくい詰め込みを禁止する）。どちらも apps に閉じず、パッケージ全体に効かせる。
-  extends: [core, vitestPreset, landmines, antiSlop],
+  extends: [core, vitestPreset, landminesPreset, antiSlop],
+  // Knip は `jsPlugins` をルート設定からしか読まないため、プリセット分も並べる。
   jsPlugins: [
-    ...landmines.jsPlugins,
+    landminesPlugin,
     ...antiSlop.jsPlugins,
     {
       name: "turf-notes",
@@ -151,9 +177,9 @@ const oxlintConfig = defineConfig({
     // 呼び出し側の設計が変わるため無効。
     "promise/prefer-await-to-callbacks": "off",
     // コメントは「なぜ」を残す規約。差分を語るコメントの検出は要らない。
-    "landmines-style/no-comments": "off",
+    "landmines/no-comments": "off",
     // 戻り値型は procedure / hook / port の契約として明示する。
-    "landmines-types/no-explicit-return-types": "off",
+    "landmines/no-explicit-return-types": "off",
   },
 });
 

@@ -29,6 +29,10 @@ const config: KnipConfig = {
         "lefthook",
         "@tanstack/intent",
         "chrome-devtools-mcp",
+        // Oxlint の jsPlugin は specifier 文字列で読む。"specifier: string" が
+        // forge のソースにあるため、knip はルート（vite.config.ts 経由で読む）の
+        // 宣言として見る。実際に依存しているのは packages/forge。
+        "@interfere/landmines",
       ],
     },
     "apps/api": {
@@ -49,8 +53,7 @@ const config: KnipConfig = {
       ignoreDependencies: ["fast-check"],
     },
     "packages/forge": {
-      // Oxlint の jsPlugin は specifier 文字列で読み、`ultracite/oxlint/landmines`
-      // が組み立てる。knip はこの 1 段を追えないので、ここで依存として明示する。
+      // Oxlint の jsPlugin は specifier 文字列で読み、ここでは直接 import しない。
       ignoreDependencies: ["@interfere/landmines", "@turf-notes/oxlint-plugin"],
     },
     "packages/oxlint-plugin": {
