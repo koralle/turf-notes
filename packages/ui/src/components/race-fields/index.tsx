@@ -56,7 +56,7 @@ const legend = cx(label, css({ p: 0 }));
 
 const keyRow = css({
   display: "grid",
-  gap: "6px",
+  gap: "sm",
   // レース番号は「11R」とシェブロンが入る幅を確保する。
   gridTemplateColumns: "minmax(0, 1fr) minmax(0, 76px)",
 });

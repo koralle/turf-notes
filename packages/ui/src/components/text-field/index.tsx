@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { FocusEvent, ReactNode } from "react";
 import {
   FieldError,
   Input,
@@ -17,16 +17,20 @@ const visibleLabel = css({
   fontSize: "12px",
 });
 
-const inputWithMargin = css({ mt: "6px" });
+const inputWithMargin = css({ mt: "sm" });
 
 const hintStyle = css({
   color: "fgFaint",
   display: "block",
   fontSize: "11.5px",
-  mt: "6px",
+  mt: "sm",
 });
 
-const errorStyle = css({ display: "block", mt: "6px" });
+const errorStyle = css({ color: "danger", display: "block", mt: "sm" });
+
+/** エラー中は欄自体も赤枠＋薄い赤地にする（Discord / ソフィBe のログイン欄と同じ見せ方）。 */
+// エラー文の色は errorStyle（FieldError 側）が持つ。
+const errorInput = css({ bg: "red.50", borderColor: "danger" });
 
 export interface TextFieldProps {
   /** アプリ側のフォーム（conform等）とつなぐときに渡す。 */
@@ -34,6 +38,8 @@ export interface TextFieldProps {
   ariaInvalid?: boolean | undefined;
   "aria-label"?: string | undefined;
   autoComplete?: string | undefined;
+  /** 開いた直後に欄へフォーカスする（ダイアログ内の名前欄など）。 */
+  autoFocus?: boolean | undefined;
   className?: string | undefined;
   defaultValue?: string | undefined;
   error?: ReactNode | undefined;
@@ -44,6 +50,8 @@ export interface TextFieldProps {
   isDisabled?: boolean | undefined;
   label?: string | undefined;
   name?: string | undefined;
+  /** フォーカスが欄を離れたとき。検証を「触ったあと」に寄せたい呼び出し側が使う。 */
+  onBlur?: ((event: FocusEvent) => void) | undefined;
   onChange?: ((value: string) => void) | undefined;
   placeholder?: string | undefined;
   required?: boolean | undefined;
@@ -66,7 +74,11 @@ const FieldInput = (props: TextFieldProps) => (
     {...(props.autoComplete === undefined
       ? {}
       : { autoComplete: props.autoComplete })}
-    className={props.label === undefined ? field : cx(field, inputWithMargin)}
+    className={cx(
+      field,
+      props.label !== undefined && inputWithMargin,
+      props.error !== undefined && errorInput
+    )}
     {...(props.inputMode === undefined ? {} : { inputMode: props.inputMode })}
     {...(props.name === undefined ? {} : { name: props.name })}
     {...(props.placeholder === undefined
@@ -89,6 +101,7 @@ export const TextField = (props: TextFieldProps) => (
     className={
       props.className === undefined ? block : cx(block, props.className)
     }
+    {...(props.autoFocus === undefined ? {} : { autoFocus: props.autoFocus })}
     {...(props.defaultValue === undefined
       ? {}
       : { defaultValue: props.defaultValue })}
@@ -97,6 +110,7 @@ export const TextField = (props: TextFieldProps) => (
       ? {}
       : { isDisabled: props.isDisabled })}
     isInvalid={props.error !== undefined}
+    {...(props.onBlur === undefined ? {} : { onBlur: props.onBlur })}
     {...(props.required === undefined ? {} : { isRequired: props.required })}
     {...(props.onChange === undefined ? {} : { onChange: props.onChange })}
     {...(props.value === undefined ? {} : { value: props.value })}

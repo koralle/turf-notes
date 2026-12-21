@@ -11,8 +11,8 @@ const meta = preview.meta({
         className={css({
           alignItems: "center",
           display: "flex",
-          gap: "4px",
-          p: "24px",
+          gap: "xs",
+          p: "3xl",
         })}
       >
         <Story />

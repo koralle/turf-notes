@@ -38,13 +38,17 @@ const PasswordToggle = (args: ComponentProps<typeof PasskeyUI>) => {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <PasskeyUI
-      {...args}
-      onTogglePassword={() => {
-        setExpanded((prev) => !prev);
-      }}
-      passwordExpanded={expanded}
-    />
+    <>
+      <PasskeyUI
+        {...args}
+        onTogglePassword={() => {
+          setExpanded((prev) => !prev);
+        }}
+        passwordExpanded={expanded}
+      />
+      {/* 本番では route が開いたときに同idの領域を出す（aria-controls の参照先）。 */}
+      {expanded ? <div id="sign-in-password-form" /> : null}
+    </>
   );
 };
 

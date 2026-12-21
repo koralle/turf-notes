@@ -94,6 +94,7 @@ export const TagPickerCore = ({
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const kindFieldId = useId();
+  const searchErrorId = useId();
 
   const typed = query.trim();
   const normalized = normalizeTagName(query);
@@ -142,6 +143,9 @@ export const TagPickerCore = ({
       <div className={searchSlot}>
         <SearchField aria-label="タグを検索" onChange={setQuery} value={query}>
           <Input
+            {...(nameError === null
+              ? {}
+              : { "aria-describedby": searchErrorId, "aria-invalid": true })}
             className={field}
             onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
               // 検索欄の Enter は確定に使う。完全一致する既存タグがあれば付与し、
@@ -177,7 +181,9 @@ export const TagPickerCore = ({
           />
         </SearchField>
         {nameError === null ? null : (
-          <span className={searchError}>{nameError}</span>
+          <span className={searchError} id={searchErrorId}>
+            {nameError}
+          </span>
         )}
       </div>
 

@@ -33,14 +33,17 @@ export const Route = createFileRoute("/_app/races/$date/$venue/$raceNumber")({
 });
 
 const head = css({
-  px: { base: "18px", md: "32px" },
-  pt: { base: "12px", md: "20px" },
+  px: "page",
+  pt: { base: "lg", md: "2xl" },
 });
 
 const timeline = css({
-  pb: { base: "calc(24px + env(safe-area-inset-bottom))", md: "10px" },
-  pt: { base: "4px", md: "10px" },
-  px: { base: "18px", md: "32px" },
+  pb: {
+    base: "calc(var(--spacing-3xl) + env(safe-area-inset-bottom))",
+    md: "lg",
+  },
+  pt: { base: "xs", md: "lg" },
+  px: "page",
 });
 
 function RacePage() {
@@ -120,7 +123,7 @@ const RaceView = ({
             color: "fgFaint",
             display: { base: "none", md: "flex" },
             fontSize: "11px",
-            gap: "4px",
+            gap: "xs",
             letterSpacing: "0.08em",
           })}
         >
@@ -131,7 +134,7 @@ const RaceView = ({
           className={css({
             fontSize: "19px",
             m: 0,
-            mt: "4px",
+            mt: "xs",
             textStyle: "heading",
           })}
         >
@@ -139,7 +142,7 @@ const RaceView = ({
         </h1>
         {raceName === undefined || raceName === null ? null : (
           <div
-            className={css({ color: "fgMuted", fontSize: "12.5px", mt: "4px" })}
+            className={css({ color: "fgMuted", fontSize: "12.5px", mt: "xs" })}
           >
             {raceName}
           </div>

@@ -16,10 +16,10 @@ const area = css({
   color: "fg",
   fontSize: { base: "16px", md: "15px" },
   lineHeight: "loose",
-  mt: "18px",
+  mt: "xl",
   minHeight: { base: "320px", md: "360px" },
   outline: "none",
-  p: "16px",
+  p: "xl",
   resize: "vertical",
   textStyle: "body",
   w: "100%",
@@ -32,7 +32,7 @@ const area = css({
   },
 });
 
-const errorSpacing = css({ display: "block", mt: "12px" });
+const errorSpacing = css({ display: "block", mt: "lg" });
 
 /** メモの本文欄。Markdown をそのまま書く。 */
 const BodyFieldBase = ({

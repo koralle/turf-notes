@@ -130,7 +130,13 @@ const baseProcedures = {
       kind: input.kind,
       name: input.name,
     })),
+    delete: mockImpl.tags.delete.handler(() => ({ ok: true })),
     list: mockImpl.tags.list.handler(() => defaultTags),
+    update: mockImpl.tags.update.handler(({ input }) => ({
+      id: input.id,
+      kind: input.kind,
+      name: input.name,
+    })),
   },
 };
 

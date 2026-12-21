@@ -40,7 +40,6 @@ const Harness = ({
   onApplyTags,
   onRemove,
   onRemovePending,
-  pickerShell,
 }: {
   errors?: MemoDraftErrors;
   initialTags: TagSummary[];
@@ -50,7 +49,6 @@ const Harness = ({
     | undefined;
   onRemove?: (id: TagId) => void;
   onRemovePending?: (index: number) => void;
-  pickerShell?: "auto" | "inline" | "modal" | "popover" | undefined;
 }) => {
   const [selectedIds, setSelectedIds] = useState<TagId[]>(initialSelected);
 
@@ -76,7 +74,6 @@ const Harness = ({
         onRemovePending?.(index);
       }}
       pendingTags={pendingTags}
-      pickerShell={pickerShell}
       renderPicker={renderPicker}
       selectedIds={selectedIds}
       triggerId="tag-trigger"
@@ -179,12 +176,12 @@ describe("TagSection", () => {
     await userEvent.click(page.getByRole("button", { name: "一覧から追加" }));
     await userEvent.click(page.getByRole("button", { name: "一覧から追加" }));
 
-    await userEvent.click(page.getByRole("button", { name: "閉じる" }));
+    await userEvent.click(page.getByRole("button", { name: "完了" }));
 
     expect(page.getByText("武豊").elements()).toHaveLength(1);
   });
 
-  test("スマートフォン幅では下から出るシートで開く", async () => {
+  test("スマートフォン幅でも中央ダイアログで開く", async () => {
     await page.viewport(390, 844);
 
     try {
@@ -206,9 +203,7 @@ describe("TagSection", () => {
   test("モーダルでは完了するまで外へ反映せず、完了でまとめて反映する", async () => {
     await page.viewport(1280, 720);
 
-    await render(
-      <Harness initialSelected={[]} initialTags={[]} pickerShell="modal" />
-    );
+    await render(<Harness initialSelected={[]} initialTags={[]} />);
 
     await userEvent.click(page.getByRole("button", { name: "タグを追加" }));
     await userEvent.click(page.getByRole("button", { name: "一覧から追加" }));
@@ -224,9 +219,7 @@ describe("TagSection", () => {
   test("モーダルを×で閉じると下書きは破棄される", async () => {
     await page.viewport(1280, 720);
 
-    await render(
-      <Harness initialSelected={[]} initialTags={[]} pickerShell="modal" />
-    );
+    await render(<Harness initialSelected={[]} initialTags={[]} />);
 
     await userEvent.click(page.getByRole("button", { name: "タグを追加" }));
     await userEvent.click(page.getByRole("button", { name: "一覧から追加" }));

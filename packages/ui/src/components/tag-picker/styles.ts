@@ -19,16 +19,17 @@ export const trigger = css({
   flexShrink: 0,
   fontSize: "12.5px",
   fontWeight: 600,
-  gap: "6px",
+  gap: "sm",
   justifyContent: "center",
   minH: { base: "44px", md: "36px" },
-  px: "12px",
+  px: "lg",
   _focusVisible: {
     outline: "2px solid",
     outlineColor: "accent",
     outlineOffset: "1px",
   },
   _hover: { bg: "accentSubtle" },
+  _pointerCoarse: { minH: "44px" },
 });
 
 /** トリガーのラベル。字面の中心がボタン中央に来るよう行高と微調整をする。 */
@@ -44,7 +45,7 @@ export const root = css({
   minHeight: 0,
 });
 
-export const searchSlot = css({ display: "grid", gap: "4px", pb: "12px" });
+export const searchSlot = css({ display: "grid", gap: "xs", pb: "lg" });
 
 export const searchError = css({ color: "danger", fontSize: "11.5px" });
 
@@ -54,7 +55,7 @@ export const createRow = css({
   borderBottomStyle: "solid",
   borderBottomWidth: "1px",
   display: "flex",
-  gap: "6px",
+  gap: "sm",
 });
 
 export const createButton = css({
@@ -64,7 +65,7 @@ export const createButton = css({
   display: "flex",
   flex: 1,
   fontSize: "12.5px",
-  gap: "4px",
+  gap: "xs",
   minH: "44px",
   minWidth: 0,
   textAlign: "left",
@@ -94,9 +95,9 @@ export const row = css({
   borderRadius: "6px",
   cursor: "pointer",
   display: "flex",
-  gap: "8px",
+  gap: "md",
   minH: "44px",
-  px: "6px",
+  px: "sm",
   w: "100%",
   "&:hover": { bg: "accentSubtle" },
   "&:focus-within": { outline: "2px solid", outlineColor: "accent" },
@@ -130,7 +131,7 @@ export const name = css({
   whiteSpace: "nowrap",
 });
 
-export const empty = css({ color: "fgFaint", fontSize: "12px", py: "12px" });
+export const empty = css({ color: "fgFaint", fontSize: "12px", py: "lg" });
 
 /** 画面の中央に置く。トリガーの位置に合わせる Popover だと、rail の端で切れる。 */
 export const overlay = css({
@@ -140,7 +141,7 @@ export const overlay = css({
   inset: 0,
   justifyContent: "center",
   overscrollBehavior: "contain",
-  p: "16px",
+  p: "xl",
   position: "fixed",
   zIndex: 30,
 });
@@ -148,9 +149,9 @@ export const overlay = css({
 export const header = css({
   alignItems: "center",
   display: "flex",
-  gap: "8px",
+  gap: "md",
   justifyContent: "space-between",
-  pb: "12px",
+  pb: "lg",
 });
 
 /** Dialog の内側。見出し・中身・完了の間隔はここで取る（パネルの gap はセクションに効かない）。 */
@@ -158,11 +159,11 @@ export const dialogBody = css({
   display: "flex",
   flex: 1,
   flexDirection: "column",
-  gap: "12px",
+  gap: "lg",
   minHeight: 0,
 });
 
-/** 見出しは typography だけ。Sheet では単独で縦に伸びてしまうので flex を持たせない。 */
+/** 見出しは typography だけ。 flex を持たせない（Dialog の内側で縦に伸びてしまう）。 */
 export const title = css({
   fontSize: "13px",
   fontWeight: 600,
@@ -182,6 +183,7 @@ export const closeButton = css({
   w: { base: "44px", md: "32px" },
   _focusVisible: { outline: "2px solid", outlineColor: "accent" },
   _hover: { bg: "accentSubtle" },
+  _pointerCoarse: { h: "44px", w: "44px" },
 });
 
 export const panel = css({
@@ -193,11 +195,11 @@ export const panel = css({
   boxShadow: "0 12px 32px rgb(0 0 0 / 0.16)",
   display: "flex",
   flexDirection: "column",
-  gap: "12px",
+  gap: "lg",
   maxH: "80dvh",
   minHeight: 0,
   overflow: "hidden",
-  p: "16px",
+  p: "xl",
   // 画面幅に対して相対的に決め、上限で頭打ちにする。
   w: "min(440px, calc(100vi - 32px))",
   "&[data-entering]": {
@@ -214,71 +216,10 @@ export const panel = css({
   },
 });
 
-export const backdrop = css({ bg: "rgb(0 0 0 / 0.32)" });
-
-/**
- * 試作: トリガー直下の Popover（案2・案3の殻）。中央モーダルと違い、
- * 閉じる操作は Esc／外クリック／×。付与は即時反映するので「完了」は置かない。
- */
-export const popoverPanel = css({
-  bg: "surface",
-  borderColor: "border",
-  borderRadius: "12px",
-  borderStyle: "solid",
-  borderWidth: "1px",
-  boxShadow: "0 12px 32px rgb(0 0 0 / 0.16)",
-  display: "flex",
-  flexDirection: "column",
-  gap: "8px",
-  maxH: "min(80dvh, 560px)",
-  maxW: "calc(100vi - 32px)",
-  minHeight: 0,
-  overflow: "hidden",
-  overscrollBehavior: "contain",
-  p: "12px",
-  transformOrigin: "top right",
-  w: "320px",
-  "&[data-entering]": {
-    animationDuration: "fast",
-    animationFillMode: "backwards",
-    animationName: "enter",
-    animationTimingFunction: "enter",
-  },
-  "&[data-exiting]": {
-    animationDuration: "fastest",
-    animationFillMode: "backwards",
-    animationName: "exit",
-    animationTimingFunction: "exit",
-  },
-});
-
-/** 試作: 種類タブ（案3）。作成時の種類セレクトの代わりに、一覧の絞り込みも兼ねる。 */
-export const tabRow = css({
-  display: "flex",
-  gap: "4px",
-  pb: "8px",
-});
-
-export const tabButton = css({
-  alignItems: "center",
-  borderRadius: "999px",
-  color: "fgMuted",
-  cursor: "pointer",
-  display: "inline-flex",
-  fontSize: "12px",
-  fontWeight: 600,
-  gap: "4px",
-  minH: { base: "44px", md: "32px" },
-  px: "10px",
-  _focusVisible: { outline: "2px solid", outlineColor: "accent" },
-  _hover: { bg: "accentSubtle" },
-  "&[data-selected]": { bg: "accent", color: "#fff" },
-});
-
-/** 試作: インライン入力（案1）の器。モーダルを開かず、欄の中で完結させる。 */
+/** モーダルの中身の器。検索・候補・作成をここで完結させる。 */
 export const inlineRoot = css({
   display: "grid",
-  gap: "12px",
+  gap: "lg",
   w: "100%",
 });
 
@@ -288,12 +229,13 @@ export const inlineRoot = css({
  */
 export const inlineScroll = css({
   display: "grid",
-  gap: "12px",
-  margin: "-6px",
+  gap: "lg",
+  // padding（sm）との相殺ペアなので同じ rem で書く。
+  margin: "-0.375rem",
   minHeight: 0,
   overflowY: "auto",
   overscrollBehavior: "contain",
-  padding: "6px",
+  padding: "sm",
 });
 
 export const inlineLabel = css({
@@ -314,17 +256,18 @@ export const suggestionChip = css({
   cursor: "pointer",
   display: "inline-flex",
   fontSize: "11.5px",
-  gap: "4px",
+  gap: "xs",
   minH: "32px",
-  px: "9px",
+  px: "md",
   _focusVisible: { outline: "2px solid", outlineColor: "accent" },
   _hover: { bg: "accentSubtle", borderColor: "accent" },
+  _pointerCoarse: { minH: "44px" },
 });
 
 export const suggestionWrap = css({
   display: "flex",
   flexWrap: "wrap",
-  gap: "8px",
+  gap: "md",
 });
 
 /** 入力中の候補行。行全体がボタンで、選択中は ✓ と色で示す。 */
@@ -334,9 +277,9 @@ export const resultRow = css({
   color: "fg",
   cursor: "pointer",
   display: "flex",
-  gap: "8px",
+  gap: "md",
   minH: "44px",
-  px: "6px",
+  px: "sm",
   textAlign: "left",
   w: "100%",
   _focusVisible: { outline: "2px solid", outlineColor: "accent" },
@@ -348,7 +291,7 @@ export const resultRow = css({
 export const inlineCreateRow = css({
   alignItems: "center",
   display: "flex",
-  gap: "6px",
+  gap: "sm",
 });
 
 export const inlineCreateButton = css({
@@ -361,10 +304,10 @@ export const inlineCreateButton = css({
   flex: 1,
   fontSize: "12.5px",
   fontWeight: 600,
-  gap: "4px",
+  gap: "xs",
   minH: "44px",
   minWidth: 0,
-  px: "10px",
+  px: "lg",
   textAlign: "left",
   _focusVisible: { outline: "2px solid", outlineColor: "accent" },
   _hover: { bg: "accent", color: "#fff" },
@@ -377,7 +320,7 @@ export const inlineCreateLabel = css({ minWidth: 0 });
 export const createStack = css({
   display: "flex",
   flexDirection: "column",
-  gap: "8px",
+  gap: "md",
 });
 
 /** 候補の種類セレクタ。ラベルの横で残りの幅を使う。 */
@@ -385,39 +328,6 @@ export const candidateKindSlot = css({
   flex: "1 1 auto",
   maxW: "168px",
   minW: 0,
-});
-
-/**
- * 高さは中身に合わせる（上限はリスト側の maxH）。snapPoints は中身の高さが基準になるため、
- * この形では detent が決まらず、開いた瞬間に全開か画面外のどちらかになる。
- */
-export const sheet = css({
-  bg: "surface",
-  borderTopLeftRadius: "16px",
-  borderTopRightRadius: "16px",
-  maxH: "80dvh",
-  overflow: "hidden",
-  w: "100%",
-  "&[data-entering]": {
-    animationDuration: "slow",
-    animationFillMode: "backwards",
-    animationName: "sheetIn",
-    animationTimingFunction: "drawer",
-  },
-  "&[data-exiting]": {
-    animationDuration: "faster",
-    animationFillMode: "backwards",
-    animationName: "sheetOut",
-    animationTimingFunction: "exit",
-  },
-});
-
-export const sheetContent = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: "8px",
-  minHeight: 0,
-  p: "14px 16px calc(14px + env(safe-area-inset-bottom))",
 });
 
 export const doneButton = css({
@@ -454,11 +364,12 @@ export const candidateMain = css({
   cursor: "pointer",
   display: "inline-flex",
   fontSize: "11.5px",
-  gap: "4px",
+  gap: "xs",
   minH: "32px",
-  px: "9px",
+  px: "md",
   _focusVisible: { outline: "2px solid", outlineColor: "accent" },
   _hover: { bg: "accentSubtle" },
+  _pointerCoarse: { minH: "44px" },
 });
 
 export const candidateDismiss = css({
@@ -469,6 +380,7 @@ export const candidateDismiss = css({
   h: "32px",
   justifyContent: "center",
   w: "24px",
+  _pointerCoarse: { h: "44px", w: "44px" },
   _focusVisible: { outline: "2px solid", outlineColor: "accent" },
   _hover: { color: "danger" },
 });
@@ -478,7 +390,7 @@ export const attachedLabel = css({
   alignItems: "center",
   display: "inline-flex",
   fontSize: "11.5px",
-  gap: "4px",
+  gap: "xs",
   minH: "32px",
-  px: "9px",
+  px: "md",
 });

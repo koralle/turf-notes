@@ -5,11 +5,11 @@ import { CalendarDays, Link2 } from "lucide-react";
 import { ViewTransition, memo, useEffect, useState } from "react";
 import { css } from "styled-system/css";
 
-const list = css({ display: "flex", flexDirection: "column", gap: "10px" });
+const list = css({ display: "flex", flexDirection: "column", gap: "lg" });
 
 const group = css({
-  mt: "24px",
-  "&:first-child": { mt: "8px" },
+  mt: "3xl",
+  "&:first-child": { mt: "md" },
 });
 
 const groupLabel = css({
@@ -20,13 +20,13 @@ const groupLabel = css({
   fontWeight: 600,
   justifyContent: "space-between",
   letterSpacing: "0.02em",
-  mb: "10px",
+  mb: "lg",
 });
 
 const groupLabelText = css({
   alignItems: "center",
   display: "inline-flex",
-  gap: "6px",
+  gap: "sm",
 });
 
 const groupIcon = css({ color: "fgMuted", flexShrink: 0 });
@@ -44,8 +44,10 @@ const row = css({
   borderStyle: "solid",
   borderWidth: "1px",
   boxShadow: "0 1px 3px rgb(28 27 23 / 0.05)",
+  // 画面外の行を描画しない指定は index.css の .memo-row（content-visibility）にある。
   display: "block",
-  p: { base: "14px 16px", md: "16px 20px" },
+  py: "xl",
+  px: { base: "xl", md: "2xl" },
   textDecoration: "none",
   transitionDuration: "faster",
   transitionProperty: "box-shadow, border-color",
@@ -64,7 +66,7 @@ const row = css({
 const headRow = css({
   alignItems: "baseline",
   display: "flex",
-  gap: "12px",
+  gap: "lg",
 });
 
 const titleStyle = css({
@@ -88,15 +90,15 @@ const excerptStyle = css({
   fontSize: "13px",
   lineClamp: 2,
   lineHeight: "normal",
-  mt: "5px",
+  mt: "sm",
 });
 
 const metaStyle = css({
   alignItems: "center",
   display: "flex",
   flexWrap: "wrap",
-  gap: { base: "5px", md: "6px" },
-  mt: "10px",
+  gap: { base: "sm", md: "sm" },
+  mt: "lg",
 });
 
 const refStyle = css({
@@ -104,7 +106,7 @@ const refStyle = css({
   color: "fgFaint",
   display: "inline-flex",
   fontSize: "11.5px",
-  gap: "3px",
+  gap: "xs",
 });
 
 const timeFormatter = new Intl.DateTimeFormat("ja-JP", {
@@ -232,7 +234,11 @@ export const MemoRow = memo(({ memo: item }: { memo: MemoSummary }) => {
   const excerpt = item.excerpt.trim();
 
   return (
-    <Link className={row} params={{ memoId: item.id }} to="/memos/$memoId">
+    <Link
+      className={`${row} memo-row`}
+      params={{ memoId: item.id }}
+      to="/memos/$memoId"
+    >
       <div className={headRow}>
         <ViewTransition
           default="none"

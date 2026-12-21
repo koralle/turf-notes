@@ -13,7 +13,9 @@ import {
   memoUpdateInputSchema,
   raceKeySchema,
   tagCreateInputSchema,
+  tagDeleteInputSchema,
   tagSummarySchema,
+  tagUpdateInputSchema,
   tagWithCountSchema,
   userSchema,
 } from "./schemas";
@@ -23,6 +25,8 @@ const authed = oc.errors({
   UNAUTHORIZED: { status: 401 },
   "memo-not-found": { status: 404 },
   "tag-not-found": { status: 404 },
+  /** 編集後の名前（正規化形）が別のタグと重なる。名前の変更では統合しない。 */
+  "tag-name-conflict": { status: 409 },
   /** 読み込んだ版番号が古い。他で保存済みなので、読み込み直しが要る。 */
   "memo-conflict": { status: 409 },
   // パスキーが1つも無い状態ではパスワードサインインを無効化できない（ADR-0002）。
@@ -70,6 +74,8 @@ export const contract = {
   tags: {
     list: authed.output(v.array(tagWithCountSchema)),
     create: authed.input(tagCreateInputSchema).output(tagSummarySchema),
+    update: authed.input(tagUpdateInputSchema).output(tagSummarySchema),
+    delete: authed.input(tagDeleteInputSchema).output(okSchema),
   },
 } as const;
 

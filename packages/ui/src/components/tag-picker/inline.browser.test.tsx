@@ -72,6 +72,29 @@ const Harness = ({
 };
 
 describe("TagPickerInlineCore", () => {
+  test("32 文字を超えると入力欄とエラーが連携する", async () => {
+    await render(<Harness />);
+
+    await userEvent.type(
+      page.getByRole("searchbox", { name: "タグを検索・追加" }),
+      "あ".repeat(33)
+    );
+
+    await expect
+      .element(page.getByText("タグ名は32文字までです"))
+      .toBeVisible();
+
+    const input = page
+      .getByRole("searchbox", { name: "タグを検索・追加" })
+      .element();
+
+    const errorId = page.getByText("タグ名は32文字までです").element().id;
+
+    expect(errorId).not.toBe("");
+    expect(input.getAttribute("aria-describedby")).toBe(errorId);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+  });
+
   test("空欄では最終利用日時の新しい順に最近チップを出し、押すと付く", async () => {
     const onAddExisting = vi.fn<(tag: TagPickerTag) => void>();
 

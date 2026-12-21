@@ -76,6 +76,7 @@ export const TagPickerInlineCore = ({
   const [kindTarget, setKindTarget] = useState<string | null>(null);
   const kindFieldId = useId();
   const candidateKindFieldId = useId();
+  const searchErrorId = useId();
 
   const typed = query.trim();
   const normalized = normalizeTagName(query);
@@ -408,6 +409,9 @@ export const TagPickerInlineCore = ({
           value={query}
         >
           <Input
+            {...(nameError === null
+              ? {}
+              : { "aria-describedby": searchErrorId, "aria-invalid": true })}
             className={field}
             onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
               // Enter は確定。完全一致する既存タグがあれば付与し、無ければ作成する。
@@ -440,7 +444,9 @@ export const TagPickerInlineCore = ({
           />
         </SearchField>
         {nameError === null ? null : (
-          <span className={searchError}>{nameError}</span>
+          <span className={searchError} id={searchErrorId}>
+            {nameError}
+          </span>
         )}
       </div>
 

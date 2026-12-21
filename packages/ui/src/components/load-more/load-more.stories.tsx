@@ -7,7 +7,7 @@ const meta = preview.meta({
   component: LoadMore,
   decorators: [
     (Story) => (
-      <div className={css({ maxWidth: "640px", px: "24px", py: "16px" })}>
+      <div className={css({ maxWidth: "640px", px: "3xl", py: "xl" })}>
         <Story />
       </div>
     ),

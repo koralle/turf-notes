@@ -56,9 +56,12 @@ export const Route = createFileRoute("/_app/memos/$memoId")({
 });
 
 const wrap = css({
-  pb: { base: "calc(26px + env(safe-area-inset-bottom))", md: "30px" },
-  pt: { base: "18px", md: "30px" },
-  px: { base: "18px", md: "40px" },
+  pb: {
+    base: "calc(var(--spacing-3xl) + env(safe-area-inset-bottom))",
+    md: "4xl",
+  },
+  pt: { base: "xl", md: "4xl" },
+  px: "page",
 });
 
 const card = css({
@@ -69,8 +72,9 @@ const card = css({
   borderWidth: "1px",
   boxShadow: "0 1px 3px rgb(28 27 23 / 0.05)",
   // md では戻りリンクが上に来て間隔を持つので、カード側の余白は落とす。
-  mt: { base: "14px", md: "0" },
-  p: { base: "20px 18px", md: "30px 34px" },
+  mt: { base: "xl", md: "0" },
+  py: { base: "2xl", md: "4xl" },
+  px: { base: "xl", md: "4xl" },
 });
 
 /**
@@ -81,13 +85,13 @@ const card = css({
 const backLink = css({
   _hover: { bg: "surfaceSubtle" },
   display: { base: "none", md: "inline-flex" },
-  mb: "14px",
+  mb: "xl",
 });
 
 const titleRow = css({
   alignItems: "flex-start",
   display: "flex",
-  gap: "12px",
+  gap: "lg",
 });
 
 const h1 = css({
@@ -107,22 +111,22 @@ const cardActions = css({
 const actionsCluster = css({
   alignItems: "center",
   display: "flex",
-  gap: "4px",
+  gap: "xs",
 });
 
 const meta = css({
   alignItems: "center",
   display: "flex",
   flexWrap: "wrap",
-  gap: "8px",
-  mt: { base: "10px", md: "12px" },
+  gap: "md",
+  mt: { base: "lg", md: "lg" },
 });
 
 const bodyText = css({
-  mt: { base: "18px", md: "24px" },
+  mt: { base: "xl", md: "3xl" },
 });
 
-const section = css({ mt: { base: "22px", md: "28px" } });
+const section = css({ mt: { base: "3xl", md: "4xl" } });
 
 const sectionLabel = css({
   alignItems: "center",
@@ -130,9 +134,9 @@ const sectionLabel = css({
   display: "flex",
   fontSize: "12.5px",
   fontWeight: 600,
-  gap: "5px",
+  gap: "sm",
   letterSpacing: "0.02em",
-  mb: "8px",
+  mb: "md",
 });
 
 const refIcon = css({ flexShrink: 0 });
@@ -150,8 +154,8 @@ const refLink = css({
   color: "accent",
   display: "flex",
   fontSize: "13px",
-  gap: "6px",
-  py: { base: "10px", md: "4px" },
+  gap: "sm",
+  py: { base: "lg", md: "xs" },
 });
 
 /** 編集と「…」（削除）を横に並べた操作の組。ヘッダーとカードで同じ並びを共有する。 */

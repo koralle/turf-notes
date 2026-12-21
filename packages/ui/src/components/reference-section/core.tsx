@@ -20,7 +20,7 @@ const refItem = css({
   borderBottomWidth: { base: "1px", md: "0" },
   display: "flex",
   fontSize: "12px",
-  gap: "6px",
+  gap: "sm",
   minH: { base: "42px", md: "auto" },
 });
 
@@ -46,13 +46,13 @@ const refRemove = css({
 
 const actionLink = css({
   alignItems: "center",
-  gap: "4px",
+  gap: "xs",
   color: "fgMuted",
   cursor: "pointer",
   display: "flex",
   fontSize: { base: "13px", md: "11.5px" },
   minH: { base: "40px", md: "auto" },
-  mt: "8px",
+  mt: "md",
   textAlign: "left",
   textDecoration: "underline",
   w: "100%",

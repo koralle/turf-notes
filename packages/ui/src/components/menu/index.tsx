@@ -29,6 +29,7 @@ const trigger = css({
     outlineOffset: "2px",
   },
   _hover: { bg: "surfaceSubtle", color: "fg" },
+  _pointerCoarse: { h: "44px", w: "44px" },
 });
 
 const popover = css({
@@ -40,7 +41,7 @@ const popover = css({
   boxShadow: "0 8px 24px rgb(0 0 0 / 0.12)",
   minW: "168px",
   overscrollBehavior: "contain",
-  p: "4px",
+  p: "xs",
   zIndex: 30,
   "&[data-entering]": {
     animationDuration: "fast",
@@ -71,12 +72,13 @@ const itemClass = cva({
     display: "flex",
     fontSize: "13.5px",
     fontWeight: 500,
-    gap: "8px",
+    gap: "md",
     minH: { base: "44px", md: "36px" },
     outline: "none",
-    px: "10px",
+    px: "lg",
     "& svg": { flexShrink: 0 },
     "&[data-focused]": { bg: "surfaceSubtle" },
+    _pointerCoarse: { minH: "44px" },
   },
   variants: {
     danger: {

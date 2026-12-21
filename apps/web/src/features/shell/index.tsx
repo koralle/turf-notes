@@ -27,9 +27,10 @@ const sidebar = css({
   flexDirection: "column",
   gap: "2px",
   overflow: "auto",
-  p: "22px 16px",
+  py: "3xl",
+  px: "xl",
   width: "244px",
-  _pointerCoarse: { py: "16px" },
+  _pointerCoarse: { py: "xl" },
 });
 
 const skipLink = css({
@@ -44,12 +45,12 @@ const skipLink = css({
   display: "inline-flex",
   fontSize: "13px",
   fontWeight: 600,
-  left: "12px",
+  left: "lg",
   position: "fixed",
-  px: "14px",
-  py: "8px",
+  px: "xl",
+  py: "md",
   textDecoration: "none",
-  top: "12px",
+  top: "lg",
   zIndex: 50,
 });
 
@@ -57,10 +58,10 @@ const brand = css({
   alignItems: "center",
   color: "fg",
   display: "flex",
-  gap: "9px",
-  pb: "18px",
-  px: "8px",
-  _pointerCoarse: { pb: "12px" },
+  gap: "md",
+  pb: "xl",
+  px: "md",
+  _pointerCoarse: { pb: "lg" },
 });
 
 const mark = css({
@@ -89,11 +90,11 @@ const navItem = css({
   color: "fgMuted",
   display: "flex",
   fontSize: "13.5px",
-  gap: "9px",
+  gap: "md",
   minH: "36px",
   position: "relative",
-  px: "9px",
-  py: "7px",
+  px: "md",
+  py: "md",
   textDecoration: "none",
   _hover: { bg: "canvas", color: "fg" },
   _focusVisible: {
@@ -110,10 +111,10 @@ const sideLabel = css({
   fontSize: "11.5px",
   fontWeight: 600,
   letterSpacing: "0.03em",
-  mt: "18px",
-  mb: "6px",
-  px: "9px",
-  _pointerCoarse: { mb: "4px", mt: "12px" },
+  mt: "xl",
+  mb: "sm",
+  px: "md",
+  _pointerCoarse: { mb: "xs", mt: "lg" },
 });
 
 const tagRow = css({
@@ -122,11 +123,11 @@ const tagRow = css({
   color: "fg",
   display: "flex",
   fontSize: "12.5px",
-  gap: "8px",
+  gap: "md",
   minH: "28px",
   position: "relative",
-  px: "9px",
-  py: "4px",
+  px: "md",
+  py: "xs",
   textDecoration: "none",
   _hover: { bg: "canvas" },
   _focusVisible: {
@@ -271,8 +272,8 @@ const tabIcon = css({
   borderRadius: "999px",
   display: "flex",
   justifyContent: "center",
-  px: "16px",
-  py: "3px",
+  px: "xl",
+  py: "xs",
   "a[aria-current=page] &": { bg: "accentSubtle" },
 });
 
@@ -283,7 +284,7 @@ const tab = css({
   flex: 1,
   flexDirection: "column",
   fontSize: "10px",
-  gap: "3px",
+  gap: "xs",
   justifyContent: "center",
   letterSpacing: "0.02em",
   textDecoration: "none",
@@ -344,7 +345,14 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
     pathname === "/" || pathname === "/tags" || pathname === "/settings";
 
   return (
-    <div className={shell} style={{ paddingTop: "env(safe-area-inset-top)" }}>
+    <div
+      className={shell}
+      style={{
+        paddingTop: "env(safe-area-inset-top)",
+        paddingLeft: "env(safe-area-inset-left)",
+        paddingRight: "env(safe-area-inset-right)",
+      }}
+    >
       <a
         className={`${skipLink} visually-hidden`}
         href="#main-content"

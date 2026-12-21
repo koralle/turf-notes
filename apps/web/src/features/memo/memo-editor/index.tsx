@@ -56,9 +56,9 @@ const topbar = css({
   borderBottomStyle: "solid",
   borderBottomWidth: "1px",
   display: { base: "none", md: "flex" },
-  gap: "12px",
-  px: "32px",
-  py: "11px",
+  gap: "lg",
+  px: "4xl",
+  py: "lg",
 });
 
 const scrollArea = css({
@@ -80,7 +80,10 @@ const editorCol = css({
   flex: 1,
   minWidth: 0,
   overflow: { base: "visible", lg: "auto" },
-  p: { base: "20px", lg: "30px 48px" },
+  p: { base: "2xl" },
+  py: { lg: "4xl" },
+  // lg の左右 48px はこのシートだけの広い余白なので生値（rem 相対）。
+  px: { lg: "3rem" },
 });
 
 const rail = css({
@@ -94,16 +97,16 @@ const rail = css({
   display: "flex",
   flex: { base: "none", lg: "0 0 296px" },
   flexDirection: "column",
-  gap: "18px",
-  p: "24px",
+  gap: "xl",
+  p: "3xl",
   width: { base: "auto", lg: "296px" },
 });
 
-const saveErrorSpacing = css({ mb: "6px", textAlign: "center" });
+const saveErrorSpacing = css({ mb: "sm", textAlign: "center" });
 
 // モバイルの保存エラー欄。常に高さを確保し、エラー表示で保存ボタンが押されないようにする。
 const saveErrorSlot = css({
-  mb: "6px",
+  mb: "sm",
   minHeight: "20px",
   textAlign: "center",
 });
@@ -117,7 +120,8 @@ const mobileBar = css({
   borderTopWidth: "1px",
   display: { base: "block", md: "none" },
   flex: "0 0 auto",
-  p: "10px 18px",
+  py: "lg",
+  px: "xl",
 });
 
 const focusableSelector =
@@ -439,7 +443,6 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
                 onRemove={removeTag}
                 onRemovePending={removePendingTag}
                 pendingTags={editor.draft.pendingTags}
-                pickerShell="modal"
                 renderPicker={renderTagPicker}
                 selectedIds={editor.draft.tagIds}
               />
@@ -472,7 +475,8 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
         <div
           className={mobileBar}
           style={{
-            paddingBottom: "calc(10px + env(safe-area-inset-bottom))",
+            paddingBottom:
+              "calc(var(--spacing-lg) + env(safe-area-inset-bottom))",
           }}
         >
           <div className={saveErrorSlot}>

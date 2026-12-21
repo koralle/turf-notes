@@ -20,9 +20,14 @@ export const TagChip = ({
       <Button
         aria-label={`${tag.name} を外す`}
         className={css({
+          alignItems: "center",
           color: "fgFaint",
           cursor: "pointer",
+          display: "inline-flex",
           fontSize: "10px",
+          justifyContent: "center",
+          minH: "24px",
+          minW: "24px",
           ml: "1px",
         })}
         onPress={onRemove}

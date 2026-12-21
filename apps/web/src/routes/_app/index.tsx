@@ -31,9 +31,10 @@ const topbar = css({
   alignItems: "center",
   display: "flex",
   flexWrap: { base: "wrap", md: "nowrap" },
-  gap: { base: "10px 14px", md: "14px" },
-  px: { base: "18px", md: "32px" },
-  pt: { base: "16px", md: "20px" },
+  rowGap: { base: "lg", md: "xl" },
+  columnGap: "xl",
+  px: "page",
+  pt: { base: "xl", md: "2xl" },
 });
 
 // 見た目はボタンだが、することは遷移なのでリンク。
@@ -51,11 +52,11 @@ const searchWrap = css({
   borderWidth: "1px",
   display: "flex",
   flex: { base: "1 1 100%", md: "0 1 400px" },
-  gap: "8px",
+  gap: "md",
   h: { base: "44px", md: "auto" },
   marginLeft: { md: "auto" },
-  px: "14px",
-  py: { base: "0", md: "8px" },
+  px: "xl",
+  py: { base: "0", md: "md" },
   _focusWithin: { borderColor: "accent" },
 });
 
@@ -100,15 +101,19 @@ const resultNote = css({
   color: "fgFaint",
   display: { base: "block", md: "none" },
   fontSize: "11px",
-  mb: "10px",
+  mb: "lg",
 });
 
 const timeline = css({
   flex: 1,
   overflow: "auto",
-  pb: { base: "88px", md: "32px" },
-  px: { base: "18px", md: "32px" },
-  pt: "6px",
+  // FAB（下76px＋高さ54px）の分を空ける。最終行がFABの下に潜らないように。
+  pb: {
+    base: "calc(146px + env(safe-area-inset-bottom))",
+    md: "4xl",
+  },
+  px: "page",
+  pt: "sm",
 });
 
 const fab = css({
@@ -121,7 +126,7 @@ const fab = css({
   h: "54px",
   justifyContent: "center",
   position: "fixed",
-  right: "18px",
+  right: "calc(var(--spacing-xl) + env(safe-area-inset-right))",
   w: "54px",
   zIndex: 20,
   _focusVisible: {

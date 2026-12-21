@@ -36,6 +36,10 @@ export { ReferenceSectionCore } from "./components/reference-section/core";
 
 export { TagChip } from "./components/tag-chip";
 
+export { TagEditDialog } from "./components/tag-edit-dialog";
+
+export type { TagEditValue } from "./components/tag-edit-dialog";
+
 export { TagKindIcon } from "./components/tag-kind-icon";
 
 export { TagPickerCore } from "./components/tag-picker/core";

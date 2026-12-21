@@ -69,7 +69,7 @@ export const TagPickerDialog = ({
                 </Button>
               </div>
               {children}
-              {/* Sheet と同じく、明示的な締めくくりを置く。 */}
+              {/* 明示的な締めくくりを置く。 */}
               <Button
                 className={doneButton}
                 onPress={() => {

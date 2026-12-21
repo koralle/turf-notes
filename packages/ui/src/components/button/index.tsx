@@ -1,10 +1,11 @@
+import { LoaderCircle } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import {
   Button as AriaButton,
   Label,
   ProgressBar,
 } from "react-aria-components";
-import { cva, cx } from "styled-system/css";
+import { css, cva, cx } from "styled-system/css";
 import type { RecipeVariantProps } from "styled-system/css";
 import { visuallyHidden } from "styled-system/patterns";
 
@@ -28,7 +29,8 @@ export const buttonClass = cva({
     // ラベルの左右に入る lucide アイコンが、幅が足りないときに潰れないようにする。
     "& svg": { flexShrink: 0 },
     transitionDuration: "faster",
-    transitionProperty: "transform, opacity",
+    transitionProperty:
+      "transform, opacity, background-color, border-color, filter",
     transitionTimingFunction: "standard",
     "&[data-pressed]": { transform: "scale(0.97)" },
     // 無効時は opacity で薄めず、variant ごとの灰色へ寄せてコントラストを保つ。
@@ -48,39 +50,43 @@ export const buttonClass = cva({
     size: {
       lg: {
         fontSize: { base: "15px", md: "14px" },
-        gap: "6px",
+        gap: "sm",
         minH: "48px",
-        px: "18px",
-        py: "10px",
+        px: "xl",
+        py: "lg",
         // 指で触る端末では触れる高さを保ち、マウスの端末では字面の高さに合わせる。
         // 768px は panda の md。タブレット（768px 以上）も指で触るので消さない。
         "@media (pointer: fine) and (min-width: 768px)": { minH: "auto" },
       },
       md: {
         fontSize: "13.5px",
-        gap: "3px",
+        gap: "xs",
         minH: "44px",
-        px: "14px",
-        py: "8px",
+        px: "xl",
+        py: "md",
         "@media (pointer: fine) and (min-width: 768px)": { minH: "auto" },
       },
       sm: {
         fontSize: "13px",
-        gap: "3px",
-        minH: "40px",
-        px: "11px",
-        py: "6px",
+        gap: "xs",
+        minH: "44px",
+        px: "lg",
+        py: "sm",
         "@media (pointer: fine) and (min-width: 768px)": { minH: "auto" },
       },
     },
     variant: {
       danger: {
         color: "danger",
+        _hover: { bg: "red.50" },
         "&[data-disabled]": { color: "fgFaint" },
+        "&[data-disabled]:hover": { bg: "transparent" },
       },
       ghost: {
         color: "fgMuted",
+        _hover: { bg: "surfaceSubtle", color: "fg" },
         "&[data-disabled]": { color: "fgFaint" },
+        "&[data-disabled]:hover": { bg: "transparent", color: "fgFaint" },
       },
       outline: {
         bg: "surface",
@@ -88,7 +94,9 @@ export const buttonClass = cva({
         borderRadius: "10px",
         borderStyle: "solid",
         borderWidth: "1px",
+        _hover: { bg: "surfaceSubtle", borderColor: "gray.40" },
         "&[data-disabled]": { color: "fgFaint" },
+        "&[data-disabled]:hover": { bg: "surface", borderColor: "border" },
       },
       primary: {
         bg: "accent",
@@ -96,17 +104,30 @@ export const buttonClass = cva({
         borderRadius: "10px",
         boxShadow: "0 1px 2px rgb(28 27 23 / 0.12)",
         color: "#fff",
+        _hover: { bg: "green.70" },
         "&[data-disabled]": { bg: "gray.10", color: "fgMuted" },
+        "&[data-disabled]:hover": { bg: "gray.10" },
       },
       subtle: {
         bg: "accentSubtle",
         border: "none",
         borderRadius: "8px",
         color: "accent",
+        _hover: { filter: "brightness(0.95)" },
         "&[data-disabled]": { bg: "surfaceSubtle", color: "fgMuted" },
+        "&[data-disabled]:hover": { filter: "none" },
       },
     },
   },
+});
+
+const spinner = css({
+  animationDuration: "1s",
+  animationIterationCount: "infinite",
+  animationName: "spin",
+  animationTimingFunction: "linear",
+  display: "inline-flex",
+  flexShrink: 0,
 });
 
 // ref と isPending を通すため、レンダリングする要素の props から作る。
@@ -137,6 +158,9 @@ export const Button = ({
         <ProgressBar className={visuallyHidden()} isIndeterminate>
           <Label>読み込み中</Label>
         </ProgressBar>
+        <span aria-hidden="true" className={spinner}>
+          <LoaderCircle size={14} />
+        </span>
         {children}
       </>
     ) : (

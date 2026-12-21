@@ -21,7 +21,7 @@ const meta = preview.meta({
   component: Markdown,
   decorators: [
     (Story) => (
-      <div className={css({ maxWidth: "720px", px: "24px", py: "16px" })}>
+      <div className={css({ maxWidth: "720px", px: "3xl", py: "xl" })}>
         <Story />
       </div>
     ),

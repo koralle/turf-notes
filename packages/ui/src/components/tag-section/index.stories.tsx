@@ -18,7 +18,6 @@ import { tagLimitMessage } from "../../lib/validation";
 import { TagPickerCore } from "../tag-picker/core";
 import type { TagPickerProps, TagPickerTag } from "../tag-picker/core";
 import { TagPickerInlineCore } from "../tag-picker/inline";
-import { TagPickerKindTabsCore } from "../tag-picker/kind-tabs";
 
 /** 一覧は固定。story は取得を持たない（器はアプリ側にある）。 */
 const storyTags: TagSummary[] = [
@@ -68,16 +67,8 @@ const richTags: TagPickerTag[] = [
   { id: tagId(9), kind: "theme", lastUsedAt: 50, memoCount: 3, name: "馬場" },
 ];
 
-const renderRichPicker = (props: TagPickerProps) => (
-  <TagPickerCore allTags={richTags} {...props} />
-);
-
 const renderInlinePicker = (props: TagPickerProps) => (
   <TagPickerInlineCore allTags={richTags} {...props} />
-);
-
-const renderKindTabsPicker = (props: TagPickerProps) => (
-  <TagPickerKindTabsCore allTags={richTags} {...props} />
 );
 
 /** 選択と下書きタグは親が持つので、story では useState で受ける。 */
@@ -119,14 +110,13 @@ const meta = preview.meta({
     onRemove: () => {},
     onRemovePending: () => {},
     pendingTags: [],
-    pickerShell: "auto",
     renderPicker: renderTagPicker,
     selectedIds: [],
   },
   component: TagSection,
   decorators: [
     (Story) => (
-      <div className={css({ maxWidth: "320px", p: "24px" })}>
+      <div className={css({ maxWidth: "320px", p: "3xl" })}>
         <Story />
       </div>
     ),
@@ -160,7 +150,7 @@ export const WithPending = meta.story({
   },
 });
 
-/** デスクトップ。＋ タグで Popover を開き、一覧から付ける。 */
+/** デスクトップ。＋ タグでモーダルを開き、一覧から付ける。 */
 export const AddFromList = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -171,6 +161,7 @@ export const AddFromList = meta.story({
     await userEvent.click(
       await screen.findByRole("checkbox", { name: /ソダシ/u })
     );
+    await userEvent.click(await screen.findByRole("button", { name: "完了" }));
 
     await expect(
       canvas
@@ -192,6 +183,7 @@ export const CreateNew = meta.story({
       await screen.findByLabelText("タグを検索"),
       "イクイノックス{Enter}"
     );
+    await userEvent.click(await screen.findByRole("button", { name: "完了" }));
 
     await expect(
       canvas
@@ -202,10 +194,10 @@ export const CreateNew = meta.story({
 });
 
 /**
- * モバイル幅。＋ タグは下から出る Sheet になる。
+ * モバイル幅。＋ タグは同じ中央モーダルで開く。
  * （viewport の global はテスト実行では iframe に効かないので、開いた状態は撮って確かめる）
  */
-export const MobileSheet = meta.story({
+export const MobileModal = meta.story({
   globals: { viewport: { value: "375-812" } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -216,41 +208,10 @@ export const MobileSheet = meta.story({
   },
 });
 
-/** 試作案1: インライン入力。開かず、欄の中で最近使ったタグから付ける。 */
-export const PrototypeInline = meta.story({
+/** 本番の組合せ。中央モーダルで付け外しする（デスクトップ・モバイルとも）。 */
+export const Modal = meta.story({
   args: {
     initialTags: [{ id: tagId(1), kind: "horse", name: "ソダシ" }],
-    pickerShell: "inline",
-    renderPicker: renderInlinePicker,
-    selectedIds: [tagId(1)],
-    sourceText:
-      "イクイノックスは展開に恵まれた。#ゴールドドルフィン も注目 #武豊。",
-  },
-});
-
-/** 試作案1の入力中。一致が無いときは作成行と種類セレクタが出る。 */
-export const PrototypeInlineCreate = meta.story({
-  args: {
-    initialTags: [{ id: tagId(1), kind: "horse", name: "ソダシ" }],
-    pickerShell: "inline",
-    renderPicker: renderInlinePicker,
-    selectedIds: [tagId(1)],
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await userEvent.type(
-      await canvas.findByRole("searchbox", { name: "タグを検索・追加" }),
-      "ゴールドドルフィン"
-    );
-  },
-});
-
-/** 統一モーダル。デスクトップ・モバイルとも同じ中央Dialogで付け外しする。 */
-export const PrototypeModal = meta.story({
-  args: {
-    initialTags: [{ id: tagId(1), kind: "horse", name: "ソダシ" }],
-    pickerShell: "modal",
     renderPicker: renderInlinePicker,
     selectedIds: [tagId(1)],
     sourceText:
@@ -265,11 +226,10 @@ export const PrototypeModal = meta.story({
   },
 });
 
-/** 統一モーダルの入力中。一致が無いときは作成ボタンと種類セレクタが出る。 */
-export const PrototypeModalCreate = meta.story({
+/** モーダルの入力中。一致が無いときは作成ボタンと種類セレクタが出る。 */
+export const ModalCreate = meta.story({
   args: {
     initialTags: [{ id: tagId(1), kind: "horse", name: "ソダシ" }],
-    pickerShell: "modal",
     renderPicker: renderInlinePicker,
     selectedIds: [tagId(1)],
     sourceText:
@@ -284,40 +244,6 @@ export const PrototypeModalCreate = meta.story({
     await userEvent.type(
       await screen.findByLabelText("タグを検索・追加"),
       "ローズキングダム"
-    );
-  },
-});
-
-/** 試作案2: 直下ポップオーバー。開いて最近順の一覧から付ける。 */
-export const PrototypePopover = meta.story({
-  args: {
-    initialTags: [{ id: tagId(1), kind: "horse", name: "ソダシ" }],
-    pickerShell: "popover",
-    renderPicker: renderRichPicker,
-    selectedIds: [tagId(1)],
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await userEvent.click(
-      await canvas.findByRole("button", { name: "タグを追加" })
-    );
-  },
-});
-
-/** 試作案3: 種類タブ＋ポップオーバー。タブで絞り込み、作成時の種類にもする。 */
-export const PrototypeKindTabs = meta.story({
-  args: {
-    initialTags: [{ id: tagId(1), kind: "horse", name: "ソダシ" }],
-    pickerShell: "popover",
-    renderPicker: renderKindTabsPicker,
-    selectedIds: [tagId(1)],
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await userEvent.click(
-      await canvas.findByRole("button", { name: "タグを追加" })
     );
   },
 });

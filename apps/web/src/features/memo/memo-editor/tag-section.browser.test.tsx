@@ -57,7 +57,6 @@ const Harness = () => {
       }}
       onRemovePending={() => {}}
       pendingTags={[]}
-      pickerShell="modal"
       renderPicker={renderTagPicker}
       selectedIds={selectedIds}
       triggerId="tag-trigger"

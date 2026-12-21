@@ -8,9 +8,9 @@ const base = {
   display: "inline-flex",
   fontSize: "11.5px",
   fontWeight: 600,
-  gap: "5px",
-  px: "9px",
-  py: "3px",
+  gap: "sm",
+  px: "md",
+  py: "xs",
 } as const;
 
 /** 種類色の淡い面＋濃い文字。ドットだけでは種類が見分けづらいので面ごと色づける（Notion のタグ表示）。 */

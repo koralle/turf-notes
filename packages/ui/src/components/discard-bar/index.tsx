@@ -1,5 +1,5 @@
 import { Pencil, Trash2 } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { css } from "styled-system/css";
 
 import { Button } from "../button";
@@ -13,9 +13,13 @@ const bar = css({
   boxShadow: "0 8px 24px rgb(28 27 23 / 0.14)",
   display: "flex",
   flexWrap: "wrap",
-  gap: "10px",
+  gap: "lg",
   insetInline: "0",
-  p: "10px 16px",
+  py: "lg",
+  px: "xl",
+  paddingInlineStart: "calc(var(--spacing-xl) + env(safe-area-inset-left))",
+  paddingInlineEnd: "calc(var(--spacing-xl) + env(safe-area-inset-right))",
+  paddingTop: "calc(var(--spacing-lg) + env(safe-area-inset-top))",
   // フローに挿入すると編集画面全体を押し下げるため、上部に固定して本文に重ねる。
   position: "fixed",
   top: "0",
@@ -31,6 +35,7 @@ export const DiscardBar = ({
   onDiscard: () => void;
 }) => {
   const continueRef = useRef<HTMLButtonElement>(null);
+  const messageId = useId();
 
   useEffect(() => {
     // 破壊的な側ではなく、安全側の選択肢にフォーカスを置く。
@@ -39,10 +44,14 @@ export const DiscardBar = ({
 
   return (
     <div className={bar}>
-      <span className={css({ flex: 1, fontSize: "12.5px" })}>
+      <p className={css({ flex: 1, fontSize: "12.5px", m: 0 })} id={messageId}>
         保存していない変更があります。
-      </span>
-      <Button onPress={onContinue} ref={continueRef}>
+      </p>
+      <Button
+        aria-describedby={messageId}
+        onPress={onContinue}
+        ref={continueRef}
+      >
         <Pencil aria-hidden="true" size={12} />
         編集を続ける
       </Button>

@@ -31,8 +31,8 @@ const divider = css({
   color: "fgFaint",
   fontSize: "10.5px",
   letterSpacing: "0.08em",
-  mt: "18px",
-  pt: "14px",
+  mt: "xl",
+  pt: "xl",
   textAlign: "center",
 });
 
@@ -77,7 +77,7 @@ function SignInPage() {
 
       {passwordFormShown ? (
         <ViewTransition default="none" enter="auto" exit="auto">
-          <>
+          <div id="sign-in-password-form">
             {dividerShown ? (
               <div className={divider}>パスワードでサインイン</div>
             ) : null}
@@ -85,7 +85,7 @@ function SignInPage() {
               onSignIn={signInWithPassword}
               onSuccessSignIn={onSuccessPasswordSignIn}
             />
-          </>
+          </div>
         </ViewTransition>
       ) : null}
     </SignInCard>

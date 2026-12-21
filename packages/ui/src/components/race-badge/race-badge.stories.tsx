@@ -20,7 +20,7 @@ const meta = preview.meta({
   component: RaceBadge,
   decorators: [
     (Story) => (
-      <div className={css({ maxWidth: "900px", px: "24px", py: "16px" })}>
+      <div className={css({ maxWidth: "900px", px: "3xl", py: "xl" })}>
         <Story />
       </div>
     ),

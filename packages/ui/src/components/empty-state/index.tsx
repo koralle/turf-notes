@@ -14,7 +14,7 @@ const iconStyle = css({
   h: "56px",
   justifyContent: "center",
   mx: "auto",
-  mb: "14px",
+  mb: "xl",
   w: "56px",
 });
 
@@ -32,7 +32,7 @@ export const EmptyState = ({
       color: "fgMuted",
       fontSize: "14px",
       lineHeight: "loose",
-      px: "16px",
+      px: "xl",
       py: "48px",
       textAlign: "center",
       textStyle: "body",

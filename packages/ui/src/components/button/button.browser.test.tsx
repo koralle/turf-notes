@@ -134,6 +134,13 @@ describe("Button", () => {
     });
 
     expect(progressbar.element().textContent).toContain("読み込み中");
+
+    const spinner = progressbar
+      .element()
+      .closest("button")
+      ?.querySelector('[aria-hidden="true"]');
+
+    expect(spinner).not.toBeNull();
   });
 
   test("className は既定の見た目に足される", async () => {
@@ -170,7 +177,7 @@ describe("Button", () => {
 
     const button = screen.getByRole("button", { name: "保存" }).element();
 
-    expect(getComputedStyle(button).columnGap).toBe("3px");
+    expect(getComputedStyle(button).columnGap).toBe("4px");
     expect(getComputedStyle(button).whiteSpace).toBe("nowrap");
 
     for (const icon of button.querySelectorAll("svg")) {
@@ -194,7 +201,7 @@ describe("Button", () => {
     const large = screen.getByRole("button", { name: "大" }).element();
 
     expect(getComputedStyle(large).fontSize).toBe("15px");
-    expect(getComputedStyle(large).paddingTop).toBe("10px");
+    expect(getComputedStyle(large).paddingTop).toBe("12px");
     expect(getComputedStyle(large).columnGap).toBe("6px");
   });
 

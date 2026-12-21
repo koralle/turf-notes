@@ -5,7 +5,7 @@ export const fallbackBox = css({
   color: "fgMuted",
   display: "block",
   fontSize: "13px",
-  p: "40px",
+  p: "4xl",
   textAlign: "center",
 });
 
@@ -13,14 +13,14 @@ export const fallbackBox = css({
 export const skeletonWrap = css({
   display: "flex",
   flexDirection: "column",
-  gap: "10px",
-  py: "6px",
+  gap: "lg",
+  py: "sm",
 });
 
 export const skeletonRow = css({
   bg: "surfaceSubtle",
   borderRadius: "14px",
-  h: "72px",
+  minH: "120px",
 });
 
 /** 枠の中に置く、リンクに見えるボタン。アイコンと文字を1行に並べる。 */
@@ -28,7 +28,7 @@ export const fallbackAction = css({
   alignItems: "center",
   bg: "transparent",
   display: "inline-flex",
-  gap: "4px",
+  gap: "xs",
   verticalAlign: "baseline",
   border: "none",
   color: "accent",

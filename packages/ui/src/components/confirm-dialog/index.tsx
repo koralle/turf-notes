@@ -1,6 +1,12 @@
 import { Trash2, X } from "lucide-react";
 import type { ReactNode } from "react";
-import { Dialog, Heading, Modal, ModalOverlay } from "react-aria-components";
+import {
+  Dialog,
+  Heading,
+  Modal,
+  ModalOverlay,
+  Text,
+} from "react-aria-components";
 import { css, cva } from "styled-system/css";
 
 import { Button } from "../button";
@@ -14,7 +20,7 @@ const overlay = css({
   inset: 0,
   justifyContent: "center",
   overscrollBehavior: "contain",
-  p: "16px",
+  p: "xl",
   position: "fixed",
   zIndex: 30,
 });
@@ -28,9 +34,9 @@ const panel = css({
   boxShadow: "0 12px 32px rgb(0 0 0 / 0.16)",
   display: "flex",
   flexDirection: "column",
-  gap: "12px",
+  gap: "lg",
   maxW: "100%",
-  p: "20px",
+  p: "2xl",
   w: "360px",
   "&[data-entering]": {
     animationDuration: "moderate",
@@ -49,7 +55,7 @@ const panel = css({
 const header = css({
   alignItems: "center",
   display: "flex",
-  gap: "10px",
+  gap: "lg",
 });
 
 const iconSlot = cva({
@@ -78,6 +84,7 @@ const title = css({
 });
 
 const description = css({
+  display: "block",
   color: "fgMuted",
   fontSize: "13px",
   lineHeight: "1.7",
@@ -87,9 +94,9 @@ const description = css({
 const actions = css({
   alignItems: "center",
   display: "flex",
-  gap: "8px",
+  gap: "md",
   justifyContent: "flex-end",
-  mt: "4px",
+  mt: "xs",
 });
 
 /**
@@ -145,7 +152,11 @@ export const ConfirmDialog = ({
                 {heading}
               </Heading>
             </div>
-            {text === undefined ? null : <p className={description}>{text}</p>}
+            {text === undefined ? null : (
+              <Text className={description} slot="description">
+                {text}
+              </Text>
+            )}
             {error === undefined || error === null ? null : (
               <InlineError>{error}</InlineError>
             )}

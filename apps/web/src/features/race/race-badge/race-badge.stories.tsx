@@ -36,7 +36,7 @@ const withRouter = (race: Race) => {
     history: createMemoryHistory({ initialEntries: ["/"] }),
     routeTree: createRootRoute({
       component: () => (
-        <div className={css({ maxWidth: "900px", px: "24px", py: "16px" })}>
+        <div className={css({ maxWidth: "900px", px: "3xl", py: "xl" })}>
           <RaceBadgeLink race={race} />
         </div>
       ),

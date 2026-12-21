@@ -16,25 +16,21 @@ import {
 } from "../../lib/draft";
 import type { PendingTag } from "../../lib/draft";
 import { tagDotOf } from "../../lib/tag-kind";
-import { useMediaQuery } from "../../lib/use-media-query";
 import type { MemoDraftErrors } from "../../lib/validation";
 import { chipWrap, errorSpacing, label } from "../../styles";
 import { InlineError } from "../inline-error";
 import { tagChipClassOf, tagDotClass } from "../tag-chip/styles";
 import type { TagPickerProps } from "../tag-picker/core";
 import { TagPickerDialog } from "../tag-picker/dialog";
-import { TagPickerPopover } from "../tag-picker/popover";
-import { TagPickerSheet } from "../tag-picker/sheet";
 
 /** チップと「＋ タグ」を同じ行に置く。付いているタグが無くてもボタンだけが残る。 */
 const chipRow = css({
   alignItems: "center",
   display: "flex",
   flexWrap: "wrap",
-  gap: "8px 6px",
+  rowGap: "md",
+  columnGap: "sm",
 });
-
-const inlineSlot = css({ mt: "8px", w: "100%" });
 
 const removeButton = css({
   alignItems: "center",
@@ -64,7 +60,7 @@ interface TagSectionProps {
   onAdd: (id: TagId) => void;
   /**
    * モーダルの下書きを「完了」で確定するときに、タグ一式をまとめて適用する。
-   * モーダル（pickerShell="modal"）のときだけ使う。省略時は差分で適用する。
+   * 省略時は差分で適用する。
    */
   onApplyTags?:
     | ((next: { pendingTags: PendingTag[]; tagIds: TagId[] }) => void)
@@ -74,19 +70,12 @@ interface TagSectionProps {
   onRemovePending: (index: number) => void;
   pendingTags: PendingTag[];
   /**
-   * 殻の試作切替。auto は現行（PCは中央Dialog・モバイルはSheet）。
-   * popover はトリガー直下、inline は開かず欄の中に直接出す（この場合 renderPicker は
-   * 中核の代わりにインライン版を差し込む想定で、triggerId は使わない）。
-   * modal は画面サイズによらない中央Dialogで、付け外しは「完了」まで下書きに留める。
-   */
-  pickerShell?: "auto" | "inline" | "modal" | "popover" | undefined;
-  /**
    * タグ追加の中身を描く関数。一覧を取りに行く器はアプリ側にあるので、
    * Dialog / Sheet の殻だけをここに置き、中身は差し込んでもらう。
    */
   renderPicker: (props: TagPickerProps) => ReactNode;
   selectedIds: TagId[];
-  /** 本文・タイトルの原文。インライン表示のとき候補サジェストに使う。 */
+  /** 本文・タイトルの原文。候補サジェストに使う。 */
   sourceText?: string;
   /** チップの横のボタンの id。項目エラー時にここへフォーカスする。 */
   triggerId: string;
@@ -101,7 +90,6 @@ const TagSectionBase = ({
   onRemove,
   onRemovePending,
   pendingTags,
-  pickerShell = "auto",
   renderPicker,
   selectedIds,
   sourceText,
@@ -119,8 +107,6 @@ const TagSectionBase = ({
     pendingTags: PendingTag[];
     tagIds: TagId[];
   } | null>(null);
-
-  const isDesktop = useMediaQuery("(min-width: 768px)");
 
   const knownTags = [
     ...new Map(
@@ -226,7 +212,7 @@ const TagSectionBase = ({
     onRemovePending,
     pendingTags,
     selectedIds,
-    showAttachedTags: pickerShell === "modal",
+    showAttachedTags: true,
     sourceText,
   };
 
@@ -289,47 +275,25 @@ const TagSectionBase = ({
           selectedIds: modalDraft.tagIds,
         };
 
-  let pickerTrigger: ReactNode = null;
+  // 画面サイズによらない中央Dialog。付け外しは「完了」まで下書きに留める。
+  const pickerTrigger = (
+    <TagPickerDialog
+      isOpen={modalOpen}
+      onDone={commitModalDraft}
+      onOpenChange={(open) => {
+        setModalOpen(open);
 
-  if (pickerShell === "popover") {
-    pickerTrigger = (
-      <TagPickerPopover triggerId={triggerId}>
-        {renderPicker(picker)}
-      </TagPickerPopover>
-    );
-  } else if (pickerShell === "inline") {
-    pickerTrigger = null;
-  } else if (isDesktop || pickerShell === "modal") {
-    pickerTrigger =
-      pickerShell === "modal" ? (
-        <TagPickerDialog
-          isOpen={modalOpen}
-          onDone={commitModalDraft}
-          onOpenChange={(open) => {
-            setModalOpen(open);
-
-            if (open) {
-              beginModalDraft();
-            } else {
-              setModalDraft(null);
-            }
-          }}
-          triggerId={triggerId}
-        >
-          {renderPicker(modalPicker)}
-        </TagPickerDialog>
-      ) : (
-        <TagPickerDialog triggerId={triggerId}>
-          {renderPicker(picker)}
-        </TagPickerDialog>
-      );
-  } else {
-    pickerTrigger = (
-      <TagPickerSheet triggerId={triggerId}>
-        {renderPicker(picker)}
-      </TagPickerSheet>
-    );
-  }
+        if (open) {
+          beginModalDraft();
+        } else {
+          setModalDraft(null);
+        }
+      }}
+      triggerId={triggerId}
+    >
+      {renderPicker(modalPicker)}
+    </TagPickerDialog>
+  );
 
   return (
     <section>
@@ -383,9 +347,6 @@ const TagSectionBase = ({
         </TagGroup>
         {pickerTrigger}
       </div>
-      {pickerShell === "inline" ? (
-        <div className={inlineSlot}>{renderPicker(picker)}</div>
-      ) : null}
     </section>
   );
 };

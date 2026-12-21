@@ -8,7 +8,7 @@ const page = css({
   display: "flex",
   justifyContent: "center",
   minHeight: "100svh",
-  p: { base: "24px", md: "20px" },
+  p: { base: "3xl", md: "2xl" },
 });
 
 const card = css({
@@ -22,14 +22,14 @@ const card = css({
     md: "0 12px 32px rgb(28 27 23 / 0.10), 0 2px 8px rgb(28 27 23 / 0.06)",
   },
   maxWidth: "400px",
-  p: { base: "0", md: "32px" },
+  p: { base: "0", md: "4xl" },
   w: "100%",
 });
 
 const title = css({
   fontSize: "21px",
   m: 0,
-  mb: "6px",
+  mb: "sm",
   textStyle: "heading",
 });
 

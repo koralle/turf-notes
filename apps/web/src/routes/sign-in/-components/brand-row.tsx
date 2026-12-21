@@ -5,8 +5,8 @@ export const BrandRow = () => (
     className={css({
       alignItems: "center",
       display: "flex",
-      gap: "9px",
-      mb: { base: "22px", md: "10px" },
+      gap: "md",
+      mb: { base: "3xl", md: "lg" },
     })}
   >
     {/* ロゴの頭文字。読み上げると「T Turf Notes」になるので飾り扱いにする。 */}

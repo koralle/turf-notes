@@ -174,6 +174,25 @@ const uiPreset = definePreset({
             },
           },
         },
+        // 余白（padding / margin / gap / inset offset）。4px グリッドを rem で表し、
+        // root の文字サイズに追従させる（旧来の 5 / 7 / 9 / 10 / 11 / 14 / 18 / 22px の
+        // 生値を近い段へ寄せた）。段は再利用される間隔の大きさで名付け、用途ごとの
+        // トークンは作らない。画面の左右余白だけは fluid な `page` に寄せる
+        // （1rem〜2rem を viewport の 4% で補間。旧 18px と md の 32 / 40px の
+        // ばらつきとブレークポイントでの段差をなくす）。
+        // 1px の境界・光学調整、safe-area を含む合成値、固定寸法に紐づく逃がし余白は
+        // 段に寄せず、呼び出し側で px のまま書く。幅・高さの 100% のような相対値もそのまま。
+        spacing: {
+          page: { value: "clamp(1rem, 4vw, 2rem)" },
+          xs: { value: "0.25rem" },
+          sm: { value: "0.375rem" },
+          md: { value: "0.5rem" },
+          lg: { value: "0.75rem" },
+          xl: { value: "1rem" },
+          "2xl": { value: "1.25rem" },
+          "3xl": { value: "1.5rem" },
+          "4xl": { value: "2rem" },
+        },
       },
     },
   },

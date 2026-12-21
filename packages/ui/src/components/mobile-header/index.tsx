@@ -10,10 +10,10 @@ const headerStyle = css({
   borderBottomWidth: "1px",
   display: { base: "flex", md: "none" },
   flex: "0 0 auto",
-  gap: "4px",
+  gap: "xs",
   minH: "54px",
-  px: "6px",
-  py: "5px",
+  px: "sm",
+  py: "sm",
   position: "sticky",
   top: 0,
   zIndex: 10,
@@ -39,14 +39,14 @@ const actionSlot = css({
   alignItems: "center",
   display: "flex",
   ml: "auto",
-  pr: "6px",
+  pr: "sm",
 });
 
 const noteStyle = css({
   color: "fgFaint",
   fontSize: "11.5px",
   ml: "auto",
-  pr: "12px",
+  pr: "lg",
 });
 
 /**

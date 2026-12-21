@@ -18,8 +18,8 @@ export const raceBadgeClass = css({
   fontVariantNumeric: "tabular-nums",
   fontWeight: 600,
   maxWidth: "100%",
-  px: "9px",
-  py: "3px",
+  px: "md",
+  py: "xs",
 });
 
 /** 一覧の行は行全体がメモへのリンクなので、バッジ自体はリンクにしない。 */

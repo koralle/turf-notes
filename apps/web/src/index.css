@@ -8,6 +8,10 @@
 @import "@fontsource/noto-sans-jp/500.css";
 @import "@fontsource/noto-sans-jp/700.css";
 
+html {
+  color-scheme: light;
+}
+
 body {
   /* 地の文の書体は panda.config.ts の `fonts.body`（セマンティックトークン）が正本。
      子孫はすべて継承するので、ここ以外に font-family は書かない。
@@ -33,6 +37,12 @@ body {
   select,
   textarea {
     min-width: 0;
+  }
+
+  /* 長い一覧でも画面外の行は描画しない（積み増しで200行規模になってもスクロールを軽くする）。 */
+  .memo-row {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 100px;
   }
 }
 

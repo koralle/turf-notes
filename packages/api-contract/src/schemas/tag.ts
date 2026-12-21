@@ -28,3 +28,18 @@ export const tagCreateInputSchema = v.object({
 });
 
 export type TagCreateInput = v.InferOutput<typeof tagCreateInputSchema>;
+
+/** 名前と種類の編集。id が同一性を担う（名前の変更でタグは入れ替わらない）。 */
+export const tagUpdateInputSchema = v.object({
+  id: tagIdSchema,
+  name: tagNameSchema,
+  kind: tagKindSchema,
+});
+
+export type TagUpdateInput = v.InferOutput<typeof tagUpdateInputSchema>;
+
+export const tagDeleteInputSchema = v.object({
+  id: tagIdSchema,
+});
+
+export type TagDeleteInput = v.InferOutput<typeof tagDeleteInputSchema>;

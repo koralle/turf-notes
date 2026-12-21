@@ -10,11 +10,11 @@ const hint = css({
   color: "fgMuted",
   fontSize: { base: "13px", md: "12px" },
   lineHeight: 1.8,
-  mb: "16px",
+  mb: "xl",
 });
 
 const secondary = css({
-  mt: "10px",
+  mt: "lg",
   w: "100%",
 });
 
@@ -22,10 +22,10 @@ const recoveryNote = css({
   color: "fgFaint",
   fontSize: "11px",
   lineHeight: 1.7,
-  mt: "12px",
+  mt: "lg",
 });
 
-const bannerSpacing = css({ mb: "14px" });
+const bannerSpacing = css({ mb: "xl" });
 
 /** パスキーを使えないときの最後の手段。サーバーにアクセスできる人だけが戻せる（ADR-0002）。 */
 const RecoveryNote = () => (
@@ -95,6 +95,9 @@ export const PasskeyUI = ({
       </Button>
       {passwordEnabled ? (
         <Button
+          {...(passwordExpanded
+            ? { "aria-controls": "sign-in-password-form" }
+            : {})}
           aria-expanded={passwordExpanded}
           className={secondary}
           onPress={onTogglePassword}

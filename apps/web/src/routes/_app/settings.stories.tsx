@@ -1,5 +1,5 @@
 import { ORPCError } from "@orpc/client";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, screen, userEvent, within } from "storybook/test";
 
 import preview from "../../../.storybook/preview";
 import { mswHandlers } from "../../mocks/browser";
@@ -29,6 +29,69 @@ export const Default = meta.story({
       canvas.getByText(/最後のパスキーは削除できません/u)
     ).toBeInTheDocument();
     await expect(canvas.getByRole("button", { name: "削除" })).toBeDisabled();
+  },
+});
+
+/** パスキーが2つ。削除の前に確認ダイアログが出て、やめれば何も消えない。 */
+export const TwoPasskeys = meta.story({
+  loaders: [
+    mswHandlers(
+      passkeyListHandler([
+        {
+          aaguid: "00000000-0000-0000-0000-000000000000",
+          backedUp: true,
+          counter: 0,
+          createdAt: "2026-10-01T09:00:00+09:00",
+          credentialID: "mock-credential-id",
+          deviceType: "multiDevice",
+          id: "passkey-1",
+          name: "MacBook",
+          publicKey: "mock-public-key",
+          transports: "internal",
+          userId: "mock-user-id",
+        },
+        {
+          aaguid: "00000000-0000-0000-0000-000000000000",
+          backedUp: false,
+          counter: 0,
+          createdAt: "2026-10-02T09:00:00+09:00",
+          credentialID: "mock-credential-id-2",
+          deviceType: "multiDevice",
+          id: "passkey-2",
+          name: "iPhone",
+          publicKey: "mock-public-key",
+          transports: "internal",
+          userId: "mock-user-id",
+        },
+      ])
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const deleteButtons = await canvas.findAllByRole("button", {
+      name: "削除",
+    });
+
+    const [firstDelete] = deleteButtons;
+
+    if (firstDelete === undefined) {
+      throw new Error("削除ボタンがありません");
+    }
+
+    await expect(firstDelete).toBeEnabled();
+    await userEvent.click(firstDelete);
+
+    await expect(
+      await screen.findByRole("alertdialog", { name: /MacBook/u })
+    ).toBeInTheDocument();
+    await expect(
+      await screen.findByRole("heading", { name: /削除しますか/u })
+    ).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: /キャンセル/u }));
+
+    await expect(canvas.getByText("MacBook")).toBeInTheDocument();
   },
 });
 

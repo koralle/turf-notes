@@ -16,7 +16,7 @@ const meta = preview.meta({
   component: TextField,
   decorators: [
     (Story) => (
-      <div className={css({ maxWidth: "320px", px: "24px", py: "16px" })}>
+      <div className={css({ maxWidth: "320px", px: "3xl", py: "xl" })}>
         <Story />
       </div>
     ),

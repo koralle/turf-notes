@@ -1,9 +1,9 @@
 import { ORPCError } from "@orpc/client";
-import { expect, within } from "storybook/test";
+import { expect, screen, waitFor, within } from "storybook/test";
 
 import preview from "../../../../.storybook/preview";
 import { mswHandlers } from "../../../mocks/browser";
-import { mockImpl, rpcMockHandler } from "../../../mocks/rpc";
+import { defaultTags, mockImpl, rpcMockHandler } from "../../../mocks/rpc";
 import { Route } from "./$tagId";
 
 const meta = preview.meta({
@@ -29,6 +29,77 @@ export const Default = meta.story({
     await expect(
       canvas.getByText("三連複の1点あたりの金額が多すぎる")
     ).toBeInTheDocument();
+  },
+});
+
+/** 編集が一覧へ反映されるモック（保存後の再取得でも新しい名前が返る）。 */
+let current = [...defaultTags];
+
+const statefulTags = () =>
+  rpcMockHandler({
+    tags: {
+      list: mockImpl.tags.list.handler(() => current),
+      update: mockImpl.tags.update.handler(({ input }) => {
+        current = current.map((tag) =>
+          tag.id === input.id
+            ? { ...tag, kind: input.kind, name: input.name }
+            : tag
+        );
+
+        return { id: input.id, kind: input.kind, name: input.name };
+      }),
+    },
+  });
+
+/** 編集で名前を変えると、見出しも変わる。 */
+export const EditFlow = meta.story({
+  loaders: [mswHandlers(statefulTags())],
+  play: async ({ canvas, userEvent }) => {
+    current = [...defaultTags];
+    await userEvent.click(await canvas.findByRole("button", { name: /編集/u }));
+
+    const nameField = await screen.findByLabelText("名前");
+
+    await expect(nameField).toHaveValue("展開");
+    await userEvent.clear(nameField);
+    await userEvent.type(nameField, "レース展開");
+    await userEvent.click(screen.getByRole("button", { name: "保存" }));
+
+    await expect(
+      await canvas.findByRole("heading", { name: "レース展開" })
+    ).toBeInTheDocument();
+  },
+});
+
+/** 「…」→削除で確認ダイアログが開き、安全側のキャンセルにフォーカスが移る。 */
+export const DeleteFlow = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "その他の操作" })
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: /削除/u })
+    );
+
+    await expect(
+      await screen.findByRole("heading", { name: "「展開」を削除しますか？" })
+    ).toBeInTheDocument();
+    await expect(screen.getByText(/タグ付けは外れます/u)).toBeInTheDocument();
+    await expect(
+      screen.getByRole("button", { name: /キャンセル/u })
+    ).toHaveFocus();
+
+    await userEvent.click(screen.getByRole("button", { name: /キャンセル/u }));
+
+    await waitFor(() => {
+      if (
+        screen.queryByRole("heading", {
+          name: "「展開」を削除しますか？",
+        }) !== null
+      ) {
+        throw new Error("ダイアログが閉じていません");
+      }
+    });
   },
 });
 
