@@ -3,6 +3,8 @@ import * as v from "valibot";
 import { describe, expect, expectTypeOf } from "vite-plus/test";
 
 import {
+  extractHashtagNames,
+  findMentionedTagNames,
   normalizeTagName,
   tagDisplayName,
   tagId,
@@ -193,5 +195,60 @@ describe("tagSchema", () => {
     expectTypeOf(parsed.kind).toEqualTypeOf<"horse" | "person" | "theme">();
     // @ts-expect-error readonly なので書き換えられない
     parsed.kind = "theme";
+  });
+});
+
+describe("extractHashtagNames", () => {
+  test("行頭と空白の後の #名前 だけを取り出す", () => {
+    expect(extractHashtagNames("#ソダシ\n展開 #イクイノックス")).toStrictEqual([
+      "ソダシ",
+      "イクイノックス",
+    ]);
+  });
+
+  test("見出し（# の後に空白）とURLの断片はタグにしない", () => {
+    expect(
+      extractHashtagNames("# 見出し\nhttps://example.com/page#frag 本文")
+    ).toStrictEqual([]);
+  });
+
+  test("句読点の直後の #名前 も取り出す（日本語で空白を入れない書き方）", () => {
+    expect(extractHashtagNames("恵まれた。#ソダシは速かった")).toStrictEqual([
+      "ソダシは速かった",
+    ]);
+    expect(extractHashtagNames("恵まれた。#ソダシ も速かった")).toStrictEqual([
+      "ソダシ",
+    ]);
+  });
+
+  test("句読点で名前を終え、正規化して重複を取り除く", () => {
+    expect(
+      extractHashtagNames("#ソダシ、速かった。#ｿﾀﾞｼ も #ソダシ。")
+    ).toStrictEqual(["ソダシ"]);
+  });
+
+  test("32文字を超える名前は取り出さない", () => {
+    expect(extractHashtagNames(`#${"あ".repeat(33)}`)).toStrictEqual([]);
+    expect(extractHashtagNames(`#${"あ".repeat(32)}`)).toStrictEqual([
+      "あ".repeat(32),
+    ]);
+  });
+});
+
+describe("findMentionedTagNames", () => {
+  test("本文に出てくる名前だけを入力順に返す", () => {
+    expect(
+      findMentionedTagNames("武豊の騎乗と展開", ["ソダシ", "展開", "武豊"])
+    ).toStrictEqual(["展開", "武豊"]);
+  });
+
+  test("全角半角と大文字小文字の揺れでも一致させる", () => {
+    expect(findMentionedTagNames("ｿﾀﾞｼと Ｇ１", ["ソダシ", "G1"])).toStrictEqual(
+      ["ソダシ", "G1"]
+    );
+  });
+
+  test("空の名前は常時一致させない", () => {
+    expect(findMentionedTagNames("本文", ["", "  "])).toStrictEqual([]);
   });
 });

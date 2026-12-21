@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { ViewTransition, startTransition, useState } from "react";
 import { css } from "styled-system/css";
 
 import { authMethodsQuery } from "../../rpc/queries";
@@ -31,8 +31,8 @@ const divider = css({
   color: "fgFaint",
   fontSize: "10.5px",
   letterSpacing: "0.08em",
-  mt: "18px",
-  pt: "14px",
+  mt: "xl",
+  pt: "xl",
   textAlign: "center",
 });
 
@@ -67,22 +67,26 @@ function SignInPage() {
         onSignIn={signInWithPasskey}
         onSuccessSignIn={onSuccessPasskeySignIn}
         onTogglePassword={() => {
-          setShowPassword((prev) => !prev);
+          startTransition(() => {
+            setShowPassword((prev) => !prev);
+          });
         }}
         passwordExpanded={showPassword}
         passwordEnabled={passwordEnabled}
       />
 
       {passwordFormShown ? (
-        <>
-          {dividerShown ? (
-            <div className={divider}>パスワードでサインイン</div>
-          ) : null}
-          <SignInForm
-            onSignIn={signInWithPassword}
-            onSuccessSignIn={onSuccessPasswordSignIn}
-          />
-        </>
+        <ViewTransition default="none" enter="auto" exit="auto">
+          <div id="sign-in-password-form">
+            {dividerShown ? (
+              <div className={divider}>パスワードでサインイン</div>
+            ) : null}
+            <SignInForm
+              onSignIn={signInWithPassword}
+              onSuccessSignIn={onSuccessPasswordSignIn}
+            />
+          </div>
+        </ViewTransition>
       ) : null}
     </SignInCard>
   );

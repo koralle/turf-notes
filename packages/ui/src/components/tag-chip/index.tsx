@@ -4,7 +4,7 @@ import { Button } from "react-aria-components";
 import { css } from "styled-system/css";
 
 import { tagDotOf } from "../../lib/tag-kind";
-import { tagChipClass, tagDotClass } from "./styles";
+import { tagChipClassOf, tagDotClass } from "./styles";
 
 export const TagChip = ({
   tag,
@@ -13,16 +13,21 @@ export const TagChip = ({
   tag: Pick<TagSummary, "kind" | "name">;
   onRemove?: () => void;
 }) => (
-  <span className={tagChipClass}>
+  <span className={tagChipClassOf[tag.kind]}>
     <span className={`${tagDotClass} ${tagDotOf[tag.kind]}`} />
     {tag.name}
     {onRemove === undefined ? null : (
       <Button
         aria-label={`${tag.name} を外す`}
         className={css({
+          alignItems: "center",
           color: "fgFaint",
           cursor: "pointer",
+          display: "inline-flex",
           fontSize: "10px",
+          justifyContent: "center",
+          minH: "24px",
+          minW: "24px",
           ml: "1px",
         })}
         onPress={onRemove}

@@ -8,16 +8,20 @@ import { tagIdOf } from "@turf-notes/domain";
 import {
   EmptyState,
   LoadMore,
+  Menu,
+  MenuItem,
   MobileHeader,
   kindLabels,
   tagDotOf,
 } from "@turf-notes/ui";
-import { Tag } from "lucide-react";
+import { Pencil, Tag, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { css } from "styled-system/css";
 
 import { QueryBoundary } from "../../../components/query-boundary";
 import { ReadError } from "../../../components/query-fallbacks";
-import { MemoList, MemoRow } from "../../../features/memo/memo-row";
+import { MemoList } from "../../../features/memo/memo-row";
+import { TagDialogs } from "../../../features/tag/tag-dialogs";
 import { tagMemosQuery, tagsQuery } from "../../../rpc/queries";
 
 export const Route = createFileRoute("/_app/tags/$tagId")({
@@ -33,14 +37,31 @@ export const Route = createFileRoute("/_app/tags/$tagId")({
 });
 
 const head = css({
-  px: { base: "18px", md: "32px" },
-  pt: { base: "12px", md: "20px" },
+  px: "page",
+  pt: { base: "lg", md: "2xl" },
 });
 
 const timeline = css({
-  pb: { base: "calc(24px + env(safe-area-inset-bottom))", md: "10px" },
-  pt: { base: "4px", md: "10px" },
-  px: { base: "18px", md: "32px" },
+  pb: {
+    base: "calc(var(--spacing-3xl) + env(safe-area-inset-bottom))",
+    md: "lg",
+  },
+  pt: { base: "xs", md: "lg" },
+  px: "page",
+});
+
+const titleRow = css({
+  alignItems: "flex-start",
+  display: "flex",
+  gap: "lg",
+});
+
+/** デスクトップでは見出しの右、モバイルではヘッダーに同じ並びを出す（メモ詳細と同じ）。 */
+const headActions = css({
+  display: { base: "none", md: "flex" },
+  // 横向きスマホではヘッダーの操作群に切り替える（同じ並びが二重に出ないように）。
+  _shortTouch: { "&&": { display: "none" } },
+  flexShrink: 0,
 });
 
 const kindLine = css({
@@ -48,22 +69,22 @@ const kindLine = css({
   color: "fgMuted",
   display: { base: "flex", md: "none" },
   fontSize: "11.5px",
-  gap: "6px",
-  mt: "6px",
+  gap: "sm",
+  mt: "sm",
 });
 
 const kindDot = css({ borderRadius: "999px", h: "6px", w: "6px" });
 
 const missing = css({
   fontSize: "13px",
-  p: { base: "18px", md: "32px" },
+  p: { base: "xl", md: "4xl" },
 });
 
 const missingLink = css({
   alignItems: "center",
   color: "accent",
   display: "inline-flex",
-  gap: "4px",
+  gap: "xs",
   textDecoration: "underline",
   verticalAlign: "baseline",
 });
@@ -73,9 +94,43 @@ const eyebrow = css({
   color: "fgFaint",
   display: { base: "none", md: "flex" },
   fontSize: "11px",
-  gap: "4px",
+  gap: "xs",
   letterSpacing: "0.08em",
+  mb: "xs",
 });
+
+/** 編集と削除は「…」にまとめる。ヘッダーと見出し行で同じ組を共有する。 */
+const TagActions = ({
+  onDeleteRequest,
+  onEditRequest,
+}: {
+  onDeleteRequest: () => void;
+  onEditRequest: () => void;
+}) => (
+  <Menu
+    label="その他の操作"
+    onAction={(id) => {
+      if (id === "edit") {
+        onEditRequest();
+
+        return;
+      }
+
+      if (id === "delete") {
+        onDeleteRequest();
+      }
+    }}
+  >
+    <MenuItem id="edit" textValue="編集">
+      <Pencil aria-hidden="true" size={15} />
+      編集
+    </MenuItem>
+    <MenuItem danger id="delete" textValue="削除">
+      <Trash2 aria-hidden="true" size={15} />
+      削除
+    </MenuItem>
+  </Menu>
+);
 
 /** 数字でない id や、存在しないタグは空の一覧ではなく「見つからない」を出す。 */
 const MissingTag = () => {
@@ -116,6 +171,8 @@ function TagPage() {
 
 const TagBody = ({ id }: { id: TagId }) => {
   const navigate = useNavigate();
+  const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   // `/_app` の loader が温めている。ここは読むだけ。
   const tags = useSuspenseQuery(tagsQuery);
@@ -131,7 +188,16 @@ const TagBody = ({ id }: { id: TagId }) => {
   return (
     <>
       <MobileHeader
-        note={`${tag.memoCount}件`}
+        action={
+          <TagActions
+            onDeleteRequest={() => {
+              setDeleteOpen(true);
+            }}
+            onEditRequest={() => {
+              setEditOpen(true);
+            }}
+          />
+        }
         onBack={() => {
           void navigate({ to: "/tags" });
         }}
@@ -142,19 +208,33 @@ const TagBody = ({ id }: { id: TagId }) => {
           <Tag aria-hidden="true" size={12} />
           タグ
         </div>
-        <h1
-          className={css({
-            fontSize: "19px",
-            m: 0,
-            mt: "4px",
-            textStyle: "heading",
-          })}
-        >
-          {tag.name}
-        </h1>
+        {/* 編集と「…」は見出しと同じ行に置く（上に浮かせると見出しと揃わない）。 */}
+        <div className={titleRow}>
+          <h1
+            className={css({
+              flex: 1,
+              fontSize: "19px",
+              m: 0,
+              minWidth: 0,
+              textStyle: "heading",
+            })}
+          >
+            {tag.name}
+          </h1>
+          <div className={headActions}>
+            <TagActions
+              onDeleteRequest={() => {
+                setDeleteOpen(true);
+              }}
+              onEditRequest={() => {
+                setEditOpen(true);
+              }}
+            />
+          </div>
+        </div>
         <div className={kindLine}>
           <span className={`${kindDot} ${tagDotOf[tag.kind]}`} />
-          {kindLabels[tag.kind]}
+          {kindLabels[tag.kind]}・{tag.memoCount}件のメモ
         </div>
       </div>
       <div className={timeline}>
@@ -163,20 +243,28 @@ const TagBody = ({ id }: { id: TagId }) => {
             このタグのメモはまだありません。
           </EmptyState>
         ) : (
-          <MemoList>
-            {items.map((memo) => (
-              <MemoRow key={memo.id} memo={memo} />
-            ))}
-          </MemoList>
+          <MemoList memos={items} />
         )}
         {memoList.hasNextPage ? (
           <LoadMore
-            onClick={() => {
-              void memoList.fetchNextPage();
+            onClick={async () => {
+              await memoList.fetchNextPage();
             }}
           />
         ) : null}
       </div>
+      {editOpen || deleteOpen ? (
+        <TagDialogs
+          deleteOpen={deleteOpen}
+          editOpen={editOpen}
+          onDeleteOpenChange={setDeleteOpen}
+          onDeleted={() => {
+            void navigate({ to: "/tags" });
+          }}
+          onEditOpenChange={setEditOpen}
+          tag={tag}
+        />
+      ) : null}
     </>
   );
 };

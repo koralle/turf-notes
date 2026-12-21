@@ -3,8 +3,6 @@ import type { MemoDetail, MemoRef } from "@turf-notes/api-contract/schemas";
 import type { TagId } from "@turf-notes/domain";
 import {
   addLink as addLinkTo,
-  addPendingTagIfNew,
-  addTagId,
   initialDraft,
   isDraftDirty,
   linkLimit,
@@ -27,6 +25,11 @@ const withoutKeys = (
   errors: MemoDraftErrors,
   keys: FieldErrorKey[]
 ): MemoDraftErrors => {
+  // 消すエラーが無い場合は同じ参照を返す（入力のたびに子へ新しい props が流れるのを防ぐ）。
+  if (keys.every((key) => errors[key] === undefined)) {
+    return errors;
+  }
+
   const next = { ...errors };
 
   for (const key of keys) {
@@ -79,25 +82,15 @@ export const useMemoDraft = (memo?: MemoDetail) => {
 
       update({ links: addLinkTo(draft.links, link) }, ["links"]);
     },
-    addPendingTag: (tag: PendingTag) => {
-      if (tagCount >= tagLimit) {
+    applyTags: (next: { pendingTags: PendingTag[]; tagIds: TagId[] }) => {
+      // タグは「完了」で一式が届くので、上限はここで見る（保存時の検証と二重に持つ）。
+      if (next.tagIds.length + next.pendingTags.length > tagLimit) {
         setErrors((prev) => ({ ...prev, tags: tagLimitMessage }));
 
         return;
       }
 
-      update({ pendingTags: addPendingTagIfNew(draft.pendingTags, tag) }, [
-        "tags",
-      ]);
-    },
-    addTag: (id: TagId) => {
-      if (tagCount >= tagLimit) {
-        setErrors((prev) => ({ ...prev, tags: tagLimitMessage }));
-
-        return;
-      }
-
-      update({ tagIds: addTagId(draft.tagIds, id) }, ["tags"]);
+      update({ pendingTags: next.pendingTags, tagIds: next.tagIds }, ["tags"]);
     },
     blocker,
     draft,

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { canSetPasswordSignIn } from "@turf-notes/domain";
-import { Button, InlineError, TextField } from "@turf-notes/ui";
+import { Button, ConfirmDialog, InlineError, TextField } from "@turf-notes/ui";
 import {
   Database,
   Download,
@@ -41,26 +41,30 @@ export const Route = createFileRoute("/_app/settings")({
 
 const wrap = css({
   maxWidth: "640px",
-  px: { base: "18px", md: "40px" },
-  py: { base: "20px", md: "30px" },
+  px: "page",
+  py: { base: "2xl", md: "4xl" },
 });
 
 const section = css({
-  borderTopColor: "border",
-  borderTopStyle: "solid",
-  borderTopWidth: "1px",
-  mt: { base: "22px", md: "26px" },
-  pt: { base: "16px", md: "20px" },
+  bg: "surface",
+  borderColor: "border",
+  borderRadius: "16px",
+  borderStyle: "solid",
+  borderWidth: "1px",
+  boxShadow: "0 1px 3px rgb(28 27 23 / 0.05)",
+  mt: { base: "xl", md: "xl" },
+  p: { base: "xl", md: "3xl" },
 });
 
 const label = css({
   alignItems: "center",
-  color: "fgFaint",
+  color: "fgMuted",
   display: "flex",
-  fontSize: "10px",
-  gap: "4px",
-  letterSpacing: "0.1em",
-  textTransform: "uppercase",
+  fontSize: "13px",
+  fontWeight: 600,
+  gap: "sm",
+  letterSpacing: "0.02em",
+  m: "0",
 });
 
 const row = css({
@@ -70,25 +74,25 @@ const row = css({
   borderBottomWidth: "1px",
   display: "flex",
   flexDirection: { base: "column", md: "row" },
-  gap: { base: "4px", md: "10px" },
-  py: "10px",
+  gap: { base: "xs", md: "lg" },
+  py: "lg",
 });
 
 const muted = css({ color: "fgMuted", fontSize: "12px" });
-const errorSpacing = css({ mt: "8px" });
+const errorSpacing = css({ mt: "md" });
 
 const accountRow = css({
   alignItems: { base: "stretch", md: "center" },
   display: "flex",
   flexDirection: { base: "column", md: "row" },
-  gap: "12px",
-  mt: "8px",
+  gap: "lg",
+  mt: "md",
 });
 
 const passkeyActions = css({
   alignItems: "center",
   display: "flex",
-  gap: { base: "12px", md: "10px" },
+  gap: { base: "lg", md: "lg" },
 });
 
 const renameInput = css({ flex: 1, minWidth: 0 });
@@ -96,8 +100,8 @@ const renameInput = css({ flex: 1, minWidth: 0 });
 const passkeyAdd = css({
   display: "flex",
   flexDirection: { base: "column", md: "row" },
-  gap: "6px",
-  mt: "14px",
+  gap: "sm",
+  mt: "xl",
 });
 
 const formatDate = (value: Date | number | string): string => {
@@ -128,10 +132,10 @@ const AccountSection = () => {
 
   return (
     <div className={section}>
-      <div className={label}>
+      <h2 className={label}>
         <User aria-hidden="true" size={12} />
         アカウント
-      </div>
+      </h2>
       <div className={accountRow}>
         <div className={css({ flex: 1, minWidth: 0 })}>
           <div className={css({ fontSize: "13px" })}>
@@ -169,6 +173,11 @@ const PasskeySection = () => {
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
 
+  const [deleteTarget, setDeleteTarget] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
+
   const passkeys = useQuery(passkeysQuery);
   const methods = useQuery(authMethodsQuery);
 
@@ -200,6 +209,7 @@ const PasskeySection = () => {
     mutationFn: async (id: string) =>
       await authClient.passkey.deletePasskey({ id }),
     onSuccess: async () => {
+      setDeleteTarget(null);
       await refresh();
     },
   });
@@ -221,18 +231,16 @@ const PasskeySection = () => {
 
   return (
     <div className={section}>
-      <div className={label}>
+      <h2 className={label}>
         <Fingerprint aria-hidden="true" size={12} />
         パスキー
-      </div>
-      <div className={css({ color: "fgMuted", fontSize: "12px", mt: "6px" })}>
+      </h2>
+      <div className={css({ color: "fgMuted", fontSize: "12px", mt: "sm" })}>
         パスキーは端末の生体認証やセキュリティキーでサインインする手段です。
       </div>
 
       {passkeyList.length === 0 ? (
-        <div
-          className={css({ color: "fgFaint", fontSize: "12px", mt: "12px" })}
-        >
+        <div className={css({ color: "fgFaint", fontSize: "12px", mt: "lg" })}>
           まだ登録されていません。
         </div>
       ) : (
@@ -242,9 +250,21 @@ const PasskeySection = () => {
               <>
                 <TextField
                   aria-label="パスキーの名前"
+                  autoFocus
                   className={renameInput}
+                  error={
+                    renamePasskey.isError
+                      ? "名前を変更できませんでした"
+                      : undefined
+                  }
                   name="passkeyName"
-                  onChange={setRenameValue}
+                  onChange={(value) => {
+                    setRenameValue(value);
+
+                    if (renamePasskey.isError) {
+                      renamePasskey.reset();
+                    }
+                  }}
                   value={renameValue}
                 />
                 <div className={passkeyActions}>
@@ -252,9 +272,12 @@ const PasskeySection = () => {
                     onPress={() => {
                       renamePasskey.mutate({
                         id: passkey.id,
-                        name: renameValue,
+                        name: renameValue.trim(),
                       });
                     }}
+                    isDisabled={
+                      renameValue.trim() === "" || renamePasskey.isPending
+                    }
                     size="sm"
                     variant="subtle"
                   >
@@ -299,7 +322,11 @@ const PasskeySection = () => {
                   <Button
                     isDisabled={lastPasskeyLocked}
                     onPress={() => {
-                      deletePasskey.mutate(passkey.id);
+                      deletePasskey.reset();
+                      setDeleteTarget({
+                        id: passkey.id,
+                        name: passkey.name ?? "パスキー",
+                      });
                     }}
                     size="sm"
                     variant="danger"
@@ -315,9 +342,7 @@ const PasskeySection = () => {
       )}
 
       {lastPasskeyLocked ? (
-        <div
-          className={css({ color: "fgFaint", fontSize: "11px", mt: "10px" })}
-        >
+        <div className={css({ color: "fgFaint", fontSize: "11px", mt: "lg" })}>
           パスワードサインインが無効なので、最後のパスキーは削除できません。先にパスキーを追加するか、パスワードサインインを有効にしてください。
         </div>
       ) : null}
@@ -349,6 +374,35 @@ const PasskeySection = () => {
           パスキーを登録できませんでした
         </InlineError>
       ) : null}
+      <ConfirmDialog
+        confirmLabel="削除"
+        description="このパスキーは使えなくなります。この操作は取り消せません。"
+        error={
+          deletePasskey.isError
+            ? "削除に失敗しました。もう一度お試しください。"
+            : null
+        }
+        icon={<Trash2 aria-hidden="true" size={18} />}
+        isOpen={deleteTarget !== null}
+        isPending={deletePasskey.isPending}
+        onConfirm={() => {
+          if (deleteTarget !== null) {
+            deletePasskey.mutate(deleteTarget.id);
+          }
+        }}
+        onOpenChange={(open) => {
+          // 送信中は閉じない（結果が確定する前に画面が戻ると失敗に気づけない）。
+          if (!open && !deletePasskey.isPending) {
+            setDeleteTarget(null);
+          }
+        }}
+        title={
+          deleteTarget === null
+            ? ""
+            : `「${deleteTarget.name}」を削除しますか？`
+        }
+        variant="danger"
+      />
     </div>
   );
 };
@@ -378,16 +432,16 @@ const PasswordSection = () => {
 
   return (
     <div className={section}>
-      <div className={label}>
+      <h2 className={label}>
         <Lock aria-hidden="true" size={12} />
         パスワードサインイン
-      </div>
+      </h2>
       <div
         className={css({
           alignItems: "center",
           display: "flex",
-          gap: "12px",
-          mt: "10px",
+          gap: "lg",
+          mt: "lg",
         })}
       >
         <div className={css({ flex: 1 })}>
@@ -415,7 +469,7 @@ const PasswordSection = () => {
           {passwordEnabled ? "無効にする" : "有効にする"}
         </Button>
       </div>
-      <div className={css({ color: "fgFaint", fontSize: "11px", mt: "10px" })}>
+      <div className={css({ color: "fgFaint", fontSize: "11px", mt: "lg" })}>
         パスキーを全部失った場合は、サーバー上で
         <code> pnpm --filter @turf-notes/api enable-password </code>
         を実行すると戻せます。
@@ -460,16 +514,16 @@ const DataSection = () => {
 
   return (
     <div className={section}>
-      <div className={label}>
+      <h2 className={label}>
         <Database aria-hidden="true" size={12} />
         データ
-      </div>
+      </h2>
       <div
         className={css({
           alignItems: "center",
           display: "flex",
-          gap: "12px",
-          mt: "10px",
+          gap: "lg",
+          mt: "lg",
         })}
       >
         <div className={css({ flex: 1 })}>

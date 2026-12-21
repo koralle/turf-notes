@@ -3,20 +3,26 @@ import {
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { memoIdOf } from "@turf-notes/domain";
-import { Markdown, MobileHeader, TagChip } from "@turf-notes/ui";
 import {
-  ArrowLeft,
-  ArrowRight,
-  Home,
-  Link2,
-  Pencil,
-  Trash2,
-  X,
-} from "lucide-react";
-import { useState } from "react";
-import { css } from "styled-system/css";
+  createFileRoute,
+  Link,
+  useCanGoBack,
+  useNavigate,
+  useRouter,
+} from "@tanstack/react-router";
+import { memoIdOf } from "@turf-notes/domain";
+import {
+  buttonClass,
+  ConfirmDialog,
+  Markdown,
+  Menu,
+  MenuItem,
+  MobileHeader,
+  TagChip,
+} from "@turf-notes/ui";
+import { ArrowLeft, ArrowRight, Link2, Pencil, Trash2 } from "lucide-react";
+import { ViewTransition, useState } from "react";
+import { css, cx } from "styled-system/css";
 
 import { MissingMemo, ReadError } from "../../../components/query-fallbacks";
 import { RaceBadgeLink } from "../../../features/race/race-badge";
@@ -50,64 +56,93 @@ export const Route = createFileRoute("/_app/memos/$memoId")({
 });
 
 const wrap = css({
-  maxWidth: "760px",
-  pb: { base: "calc(26px + env(safe-area-inset-bottom))", md: "30px" },
-  pt: { base: "18px", md: "30px" },
-  px: { base: "18px", md: "40px" },
+  pb: {
+    base: "calc(var(--spacing-3xl) + env(safe-area-inset-bottom))",
+    md: "4xl",
+  },
+  pt: { base: "xl", md: "4xl" },
+  px: "page",
+});
+
+const card = css({
+  bg: "surface",
+  borderColor: "border",
+  borderRadius: "16px",
+  borderStyle: "solid",
+  borderWidth: "1px",
+  boxShadow: "0 1px 3px rgb(28 27 23 / 0.05)",
+  // md では戻りリンクが上に来て間隔を持つので、カード側の余白は落とす。
+  mt: { base: "xl", md: "0" },
+  py: { base: "2xl", md: "4xl" },
+  px: { base: "xl", md: "4xl" },
+});
+
+/**
+ * 一覧への戻り。見た目（触れる高さ・フォーカスリング含む）は buttonClass に寄せ、
+ * ここでは表示ブレークポイントと余白だけ足す。
+ * モバイルは MobileHeader の戻るが同じ行き先を持つので出さない。
+ */
+const backLink = css({
+  _hover: { bg: "surfaceSubtle" },
+  display: { base: "none", md: "inline-flex" },
+  mb: "xl",
+});
+
+const titleRow = css({
+  alignItems: "flex-start",
+  display: "flex",
+  gap: "lg",
 });
 
 const h1 = css({
-  fontSize: { base: "19px", md: "22px" },
+  flex: 1,
+  fontSize: { base: "20px", md: "24px" },
   m: 0,
-  mt: { base: "6px", md: "18px" },
+  minWidth: 0,
   textStyle: "heading",
+});
+
+/** デスクトップではカードのタイトル行右、モバイルではヘッダーに同じ並びを出す。 */
+const cardActions = css({
+  display: { base: "none", md: "flex" },
+  // 横向きスマホではヘッダーの操作群に切り替える（同じ並びが二重に出ないように）。
+  _shortTouch: { "&&": { display: "none" } },
+  flexShrink: 0,
 });
 
 const meta = css({
   alignItems: "center",
   display: "flex",
   flexWrap: "wrap",
-  gap: "8px",
-  mt: { base: "10px", md: "12px" },
+  gap: "md",
+  mt: { base: "lg", md: "lg" },
 });
 
 const bodyText = css({
-  mt: { base: "18px", md: "24px" },
+  mt: { base: "xl", md: "3xl" },
 });
 
-const section = css({ mt: { base: "22px", md: "28px" } });
+const section = css({ mt: { base: "3xl", md: "4xl" } });
 
 const sectionLabel = css({
   alignItems: "center",
-  color: "fgFaint",
+  color: "fgMuted",
   display: "flex",
-  fontSize: "10px",
-  gap: "4px",
-  letterSpacing: "0.1em",
-  mb: "6px",
-  textTransform: "uppercase",
+  fontSize: "12.5px",
+  fontWeight: 600,
+  gap: "sm",
+  letterSpacing: "0.02em",
+  mb: "md",
 });
 
 const refIcon = css({ flexShrink: 0 });
 
-const desktopActions = css({
-  alignItems: "center",
-  display: { base: "none", md: "flex" },
-  gap: "12px",
-});
-
-const editAction = css({
-  alignItems: "center",
-  color: "accent",
-  display: "flex",
-  fontSize: "13.5px",
-  fontWeight: 600,
-  gap: "6px",
-  h: "44px",
-  px: "12px",
-});
-
 const refLink = css({
+  _focusVisible: {
+    outline: "2px solid",
+    outlineColor: "accent",
+    outlineOffset: "-2px",
+  },
   alignItems: "center",
   borderBottomColor: "border",
   borderBottomStyle: "solid",
@@ -115,240 +150,206 @@ const refLink = css({
   color: "accent",
   display: "flex",
   fontSize: "13px",
-  gap: "6px",
-  py: { base: "10px", md: "4px" },
+  gap: "sm",
+  py: { base: "lg", md: "xs" },
 });
 
-const mobileDanger = css({
-  borderTopColor: "border",
-  borderTopStyle: "solid",
-  borderTopWidth: "1px",
-  display: { base: "flex", md: "none" },
-  gap: "8px",
-  mt: "26px",
-  pt: "8px",
-});
+/** 編集と削除は「…」にまとめる。ヘッダーとカードで同じ組を共有する。 */
+const MemoActions = ({
+  memoId,
+  onDeleteRequest,
+}: {
+  memoId: string;
+  onDeleteRequest: () => void;
+}) => {
+  const navigate = useNavigate();
 
-const dangerButton = css({
-  alignItems: "center",
-  color: "danger",
-  display: "flex",
-  fontSize: "13px",
-  gap: "6px",
-  h: "44px",
-});
+  return (
+    <Menu
+      label="その他の操作"
+      onAction={(id) => {
+        if (id === "edit") {
+          void navigate({ params: { memoId }, to: "/memos/$memoId/edit" });
 
-const cancelButton = css({
-  alignItems: "center",
-  color: "fgMuted",
-  display: "flex",
-  fontSize: "13px",
-  gap: "5px",
-  h: "44px",
-});
+          return;
+        }
+
+        if (id === "delete") {
+          onDeleteRequest();
+        }
+      }}
+    >
+      <MenuItem id="edit" textValue="編集">
+        <Pencil aria-hidden="true" size={15} />
+        編集
+      </MenuItem>
+      <MenuItem danger id="delete" textValue="削除">
+        <Trash2 aria-hidden="true" size={15} />
+        削除
+      </MenuItem>
+    </Menu>
+  );
+};
 
 function MemoDetailPage() {
   const { missing } = Route.useLoaderData();
   const { memoId } = Route.useParams();
   const navigate = useNavigate();
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
+  const queryClient = useQueryClient();
+
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+
+  const remove = useMutation({
+    mutationFn: async () => await client.memos.delete({ id: memoId }),
+    onSuccess: async () => {
+      setDeleteDialogOpen(false);
+      // 先に画面を離れる。表示中にキャッシュを捨てると、この画面が消したメモを
+      // 取り直して 404 になる（React の use() もエラーになる）。
+      await navigate({ to: "/" });
+      // 削除したメモはもう取れないので、無効化ではなく捨てる（取り直すと 404 になる）。
+      queryClient.removeQueries({ queryKey: orpc.memos.key() });
+      // タグの件数はタグ一覧・サイドバーが出している。
+      await queryClient.invalidateQueries({ queryKey: orpc.tags.key() });
+    },
+  });
 
   if (missing) {
     return <MissingMemo />;
   }
 
+  const requestDelete = () => {
+    // 前回の失敗表示を持ち越さない。
+    remove.reset();
+    setDeleteDialogOpen(true);
+  };
+
   return (
     <>
       <MobileHeader
-        action={
-          <Link
-            className={editAction}
-            params={{ memoId }}
-            to="/memos/$memoId/edit"
-          >
-            <Pencil aria-hidden="true" size={15} />
-            編集
-          </Link>
-        }
+        action={<MemoActions memoId={memoId} onDeleteRequest={requestDelete} />}
         onBack={() => {
-          void navigate({ to: "/" });
+          if (canGoBack) {
+            router.history.back();
+          } else {
+            void navigate({ to: "/" });
+          }
         }}
         title="メモ"
       />
-      <MemoDetail memoId={memoId} />
+      <MemoDetail memoId={memoId} onDeleteRequest={requestDelete} />
+      <ConfirmDialog
+        confirmLabel="削除"
+        description="削除したメモは元に戻せません。"
+        error={
+          remove.isError ? "削除に失敗しました。もう一度お試しください。" : null
+        }
+        icon={<Trash2 aria-hidden="true" size={18} />}
+        isOpen={deleteDialogOpen}
+        isPending={remove.isPending}
+        onConfirm={() => {
+          remove.mutate();
+        }}
+        onOpenChange={(open) => {
+          // 送信中は閉じない（結果が確定する前に画面が戻ると失敗に気づけない）。
+          if (open || !remove.isPending) {
+            setDeleteDialogOpen(open);
+          }
+        }}
+        title="このメモを削除しますか？"
+        variant="danger"
+      />
     </>
   );
 }
 
-const MemoDetail = ({ memoId }: { memoId: string }) => {
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-
+const MemoDetail = ({
+  memoId,
+  onDeleteRequest,
+}: {
+  memoId: string;
+  onDeleteRequest: () => void;
+}) => {
   const memo = useSuspenseQuery(memoQuery(memoId));
-
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
-
-  const remove = useMutation({
-    mutationFn: async () => await client.memos.delete({ id: memoId }),
-    onSuccess: async () => {
-      // 削除したメモはもう取れないので、無効化ではなく捨てる（取り直すと 404 になる）。
-      queryClient.removeQueries({ queryKey: orpc.memos.key() });
-      // タグの件数はタグ一覧・サイドバーが出している。
-      await queryClient.invalidateQueries({ queryKey: orpc.tags.key() });
-      await navigate({ to: "/" });
-    },
-  });
 
   const item = memo.data;
 
   return (
     <div className={wrap}>
-      <div className={desktopActions}>
-        <button
-          className={css({
-            alignItems: "center",
-            color: "fgMuted",
-            cursor: "pointer",
-            display: "inline-flex",
-            fontSize: "12.5px",
-            gap: "4px",
-          })}
-          onClick={() => {
-            void navigate({ to: "/" });
-          }}
-          type="button"
-        >
-          <Home aria-hidden="true" size={13} />
-          ホーム
-        </button>
-        <Link
-          className={css({
-            alignItems: "center",
-            color: "accent",
-            display: "inline-flex",
-            fontSize: "12.5px",
-            gap: "4px",
-            ml: "auto",
-          })}
-          params={{ memoId }}
-          to="/memos/$memoId/edit"
-        >
-          <Pencil aria-hidden="true" size={13} />
-          編集
-        </Link>
-        <button
-          className={css({
-            alignItems: "center",
-            color: "danger",
-            cursor: "pointer",
-            display: "inline-flex",
-            fontSize: "12.5px",
-            gap: "4px",
-          })}
-          onClick={() => {
-            if (confirmingDelete) {
-              remove.mutate();
-
-              return;
-            }
-
-            setConfirmingDelete(true);
-          }}
-          type="button"
-        >
-          <Trash2 aria-hidden="true" size={13} />
-          {confirmingDelete ? "本当に削除" : "削除"}
-        </button>
-      </div>
-
-      <h1 className={h1}>{item.heading}</h1>
-
-      <div className={meta}>
-        {item.race === null ? null : <RaceBadgeLink race={item.race} />}
-        {item.tags.map((tag) => (
-          <TagChip key={tag.id} tag={tag} />
-        ))}
-      </div>
-
-      <div className={bodyText}>
-        <Markdown source={item.body} />
-      </div>
-
-      {item.links.length === 0 ? null : (
-        <div className={section}>
-          <div className={sectionLabel}>
-            <Link2 aria-hidden="true" size={12} />
-            参照しているメモ
-          </div>
-          {item.links.map((link) => (
-            <Link
-              className={refLink}
-              key={link.id}
-              params={{ memoId: link.id }}
-              to="/memos/$memoId"
-            >
-              <ArrowRight aria-hidden="true" className={refIcon} size={13} />
-              {link.heading}
-            </Link>
-          ))}
-        </div>
-      )}
-
-      {item.backlinks.length === 0 ? null : (
-        <div className={section}>
-          <div className={sectionLabel}>
-            <Link2 aria-hidden="true" size={12} />
-            このメモを参照しているメモ
-          </div>
-          {item.backlinks.map((link) => (
-            <Link
-              className={refLink}
-              key={link.id}
-              params={{ memoId: link.id }}
-              to="/memos/$memoId"
-            >
-              <ArrowLeft aria-hidden="true" className={refIcon} size={13} />
-              {link.heading}
-            </Link>
-          ))}
-        </div>
-      )}
-
-      <div className={mobileDanger}>
-        {confirmingDelete ? (
-          <>
-            <button
-              className={dangerButton}
-              disabled={remove.isPending}
-              onClick={() => {
-                remove.mutate();
-              }}
-              type="button"
-            >
-              <Trash2 aria-hidden="true" size={14} />
-              本当に削除
-            </button>
-            <button
-              className={cancelButton}
-              onClick={() => {
-                setConfirmingDelete(false);
-              }}
-              type="button"
-            >
-              <X aria-hidden="true" size={14} />
-              やめる
-            </button>
-          </>
-        ) : (
-          <button
-            className={dangerButton}
-            onClick={() => {
-              setConfirmingDelete(true);
-            }}
-            type="button"
+      <Link
+        className={cx(
+          buttonClass({ size: "md", variant: "outline" }),
+          backLink
+        )}
+        to="/"
+      >
+        <ArrowLeft aria-hidden="true" size={14} />
+        メモ一覧に戻る
+      </Link>
+      <div className={card}>
+        <div className={titleRow}>
+          <ViewTransition
+            default="none"
+            name={`memo-title-${item.id}`}
+            share="auto"
           >
-            <Trash2 aria-hidden="true" size={14} />
-            このメモを削除
-          </button>
+            <h1 className={h1}>{item.heading}</h1>
+          </ViewTransition>
+          <div className={cardActions}>
+            <MemoActions memoId={memoId} onDeleteRequest={onDeleteRequest} />
+          </div>
+        </div>
+
+        <div className={meta}>
+          {item.race === null ? null : <RaceBadgeLink race={item.race} />}
+          {item.tags.map((tag) => (
+            <TagChip key={tag.id} tag={tag} />
+          ))}
+        </div>
+
+        <div className={bodyText}>
+          <Markdown source={item.body} />
+        </div>
+
+        {item.links.length === 0 ? null : (
+          <div className={section}>
+            <div className={sectionLabel}>
+              <Link2 aria-hidden="true" size={12} />
+              参照しているメモ
+            </div>
+            {item.links.map((link) => (
+              <Link
+                className={refLink}
+                key={link.id}
+                params={{ memoId: link.id }}
+                to="/memos/$memoId"
+              >
+                <ArrowRight aria-hidden="true" className={refIcon} size={13} />
+                {link.heading}
+              </Link>
+            ))}
+          </div>
+        )}
+
+        {item.backlinks.length === 0 ? null : (
+          <div className={section}>
+            <div className={sectionLabel}>
+              <Link2 aria-hidden="true" size={12} />
+              このメモを参照しているメモ
+            </div>
+            {item.backlinks.map((link) => (
+              <Link
+                className={refLink}
+                key={link.id}
+                params={{ memoId: link.id }}
+                to="/memos/$memoId"
+              >
+                <ArrowLeft aria-hidden="true" className={refIcon} size={13} />
+                {link.heading}
+              </Link>
+            ))}
+          </div>
         )}
       </div>
     </div>

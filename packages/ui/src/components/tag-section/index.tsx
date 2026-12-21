@@ -3,44 +3,66 @@ import { defaultTagKind, tagIdOf } from "@turf-notes/domain";
 import type { TagId, TagKind } from "@turf-notes/domain";
 import { Tag as TagIcon, X } from "lucide-react";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { Button, Tag, TagGroup, TagList } from "react-aria-components";
 import type { Key } from "react-aria-components";
 import { css, cx } from "styled-system/css";
 
+import {
+  addPendingTagIfNew,
+  addTagId,
+  removePendingTagAt,
+  removeTagId,
+} from "../../lib/draft";
 import type { PendingTag } from "../../lib/draft";
 import { tagDotOf } from "../../lib/tag-kind";
-import { useMediaQuery } from "../../lib/use-media-query";
 import type { MemoDraftErrors } from "../../lib/validation";
 import { chipWrap, errorSpacing, label } from "../../styles";
 import { InlineError } from "../inline-error";
-import { tagChipClass, tagDotClass } from "../tag-chip/styles";
-import type { TagPickerProps } from "../tag-picker/core";
+import { tagChipClassOf, tagDotClass } from "../tag-chip/styles";
 import { TagPickerDialog } from "../tag-picker/dialog";
-import { TagPickerSheet } from "../tag-picker/sheet";
+import type { TagPickerProps } from "../tag-picker/inline";
 
 /** チップと「＋ タグ」を同じ行に置く。付いているタグが無くてもボタンだけが残る。 */
 const chipRow = css({
   alignItems: "center",
   display: "flex",
   flexWrap: "wrap",
-  gap: "4px 6px",
+  rowGap: "md",
+  columnGap: "sm",
 });
 
 const removeButton = css({
+  alignItems: "center",
   color: "fgFaint",
   cursor: "pointer",
+  display: "inline-flex",
   fontSize: "10px",
+  justifyContent: "center",
+  minH: "24px",
+  minW: "24px",
   ml: "1px",
+  _focusVisible: {
+    outline: "2px solid",
+    outlineColor: "accent",
+    outlineOffset: "-2px",
+  },
 });
 
 const pendingPrefix = "pending:";
 
+interface ModalDraft {
+  /** 一覧から付けたタグ。チップを描くために名前を覚えておく。 */
+  addedTags: TagSummary[];
+  pendingTags: PendingTag[];
+  tagIds: TagId[];
+}
+
 interface TagSectionProps {
   errors: MemoDraftErrors;
   initialTags: TagSummary[];
-  onAdd: (id: TagId) => void;
-  onCreatePending: (tag: PendingTag) => void;
+  /** モーダルの下書きを「完了」で確定するときに、タグ一式をまとめて適用する。 */
+  onApplyTags: (next: { pendingTags: PendingTag[]; tagIds: TagId[] }) => void;
   onRemove: (id: TagId) => void;
   onRemovePending: (index: number) => void;
   pendingTags: PendingTag[];
@@ -50,27 +72,37 @@ interface TagSectionProps {
    */
   renderPicker: (props: TagPickerProps) => ReactNode;
   selectedIds: TagId[];
+  /** 本文・タイトルの原文。候補サジェストに使う。 */
+  sourceText?: string;
   /** チップの横のボタンの id。項目エラー時にここへフォーカスする。 */
   triggerId: string;
 }
 
-export const TagSection = ({
+const TagSectionBase = ({
   errors,
   initialTags,
-  onAdd,
-  onCreatePending,
+  onApplyTags,
   onRemove,
   onRemovePending,
   pendingTags,
   renderPicker,
   selectedIds,
+  sourceText,
   triggerId,
 }: TagSectionProps) => {
   const [kind, setKind] = useState<TagKind>(defaultTagKind);
   // 一覧から付けたタグはメモにもメモ案にも名前が無いので、チップを描くために覚えておく。
   const [addedTags, setAddedTags] = useState<TagSummary[]>([]);
 
-  const isDesktop = useMediaQuery("(min-width: 768px)");
+  // モーダル内の下書き。開いた時点の選択をコピーし、「完了」でだけ外へ確定する。
+  const [modalOpen, setModalOpen] = useState(false);
+
+  // モーダルを閉じている間も同じ形で持つ（開くたびに開いた時点の値へ戻す）。
+  const [modalDraft, setModalDraft] = useState<ModalDraft>({
+    addedTags: [],
+    pendingTags: [...pendingTags],
+    tagIds: [...selectedIds],
+  });
 
   const knownTags = [
     ...new Map(
@@ -81,11 +113,23 @@ export const TagSection = ({
   const selectedIdSet = new Set(selectedIds);
   const selectedTags = knownTags.filter((tag) => selectedIdSet.has(tag.id));
 
-  const addExisting = (tag: TagSummary) => {
-    onAdd(tag.id);
-    setAddedTags((prev) =>
-      prev.some((added) => added.id === tag.id) ? prev : [...prev, tag]
-    );
+  const beginModalDraft = () => {
+    setModalDraft({
+      addedTags: [],
+      pendingTags: [...pendingTags],
+      tagIds: [...selectedIds],
+    });
+  };
+
+  const commitModalDraft = () => {
+    onApplyTags({
+      pendingTags: modalDraft.pendingTags,
+      tagIds: modalDraft.tagIds,
+    });
+
+    // 同じ id は knownTags の Map が畳むので、ここでは足すだけでよい。
+    setAddedTags((prev) => [...prev, ...modalDraft.addedTags]);
+    beginModalDraft();
   };
 
   const removeChips = (keys: Set<Key>) => {
@@ -106,16 +150,61 @@ export const TagSection = ({
     }
   };
 
-  const picker: TagPickerProps = {
+  // モーダルの中身は常に下書きを見る。付け外しは「完了」まで外へ出さない。
+  const modalPicker: TagPickerProps = {
     kind,
-    onAddExisting: addExisting,
-    onCreatePending,
+    onAddExisting: (tag) => {
+      setModalDraft((prev) => ({
+        ...prev,
+        addedTags: prev.addedTags.some((current) => current.id === tag.id)
+          ? prev.addedTags
+          : [...prev.addedTags, tag],
+        tagIds: addTagId(prev.tagIds, tag.id),
+      }));
+    },
+    onCreatePending: (tag) => {
+      setModalDraft((prev) => ({
+        ...prev,
+        pendingTags: addPendingTagIfNew(prev.pendingTags, tag),
+      }));
+    },
     onKindChange: setKind,
-    onRemoveExisting: onRemove,
-    onRemovePending,
-    pendingTags,
-    selectedIds,
+    onRemoveExisting: (id) => {
+      setModalDraft((prev) => ({
+        ...prev,
+        tagIds: removeTagId(prev.tagIds, id),
+      }));
+    },
+    onRemovePending: (index) => {
+      setModalDraft((prev) => ({
+        ...prev,
+        pendingTags: removePendingTagAt(prev.pendingTags, index),
+      }));
+    },
+    pendingTags: modalDraft.pendingTags,
+    selectedIds: modalDraft.tagIds,
+    showAttachedTags: true,
+    sourceText,
   };
+
+  // 画面サイズによらない中央Dialog。付け外しは「完了」まで下書きに留める。
+  const pickerTrigger = (
+    <TagPickerDialog
+      isOpen={modalOpen}
+      onDone={commitModalDraft}
+      onOpenChange={(open) => {
+        setModalOpen(open);
+
+        // 開くたびに、その時点の選択から下書きを作り直す（前回の途中を持ち越さない）。
+        if (open) {
+          beginModalDraft();
+        }
+      }}
+      triggerId={triggerId}
+    >
+      {renderPicker(modalPicker)}
+    </TagPickerDialog>
+  );
 
   return (
     <section>
@@ -131,7 +220,7 @@ export const TagSection = ({
           <TagList className={chipWrap}>
             {pendingTags.map((tag, index) => (
               <Tag
-                className={tagChipClass}
+                className={tagChipClassOf[tag.kind]}
                 id={`${pendingPrefix}${index}`}
                 key={`${tag.kind}:${tag.name}`}
                 textValue={tag.name}
@@ -149,7 +238,7 @@ export const TagSection = ({
             ))}
             {selectedTags.map((tag) => (
               <Tag
-                className={tagChipClass}
+                className={tagChipClassOf[tag.kind]}
                 id={String(tag.id)}
                 key={tag.id}
                 textValue={tag.name}
@@ -167,16 +256,12 @@ export const TagSection = ({
             ))}
           </TagList>
         </TagGroup>
-        {isDesktop ? (
-          <TagPickerDialog triggerId={triggerId}>
-            {renderPicker(picker)}
-          </TagPickerDialog>
-        ) : (
-          <TagPickerSheet triggerId={triggerId}>
-            {renderPicker(picker)}
-          </TagPickerSheet>
-        )}
+        {pickerTrigger}
       </div>
     </section>
   );
 };
+
+export const TagSection = memo(TagSectionBase);
+
+TagSection.displayName = "TagSection";

@@ -4,7 +4,7 @@ import { css } from "styled-system/css";
 import { QueryBoundary } from ".";
 import preview from "../../../.storybook/preview";
 
-const container = css({ maxWidth: "720px", px: "24px", py: "16px" });
+const container = css({ maxWidth: "720px", px: "3xl", py: "xl" });
 
 /** 終わらない取得。待ちの表示を出すためだけに置く。 */
 const { promise: neverResolves } = Promise.withResolvers<never>();

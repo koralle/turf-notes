@@ -7,7 +7,7 @@ const meta = preview.meta({
   component: InlineError,
   decorators: [
     (Story) => (
-      <div className={css({ maxWidth: "420px", p: "24px" })}>
+      <div className={css({ maxWidth: "420px", p: "3xl" })}>
         <Story />
       </div>
     ),

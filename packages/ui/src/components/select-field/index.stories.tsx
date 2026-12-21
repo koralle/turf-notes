@@ -38,7 +38,7 @@ const meta = preview.meta({
   component: SelectField,
   decorators: [
     (Story) => (
-      <div className={css({ maxWidth: "240px", p: "24px" })}>
+      <div className={css({ maxWidth: "240px", p: "3xl" })}>
         <Story />
       </div>
     ),

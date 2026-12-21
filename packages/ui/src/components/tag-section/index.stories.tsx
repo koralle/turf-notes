@@ -1,5 +1,5 @@
-import type { TagSummary } from "@turf-notes/api-contract/schemas";
 import { tagId } from "@turf-notes/domain";
+import type { TagId } from "@turf-notes/domain";
 import type { ComponentProps } from "react";
 import { useState } from "react";
 import { expect, screen, userEvent, within } from "storybook/test";
@@ -7,26 +7,51 @@ import { css } from "styled-system/css";
 
 import { TagSection } from ".";
 import preview from "../../../.storybook/preview";
-import {
-  addPendingTagIfNew,
-  addTagId,
-  removePendingTagAt,
-  removeTagId,
-} from "../../lib/draft";
+import { removePendingTagAt, removeTagId } from "../../lib/draft";
 import type { PendingTag } from "../../lib/draft";
 import { tagLimitMessage } from "../../lib/validation";
-import { TagPickerCore } from "../tag-picker/core";
-import type { TagPickerProps } from "../tag-picker/core";
+import { TagPickerInlineCore } from "../tag-picker/inline";
+import type { TagPickerProps, TagPickerTag } from "../tag-picker/inline";
 
-/** 一覧は固定。story は取得を持たない（器はアプリ側にある）。 */
-const storyTags: TagSummary[] = [
-  { id: tagId(1), kind: "horse", name: "ソダシ" },
-  { id: tagId(2), kind: "person", name: "武豊" },
-  { id: tagId(3), kind: "theme", name: "展開" },
+/** 一覧は固定。story は取得を持たない（器はアプリ側にある）。最終利用日時をずらして最近順を見せる。 */
+const richTags: TagPickerTag[] = [
+  {
+    id: tagId(1),
+    kind: "horse",
+    lastUsedAt: 100,
+    memoCount: 5,
+    name: "ソダシ",
+  },
+  {
+    id: tagId(4),
+    kind: "horse",
+    lastUsedAt: 900,
+    memoCount: 12,
+    name: "イクイノックス",
+  },
+  {
+    id: tagId(5),
+    kind: "horse",
+    lastUsedAt: 300,
+    memoCount: 20,
+    name: "ディープインパクト",
+  },
+  { id: tagId(2), kind: "person", lastUsedAt: 800, memoCount: 8, name: "武豊" },
+  {
+    id: tagId(6),
+    kind: "person",
+    lastUsedAt: 200,
+    memoCount: 9,
+    name: "ルメール",
+  },
+  { id: tagId(3), kind: "theme", lastUsedAt: 950, memoCount: 15, name: "展開" },
+  { id: tagId(7), kind: "theme", lastUsedAt: 500, memoCount: 4, name: "血統" },
+  { id: tagId(8), kind: "theme", lastUsedAt: 100, memoCount: 6, name: "G1" },
+  { id: tagId(9), kind: "theme", lastUsedAt: 50, memoCount: 3, name: "馬場" },
 ];
 
-const renderTagPicker = (props: TagPickerProps) => (
-  <TagPickerCore allTags={storyTags} {...props} />
+const renderInlinePicker = (props: TagPickerProps) => (
+  <TagPickerInlineCore allTags={richTags} {...props} />
 );
 
 /** 選択と下書きタグは親が持つので、story では useState で受ける。 */
@@ -40,20 +65,17 @@ const Stateful = (props: ComponentProps<typeof TagSection>) => {
   return (
     <TagSection
       {...props}
-      onAdd={(id) => {
-        setSelectedIds((prev) => addTagId(prev, id));
-      }}
-      onCreatePending={(tag) => {
-        setPendingTags((prev) => addPendingTagIfNew(prev, tag));
-      }}
       onRemove={(id) => {
         setSelectedIds((prev) => removeTagId(prev, id));
       }}
       onRemovePending={(index) => {
         setPendingTags((prev) => removePendingTagAt(prev, index));
       }}
+      onApplyTags={(next: { pendingTags: PendingTag[]; tagIds: TagId[] }) => {
+        setPendingTags(next.pendingTags);
+        setSelectedIds(next.tagIds);
+      }}
       pendingTags={pendingTags}
-      renderPicker={renderTagPicker}
       selectedIds={selectedIds}
     />
   );
@@ -64,18 +86,17 @@ const meta = preview.meta({
     errors: {},
     initialTags: [],
     triggerId: "tag-trigger",
-    onAdd: () => {},
-    onCreatePending: () => {},
     onRemove: () => {},
     onRemovePending: () => {},
+    onApplyTags: () => {},
     pendingTags: [],
-    renderPicker: renderTagPicker,
+    renderPicker: renderInlinePicker,
     selectedIds: [],
   },
   component: TagSection,
   decorators: [
     (Story) => (
-      <div className={css({ maxWidth: "320px", p: "24px" })}>
+      <div className={css({ maxWidth: "320px", p: "3xl" })}>
         <Story />
       </div>
     ),
@@ -109,7 +130,7 @@ export const WithPending = meta.story({
   },
 });
 
-/** デスクトップ。＋ タグで Popover を開き、一覧から付ける。 */
+/** デスクトップ。＋ タグでモーダルを開き、一覧から付ける。 */
 export const AddFromList = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -118,8 +139,9 @@ export const AddFromList = meta.story({
       await canvas.findByRole("button", { name: "タグを追加" })
     );
     await userEvent.click(
-      await screen.findByRole("checkbox", { name: /ソダシ/u })
+      await screen.findByRole("button", { name: /ソダシ/u })
     );
+    await userEvent.click(await screen.findByRole("button", { name: "完了" }));
 
     await expect(
       canvas
@@ -138,9 +160,10 @@ export const CreateNew = meta.story({
       await canvas.findByRole("button", { name: "タグを追加" })
     );
     await userEvent.type(
-      await screen.findByLabelText("タグを検索"),
+      await screen.findByLabelText("タグを検索・追加"),
       "イクイノックス{Enter}"
     );
+    await userEvent.click(await screen.findByRole("button", { name: "完了" }));
 
     await expect(
       canvas
@@ -151,16 +174,56 @@ export const CreateNew = meta.story({
 });
 
 /**
- * モバイル幅。＋ タグは下から出る Sheet になる。
+ * モバイル幅。＋ タグは同じ中央モーダルで開く。
  * （viewport の global はテスト実行では iframe に効かないので、開いた状態は撮って確かめる）
  */
-export const MobileSheet = meta.story({
+export const MobileModal = meta.story({
   globals: { viewport: { value: "375-812" } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     await userEvent.click(
       await canvas.findByRole("button", { name: "タグを追加" })
+    );
+  },
+});
+
+/** 本番の組合せ。中央モーダルで付け外しする（デスクトップ・モバイルとも）。 */
+export const Modal = meta.story({
+  args: {
+    initialTags: [{ id: tagId(1), kind: "horse", name: "ソダシ" }],
+    renderPicker: renderInlinePicker,
+    selectedIds: [tagId(1)],
+    sourceText:
+      "イクイノックスは展開に恵まれた。#ゴールドドルフィン も注目 #武豊。",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "タグを追加" })
+    );
+  },
+});
+
+/** モーダルの入力中。一致が無いときは作成ボタンと種類セレクタが出る。 */
+export const ModalCreate = meta.story({
+  args: {
+    initialTags: [{ id: tagId(1), kind: "horse", name: "ソダシ" }],
+    renderPicker: renderInlinePicker,
+    selectedIds: [tagId(1)],
+    sourceText:
+      "イクイノックスは展開に恵まれた。#ゴールドドルフィン も注目 #武豊。",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "タグを追加" })
+    );
+    await userEvent.type(
+      await screen.findByLabelText("タグを検索・追加"),
+      "ローズキングダム"
     );
   },
 });

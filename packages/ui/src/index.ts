@@ -4,6 +4,8 @@ export { Button, buttonClass } from "./components/button";
 
 export type { ButtonProps } from "./components/button";
 
+export { ConfirmDialog } from "./components/confirm-dialog";
+
 export { DiscardBar } from "./components/discard-bar";
 
 export { EmptyState } from "./components/empty-state";
@@ -18,6 +20,10 @@ export { Loading } from "./components/query-fallbacks/loading";
 
 export { Markdown } from "./components/markdown";
 
+export { Menu, MenuItem } from "./components/menu";
+
+export type { MenuItemProps } from "./components/menu";
+
 export { MobileHeader } from "./components/mobile-header";
 
 export { RaceBadge, raceBadgeClass, raceLabel } from "./components/race-badge";
@@ -30,11 +36,15 @@ export { ReferenceSectionCore } from "./components/reference-section/core";
 
 export { TagChip } from "./components/tag-chip";
 
+export { TagEditDialog } from "./components/tag-edit-dialog";
+
+export type { TagEditValue } from "./components/tag-edit-dialog";
+
 export { TagKindIcon } from "./components/tag-kind-icon";
 
-export { TagPickerCore } from "./components/tag-picker/core";
+export { TagPickerInlineCore } from "./components/tag-picker/inline";
 
-export type { TagPickerProps } from "./components/tag-picker/core";
+export type { TagPickerProps } from "./components/tag-picker/inline";
 
 export { TagSection } from "./components/tag-section";
 

@@ -153,7 +153,7 @@ describe("MemoEditor のフォーム", () => {
     await expect.element(page.getByRole("spinbutton").first()).toHaveFocus();
   });
 
-  test("Enter では保存せず、タグはポップオーバーから付ける", async () => {
+  test("Enter では保存せず、タグはモーダルで完了してから付ける", async () => {
     useCountingCreate();
     await renderEditor();
 
@@ -169,9 +169,10 @@ describe("MemoEditor のフォーム", () => {
 
     await userEvent.click(page.getByRole("button", { name: "タグを追加" }));
     await userEvent.type(
-      page.getByLabelText("タグを検索"),
+      page.getByLabelText("タグを検索・追加"),
       "イクイノックス{Enter}"
     );
+    await userEvent.click(page.getByRole("button", { name: "完了" }));
     // チップは display: contents のセルの中に居るので、ロールのクエリでは引けない。
     expect(
       document.querySelector('[aria-label="イクイノックス を外す"]')
@@ -228,11 +229,11 @@ describe("MemoEditor のフォーム", () => {
     await userEvent.fill(page.getByLabelText("本文"), "道中で力みが出た。");
     await userEvent.click(page.getByRole("button", { name: "タグを追加" }));
     await userEvent.type(
-      page.getByLabelText("タグを検索"),
+      page.getByLabelText("タグを検索・追加"),
       "イクイノックス{Enter}"
     );
-    // ポップオーバーが開いたままだと保存のクリックが外側判定に食われる。
-    await userEvent.keyboard("{Escape}");
+    // モーダルの下書きは「完了」で確定してから保存する。
+    await userEvent.click(page.getByRole("button", { name: "完了" }));
     await userEvent.click(page.getByRole("button", { name: "保存" }));
 
     await expect.element(page.getByText("保存しました")).toBeVisible();

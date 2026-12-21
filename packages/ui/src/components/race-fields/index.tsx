@@ -2,6 +2,7 @@ import type { CalendarDate } from "@internationalized/date";
 import { parseDate } from "@internationalized/date";
 import { raceNumbers, venues } from "@turf-notes/domain";
 import { CalendarDays, ChevronLeft, ChevronRight, Flag } from "lucide-react";
+import { memo } from "react";
 import {
   Button,
   Calendar,
@@ -55,7 +56,7 @@ const legend = cx(label, css({ p: 0 }));
 
 const keyRow = css({
   display: "grid",
-  gap: "6px",
+  gap: "sm",
   // レース番号は「11R」とシェブロンが入る幅を確保する。
   gridTemplateColumns: "minmax(0, 1fr) minmax(0, 76px)",
 });
@@ -77,7 +78,7 @@ const toCalendarDate = (date: string): CalendarDate | null => {
   }
 };
 
-export const RaceFields = ({
+const RaceFieldsBase = ({
   errors,
   ids,
   onDateChange,
@@ -211,3 +212,7 @@ export const RaceFields = ({
     </fieldset>
   </I18nProvider>
 );
+
+export const RaceFields = memo(RaceFieldsBase);
+
+RaceFields.displayName = "RaceFields";

@@ -2,10 +2,20 @@ import type { ReactNode } from "react";
 import { css } from "styled-system/css";
 
 const iconStyle = css({
+  alignItems: "center",
+  bg: "surface",
+  borderColor: "border",
+  borderRadius: "999px",
+  borderStyle: "solid",
+  borderWidth: "1px",
+  boxShadow: "0 1px 3px rgb(28 27 23 / 0.06)",
   color: "fgFaint",
   display: "flex",
+  h: "56px",
   justifyContent: "center",
-  mb: "10px",
+  mx: "auto",
+  mb: "xl",
+  w: "56px",
 });
 
 /** 一覧が空のときの表示。ホーム・タグ・レースで共有する。 */
@@ -20,8 +30,10 @@ export const EmptyState = ({
   <div
     className={css({
       color: "fgMuted",
-      fontSize: "13px",
-      py: "40px",
+      fontSize: "14px",
+      lineHeight: "loose",
+      px: "xl",
+      py: "48px",
       textAlign: "center",
       textStyle: "body",
     })}

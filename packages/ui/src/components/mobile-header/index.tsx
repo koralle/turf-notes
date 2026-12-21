@@ -9,11 +9,12 @@ const headerStyle = css({
   borderBottomStyle: "solid",
   borderBottomWidth: "1px",
   display: { base: "flex", md: "none" },
+  _shortTouch: { "&&": { display: "flex" } },
   flex: "0 0 auto",
-  gap: "4px",
+  gap: "xs",
   minH: "54px",
-  px: "6px",
-  py: "5px",
+  px: "sm",
+  py: "sm",
   position: "sticky",
   top: 0,
   zIndex: 10,
@@ -26,22 +27,27 @@ const backStyle = css({
   h: "44px",
   justifyContent: "center",
   w: "44px",
+  _focusVisible: {
+    outline: "2px solid",
+    outlineColor: "accent",
+    outlineOffset: "-2px",
+  },
 });
 
-const titleStyle = css({ fontSize: "14.5px", textStyle: "heading" });
+const titleStyle = css({ fontSize: "16px", textStyle: "heading" });
 
 const actionSlot = css({
   alignItems: "center",
   display: "flex",
   ml: "auto",
-  pr: "6px",
+  pr: "sm",
 });
 
 const noteStyle = css({
   color: "fgFaint",
   fontSize: "11.5px",
   ml: "auto",
-  pr: "12px",
+  pr: "lg",
 });
 
 /**
@@ -75,7 +81,7 @@ export const MobileHeader = ({
         onClick={onBack}
         type="button"
       >
-        <ChevronLeft size={21} />
+        <ChevronLeft aria-hidden="true" size={21} />
       </button>
       <span className={titleStyle}>{title}</span>
       {trailing}

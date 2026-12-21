@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { TagKindIcon } from "@turf-notes/ui";
 import { Home, SlidersHorizontal, Tag } from "lucide-react";
-import { useId, useRef } from "react";
+import { ViewTransition, useId, useRef } from "react";
 import type { ReactNode } from "react";
 import { css } from "styled-system/css";
 
@@ -12,7 +12,10 @@ import { tagsQuery } from "../../rpc/queries";
 const shell = css({
   display: "flex",
   flexDirection: { base: "column", md: "row" },
-  height: "100dvh",
+  // 横向きスマホではサイドバーをやめるので、タブバーが下に来るよう縦積みに戻す。
+  _shortTouch: { "&&": { flexDirection: "column" } },
+  // レイアウト高は svh（ツールバー表示時の安定値）。dvh はツールバーの開閉で伸縮する。
+  height: "100svh",
   overflow: "hidden",
 });
 
@@ -22,13 +25,17 @@ const sidebar = css({
   borderRightStyle: "solid",
   borderRightWidth: "1px",
   display: { base: "none", md: "flex" },
+  // 横向きスマホ（高さが足りないタッチ端末）はタブバー側に切り替える。
+  // `&&` は md の display に勝つため（同じ詳細度だと条件の並び順で負ける）。
+  _shortTouch: { "&&": { display: "none" } },
   flex: "0 0 244px",
   flexDirection: "column",
   gap: "2px",
   overflow: "auto",
-  p: "22px 16px",
+  py: "3xl",
+  px: "xl",
   width: "244px",
-  _pointerCoarse: { py: "16px" },
+  _pointerCoarse: { py: "xl" },
 });
 
 const skipLink = css({
@@ -40,15 +47,15 @@ const skipLink = css({
   borderWidth: "2px",
   boxShadow: "0 4px 12px rgba(0, 0, 0, 0.12)",
   color: "fg",
-  display: { base: "none", md: "inline-flex" },
+  display: "inline-flex",
   fontSize: "13px",
   fontWeight: 600,
-  left: "12px",
+  left: "lg",
   position: "fixed",
-  px: "14px",
-  py: "8px",
+  px: "xl",
+  py: "md",
   textDecoration: "none",
-  top: "12px",
+  top: "lg",
   zIndex: 50,
 });
 
@@ -56,23 +63,24 @@ const brand = css({
   alignItems: "center",
   color: "fg",
   display: "flex",
-  gap: "9px",
-  pb: "18px",
-  px: "8px",
-  _pointerCoarse: { pb: "12px" },
+  gap: "md",
+  pb: "xl",
+  px: "md",
+  _pointerCoarse: { pb: "lg" },
 });
 
 const mark = css({
   alignItems: "center",
   bg: "accent",
-  borderRadius: "6px",
+  borderRadius: "8px",
+  boxShadow: "0 1px 3px rgb(28 27 23 / 0.18)",
   color: "#fff",
   display: "flex",
-  fontSize: "11px",
+  fontSize: "12px",
   fontWeight: 700,
-  h: "22px",
+  h: "26px",
   justifyContent: "center",
-  w: "22px",
+  w: "26px",
 });
 
 const navList = css({
@@ -83,44 +91,55 @@ const navList = css({
 
 const navItem = css({
   alignItems: "center",
-  borderRadius: "6px",
+  borderRadius: "8px",
   color: "fgMuted",
   display: "flex",
-  fontSize: "13px",
-  gap: "9px",
-  minH: "34px",
+  fontSize: "13.5px",
+  gap: "md",
+  minH: "36px",
   position: "relative",
-  px: "9px",
-  py: "7px",
+  px: "md",
+  py: "md",
   textDecoration: "none",
   _hover: { bg: "canvas", color: "fg" },
+  _focusVisible: {
+    outline: "2px solid",
+    outlineColor: "accent",
+    outlineOffset: "-2px",
+  },
   _currentPage: { bg: "accentSubtle", color: "accent", fontWeight: 600 },
   _pointerCoarse: { minH: "44px" },
 });
 
 const sideLabel = css({
   color: "fgFaint",
-  fontSize: "10.5px",
-  letterSpacing: "0.09em",
-  mt: "18px",
-  mb: "6px",
-  px: "9px",
-  _pointerCoarse: { mb: "4px", mt: "12px" },
+  fontSize: "11.5px",
+  fontWeight: 600,
+  letterSpacing: "0.03em",
+  mt: "xl",
+  mb: "sm",
+  px: "md",
+  _pointerCoarse: { mb: "xs", mt: "lg" },
 });
 
 const tagRow = css({
   alignItems: "center",
-  borderRadius: "5px",
+  borderRadius: "8px",
   color: "fg",
   display: "flex",
   fontSize: "12.5px",
-  gap: "8px",
+  gap: "md",
   minH: "28px",
   position: "relative",
-  px: "9px",
-  py: "4px",
+  px: "md",
+  py: "xs",
   textDecoration: "none",
   _hover: { bg: "canvas" },
+  _focusVisible: {
+    outline: "2px solid",
+    outlineColor: "accent",
+    outlineOffset: "-2px",
+  },
   _currentPage: { bg: "accentSubtle", color: "accent", fontWeight: 600 },
   _pointerCoarse: { minH: "44px" },
 });
@@ -238,6 +257,7 @@ const tabBar = css({
   borderTopStyle: "solid",
   borderTopWidth: "1px",
   display: { base: "flex", md: "none" },
+  _shortTouch: { "&&": { display: "flex" } },
   flex: "0 0 auto",
   minH: "60px",
 });
@@ -253,6 +273,16 @@ const tabListItem = css({
   flex: 1,
 });
 
+const tabIcon = css({
+  alignItems: "center",
+  borderRadius: "999px",
+  display: "flex",
+  justifyContent: "center",
+  px: "xl",
+  py: "xs",
+  "a[aria-current=page] &": { bg: "accentSubtle" },
+});
+
 const tab = css({
   alignItems: "center",
   color: "fgMuted",
@@ -260,10 +290,15 @@ const tab = css({
   flex: 1,
   flexDirection: "column",
   fontSize: "10px",
-  gap: "3px",
+  gap: "xs",
   justifyContent: "center",
   letterSpacing: "0.02em",
   textDecoration: "none",
+  _focusVisible: {
+    outline: "2px solid",
+    outlineColor: "accent",
+    outlineOffset: "-2px",
+  },
   _currentPage: { color: "accent", fontWeight: 600 },
 });
 
@@ -279,19 +314,25 @@ const MobileTabs = () => (
     <ul className={tabList}>
       <li className={tabListItem}>
         <Link activeOptions={{ exact: true }} className={tab} to="/">
-          <Home aria-hidden="true" size={20} />
+          <span className={tabIcon}>
+            <Home aria-hidden="true" size={20} />
+          </span>
           ホーム
         </Link>
       </li>
       <li className={tabListItem}>
         <Link activeOptions={{ exact: true }} className={tab} to="/tags">
-          <Tag aria-hidden="true" size={20} />
+          <span className={tabIcon}>
+            <Tag aria-hidden="true" size={20} />
+          </span>
           タグ
         </Link>
       </li>
       <li className={tabListItem}>
         <Link className={tab} to="/settings">
-          <SlidersHorizontal aria-hidden="true" size={20} />
+          <span className={tabIcon}>
+            <SlidersHorizontal aria-hidden="true" size={20} />
+          </span>
           設定
         </Link>
       </li>
@@ -310,7 +351,14 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
     pathname === "/" || pathname === "/tags" || pathname === "/settings";
 
   return (
-    <div className={shell} style={{ paddingTop: "env(safe-area-inset-top)" }}>
+    <div
+      className={shell}
+      style={{
+        paddingTop: "env(safe-area-inset-top)",
+        paddingLeft: "env(safe-area-inset-left)",
+        paddingRight: "env(safe-area-inset-right)",
+      }}
+    >
       <a
         className={`${skipLink} visually-hidden`}
         href="#main-content"
@@ -323,7 +371,9 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
       </a>
       <Sidebar />
       <main className={mainCol} id="main-content" ref={mainRef} tabIndex={-1}>
-        {children}
+        <ViewTransition default="none" enter="auto" exit="auto">
+          {children}
+        </ViewTransition>
       </main>
       {isTopLevel ? <MobileTabs /> : null}
     </div>

@@ -1,8 +1,10 @@
 import { fc, test } from "@fast-check/vitest";
-import { tags, users } from "@turf-notes/db/schema";
+import { memos, memoTags, tags, users } from "@turf-notes/db/schema";
 import {
+  memoId,
   normalizeTagName,
   tagDisplayName,
+  tagId,
   tagKinds,
   userId,
 } from "@turf-notes/domain";
@@ -10,9 +12,10 @@ import { and, eq } from "drizzle-orm";
 import { beforeEach, describe, expect } from "vite-plus/test";
 
 import { resetTestDb, testDb } from "../../test-db";
-import { createTag } from "./queries";
+import { createTag, deleteTag, updateTag } from "./queries";
 
 const owner = userId("user-owner");
+const stranger = userId("user-stranger");
 
 // 大文字小文字・半角全角・丸数字・半角カナが混ざる文字で名前を作る。
 // 末尾に A を足すので、正規化しても空にはならない。
@@ -30,9 +33,10 @@ const toFullWidth = (text: string): string =>
 
 beforeEach(async () => {
   await resetTestDb();
-  await testDb
-    .insert(users)
-    .values({ email: "owner@example.com", id: owner, name: "Owner" });
+  await testDb.insert(users).values([
+    { email: "owner@example.com", id: owner, name: "Owner" },
+    { email: "stranger@example.com", id: stranger, name: "Stranger" },
+  ]);
 });
 
 // DB への往復を伴うプロパティテストは反復回数を絞る（既定の100回は CI では制限時間を超える）。
@@ -113,4 +117,136 @@ describe("createTag", () => {
       expect(created.kind).toBe(kind);
     }
   );
+});
+
+describe("updateTag", () => {
+  test("名前と種類を変えても id はそのままで、メモのタグ付けも残る", async () => {
+    const tag = await createTag(testDb, owner, "ソダシ", "horse");
+    const memo = memoId("01a175cd-b61e-7992-8d03-54303f56c654");
+    await testDb
+      .insert(memos)
+      .values({ body: "本文", id: memo, userId: owner });
+    await testDb.insert(memoTags).values({ memoId: memo, tagId: tag.id });
+
+    const result = await updateTag(
+      testDb,
+      owner,
+      tag.id,
+      "白毛のソダシ",
+      "theme"
+    );
+
+    expect(result).toStrictEqual({
+      kind: "ok",
+      tag: { id: tag.id, kind: "theme", name: "白毛のソダシ" },
+    });
+    await expect(
+      testDb.select().from(memoTags).where(eq(memoTags.tagId, tag.id))
+    ).resolves.toHaveLength(1);
+    await expect(
+      testDb
+        .select({ normalizedName: tags.normalizedName })
+        .from(tags)
+        .where(eq(tags.id, tag.id))
+    ).resolves.toStrictEqual([
+      { normalizedName: normalizeTagName("白毛のソダシ") },
+    ]);
+  });
+
+  test("正規化形だけが同じ表示形の変更（全角・大文字）は conflict にしない", async () => {
+    const tag = await createTag(testDb, owner, "sodashi", "horse");
+
+    const result = await updateTag(
+      testDb,
+      owner,
+      tag.id,
+      "ＳＯＤＡＳＨＩ",
+      "horse"
+    );
+
+    expect(result).toMatchObject({
+      kind: "ok",
+      tag: { name: "ＳＯＤＡＳＨＩ" },
+    });
+  });
+
+  test("別のタグと正規化形が重なる名前には変えず、もとのタグも残る", async () => {
+    const first = await createTag(testDb, owner, "ソダシ", "horse");
+    const second = await createTag(testDb, owner, "展開", "theme");
+
+    const result = await updateTag(testDb, owner, second.id, "ソダシ", "theme");
+
+    expect(result).toStrictEqual({ kind: "name-conflict" });
+    await expect(testDb.select().from(tags)).resolves.toHaveLength(2);
+    await expect(
+      testDb
+        .select({ name: tags.name })
+        .from(tags)
+        .where(eq(tags.id, second.id))
+    ).resolves.toStrictEqual([{ name: "展開" }]);
+    expect(first.id).not.toBe(second.id);
+  });
+
+  test("他人のタグは編集できず、存在しないタグも not-found", async () => {
+    const foreign = await createTag(testDb, stranger, "他人の馬", "horse");
+
+    await expect(
+      updateTag(testDb, owner, foreign.id, "盗まれた名前", "horse")
+    ).resolves.toStrictEqual({ kind: "not-found" });
+    await expect(
+      updateTag(testDb, owner, firstMissingTagId, "無いタグ", "theme")
+    ).resolves.toStrictEqual({ kind: "not-found" });
+    await expect(
+      testDb
+        .select({ name: tags.name })
+        .from(tags)
+        .where(eq(tags.id, foreign.id))
+    ).resolves.toStrictEqual([{ name: "他人の馬" }]);
+  });
+});
+
+// 存在しないタグの id。
+const firstMissingTagId = tagId(999_999);
+
+describe("deleteTag", () => {
+  test("タグとタグ付けだけを消し、メモ自体は残る", async () => {
+    const tag = await createTag(testDb, owner, "ソダシ", "horse");
+    const memo = memoId("01a175cd-b61e-7992-8d03-54303f56c654");
+    await testDb
+      .insert(memos)
+      .values({ body: "本文", id: memo, userId: owner });
+    await testDb.insert(memoTags).values({ memoId: memo, tagId: tag.id });
+
+    await expect(deleteTag(testDb, owner, tag.id)).resolves.toBe(true);
+
+    await expect(testDb.select().from(tags)).resolves.toHaveLength(0);
+    await expect(testDb.select().from(memoTags)).resolves.toHaveLength(0);
+    await expect(
+      testDb.select({ body: memos.body }).from(memos).where(eq(memos.id, memo))
+    ).resolves.toStrictEqual([{ body: "本文" }]);
+  });
+
+  test("削除した名前はそのまま作り直せる", async () => {
+    const tag = await createTag(testDb, owner, "ソダシ", "horse");
+
+    await deleteTag(testDb, owner, tag.id);
+    const recreated = await createTag(testDb, owner, "ソダシ", "theme");
+
+    expect(recreated).toMatchObject({ kind: "theme", name: "ソダシ" });
+    await expect(testDb.select().from(tags)).resolves.toHaveLength(1);
+  });
+
+  test("他人のタグは削除できず、そのタグ付けも残る", async () => {
+    const foreign = await createTag(testDb, stranger, "他人の馬", "horse");
+    const memo = memoId("01a175cd-b61e-7992-8d03-54303f56c654");
+    await testDb
+      .insert(memos)
+      .values({ body: "本文", id: memo, userId: owner });
+    await testDb.insert(memoTags).values({ memoId: memo, tagId: foreign.id });
+
+    await expect(deleteTag(testDb, owner, foreign.id)).resolves.toBe(false);
+
+    await expect(testDb.select().from(tags)).resolves.toHaveLength(1);
+    await expect(testDb.select().from(memoTags)).resolves.toHaveLength(1);
+  });
 });

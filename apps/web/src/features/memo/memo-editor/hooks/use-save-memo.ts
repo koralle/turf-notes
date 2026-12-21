@@ -36,11 +36,14 @@ export const useSaveMemo = ({
 
   const save = useMutation({
     mutationFn: async (payload: MemoPayload) => {
+      // 作るのは画面で明示的に追加した保留タグだけ。本文の #名前 はサーバーが
+      // 既存タグを付ける（無い名前は作らない）。ここで作ると、消したタグ・変えた名前が
+      // 古い #名前 から復活する（ADR-0007）。
       const createdTagIds = await createPendingTags(pendingTags);
 
       const body = {
         ...payload,
-        tagIds: [...payload.tagIds, ...createdTagIds],
+        tagIds: [...new Set([...payload.tagIds, ...createdTagIds])],
       };
 
       return memo === undefined

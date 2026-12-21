@@ -13,8 +13,8 @@ describe("Button", () => {
     const screen = await render(<Button onPress={onPress}>保存</Button>);
     const button = screen.getByRole("button", { name: "保存" }).element();
 
-    // accent は preset の #15803d。
-    expect(getComputedStyle(button).backgroundColor).toBe("rgb(21, 128, 61)");
+    // accent は preset の #166534。
+    expect(getComputedStyle(button).backgroundColor).toBe("rgb(22, 101, 52)");
     expect(getComputedStyle(button).fontWeight).toBe("600");
     // form の中に置いても、押したときに送信しない既定。
     expect(button.getAttribute("type")).toBe("button");
@@ -70,23 +70,23 @@ describe("Button", () => {
       .getByRole("button", { name: "もっと見る" })
       .element();
 
-    // surface #ffffff の上に line #e7e7ea の枠。
+    // surface #ffffff の上に line #e3e0d5 の枠。
     expect(getComputedStyle(outline).backgroundColor).toBe(
       "rgb(255, 255, 255)"
     );
-    expect(getComputedStyle(outline).borderTopColor).toBe("rgb(231, 231, 234)");
+    expect(getComputedStyle(outline).borderTopColor).toBe("rgb(227, 224, 213)");
 
     const subtle = screen.getByRole("button", { name: "追加" }).element();
-    // accentSubtle #ecfdf3。
-    expect(getComputedStyle(subtle).backgroundColor).toBe("rgb(236, 253, 243)");
+    // accentSubtle #e7f4ec。
+    expect(getComputedStyle(subtle).backgroundColor).toBe("rgb(231, 244, 236)");
 
     const ghost = screen.getByRole("button", { name: "やめる" }).element();
-    // muted #52525b。
-    expect(getComputedStyle(ghost).color).toBe("rgb(82, 82, 91)");
+    // muted #54534d。
+    expect(getComputedStyle(ghost).color).toBe("rgb(84, 83, 77)");
 
     const danger = screen.getByRole("button", { name: "削除" }).element();
-    // danger #b45309。
-    expect(getComputedStyle(danger).color).toBe("rgb(180, 83, 9)");
+    // danger #b42318。
+    expect(getComputedStyle(danger).color).toBe("rgb(180, 35, 24)");
   });
 
   test("無効時は data-disabled が付き、灰色になっても文字は薄くならない", async () => {
@@ -98,7 +98,7 @@ describe("Button", () => {
     expect(button.element().hasAttribute("disabled")).toBe(true);
     // opacity では薄めず、fgMuted の文字でコントラストを保つ。
     expect(getComputedStyle(button.element()).opacity).toBe("1");
-    expect(getComputedStyle(button.element()).color).toBe("rgb(82, 82, 91)");
+    expect(getComputedStyle(button.element()).color).toBe("rgb(84, 83, 77)");
   });
 
   test("subtleとghostとdangerの無効色もコントラストを保つ", async () => {
@@ -118,12 +118,12 @@ describe("Button", () => {
 
     // subtle は surfaceSubtle の面に fgMuted、ghost は fgFaint。
     const subtle = screen.getByRole("button", { name: "追加" }).element();
-    expect(getComputedStyle(subtle).backgroundColor).toBe("rgb(244, 244, 245)");
-    expect(getComputedStyle(subtle).color).toBe("rgb(82, 82, 91)");
+    expect(getComputedStyle(subtle).backgroundColor).toBe("rgb(236, 234, 227)");
+    expect(getComputedStyle(subtle).color).toBe("rgb(84, 83, 77)");
     const ghost = screen.getByRole("button", { name: "やめる" }).element();
-    expect(getComputedStyle(ghost).color).toBe("rgb(113, 113, 122)");
+    expect(getComputedStyle(ghost).color).toBe("rgb(110, 108, 100)");
     const danger = screen.getByRole("button", { name: "削除" }).element();
-    expect(getComputedStyle(danger).color).toBe("rgb(113, 113, 122)");
+    expect(getComputedStyle(danger).color).toBe("rgb(110, 108, 100)");
   });
 
   test("pending 時は読み込み中のプログレスバーが同居する", async () => {
@@ -134,6 +134,13 @@ describe("Button", () => {
     });
 
     expect(progressbar.element().textContent).toContain("読み込み中");
+
+    const spinner = progressbar
+      .element()
+      .closest("button")
+      ?.querySelector('[aria-hidden="true"]');
+
+    expect(spinner).not.toBeNull();
   });
 
   test("className は既定の見た目に足される", async () => {
@@ -144,7 +151,7 @@ describe("Button", () => {
     const button = screen.getByRole("button", { name: "保存" }).element();
 
     expect(button.classList.contains("custom-marker")).toBe(true);
-    expect(getComputedStyle(button).backgroundColor).toBe("rgb(21, 128, 61)");
+    expect(getComputedStyle(button).backgroundColor).toBe("rgb(22, 101, 52)");
   });
 
   test("buttonClass は button 以外の要素（リンク）にも付けられる", async () => {
@@ -156,7 +163,7 @@ describe("Button", () => {
 
     const link = screen.getByRole("link", { name: "新規メモ" }).element();
 
-    expect(getComputedStyle(link).backgroundColor).toBe("rgb(21, 128, 61)");
+    expect(getComputedStyle(link).backgroundColor).toBe("rgb(22, 101, 52)");
   });
 
   test("ラベルの左右のアイコンは潰れず、間隔が付いて、ラベルは折り返さない", async () => {
@@ -170,7 +177,7 @@ describe("Button", () => {
 
     const button = screen.getByRole("button", { name: "保存" }).element();
 
-    expect(getComputedStyle(button).columnGap).toBe("3px");
+    expect(getComputedStyle(button).columnGap).toBe("4px");
     expect(getComputedStyle(button).whiteSpace).toBe("nowrap");
 
     for (const icon of button.querySelectorAll("svg")) {
@@ -188,13 +195,13 @@ describe("Button", () => {
 
     const small = screen.getByRole("button", { name: "小" }).element();
 
-    expect(getComputedStyle(small).fontSize).toBe("12px");
+    expect(getComputedStyle(small).fontSize).toBe("13px");
     expect(getComputedStyle(small).paddingTop).toBe("6px");
 
     const large = screen.getByRole("button", { name: "大" }).element();
 
     expect(getComputedStyle(large).fontSize).toBe("15px");
-    expect(getComputedStyle(large).paddingTop).toBe("10px");
+    expect(getComputedStyle(large).paddingTop).toBe("12px");
     expect(getComputedStyle(large).columnGap).toBe("6px");
   });
 

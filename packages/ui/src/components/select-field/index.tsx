@@ -29,6 +29,7 @@ export interface SelectOption {
 
 export const SelectField = ({
   id,
+  isDisabled,
   label,
   onChange,
   options,
@@ -36,6 +37,7 @@ export const SelectField = ({
   value,
 }: {
   id: string;
+  isDisabled?: boolean | undefined;
   label: string;
   onChange: (value: string) => void;
   options: SelectOption[];
@@ -44,6 +46,7 @@ export const SelectField = ({
 }) => (
   <Select
     className={root}
+    {...(isDisabled === undefined ? {} : { isDisabled })}
     id={id}
     onChange={(key) => {
       /* v8 ignore next -- @preserve 選択解除を出していないので null は来ない（型を満たすためだけの分岐） */

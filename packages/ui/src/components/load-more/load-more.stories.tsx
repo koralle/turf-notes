@@ -7,7 +7,7 @@ const meta = preview.meta({
   component: LoadMore,
   decorators: [
     (Story) => (
-      <div className={css({ maxWidth: "640px", px: "24px", py: "16px" })}>
+      <div className={css({ maxWidth: "640px", px: "3xl", py: "xl" })}>
         <Story />
       </div>
     ),
@@ -16,4 +16,8 @@ const meta = preview.meta({
 });
 
 /** 一覧の続きがあるとき。押すと次のページを取る。 */
-export const Default = meta.story({ args: { onClick: () => {} } });
+export const Default = meta.story({
+  args: {
+    onClick: async () => {},
+  },
+});

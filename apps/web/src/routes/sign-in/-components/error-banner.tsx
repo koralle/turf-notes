@@ -11,9 +11,10 @@ const banner = css({
   color: "danger",
   display: "flex",
   fontSize: "12px",
-  gap: "7px",
+  gap: "md",
   lineHeight: 1.7,
-  p: "9px 11px",
+  py: "md",
+  px: "lg",
 });
 
 /** 1 行ぶんの箱の高さを取って、字が大きくても小さくても 1 行目に揃う。 */

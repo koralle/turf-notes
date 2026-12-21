@@ -1,5 +1,10 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  useCanGoBack,
+  useNavigate,
+  useRouter,
+} from "@tanstack/react-router";
 import type { MemoSummary } from "@turf-notes/api-contract/schemas";
 import type { RaceKey } from "@turf-notes/domain";
 import { raceKeyOf } from "@turf-notes/domain";
@@ -8,7 +13,7 @@ import { Flag } from "lucide-react";
 import { css } from "styled-system/css";
 
 import { ReadError } from "../../../../../components/query-fallbacks";
-import { MemoList, MemoRow } from "../../../../../features/memo/memo-row";
+import { MemoList } from "../../../../../features/memo/memo-row";
 import { raceMemosQuery } from "../../../../../rpc/queries";
 
 export const Route = createFileRoute("/_app/races/$date/$venue/$raceNumber")({
@@ -28,14 +33,17 @@ export const Route = createFileRoute("/_app/races/$date/$venue/$raceNumber")({
 });
 
 const head = css({
-  px: { base: "18px", md: "32px" },
-  pt: { base: "12px", md: "20px" },
+  px: "page",
+  pt: { base: "lg", md: "2xl" },
 });
 
 const timeline = css({
-  pb: { base: "calc(24px + env(safe-area-inset-bottom))", md: "10px" },
-  pt: { base: "4px", md: "10px" },
-  px: { base: "18px", md: "32px" },
+  pb: {
+    base: "calc(var(--spacing-3xl) + env(safe-area-inset-bottom))",
+    md: "lg",
+  },
+  pt: { base: "xs", md: "lg" },
+  px: "page",
 });
 
 function RacePage() {
@@ -89,6 +97,8 @@ const RaceView = ({
   items: MemoSummary[];
 }) => {
   const navigate = useNavigate();
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
 
   const raceName = items.find((item) => item.race?.name !== undefined)?.race
     ?.name;
@@ -98,7 +108,11 @@ const RaceView = ({
       <MobileHeader
         note={items.length === 0 ? undefined : `${items.length}件`}
         onBack={() => {
-          void navigate({ to: "/" });
+          if (canGoBack) {
+            router.history.back();
+          } else {
+            void navigate({ to: "/" });
+          }
         }}
         title="レース"
       />
@@ -109,7 +123,7 @@ const RaceView = ({
             color: "fgFaint",
             display: { base: "none", md: "flex" },
             fontSize: "11px",
-            gap: "4px",
+            gap: "xs",
             letterSpacing: "0.08em",
           })}
         >
@@ -120,7 +134,7 @@ const RaceView = ({
           className={css({
             fontSize: "19px",
             m: 0,
-            mt: "4px",
+            mt: "xs",
             textStyle: "heading",
           })}
         >
@@ -128,7 +142,7 @@ const RaceView = ({
         </h1>
         {raceName === undefined || raceName === null ? null : (
           <div
-            className={css({ color: "fgMuted", fontSize: "12.5px", mt: "4px" })}
+            className={css({ color: "fgMuted", fontSize: "12.5px", mt: "xs" })}
           >
             {raceName}
           </div>
@@ -140,11 +154,7 @@ const RaceView = ({
             このレースのメモはまだありません。
           </EmptyState>
         ) : (
-          <MemoList>
-            {items.map((memo) => (
-              <MemoRow key={memo.id} memo={memo} />
-            ))}
-          </MemoList>
+          <MemoList memos={items} />
         )}
       </div>
     </>

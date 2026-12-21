@@ -15,7 +15,7 @@ import { createAppQueryClient } from "./rpc/query-client";
 const notFound = css({
   color: "fgMuted",
   fontSize: "13px",
-  p: "40px",
+  p: "4xl",
   textAlign: "center",
 });
 
@@ -61,6 +61,10 @@ export const getRouter = () => {
     defaultNotFoundComponent: NotFound,
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0,
+    // 画面スクロールはウィンドウではなく `#main-content`（シェルのスクロール領域）で起きる。
+    // 戻る遷移で位置を戻すには、スクロール復元先をその要素に指定する必要がある。
+    scrollRestoration: true,
+    scrollToTopSelectors: ["#main-content"],
     Wrap: ({ children }) => (
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     ),

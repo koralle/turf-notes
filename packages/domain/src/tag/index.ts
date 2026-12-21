@@ -56,6 +56,62 @@ export const tagNameSchema = v.pipe(
 );
 
 /**
+ * 本文・タイトルの `#名前`（宣言として書かれたタグ）を取り出す。
+ * shortcut: 日本語は空白で単語が切れないため「#イクイノックスは速かった」は助詞込みの名前になる。空白・句読点で区切る運用。
+ */
+export const extractHashtagNames = (text: string): string[] => {
+  const names: string[] = [];
+  const seen = new Set<string>();
+
+  for (const match of text.matchAll(
+    /(?:^|[\s、。！？,.!?;:])#(?<name>[^\s#、。！？,.!?;:()[\]{}<>"'「」『』【】・…]+)/gu
+  )) {
+    const display = tagDisplayName(match.groups?.["name"] ?? "");
+
+    if (display === "" || display.length > tagNameLimit) {
+      continue;
+    }
+
+    const key = normalizeTagName(display);
+
+    if (seen.has(key)) {
+      continue;
+    }
+
+    seen.add(key);
+    names.push(display);
+  }
+
+  return names;
+};
+
+/** 本文・タイトルに名前がそのまま出てくる既存タグ（サジェスト用。正規化して部分一致）。 */
+export const findMentionedTagNames = (
+  text: string,
+  tagNames: readonly string[]
+): string[] => {
+  const haystack = normalizeTagName(text);
+  const seen = new Set<string>();
+  const found: string[] = [];
+
+  for (const name of tagNames) {
+    const key = normalizeTagName(name);
+
+    if (key === "" || seen.has(key)) {
+      continue;
+    }
+
+    seen.add(key);
+
+    if (haystack.includes(key)) {
+      found.push(name);
+    }
+  }
+
+  return found;
+};
+
+/**
  * タグ。同一性は TagId。name は表示形で保持し、正規化形は normalizeTagName で導出する
  * （DB の normalized_name は一意性の判定用。要件 §4.2）。
  * 名前の一意性はユーザーごとに判定するので、ここでは検証しない。

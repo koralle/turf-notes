@@ -5,7 +5,12 @@ import type {
 } from "@turf-notes/api-contract/schemas";
 import type { AppDb } from "@turf-notes/db";
 import { memoLinks, memos, memoTags, tags } from "@turf-notes/db/schema";
-import { memoId } from "@turf-notes/domain";
+import {
+  extractHashtagNames,
+  memoId,
+  memoLimits,
+  normalizeTagName,
+} from "@turf-notes/domain";
 import type { MemoId, TagId, UserId } from "@turf-notes/domain";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";
@@ -58,6 +63,50 @@ const missingReference = async (
   return null;
 };
 
+/**
+ * 本文・タイトルの `#名前` に対応する既存タグ。本文に宣言として書かれたタグは
+ * 保存時に漏れなく付ける（クライアントの候補表示や保留タグ作成と重なっても冪等）。
+ * まだ無い名前は作らない。種類は利用者が候補で選ぶもので、未選択の新規分は
+ * クライアントが保存前に作成してからこの処理に来る。
+ */
+const hashtagTagIds = async (
+  db: AppDb,
+  userId: UserId,
+  texts: readonly string[]
+): Promise<TagId[]> => {
+  const names = [
+    ...new Set(
+      texts.flatMap((text) =>
+        extractHashtagNames(text).map((name) => normalizeTagName(name))
+      )
+    ),
+  ];
+
+  if (names.length === 0) {
+    return [];
+  }
+
+  const rows = await db
+    .select({ id: tags.id })
+    .from(tags)
+    .where(and(eq(tags.userId, userId), inArray(tags.normalizedName, names)));
+
+  return rows.map((row) => row.id);
+};
+
+/** 明示指定のタグにハッシュタグ分を足し、上限で切る（明示指定を優先）。 */
+const withHashtagTags = async (
+  db: AppDb,
+  userId: UserId,
+  tagIds: readonly TagId[],
+  title: string | null | undefined,
+  body: string
+): Promise<TagId[]> => {
+  const fromHashtags = await hashtagTagIds(db, userId, [title ?? "", body]);
+
+  return [...new Set([...tagIds, ...fromHashtags])].slice(0, memoLimits.tags);
+};
+
 export const createMemo = async (
   db: AppDb,
   userId: UserId,
@@ -74,6 +123,14 @@ export const createMemo = async (
     return { kind: missing };
   }
 
+  const finalTagIds = await withHashtagTags(
+    db,
+    userId,
+    tagIds,
+    input.title,
+    input.body
+  );
+
   await db.transaction(async (tx) => {
     await tx.insert(memos).values({
       id,
@@ -83,10 +140,10 @@ export const createMemo = async (
       ...raceColumns(input.race),
     });
 
-    if (tagIds.length > 0) {
+    if (finalTagIds.length > 0) {
       await tx
         .insert(memoTags)
-        .values(tagIds.map((tagId) => ({ memoId: id, tagId })));
+        .values(finalTagIds.map((tagId) => ({ memoId: id, tagId })));
     }
 
     if (linkIds.length > 0) {
@@ -131,6 +188,14 @@ export const updateMemo = async (
     return { kind: missing };
   }
 
+  const finalTagIds = await withHashtagTags(
+    db,
+    userId,
+    input.tagIds ?? [],
+    input.title,
+    input.body
+  );
+
   return await db.transaction(async (tx) => {
     const updated = await tx
       .update(memos)
@@ -170,12 +235,11 @@ export const updateMemo = async (
     }
 
     await tx.delete(memoTags).where(eq(memoTags.memoId, input.id));
-    const tagIds = input.tagIds ?? [];
 
-    if (tagIds.length > 0) {
+    if (finalTagIds.length > 0) {
       await tx
         .insert(memoTags)
-        .values(tagIds.map((tagId) => ({ memoId: input.id, tagId })));
+        .values(finalTagIds.map((tagId) => ({ memoId: input.id, tagId })));
     }
 
     await tx.delete(memoLinks).where(eq(memoLinks.fromMemoId, input.id));

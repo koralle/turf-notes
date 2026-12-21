@@ -16,7 +16,14 @@ import {
 import type { FocusTarget, TagPickerProps } from "@turf-notes/ui";
 import { ChevronLeft, Clock, Save } from "lucide-react";
 import type { SyntheticEvent } from "react";
-import { useId } from "react";
+import {
+  ViewTransition,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+} from "react";
 import { css } from "styled-system/css";
 
 import { ReferenceSection } from "./components/reference-section";
@@ -49,9 +56,11 @@ const topbar = css({
   borderBottomStyle: "solid",
   borderBottomWidth: "1px",
   display: { base: "none", md: "flex" },
-  gap: "12px",
-  px: "32px",
-  py: "11px",
+  // 横向きスマホではモバイル用の下部バーに切り替える（バーが二重にならないように）。
+  _shortTouch: { "&&": { display: "none" } },
+  gap: "lg",
+  px: "4xl",
+  py: "lg",
 });
 
 const scrollArea = css({
@@ -73,7 +82,10 @@ const editorCol = css({
   flex: 1,
   minWidth: 0,
   overflow: { base: "visible", lg: "auto" },
-  p: { base: "20px", lg: "30px 48px" },
+  p: { base: "2xl" },
+  py: { lg: "4xl" },
+  // lg の左右 48px はこのシートだけの広い余白なので生値（rem 相対）。
+  px: { lg: "3rem" },
 });
 
 const rail = css({
@@ -87,12 +99,21 @@ const rail = css({
   display: "flex",
   flex: { base: "none", lg: "0 0 296px" },
   flexDirection: "column",
-  gap: "18px",
-  p: "24px",
+  gap: "xl",
+  p: "3xl",
   width: { base: "auto", lg: "296px" },
 });
 
-const saveErrorSpacing = css({ mb: "6px", textAlign: "center" });
+const saveErrorSpacing = css({ mb: "sm", textAlign: "center" });
+
+// モバイルの保存エラー欄。常に高さを確保し、エラー表示で保存ボタンが押されないようにする。
+const saveErrorSlot = css({
+  mb: "sm",
+  minHeight: "20px",
+  textAlign: "center",
+});
+
+const topbarError = css({ flex: 1, minWidth: 0 });
 
 const mobileBar = css({
   bg: "surface",
@@ -100,8 +121,10 @@ const mobileBar = css({
   borderTopStyle: "solid",
   borderTopWidth: "1px",
   display: { base: "block", md: "none" },
+  _shortTouch: { "&&": { display: "block" } },
   flex: "0 0 auto",
-  p: "10px 18px",
+  py: "lg",
+  px: "xl",
 });
 
 const focusableSelector =
@@ -112,6 +135,104 @@ const firstFocusableInside = (node: HTMLElement) =>
     ? node
     : (node.querySelector<HTMLElement>(focusableSelector) ??
       node.querySelector<HTMLElement>('[role="spinbutton"]'));
+
+/**
+ * 本文の入力で右レールまで再描画しないよう、子へ渡す関数は参照を安定させる。
+ * 最新の editor は ref 経由で呼ぶため、関数は初回だけ作られる。
+ */
+const useStableEditorCallbacks = (editor: ReturnType<typeof useMemoDraft>) => {
+  // 本文の入力で右レールまで再描画しないよう、子へ渡す関数は参照を安定させる。
+  const editorRef = useRef(editor);
+
+  useEffect(() => {
+    editorRef.current = editor;
+  }, [editor]);
+
+  const setTitle = useCallback(
+    (value: Parameters<typeof editor.setTitle>[0]) => {
+      editorRef.current.setTitle(value);
+    },
+    []
+  );
+
+  const setBody = useCallback((value: Parameters<typeof editor.setBody>[0]) => {
+    editorRef.current.setBody(value);
+  }, []);
+
+  const setRaceDate = useCallback(
+    (value: Parameters<typeof editor.setRaceDate>[0]) => {
+      editorRef.current.setRaceDate(value);
+    },
+    []
+  );
+
+  const setRaceName = useCallback(
+    (value: Parameters<typeof editor.setRaceName>[0]) => {
+      editorRef.current.setRaceName(value);
+    },
+    []
+  );
+
+  const setRaceNumber = useCallback(
+    (value: Parameters<typeof editor.setRaceNumber>[0]) => {
+      editorRef.current.setRaceNumber(value);
+    },
+    []
+  );
+
+  const setVenue = useCallback(
+    (value: Parameters<typeof editor.setVenue>[0]) => {
+      editorRef.current.setVenue(value);
+    },
+    []
+  );
+
+  const applyTags = useCallback(
+    (next: Parameters<typeof editor.applyTags>[0]) => {
+      editorRef.current.applyTags(next);
+    },
+    []
+  );
+
+  const removeTag = useCallback(
+    (id: Parameters<typeof editor.removeTag>[0]) => {
+      editorRef.current.removeTag(id);
+    },
+    []
+  );
+
+  const removePendingTag = useCallback(
+    (index: Parameters<typeof editor.removePendingTag>[0]) => {
+      editorRef.current.removePendingTag(index);
+    },
+    []
+  );
+
+  const addLink = useCallback((link: Parameters<typeof editor.addLink>[0]) => {
+    editorRef.current.addLink(link);
+  }, []);
+
+  const removeLink = useCallback(
+    (id: Parameters<typeof editor.removeLink>[0]) => {
+      editorRef.current.removeLink(id);
+    },
+    []
+  );
+
+  return {
+    addLink,
+    applyTags,
+    removeLink,
+    removePendingTag,
+    removeTag,
+    setBody,
+    setRaceDate,
+    setRaceName,
+    setRaceNumber,
+    setTitle,
+    setVenue,
+  };
+};
 
 export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
   const navigate = useNavigate();
@@ -139,6 +260,47 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
     title: `${formId}-title`,
     venue: `${formId}-venue`,
   } satisfies Record<FocusTarget, string>;
+
+  const {
+    addLink,
+    applyTags,
+    removeLink,
+    removePendingTag,
+    removeTag,
+    setBody,
+    setRaceDate,
+    setRaceName,
+    setRaceNumber,
+    setTitle,
+    setVenue,
+  } = useStableEditorCallbacks(editor);
+
+  const raceValue = useMemo(
+    () => ({
+      date: editor.draft.raceDate,
+      name: editor.draft.raceName,
+      number: editor.draft.raceNumber,
+      venue: editor.draft.venue,
+    }),
+    [
+      editor.draft.raceDate,
+      editor.draft.raceName,
+      editor.draft.raceNumber,
+      editor.draft.venue,
+    ]
+  );
+
+  const raceIds = useMemo(
+    () => ({
+      date: ids.raceDate,
+      name: ids.raceName,
+      number: ids.raceNumber,
+      venue: ids.venue,
+    }),
+    [ids.raceDate, ids.raceName, ids.raceNumber, ids.venue]
+  );
+
+  const initialTags = useMemo(() => memo?.tags ?? [], [memo]);
 
   const focusField = (target: FocusTarget) => {
     // useId の値は CSS の識別子に使えないので、属性セレクタで引く。
@@ -179,14 +341,16 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
   return (
     <div className={root}>
       {pendingNavigation === null ? null : (
-        <DiscardBar
-          onContinue={() => {
-            pendingNavigation.reset();
-          }}
-          onDiscard={() => {
-            pendingNavigation.proceed();
-          }}
-        />
+        <ViewTransition default="none" enter="auto" exit="auto">
+          <DiscardBar
+            onContinue={() => {
+              pendingNavigation.reset();
+            }}
+            onDiscard={() => {
+              pendingNavigation.proceed();
+            }}
+          />
+        </ViewTransition>
       )}
       <MobileHeader
         onBack={() => {
@@ -200,6 +364,9 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
         noValidate
         onSubmit={onSubmit}
       >
+        <h1 className="visually-hidden">
+          {memo === undefined ? "新規メモ" : "メモを編集"}
+        </h1>
         <div className={topbar}>
           <Button
             onPress={() => {
@@ -211,7 +378,9 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
             戻る
           </Button>
           {save.saveErrorMessage === null ? null : (
-            <InlineError>{save.saveErrorMessage}</InlineError>
+            <div className={topbarError}>
+              <InlineError>{save.saveErrorMessage}</InlineError>
+            </div>
           )}
           <Button
             aria-label={saveLabel}
@@ -230,18 +399,14 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
               <TitleField
                 error={editor.errors.title}
                 id={ids.title}
-                onChange={(value) => {
-                  editor.setTitle(value);
-                }}
+                onChange={setTitle}
                 value={editor.draft.title}
               />
 
               <BodyField
                 error={editor.errors.body}
                 id={ids.body}
-                onChange={(value) => {
-                  editor.setBody(value);
-                }}
+                onChange={setBody}
                 value={editor.draft.body}
               />
             </div>
@@ -249,47 +414,20 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
             <aside className={rail}>
               <RaceFields
                 errors={editor.errors}
-                ids={{
-                  date: ids.raceDate,
-                  name: ids.raceName,
-                  number: ids.raceNumber,
-                  venue: ids.venue,
-                }}
-                onDateChange={(value) => {
-                  editor.setRaceDate(value);
-                }}
-                onNameChange={(value) => {
-                  editor.setRaceName(value);
-                }}
-                onNumberChange={(value) => {
-                  editor.setRaceNumber(value);
-                }}
-                onVenueChange={(value) => {
-                  editor.setVenue(value);
-                }}
-                value={{
-                  date: editor.draft.raceDate,
-                  name: editor.draft.raceName,
-                  number: editor.draft.raceNumber,
-                  venue: editor.draft.venue,
-                }}
+                ids={raceIds}
+                onDateChange={setRaceDate}
+                onNameChange={setRaceName}
+                onNumberChange={setRaceNumber}
+                onVenueChange={setVenue}
+                value={raceValue}
               />
               <TagSection
                 errors={editor.errors}
-                initialTags={memo?.tags ?? []}
+                initialTags={initialTags}
                 triggerId={ids.tagName}
-                onAdd={(id) => {
-                  editor.addTag(id);
-                }}
-                onCreatePending={(tag) => {
-                  editor.addPendingTag(tag);
-                }}
-                onRemove={(id) => {
-                  editor.removeTag(id);
-                }}
-                onRemovePending={(index) => {
-                  editor.removePendingTag(index);
-                }}
+                onApplyTags={applyTags}
+                onRemove={removeTag}
+                onRemovePending={removePendingTag}
                 pendingTags={editor.draft.pendingTags}
                 renderPicker={renderTagPicker}
                 selectedIds={editor.draft.tagIds}
@@ -299,12 +437,8 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
                 inputId={ids.refQuery}
                 links={editor.draft.links}
                 memoId={memo?.id}
-                onAdd={(link) => {
-                  editor.addLink(link);
-                }}
-                onRemove={(id) => {
-                  editor.removeLink(id);
-                }}
+                onAdd={addLink}
+                onRemove={removeLink}
               />
 
               {memo === undefined ? null : (
@@ -327,14 +461,17 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
         <div
           className={mobileBar}
           style={{
-            paddingBottom: "calc(10px + env(safe-area-inset-bottom))",
+            paddingBottom:
+              "calc(var(--spacing-lg) + env(safe-area-inset-bottom))",
           }}
         >
-          {save.saveErrorMessage === null ? null : (
-            <InlineError className={saveErrorSpacing}>
-              {save.saveErrorMessage}
-            </InlineError>
-          )}
+          <div className={saveErrorSlot}>
+            {save.saveErrorMessage === null ? null : (
+              <InlineError className={saveErrorSpacing}>
+                {save.saveErrorMessage}
+              </InlineError>
+            )}
+          </div>
           <Button
             aria-label={saveLabel}
             className={css({ w: "100%" })}

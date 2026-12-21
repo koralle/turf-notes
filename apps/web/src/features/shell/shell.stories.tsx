@@ -53,7 +53,7 @@ const manyTagsFixture: TagWithCount[] = [
 const mainPreviewStyle = css({
   color: "fgMuted",
   fontSize: "13px",
-  p: { base: "18px", md: "32px" },
+  p: { base: "xl", md: "4xl" },
 });
 
 const ShellLayout = () => (
@@ -69,7 +69,7 @@ const HomePreview = () => (
     >
       メモ
     </h1>
-    <p className={css({ mt: "8px" })}>タイムライン表示領域</p>
+    <p className={css({ mt: "md" })}>タイムライン表示領域</p>
   </div>
 );
 
@@ -80,7 +80,7 @@ const TagsPreview = () => (
     >
       タグ
     </h1>
-    <p className={css({ mt: "8px" })}>全タグ一覧ページ</p>
+    <p className={css({ mt: "md" })}>全タグ一覧ページ</p>
   </div>
 );
 
@@ -91,7 +91,7 @@ const TagDetailPreview = () => (
     >
       タグ詳細
     </h1>
-    <p className={css({ mt: "8px" })}>選択したタグのメモ一覧</p>
+    <p className={css({ mt: "md" })}>選択したタグのメモ一覧</p>
   </div>
 );
 
@@ -102,7 +102,7 @@ const SettingsPreview = () => (
     >
       設定
     </h1>
-    <p className={css({ mt: "8px" })}>設定ページ</p>
+    <p className={css({ mt: "md" })}>設定ページ</p>
   </div>
 );
 

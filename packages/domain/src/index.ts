@@ -41,6 +41,8 @@ export type { Race, RaceInput, RaceInputResult, RaceKey } from "./race";
 
 export {
   defaultTagKind,
+  extractHashtagNames,
+  findMentionedTagNames,
   normalizeTagName,
   tagDisplayName,
   tagId,

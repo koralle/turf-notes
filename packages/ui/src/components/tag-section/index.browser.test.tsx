@@ -7,16 +7,20 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
 import { TagSection } from ".";
-import { addTagId, removeTagId } from "../../lib/draft";
+import { removeTagId } from "../../lib/draft";
+import type { PendingTag } from "../../lib/draft";
 import type { MemoDraftErrors } from "../../lib/validation";
-import type { TagPickerProps } from "../tag-picker/core";
+import type { TagPickerProps } from "../tag-picker/inline";
 
 const horseTag: TagSummary = { id: tagId(1), kind: "horse", name: "ソダシ" };
 const themeTag: TagSummary = { id: tagId(3), kind: "theme", name: "展開" };
 
 const noErrors: MemoDraftErrors = {};
 
-/** 中身はピッカー側のテストが見るので、ここでは「差し込んだものが開く」ことだけ確かめる。 */
+/**
+ * 中身はピッカー側のテストが見るので、ここでは殻と下書きの受け渡しだけを確かめる。
+ * 4つの操作を全部ボタンにして、モーダル側の経路をそのまま叩けるようにする。
+ */
 const renderPicker = (props: TagPickerProps) => (
   <p>
     {`種類: ${props.kind}`}
@@ -28,6 +32,30 @@ const renderPicker = (props: TagPickerProps) => (
     >
       一覧から追加
     </button>
+    <button
+      onClick={() => {
+        props.onCreatePending({ kind: "theme", name: "新タグ" });
+      }}
+      type="button"
+    >
+      新規を作る
+    </button>
+    <button
+      onClick={() => {
+        props.onRemoveExisting(tagId(9));
+      }}
+      type="button"
+    >
+      選んだのを外す
+    </button>
+    <button
+      onClick={() => {
+        props.onRemovePending(0);
+      }}
+      type="button"
+    >
+      保留を外す
+    </button>
   </p>
 );
 
@@ -36,29 +64,34 @@ const Harness = ({
   errors = noErrors,
   initialTags,
   initialSelected,
+  onApplyTags,
   onRemove,
   onRemovePending,
 }: {
   errors?: MemoDraftErrors;
   initialTags: TagSummary[];
   initialSelected: TagId[];
+  onApplyTags?: (next: { pendingTags: PendingTag[]; tagIds: TagId[] }) => void;
   onRemove?: (id: TagId) => void;
   onRemovePending?: (index: number) => void;
 }) => {
   const [selectedIds, setSelectedIds] = useState<TagId[]>(initialSelected);
 
-  const [pendingTags, setPendingTags] = useState([
-    { kind: "horse" as const, name: "イクイノックス" },
+  const [pendingTags, setPendingTags] = useState<PendingTag[]>([
+    { kind: "horse", name: "イクイノックス" },
   ]);
 
   return (
     <TagSection
       errors={errors}
       initialTags={initialTags}
-      onAdd={(id) => {
-        setSelectedIds((prev) => addTagId(prev, id));
-      }}
-      onCreatePending={() => {}}
+      onApplyTags={
+        onApplyTags ??
+        ((next) => {
+          setSelectedIds(next.tagIds);
+          setPendingTags(next.pendingTags);
+        })
+      }
       onRemove={(id) => {
         setSelectedIds((prev) => removeTagId(prev, id));
         onRemove?.(id);
@@ -170,12 +203,12 @@ describe("TagSection", () => {
     await userEvent.click(page.getByRole("button", { name: "一覧から追加" }));
     await userEvent.click(page.getByRole("button", { name: "一覧から追加" }));
 
-    await userEvent.click(page.getByRole("button", { name: "閉じる" }));
+    await userEvent.click(page.getByRole("button", { name: "完了" }));
 
     expect(page.getByText("武豊").elements()).toHaveLength(1);
   });
 
-  test("スマートフォン幅では下から出るシートで開く", async () => {
+  test("スマートフォン幅でも中央ダイアログで開く", async () => {
     await page.viewport(390, 844);
 
     try {
@@ -192,5 +225,62 @@ describe("TagSection", () => {
     } finally {
       await page.viewport(1280, 720);
     }
+  });
+
+  test("モーダルでは完了するまで外へ反映せず、完了でまとめて反映する", async () => {
+    await page.viewport(1280, 720);
+
+    await render(<Harness initialSelected={[]} initialTags={[]} />);
+
+    await userEvent.click(page.getByRole("button", { name: "タグを追加" }));
+    await userEvent.click(page.getByRole("button", { name: "一覧から追加" }));
+
+    // 下書きの間は外のチップに出ない。
+    expect(page.getByText("武豊").query()).toBeNull();
+
+    await userEvent.click(page.getByRole("button", { name: "完了" }));
+
+    expect(page.getByText("武豊").elements()).toHaveLength(1);
+  });
+
+  test("モーダルでは作成・付け外しも下書きに留まり、完了で一式が届く", async () => {
+    await page.viewport(1280, 720);
+
+    const applied: { pendingTags: PendingTag[]; tagIds: TagId[] }[] = [];
+
+    await render(
+      <Harness
+        initialSelected={[]}
+        initialTags={[]}
+        onApplyTags={(next) => {
+          applied.push(next);
+        }}
+      />
+    );
+
+    await userEvent.click(page.getByRole("button", { name: "タグを追加" }));
+    await userEvent.click(page.getByRole("button", { name: "一覧から追加" }));
+    await userEvent.click(page.getByRole("button", { name: "選んだのを外す" }));
+    await userEvent.click(page.getByRole("button", { name: "新規を作る" }));
+    await userEvent.click(page.getByRole("button", { name: "保留を外す" }));
+    await userEvent.click(page.getByRole("button", { name: "完了" }));
+
+    // 付けた1件は外し、下書きに元からあった保留タグも外れ、新規の1件だけが残る。
+    expect(applied.at(-1)).toStrictEqual({
+      pendingTags: [{ kind: "theme", name: "新タグ" }],
+      tagIds: [],
+    });
+  });
+
+  test("モーダルを×で閉じると下書きは破棄される", async () => {
+    await page.viewport(1280, 720);
+
+    await render(<Harness initialSelected={[]} initialTags={[]} />);
+
+    await userEvent.click(page.getByRole("button", { name: "タグを追加" }));
+    await userEvent.click(page.getByRole("button", { name: "一覧から追加" }));
+    await userEvent.click(page.getByRole("button", { name: "閉じる" }));
+
+    expect(page.getByText("武豊").query()).toBeNull();
   });
 });

@@ -3,63 +3,80 @@ import { visuallyHidden } from "styled-system/patterns";
 
 export const label = css({
   alignItems: "center",
-  color: "fgFaint",
+  color: "fgMuted",
   display: "flex",
-  fontSize: "10px",
-  gap: "4px",
-  letterSpacing: "0.1em",
-  mb: "7px",
-  textTransform: "uppercase",
+  fontSize: "12px",
+  fontWeight: 600,
+  gap: "sm",
+  letterSpacing: "0.02em",
+  mb: "md",
 });
 
 export const hint = css({
   color: "fgFaint",
   display: "block",
-  fontSize: "10.5px",
-  mt: "6px",
+  fontSize: "12px",
+  lineHeight: "normal",
+  mt: "sm",
 });
 
-export const errorSpacing = css({ display: "block", mb: "6px" });
+export const errorSpacing = css({ display: "block", mb: "sm" });
 
 export const hiddenLabel = visuallyHidden();
 
+// 入力欄は白い面として置く（地が canvas なので境界で区切れる）。
+// 境界は 3:1 を満たす borderField。フォーカスは他の操作部品と同じ 2px の accent リング。
 export const field = css({
-  borderColor: "border",
-  borderRadius: "6px",
+  bg: "surface",
+  borderColor: "borderField",
+  borderRadius: "10px",
   borderStyle: "solid",
   borderWidth: "1px",
   fontFamily: "inherit",
-  fontSize: { base: "16px", md: "13px" },
+  fontSize: { base: "16px", md: "14px" },
   minH: { base: "44px", md: "auto" },
   minW: 0,
-  p: "7px 9px",
+  py: "md",
+  px: "lg",
   w: "100%",
+  _focus: { borderColor: "accent" },
+  _focusVisible: {
+    borderColor: "accent",
+    outline: "2px solid",
+    outlineColor: "accent",
+    outlineOffset: "1px",
+  },
+  // md の自動高さはマウス前提。タブレットの指では幅によらず44pxを保つ。
+  _pointerCoarse: { minH: "44px" },
 });
 
-export const fieldStack = css({ display: "grid", gap: "6px" });
+export const fieldStack = css({ display: "grid", gap: "sm" });
 
-export const chipWrap = css({ display: "flex", flexWrap: "wrap", gap: "6px" });
+export const chipWrap = css({ display: "flex", flexWrap: "wrap", gap: "sm" });
 
 /** _focusVisible だけではマウスで開いたときに枠の色が消えるので、_focus にも置く。 */
 export const selectTrigger = css({
   alignItems: "center",
-  borderColor: "border",
-  borderRadius: "6px",
+  bg: "surface",
+  borderColor: "borderField",
+  borderRadius: "10px",
   borderStyle: "solid",
   borderWidth: "1px",
   cursor: "pointer",
   display: "flex",
   fontFamily: "inherit",
-  fontSize: { base: "16px", md: "13px" },
-  gap: "6px",
+  fontSize: { base: "16px", md: "14px" },
+  gap: "sm",
   justifyContent: "space-between",
   minH: { base: "44px", md: "auto" },
   minW: 0,
-  p: "7px 9px",
+  py: "md",
+  px: "lg",
   textAlign: "left",
   w: "100%",
   _focus: { borderColor: "accent", outline: "none" },
   _focusVisible: { borderColor: "accent", outline: "none" },
+  _pointerCoarse: { minH: "44px" },
 });
 
 export const selectValue = css({
@@ -75,14 +92,15 @@ export const selectChevron = css({ color: "fgFaint", flexShrink: 0 });
 export const popover = css({
   bg: "surface",
   borderColor: "border",
-  borderRadius: "8px",
+  borderRadius: "12px",
   borderStyle: "solid",
   borderWidth: "1px",
   boxShadow: "0 8px 24px rgb(0 0 0 / 0.12)",
   maxH: "240px",
   minW: "var(--trigger-width)",
   overflow: "auto",
-  p: "4px",
+  overscrollBehavior: "contain",
+  p: "xs",
   zIndex: 10,
 });
 
@@ -93,28 +111,32 @@ export const listBox = css({
 });
 
 export const listItem = css({
-  borderRadius: "6px",
+  borderRadius: "8px",
   cursor: "pointer",
-  fontSize: "13px",
+  fontSize: "14px",
   outline: "none",
-  p: "6px 8px",
+  py: "md",
+  px: "lg",
   _focus: { bg: "accentSubtle" },
   _selected: { color: "accent", fontWeight: 600 },
 });
 
 export const dateGroup = css({
   alignItems: "center",
-  borderColor: "border",
-  borderRadius: "6px",
+  bg: "surface",
+  borderColor: "borderField",
+  borderRadius: "10px",
   borderStyle: "solid",
   borderWidth: "1px",
   display: "flex",
-  fontSize: { base: "16px", md: "13px" },
-  gap: "4px",
+  fontSize: { base: "16px", md: "14px" },
+  gap: "xs",
   minH: { base: "44px", md: "auto" },
-  p: "7px 9px",
+  py: "md",
+  px: "lg",
   w: "100%",
   _focusWithin: { borderColor: "accent", outline: "none" },
+  _pointerCoarse: { minH: "44px" },
 });
 
 export const dateInput = css({
@@ -135,28 +157,32 @@ export const calendarButton = css({
   color: "fgFaint",
   cursor: "pointer",
   display: "flex",
+  flexShrink: 0,
   justifyContent: "center",
   ml: "auto",
-  w: "20px",
+  minH: "24px",
+  minW: "24px",
   _focusVisible: { color: "accent", outline: "none" },
+  _pointerCoarse: { minH: "44px", minW: "44px" },
 });
 
 export const calendarPopover = css({
   bg: "surface",
   borderColor: "border",
-  borderRadius: "8px",
+  borderRadius: "12px",
   borderStyle: "solid",
   borderWidth: "1px",
   boxShadow: "0 8px 24px rgb(0 0 0 / 0.12)",
-  p: "8px",
+  overscrollBehavior: "contain",
+  p: "md",
   zIndex: 10,
 });
 
 export const calendarHeader = css({
   alignItems: "center",
   display: "flex",
-  gap: "6px",
-  mb: "6px",
+  gap: "sm",
+  mb: "sm",
 });
 
 export const calendarHeading = css({
@@ -171,7 +197,8 @@ export const calendarNav = css({
   color: "fgMuted",
   cursor: "pointer",
   fontSize: "10px",
-  p: "4px 6px",
+  py: "xs",
+  px: "sm",
   _focusVisible: { color: "accent", outline: "none" },
 });
 

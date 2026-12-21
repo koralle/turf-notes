@@ -5,7 +5,7 @@ export const actionLink = css({
   alignItems: "center",
   color: "accent",
   display: "inline-flex",
-  gap: "4px",
+  gap: "xs",
   textDecoration: "underline",
   verticalAlign: "baseline",
 });

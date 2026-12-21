@@ -1,5 +1,5 @@
 import { ORPCError } from "@orpc/client";
-import { expect, within } from "storybook/test";
+import { expect, screen, waitFor, within } from "storybook/test";
 
 import preview from "../../../../.storybook/preview";
 import { mswHandlers } from "../../../mocks/browser";
@@ -33,10 +33,49 @@ export const Default = meta.story({
     await expect(
       await canvas.findByRole("heading", { name: defaultMemoDetail.heading })
     ).toBeInTheDocument();
+    const backLink = canvas.getByRole("link", { name: "メモ一覧に戻る" });
+    await expect(backLink).toHaveAttribute("href", "/");
+    backLink.focus();
+    await expect(backLink).toHaveFocus();
     await expect(canvas.getByText("参照しているメモ")).toBeInTheDocument();
     await expect(
       canvas.getByText("三連複の1点あたりの金額が多すぎる")
     ).toBeInTheDocument();
+  },
+});
+
+/** 「…」→削除で確認ダイアログが開き、安全側のキャンセルにフォーカスが移る。 */
+export const DeleteFlow = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "その他の操作" })
+    );
+    // メニューとダイアログはポータルに出るので、画面全体から探す。
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: /削除/u })
+    );
+
+    await expect(
+      await screen.findByRole("heading", {
+        name: "このメモを削除しますか？",
+      })
+    ).toBeInTheDocument();
+    await expect(
+      screen.getByRole("button", { name: /キャンセル/u })
+    ).toHaveFocus();
+
+    await userEvent.click(screen.getByRole("button", { name: /キャンセル/u }));
+
+    // 閉じるアニメーションの間も要素は残るので、消えるまで待つ。
+    await waitFor(() => {
+      if (
+        screen.queryByRole("heading", {
+          name: "このメモを削除しますか？",
+        }) !== null
+      ) {
+        throw new Error("ダイアログが閉じていません");
+      }
+    });
   },
 });
 

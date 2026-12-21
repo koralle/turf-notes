@@ -113,8 +113,10 @@ const uiPreset = definePreset({
         },
         easings: {
           standard: { value: "cubic-bezier(0.2, 0, 0, 1)" },
-          enter: { value: "cubic-bezier(0, 0, 0.38, 0.9)" },
-          exit: { value: "cubic-bezier(0.3, 0, 1, 1)" },
+          // 入場も退場も強い ease-out（standard と同じ値）で統一する。
+          // 旧 exit は減速で始まる曲線で、閉じる瞬間がもっさり感じられた。
+          enter: { value: "cubic-bezier(0.2, 0, 0, 1)" },
+          exit: { value: "cubic-bezier(0.2, 0, 0, 1)" },
           drawer: { value: "cubic-bezier(0.32, 0.72, 0, 1)" },
           linear: { value: "linear" },
         },
@@ -128,25 +130,44 @@ const uiPreset = definePreset({
           from: { opacity: "1", transform: "scale(1)" },
           to: { opacity: "0", transform: "scale(0.97)" },
         },
+        // 下から出る面（シート）専用。translateY(100%) は面自身の高さ分下から入る。
+        sheetIn: {
+          from: { transform: "translateY(100%)" },
+          to: { transform: "translateY(0)" },
+        },
+        sheetOut: {
+          from: { transform: "translateY(0)" },
+          to: { transform: "translateY(100%)" },
+        },
       },
       semanticTokens: {
         colors: {
           // 命名は用途で揃える。canvas=画面の地、surface=面、fg=文字、border=境界。
-          canvas: { value: "#fbfbfb" },
+          // 地は白い面が浮いて見える濃さにする（Apple メモ／Craft の一覧画面と同じ作法）。
+          // 色相は無彩色寄りのまま、深緑1色をアクセントとして残す。
+          canvas: { value: "#f4f3ef" },
           surface: { value: "#ffffff" },
-          surfaceSubtle: { value: "#f4f4f5" },
-          fg: { value: "#18181b" },
-          // 補助テキストは小さく（10〜12px）出すので、WCAG AA の 4.5:1 を満たす濃さにする。
-          fgMuted: { value: "#52525b" },
-          fgFaint: { value: "#71717a" },
-          fgOnSubtle: { value: "#3f3f46" },
-          border: { value: "#e7e7ea" },
-          accent: { value: "#15803d" },
-          accentSubtle: { value: "#ecfdf3" },
-          horse: { value: "#15803d" },
-          person: { value: "#2563eb" },
-          theme: { value: "#a16207" },
-          danger: { value: "#b45309" },
+          surfaceSubtle: { value: "#eceae3" },
+          fg: { value: "#1d1c18" },
+          // 補助テキストは小さく出すので、WCAG AA の 4.5:1 を満たす濃さにする。
+          fgMuted: { value: "#54534d" },
+          fgFaint: { value: "#6e6c64" },
+          fgOnSubtle: { value: "#403f38" },
+          border: { value: "#e3e0d5" },
+          // 入力欄・セレクトの境界。面と地のどちらに対しても 3:1 以上にする（WCAG 1.4.11）。
+          // カードや区切り線は border のままでよい（面の影が境界を担う）。
+          borderField: { value: "#8f8b7d" },
+          // accentSubtle の面に載せても AA (4.5:1) を満たす濃さにする。
+          accent: { value: "#166534" },
+          accentSubtle: { value: "#e7f4ec" },
+          horse: { value: "#166534" },
+          horseSubtle: { value: "#e7f4ec" },
+          // personSubtle の上に載る文字なので AA (4.5:1) を満たす濃さにする（旧 #2563eb は 4.49:1）。
+          person: { value: "#1d4ed8" },
+          personSubtle: { value: "#e9effd" },
+          theme: { value: "#8a5a08" },
+          themeSubtle: { value: "#f7efda" },
+          danger: { value: "#b42318" },
         },
         fonts: {
           // 地の文の書体。値はプリミティブ `fonts.sans` が正本。
@@ -156,11 +177,40 @@ const uiPreset = definePreset({
             },
           },
         },
+        // 余白（padding / margin / gap / inset offset）。4px グリッドを rem で表し、
+        // root の文字サイズに追従させる（旧来の 5 / 7 / 9 / 10 / 11 / 14 / 18 / 22px の
+        // 生値を近い段へ寄せた）。段は再利用される間隔の大きさで名付け、用途ごとの
+        // トークンは作らない。画面の左右余白だけは fluid な `page` に寄せる
+        // （1rem〜2rem を viewport の 4% で補間。旧 18px と md の 32 / 40px の
+        // ばらつきとブレークポイントでの段差をなくす）。
+        // 1px の境界・光学調整、safe-area を含む合成値、固定寸法に紐づく逃がし余白は
+        // 段に寄せず、呼び出し側で px のまま書く。幅・高さの 100% のような相対値もそのまま。
+        spacing: {
+          page: { value: "clamp(1rem, 4vw, 2rem)" },
+          xs: { value: "0.25rem" },
+          sm: { value: "0.375rem" },
+          md: { value: "0.5rem" },
+          lg: { value: "0.75rem" },
+          xl: { value: "1rem" },
+          "2xl": { value: "1.25rem" },
+          "3xl": { value: "1.5rem" },
+          "4xl": { value: "2rem" },
+        },
       },
     },
   },
+  // ホバーは実ポインタのときだけ付ける。タッチ端末ではタップ後にホバー色が残るため。
+  conditions: {
+    hover: {
+      "@media (hover: hover) and (pointer: fine)": {
+        "&:is(:hover, [data-hover])": "@slot",
+      },
+    },
+    // 横向きスマホ。幅は広いが高さが足りないので、PC 用の2カラム（サイドバー・上部バー）をやめる。
+    shortTouch: "@media (max-height: 520px) and (pointer: coarse)",
+  },
   // reduced-motion はここ1か所。utilities レイヤーに勝つため !important で止める。
-  // View Transition 疑似要素と scroll-driven animation も防御的に止める（VT自体は未導入）。
+  // View Transition 疑似要素と scroll-driven animation も防御的に止める。
   globalCss: {
     "@media (prefers-reduced-motion: reduce)": {
       "*, *::before, *::after": {

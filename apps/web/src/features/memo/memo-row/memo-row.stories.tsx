@@ -16,10 +16,8 @@ const withRouter = (memo: MemoSummary) => {
     history: createMemoryHistory({ initialEntries: ["/"] }),
     routeTree: createRootRoute({
       component: () => (
-        <div className={css({ maxWidth: "900px", px: "24px", py: "16px" })}>
-          <MemoList>
-            <MemoRow memo={memo} />
-          </MemoList>
+        <div className={css({ maxWidth: "900px", px: "3xl", py: "xl" })}>
+          <MemoList memos={[memo]} />
         </div>
       ),
     }),

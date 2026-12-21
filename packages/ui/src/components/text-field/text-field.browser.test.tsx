@@ -113,6 +113,32 @@ describe("TextField", () => {
     expect(input.element().closest(".tf-custom")).not.toBeNull();
   });
 
+  test("inputMode・spellCheck・autoFocus・onBlur を素通しする", async () => {
+    const blurred: string[] = [];
+
+    const screen = await render(
+      <TextField
+        autoFocus
+        inputMode="email"
+        label="メールアドレス"
+        onBlur={() => {
+          blurred.push("blur");
+        }}
+        spellCheck={false}
+      />
+    );
+
+    const input = screen.getByRole("textbox", { name: "メールアドレス" });
+
+    expect(input.element().getAttribute("inputmode")).toBe("email");
+    expect(input.element().getAttribute("spellcheck")).toBe("false");
+    await expect.element(input).toHaveFocus();
+
+    await userEvent.tab();
+
+    expect(blurred).toStrictEqual(["blur"]);
+  });
+
   test("エラーを渡すと欄が invalid になり、エラー文言が見える", async () => {
     const screen = await render(<Harness error="形式が違います" />);
 

@@ -136,7 +136,6 @@ catalogs:
     "@pandacss/preset-panda": 2.6.0
     kiso.css: 1.2.5
     lucide-react: 1.87.0
-    motion: 15.0.3
     markdown-it: 15.0.3
     postcss: 8.5.34
     react-aria-components: 1.23.0

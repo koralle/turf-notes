@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ReferenceSectionCore } from "@turf-notes/ui";
 import type { ReferenceSectionCoreProps } from "@turf-notes/ui";
-import { useState } from "react";
+import { memo, useState } from "react";
 
 import { useDebouncedValue } from "../../../../../hooks/use-debounced-value";
 import { memoRefSearchQuery } from "../../../../../rpc/queries";
@@ -15,7 +15,7 @@ type ReferenceSectionProps = Omit<
  * 参照の候補を取りに行く器。入力は debounce してから投げる。
  * 殻（`ReferenceSectionCore`）は props だけで描けるので UI パッケージ側に置く。
  */
-export const ReferenceSection = (props: ReferenceSectionProps) => {
+const ReferenceSectionBase = (props: ReferenceSectionProps) => {
   const [refQuery, setRefQuery] = useState("");
   const refSearch = useDebouncedValue(refQuery);
   const candidates = useQuery(memoRefSearchQuery(refSearch.trim()));
@@ -29,3 +29,7 @@ export const ReferenceSection = (props: ReferenceSectionProps) => {
     />
   );
 };
+
+export const ReferenceSection = memo(ReferenceSectionBase);
+
+ReferenceSection.displayName = "ReferenceSection";

@@ -8,9 +8,9 @@ import type { SignInFormSchema } from "../-lib/schema";
 import { signInFormSchema } from "../-lib/schema";
 import { ErrorBanner } from "./error-banner";
 
-const bannerSpacing = css({ mt: "14px" });
+const bannerSpacing = css({ mt: "xl" });
 
-const buttonSpacing = css({ mt: "18px", w: "100%" });
+const buttonSpacing = css({ mt: "xl", w: "100%" });
 
 interface SignInFormProps {
   onSignIn: (value: SignInFormSchema) => Promise<void>;
@@ -43,13 +43,15 @@ export const SignInForm = ({ onSignIn, onSuccessSignIn }: SignInFormProps) => {
         ariaDescribedBy={fields.email.ariaDescribedBy}
         ariaInvalid={fields.email.ariaInvalid}
         autoComplete="username"
-        className={css({ mt: "14px" })}
+        className={css({ mt: "xl" })}
         error={fields.email.errors}
         errorId={fields.email.errorId}
         id={fields.email.id}
+        inputMode="email"
         label="メールアドレス"
         name={fields.email.name}
         required
+        spellCheck={false}
         type="email"
       />
 
@@ -57,13 +59,14 @@ export const SignInForm = ({ onSignIn, onSuccessSignIn }: SignInFormProps) => {
         ariaDescribedBy={fields.password.ariaDescribedBy}
         ariaInvalid={fields.password.ariaInvalid}
         autoComplete="current-password"
-        className={css({ mt: "12px" })}
+        className={css({ mt: "lg" })}
         error={fields.password.errors}
         errorId={fields.password.errorId}
         id={fields.password.id}
         label="パスワード"
         name={fields.password.name}
         required
+        spellCheck={false}
         type="password"
       />
 

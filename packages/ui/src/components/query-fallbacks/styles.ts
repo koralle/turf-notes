@@ -5,8 +5,22 @@ export const fallbackBox = css({
   color: "fgMuted",
   display: "block",
   fontSize: "13px",
-  p: "40px",
+  p: "4xl",
   textAlign: "center",
+});
+
+/** 読み込み中の行の器。一覧の行と同じ高さの箱を並べ、置き換わっても位置が跳ねないようにする。 */
+export const skeletonWrap = css({
+  display: "flex",
+  flexDirection: "column",
+  gap: "lg",
+  py: "sm",
+});
+
+export const skeletonRow = css({
+  bg: "surfaceSubtle",
+  borderRadius: "14px",
+  minH: "120px",
 });
 
 /** 枠の中に置く、リンクに見えるボタン。アイコンと文字を1行に並べる。 */
@@ -14,7 +28,7 @@ export const fallbackAction = css({
   alignItems: "center",
   bg: "transparent",
   display: "inline-flex",
-  gap: "4px",
+  gap: "xs",
   verticalAlign: "baseline",
   border: "none",
   color: "accent",

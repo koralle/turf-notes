@@ -9,8 +9,8 @@ import {
   tagDisplayName,
   tagSchema,
 } from "@turf-notes/domain";
-import type { TagKind, UserId } from "@turf-notes/domain";
-import { and, count, eq, isNull, sql } from "drizzle-orm";
+import type { TagId, TagKind, UserId } from "@turf-notes/domain";
+import { and, count, eq, isNull, ne, sql } from "drizzle-orm";
 import * as v from "valibot";
 
 export const listTags = async (
@@ -80,4 +80,109 @@ export const createTag = async (
 
   // 書き込み境界。保存した名前が Tag の不変条件（表示形）を満たすことを確かめる。
   return v.parse(tagSchema, { id: row.id, name: row.name, kind: row.kind });
+};
+
+export type UpdateTagResult =
+  | { kind: "ok"; tag: TagSummary }
+  | { kind: "not-found" }
+  | { kind: "name-conflict" };
+
+/**
+ * 名前と種類を編集する。同一性は id のまま（名前の変更でタグは入れ替わらない）。
+ * 正規化形が別のタグと重なる場合は統合せず、conflict を返す。
+ */
+export const updateTag = async (
+  db: AppDb,
+  userId: UserId,
+  id: TagId,
+  name: string,
+  kind: TagKind
+): Promise<UpdateTagResult> => {
+  const display = tagDisplayName(name);
+  const normalizedName = normalizeTagName(display);
+
+  const own = await db
+    .select({ id: tags.id })
+    .from(tags)
+    .where(and(eq(tags.id, id), eq(tags.userId, userId)))
+    .limit(1);
+
+  if (own.length === 0) {
+    return { kind: "not-found" };
+  }
+
+  // 自分以外で正規化形が重なるタグがあると、一意制約に当たる前に止められる。
+  // 表示形だけの変更（大文字小文字・全角半角）はここに当たらない。
+  const clash = await db
+    .select({ id: tags.id })
+    .from(tags)
+    .where(
+      and(
+        eq(tags.userId, userId),
+        eq(tags.normalizedName, normalizedName),
+        ne(tags.id, id)
+      )
+    )
+    .limit(1);
+
+  if (clash.length > 0) {
+    return { kind: "name-conflict" };
+  }
+
+  try {
+    const updated = await db
+      .update(tags)
+      .set({ kind, name: display, normalizedName, updatedAt: new Date() })
+      .where(and(eq(tags.id, id), eq(tags.userId, userId)))
+      .returning({ id: tags.id, kind: tags.kind, name: tags.name });
+
+    const [row] = updated;
+
+    if (row === undefined) {
+      return { kind: "not-found" };
+    }
+
+    return {
+      kind: "ok",
+      tag: v.parse(tagSchema, { id: row.id, name: row.name, kind: row.kind }),
+    };
+  } catch (error) {
+    // 先の確認と更新の間に別の保存が割り込むと一意制約に当たる。それも conflict として返す。
+    if (
+      error instanceof Error &&
+      error.message.includes("UNIQUE constraint failed")
+    ) {
+      return { kind: "name-conflict" };
+    }
+
+    throw error;
+  }
+};
+
+/**
+ * タグを物理削除する。メモ自体は残し、タグ付け（memo_tags）だけを外す。
+ * 論理削除にしないのは、削除した名前をそのまま再作成できるようにするため（ADR-0007）。
+ */
+export const deleteTag = async (
+  db: AppDb,
+  userId: UserId,
+  id: TagId
+): Promise<boolean> => {
+  const own = await db
+    .select({ id: tags.id })
+    .from(tags)
+    .where(and(eq(tags.id, id), eq(tags.userId, userId)))
+    .limit(1);
+
+  if (own.length === 0) {
+    return false;
+  }
+
+  await db.transaction(async (tx) => {
+    // memo_tags は FK の cascade でも消えるが、明示的に外して意図を読める形にする。
+    await tx.delete(memoTags).where(eq(memoTags.tagId, id));
+    await tx.delete(tags).where(and(eq(tags.id, id), eq(tags.userId, userId)));
+  });
+
+  return true;
 };
