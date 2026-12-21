@@ -20,7 +20,7 @@ export const WithAction = meta.story({
   args: {
     action: (
       <button
-        className={css({ color: "accent", fontSize: "13.5px" })}
+        className={css({ color: "accent", fontSize: "0.84375rem" })}
         type="button"
       >
         保存

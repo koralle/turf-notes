@@ -14,7 +14,7 @@ import { createAppQueryClient } from "./rpc/query-client";
 
 const notFound = css({
   color: "fgMuted",
-  fontSize: "13px",
+  fontSize: "0.8125rem",
   p: "4xl",
   textAlign: "center",
 });

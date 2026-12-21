@@ -14,7 +14,7 @@ const area = css({
   borderWidth: "1px",
   boxShadow: "0 1px 3px rgb(28 27 23 / 0.05)",
   color: "fg",
-  fontSize: { base: "16px", md: "15px" },
+  fontSize: { base: "1rem", md: "0.9375rem" },
   lineHeight: "loose",
   mt: "xl",
   minHeight: { base: "320px", md: "360px" },

@@ -4,7 +4,7 @@ import { css } from "styled-system/css";
 export const fallbackBox = css({
   color: "fgMuted",
   display: "block",
-  fontSize: "13px",
+  fontSize: "0.8125rem",
   p: "4xl",
   textAlign: "center",
 });

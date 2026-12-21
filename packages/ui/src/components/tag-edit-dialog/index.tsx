@@ -85,7 +85,7 @@ const iconSlot = css({
 });
 
 const title = css({
-  fontSize: "16px",
+  fontSize: "1rem",
   fontWeight: 600,
   m: 0,
   textStyle: "heading",
@@ -112,7 +112,7 @@ const kindField = css({ display: "block", w: "100%" });
 
 const kindLabel = css({
   display: "block",
-  fontSize: "12px",
+  fontSize: "0.75rem",
   mb: "sm",
 });
 
@@ -133,7 +133,7 @@ const serverErrorBanner = css({
   borderWidth: "1px",
   color: "danger",
   display: "flex",
-  fontSize: "12px",
+  fontSize: "0.75rem",
   gap: "md",
   lineHeight: 1.7,
   py: "md",

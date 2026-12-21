@@ -34,7 +34,7 @@ const backStyle = css({
   },
 });
 
-const titleStyle = css({ fontSize: "16px", textStyle: "heading" });
+const titleStyle = css({ fontSize: "1rem", textStyle: "heading" });
 
 const actionSlot = css({
   alignItems: "center",
@@ -45,7 +45,7 @@ const actionSlot = css({
 
 const noteStyle = css({
   color: "fgFaint",
-  fontSize: "11.5px",
+  fontSize: "0.71875rem",
   ml: "auto",
   pr: "lg",
 });

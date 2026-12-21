@@ -27,7 +27,7 @@ const card = css({
 });
 
 const title = css({
-  fontSize: "21px",
+  fontSize: "1.3125rem",
   m: 0,
   mb: "sm",
   textStyle: "heading",

@@ -8,7 +8,7 @@ import { ErrorBanner } from "./error-banner";
 
 const hint = css({
   color: "fgMuted",
-  fontSize: { base: "13px", md: "12px" },
+  fontSize: { base: "0.8125rem", md: "0.75rem" },
   lineHeight: 1.8,
   mb: "xl",
 });
@@ -20,7 +20,7 @@ const secondary = css({
 
 const recoveryNote = css({
   color: "fgFaint",
-  fontSize: "11px",
+  fontSize: "0.6875rem",
   lineHeight: 1.7,
   mt: "lg",
 });

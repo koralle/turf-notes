@@ -17,7 +17,7 @@ export const trigger = css({
   display: "inline-flex",
   flexBasis: "100%",
   flexShrink: 0,
-  fontSize: "12.5px",
+  fontSize: "0.78125rem",
   fontWeight: 600,
   gap: "sm",
   justifyContent: "center",
@@ -40,7 +40,7 @@ export const triggerLabel = css({
 
 export const searchSlot = css({ display: "grid", gap: "xs", pb: "lg" });
 
-export const searchError = css({ color: "danger", fontSize: "11.5px" });
+export const searchError = css({ color: "danger", fontSize: "0.71875rem" });
 
 export const kindSlot = css({ flex: "0 0 92px", w: "92px" });
 
@@ -57,14 +57,14 @@ export const list = css({
 
 export const name = css({
   flex: 1,
-  fontSize: "13px",
+  fontSize: "0.8125rem",
   minWidth: 0,
   overflow: "hidden",
   textOverflow: "ellipsis",
   whiteSpace: "nowrap",
 });
 
-export const empty = css({ color: "fgFaint", fontSize: "12px", py: "lg" });
+export const empty = css({ color: "fgFaint", fontSize: "0.75rem", py: "lg" });
 
 /** 画面の中央に置く。トリガーの位置に合わせる Popover だと、rail の端で切れる。 */
 export const overlay = css({
@@ -100,7 +100,7 @@ export const dialogBody = css({
 
 /** 見出しは typography だけ。 flex を持たせない（Dialog の内側で縦に伸びてしまう）。 */
 export const title = css({
-  fontSize: "13px",
+  fontSize: "0.8125rem",
   fontWeight: 600,
   m: 0,
 });
@@ -177,7 +177,7 @@ export const inlineScroll = css({
 
 export const inlineLabel = css({
   color: "fgFaint",
-  fontSize: "11px",
+  fontSize: "0.6875rem",
   fontWeight: 600,
 });
 
@@ -192,7 +192,7 @@ export const suggestionChip = css({
   color: "fg",
   cursor: "pointer",
   display: "inline-flex",
-  fontSize: "11.5px",
+  fontSize: "0.71875rem",
   gap: "xs",
   minH: "32px",
   px: "md",
@@ -239,7 +239,7 @@ export const inlineCreateButton = css({
   cursor: "pointer",
   display: "flex",
   flex: 1,
-  fontSize: "12.5px",
+  fontSize: "0.78125rem",
   fontWeight: 600,
   gap: "xs",
   minH: "44px",
@@ -276,7 +276,7 @@ export const doneButton = css({
   cursor: "pointer",
   display: "flex",
   flexShrink: 0,
-  fontSize: "15px",
+  fontSize: "0.9375rem",
   fontWeight: "600",
   h: "48px",
   justifyContent: "center",
@@ -305,7 +305,7 @@ export const candidateMain = css({
   color: "inherit",
   cursor: "pointer",
   display: "inline-flex",
-  fontSize: "11.5px",
+  fontSize: "0.71875rem",
   gap: "xs",
   minH: "32px",
   px: "md",
@@ -331,7 +331,7 @@ export const candidateDismiss = css({
 export const attachedLabel = css({
   alignItems: "center",
   display: "inline-flex",
-  fontSize: "11.5px",
+  fontSize: "0.71875rem",
   gap: "xs",
   minH: "32px",
   px: "md",

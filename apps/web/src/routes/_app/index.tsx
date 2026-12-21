@@ -72,7 +72,7 @@ const searchInput = css({
   color: "fg",
   flex: 1,
   fontFamily: "inherit",
-  fontSize: { base: "16px", md: "13px" },
+  fontSize: { base: "1rem", md: "0.8125rem" },
   minWidth: 0,
   outline: "none",
   p: 0,
@@ -100,7 +100,7 @@ const clearSpacer = css({ flexShrink: 0, w: "44px" });
 const resultNote = css({
   color: "fgFaint",
   display: { base: "block", md: "none" },
-  fontSize: "11px",
+  fontSize: "0.6875rem",
   mb: "lg",
 });
 

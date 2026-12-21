@@ -48,7 +48,7 @@ const skipLink = css({
   boxShadow: "0 4px 12px rgba(0, 0, 0, 0.12)",
   color: "fg",
   display: "inline-flex",
-  fontSize: "13px",
+  fontSize: "0.8125rem",
   fontWeight: 600,
   left: "lg",
   position: "fixed",
@@ -76,7 +76,7 @@ const mark = css({
   boxShadow: "0 1px 3px rgb(28 27 23 / 0.18)",
   color: "#fff",
   display: "flex",
-  fontSize: "12px",
+  fontSize: "0.75rem",
   fontWeight: 700,
   h: "26px",
   justifyContent: "center",
@@ -94,7 +94,7 @@ const navItem = css({
   borderRadius: "8px",
   color: "fgMuted",
   display: "flex",
-  fontSize: "13.5px",
+  fontSize: "0.84375rem",
   gap: "md",
   minH: "36px",
   position: "relative",
@@ -113,7 +113,7 @@ const navItem = css({
 
 const sideLabel = css({
   color: "fgFaint",
-  fontSize: "11.5px",
+  fontSize: "0.71875rem",
   fontWeight: 600,
   letterSpacing: "0.03em",
   mt: "xl",
@@ -127,7 +127,7 @@ const tagRow = css({
   borderRadius: "8px",
   color: "fg",
   display: "flex",
-  fontSize: "12.5px",
+  fontSize: "0.78125rem",
   gap: "md",
   minH: "28px",
   position: "relative",
@@ -155,7 +155,7 @@ const tagName = css({
 const countStyle = css({
   color: "fgFaint",
   flexShrink: 0,
-  fontSize: "11px",
+  fontSize: "0.6875rem",
   fontVariantNumeric: "tabular-nums",
   ml: "auto",
   "a[aria-current=page] &": { color: "fgMuted" },
@@ -185,7 +185,7 @@ const Sidebar = () => {
         <span aria-hidden="true" className={mark}>
           T
         </span>
-        <span className={css({ fontSize: "13.5px", fontWeight: 600 })}>
+        <span className={css({ fontSize: "0.84375rem", fontWeight: 600 })}>
           Turf Notes
         </span>
       </div>
@@ -289,7 +289,7 @@ const tab = css({
   display: "flex",
   flex: 1,
   flexDirection: "column",
-  fontSize: "10px",
+  fontSize: "0.625rem",
   gap: "xs",
   justifyContent: "center",
   letterSpacing: "0.02em",
