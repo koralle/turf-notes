@@ -236,9 +236,12 @@ const uiPreset = definePreset({
           // 左右。0.25rem + 3.5vw は 16px（343px 以下）→ 32px（800px 以上）で、
           // 従来の 16px → 32px の見え方を変えずに、拡大しても潰れない形にしたもの。
           page: { value: "clamp(1rem, 0.25rem + 3.5vw, 2rem)" },
-          // ページの上下。1.25rem（360px）→ 2rem（1280px）をなめらかに補間する
-          // （従来は md で 20px から 32px へ段差があった）。
-          pageBlock: { value: "clamp(1.25rem, 0.9565rem + 1.3043vw, 2rem)" },
+          // ページ上部。1rem（360px）→ 2rem（1280px）。全ページの上端で使う。
+          pageTop: { value: "clamp(1rem, 0.6087rem + 1.7391vw, 2rem)" },
+          // 一覧ページの見出しなど、一段軽いページ上部。0.75rem → 1.5rem。
+          pageTopCompact: {
+            value: "clamp(0.75rem, 0.4565rem + 1.3043vw, 1.5rem)",
+          },
           xs: { value: "0.25rem" },
           sm: { value: "0.375rem" },
           md: { value: "0.5rem" },
@@ -258,6 +261,11 @@ const uiPreset = definePreset({
         "&:is(:hover, [data-hover])": "@slot",
       },
     },
+    // 入力手段は主ポインタだけでなく「触れるポインタがあるか」で分ける。
+    // タッチ対応ノート PC は pointer: fine だが any-pointer: coarse も真になる。
+    pointerCoarse: "@media (any-pointer: coarse)",
+    // 触れるポインタが無いときだけ詰める（タッチ対応ノート PC では 44px / 16px を保つ）。
+    pointerFine: "@media (pointer: fine) and (not (any-pointer: coarse))",
     // 横向きスマホ。幅は広いが高さが足りないので、PC 用の2カラム（サイドバー・上部バー）をやめる。
     // 32.5em は 520px。px で書くと文字を大きくしている人に効かないので em で持つ。
     shortTouch: "@media (max-height: 32.5em) and (pointer: coarse)",

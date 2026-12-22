@@ -37,7 +37,7 @@ const topbar = css({
   rowGap: { base: "lg", md: "xl" },
   columnGap: "xl",
   px: "page",
-  pt: { base: "xl", md: "2xl" },
+  pt: "pageTop",
 });
 
 // 見た目はボタンだが、することは遷移なのでリンク。

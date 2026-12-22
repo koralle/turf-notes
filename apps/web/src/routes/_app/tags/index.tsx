@@ -24,7 +24,7 @@ export const Route = createFileRoute("/_app/tags/")({
 const wrap = css({
   maxW: "720px",
   pb: "4xl",
-  pt: { base: "xl", md: "2xl" },
+  pt: "pageTop",
   px: "page",
   w: "100%",
 });

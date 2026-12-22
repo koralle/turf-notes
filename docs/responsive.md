@@ -60,7 +60,8 @@ const rail = css({ width: { base: "auto", "@pane/split": "296px" } });
 | トークン | 値 | 範囲 |
 | --- | --- | --- |
 | `spacing.page`（左右） | `clamp(1rem, 0.25rem + 3.5vw, 2rem)` | 16px → 32px（343px / 800px で頭打ち） |
-| `spacing.pageBlock`（ページ上下） | `clamp(1.25rem, 0.9565rem + 1.3043vw, 2rem)` | 20px → 32px |
+| `spacing.pageTop`（ページ上部） | `clamp(1rem, 0.6087rem + 1.7391vw, 2rem)` | 16px → 32px（ホーム・タグ一覧・メモ詳細・設定） |
+| `spacing.pageTopCompact`（一覧の見出し） | `clamp(0.75rem, 0.4565rem + 1.3043vw, 1.5rem)` | 12px → 24px（タグ詳細・レース） |
 | `fontSizes.pageTitle` | `clamp(1.0625rem, 1.0136rem + 0.2174vw, 1.1875rem)` | 17px → 19px |
 | `fontSizes.pageTitleLarge` | `clamp(1.25rem, 1.1522rem + 0.4348vw, 1.5rem)` | 20px → 24px |
 
@@ -70,8 +71,8 @@ OS の文字サイズ設定は `apps/web/src/routes/__root.tsx` の `<meta name=
 
 ## 4. 入力手段
 
-- 幅でタッチを推測しない。`(pointer: coarse)` で分ける。タブレットは広くても指、狭い PC 窓はマウス。
-- 触る端末では入力欄の文字を 16px 未満にしない（iOS がフォーカス時に拡大する）。`field` / `selectTrigger` / `dateGroup` / `body-field` / ホームの検索は `_pointerFine` で詰める。
+- 幅でタッチを推測しない。`(pointer: coarse)` ではなく `(any-pointer: coarse)` で分ける。タブレットは広くても指、狭い PC 窓はマウス、タッチ対応ノート PC は主ポインタが fine でも指がある。
+- 触る端末では入力欄の文字を 16px 未満にしない（iOS がフォーカス時に拡大する）。`field` / `selectTrigger` / `dateGroup` / `body-field` / ホームの検索は、触れるポインタが無いとき（`pointer: fine` かつ `not (any-pointer: coarse)`）だけ詰める。
 - 触れる高さ 44px は粗いポインタの基準。`_pointerCoarse` で確保する（タグチップの×、参照の×、メニュー、ダイアログの閉じる、カレンダーの月送り、入力欄）。
 - マウスでも 24px を下回らせない（参照の×・候補行・閉じるは `32px`、チップの×とカレンダーの日は `28px`、月送りは `24px`）。
 - カレンダーの日は 7列 × 44px が 320px の画面に入らないため、触る端末では 40px（`_pointerCoarse`）。
@@ -85,7 +86,8 @@ OS の文字サイズ設定は `apps/web/src/routes/__root.tsx` の `<meta name=
 - **Menu / SelectField**: ポップオーバーの幅はトリガー幅（`--trigger-width`）で、React Aria が画面端で反転する。320px で 158px 程度。
 - **DiscardBar**: 固定の上バー。`flexWrap: wrap` と `max()` のセーフエリアで、320px では 111px 高さで収まる。
 - **メモエディタの右レール**: 2カラムのときは自分の枠で縦スクロールする。`scrollArea` が `overflow: hidden` なので、レールが visible のままだと横向きスマホ（844×390）で参照欄が画面外のまま届かない。
-- **TagChip / RaceBadge**: 長い名前は折り返す（`body` の `overflow-wrap: break-word` と `maxWidth: 100%`）。チップの×は触る端末で 44px。
+- **TagChip / RaceBadge**: 長い名前は折り返す（`maxWidth: 100%` と `overflowWrap: anywhere`）。チップの×は触る端末で 44px。
+- **参照候補・タグピッカーのチップ**: `Button` の `white-space: nowrap` を打ち消し、メモ見出し（長さ無制限）やタグ名（32文字まで）が長くても折り返す。`whiteSpace: normal` + `overflowWrap: anywhere` + `maxWidth: 100%`。
 - **BodyField / TitleField**: 入力欄の文字は触る端末で 16px 以上（本文は 16px、マウスで 15px）。本文の最小高は 320/360px で、キーボードで縮んでも内容はスクロールで届く。
 - **Markdown**: `pre` は自分の枠の中で横スクロール、リンクとコードは `overflow-wrap: anywhere`。
 
@@ -126,14 +128,16 @@ Storybook（`Components/AppShell` と各ルートの story）で:
 - ライブリサイズ（再読み込みなし）でエディタの箱 799→801px が1カラム→2カラムに切り替わる
 - Lighthouse Accessibility: ホーム・メモ詳細・新規メモ・設定・サインイン（mobile 390）とホーム（desktop 1280）で 100
 - `pageTitle` は 360/640/1280px で 17.00 / 17.61 / 19px、`pageTitleLarge` は 20.00 / 21.22 / 24px（どちらも最大/最小 ≦ 1.2）
+- `pageTop` は 360/676/768/1280px で 16.00 / 21.50 / 23.10 / 32.00px、`pageTopCompact` は 12.00 / 16.12 / 17.32 / 24.00px。676px で段差なし
+- 参照候補のボタンに 102 文字の日本語見出しを入れても、320px で折り返して横スクロールなし（高さ 98px、scrollWidth = clientWidth）
+- タグピッカーの候補チップに 76 文字の切れ目なしタグ名を入れても 254px のダイアログ内で折り返す（scrollWidth 252 ≦ clientWidth 252）
 - 640px（1280px の 200% 拡大相当）と 360px・320px で全ページ横スクロールなし
-- `pageTitle` / `pageTitleLarge` は 672px で 19.4px / 21.4px と連続的に動く
 
 ## 8. 未対応・未検証
 
 - **実機では未確認**（Chrome のデバイスエミュレーションのみ）。iOS Safari は `dvh` を縮めないため、キーボード表示中に下のバーが隠れる（`visualViewport` を読む仕組みはまだ入れていない）。下タブはキーボード表示中も隠れない（Android の縮小レイアウトでは見えたまま）。
 - **セーフエリアの実インセット**はこの Chrome では `Emulation.setSafeAreaInsets` が使えず、`env()` を 34 / 47px にした状態を再現できない。`env()` が 0 のときの `max(16px, 0)` = 16px と、宣言がすべて `max()` / `calc()` であることは確認済み。ノッチ・ホームインジケータ上の見た目は実機で要確認。
 - スクリーンリーダー（VoiceOver / NVDA）の読み上げは未実施。Lighthouse の Accessibility とアクセシビリティツリーの名前・役割までは確認。
+- コンテナの切り替え（エディタの 799/800、カードの 480）とレールのスクロールを守る自動テストはまだない。手動計測のみ。
 - ブラウザの 200% / 400% 拡大を実際の倍率で操作しての確認（CSS 上は 320 / 640 CSS px と同じ）。
-- VoiceOver / スクリーンリーダー。
 - 印刷用のスタイル（`@media print`）は持っていない。

@@ -35,7 +35,7 @@ export const Route = createFileRoute("/_app/races/$date/$venue/$raceNumber")({
 const head = css({
   maxW: "measurePadded",
   px: "page",
-  pt: { base: "lg", md: "2xl" },
+  pt: "pageTopCompact",
   w: "100%",
 });
 

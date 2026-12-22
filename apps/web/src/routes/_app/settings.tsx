@@ -42,7 +42,7 @@ export const Route = createFileRoute("/_app/settings")({
 const wrap = css({
   maxWidth: "640px",
   px: "page",
-  py: "pageBlock",
+  py: "pageTop",
 });
 
 const section = css({

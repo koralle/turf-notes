@@ -65,7 +65,7 @@ const wrap = css({
     base: "calc(var(--spacing-3xl) + env(safe-area-inset-bottom))",
     md: "4xl",
   },
-  pt: { base: "xl", md: "4xl" },
+  pt: "pageTop",
   px: "page",
 });
 

@@ -56,9 +56,12 @@ const actionLink = css({
   fontSize: { base: "0.8125rem", "@pane/split": "0.71875rem" },
   minH: "44px",
   mt: "md",
+  // メモの見出しは長さ無制限。Button の nowrap を打ち消して折り返す。
+  overflowWrap: "anywhere",
   textAlign: "left",
   textDecoration: "underline",
   w: "100%",
+  whiteSpace: "normal",
   // 候補の行は文字リンクだが、押せる行なのでマウスでも 32px を保つ。
   _pointerFine: { minH: "32px" },
 });
