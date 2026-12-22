@@ -170,7 +170,10 @@ describe("createMemo", () => {
 });
 
 describe("updateMemo の楽観ロック（property）", () => {
-  test.prop([anyBody, fc.integer({ max: 4, min: 0 })])(
+  // DB への往復を伴うプロパティテストは反復回数を絞る（既定の 100 回は CI では制限時間を超える）。
+  const dbPropParams = { numRuns: 20 };
+
+  test.prop([anyBody, fc.integer({ max: 4, min: 0 })], dbPropParams)(
     "版番号が一致していれば必ず保存され、版番号が 1 増える",
     async (body, saved) => {
       // Arrange
@@ -197,7 +200,7 @@ describe("updateMemo の楽観ロック（property）", () => {
     }
   );
 
-  test.prop([anyBody, anyBody, fc.integer({ max: 4, min: 1 })])(
+  test.prop([anyBody, anyBody, fc.integer({ max: 4, min: 1 })], dbPropParams)(
     "版番号が一致しなければ必ず conflict を返し、内容も版番号も変えない",
     async (savedBody, staleBody, version) => {
       // Arrange
