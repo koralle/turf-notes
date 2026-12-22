@@ -188,6 +188,14 @@ export const memoTags = sqliteTable(
       .notNull()
       .references(() => tags.id, { onDelete: "cascade" })
       .$type<TagId>(),
+    /**
+     * タグを付けた日時。メモの作成日時ではなく、付けた時刻を持つ（サイドバーの
+     * 「最近のタグ」が、古いメモに今タグを付けたときに上がってくるように）。
+     * メモを保存し直しただけでは動かさない。
+     */
+    addedAt: integer("added_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(nowMs),
   },
   (table) => [uniqueIndex("memo_tags_memo_tag").on(table.memoId, table.tagId)]
 );
