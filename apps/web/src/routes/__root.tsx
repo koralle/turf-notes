@@ -51,7 +51,9 @@ const ThemeSync = () => {
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ja">
+    // 配色は下のスクリプトがハイドレート前に html と theme-color へ書く。
+    // サーバーの値と食い違うのは意図どおりなので、属性の差分だけ黙らせる。
+    <html lang="ja" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta
@@ -59,7 +61,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           name="viewport"
         />
         {/* CSS 変数を受けないので、スクリプトが .dark に合わせて書き換える。 */}
-        <meta content={themeColorLight} name="theme-color" />
+        <meta
+          content={themeColorLight}
+          name="theme-color"
+          suppressHydrationWarning
+        />
         {/* 初回描画の前に配色を決める。ハイドレート後では遅い。 */}
         <script>{applyColorScheme}</script>
         <title>Turf Notes</title>
