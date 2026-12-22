@@ -36,6 +36,7 @@ export const Route = createFileRoute("/_app/settings")({
       // ここでは投げない。
     }
   },
+  head: () => ({ meta: [{ title: "設定 · Turf Notes" }] }),
   component: SettingsPage,
 });
 
@@ -46,20 +47,20 @@ const wrap = css({
 });
 
 const section = css({
-  bg: "surface",
-  borderColor: "border",
+  bg: "bgSurface",
+  borderColor: "borderSubtle",
   borderRadius: "16px",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "0 1px 3px rgb(28 27 23 / 0.05)",
+  boxShadow: "card",
   mt: { base: "xl", md: "xl" },
   p: { base: "xl", md: "3xl" },
 });
 
 const sectionTitle = css({
-  "& > svg": { color: "fgMuted", flexShrink: 0 },
+  "& > svg": { color: "textSecondary", flexShrink: 0 },
   alignItems: "center",
-  color: "fg",
+  color: "textPrimary",
   display: "flex",
   fontSize: "0.9375rem",
   gap: "sm",
@@ -69,7 +70,7 @@ const sectionTitle = css({
 
 const row = css({
   alignItems: { base: "stretch", md: "center" },
-  borderBottomColor: "border",
+  borderBottomColor: "borderSubtle",
   borderBottomStyle: "solid",
   borderBottomWidth: "1px",
   display: "flex",
@@ -78,7 +79,7 @@ const row = css({
   py: "lg",
 });
 
-const muted = css({ color: "fgMuted", fontSize: "0.75rem" });
+const muted = css({ color: "textSecondary", fontSize: "0.75rem" });
 const errorSpacing = css({ mt: "md" });
 
 const accountRow = css({
@@ -145,7 +146,8 @@ const AccountSection = () => {
         </div>
         <Button
           className={css({
-            borderColor: "border",
+            // 押せるボタンなので、区切り線ではなく 3:1 を満たす borderDefault。
+            borderColor: "borderDefault",
             borderRadius: "7px",
             borderStyle: "solid",
             borderWidth: "1px",
@@ -248,13 +250,23 @@ const PasskeySection = () => {
         <Fingerprint aria-hidden="true" size={16} />
         パスキー
       </h2>
-      <div className={css({ color: "fgMuted", fontSize: "0.75rem", mt: "sm" })}>
+      <div
+        className={css({
+          color: "textSecondary",
+          fontSize: "0.75rem",
+          mt: "sm",
+        })}
+      >
         パスキーは端末の生体認証やセキュリティキーでサインインする手段です。
       </div>
 
       {passkeyList.length === 0 ? (
         <div
-          className={css({ color: "fgFaint", fontSize: "0.75rem", mt: "lg" })}
+          className={css({
+            color: "textTertiary",
+            fontSize: "0.75rem",
+            mt: "lg",
+          })}
         >
           まだ登録されていません。
         </div>
@@ -318,7 +330,10 @@ const PasskeySection = () => {
                     {passkey.name ?? "パスキー"}
                   </div>
                   <div
-                    className={css({ color: "fgFaint", fontSize: "0.6875rem" })}
+                    className={css({
+                      color: "textTertiary",
+                      fontSize: "0.6875rem",
+                    })}
                   >
                     {formatDate(passkey.createdAt)} 登録
                     {passkey.backedUp ? " ・ バックアップ済み" : ""}
@@ -360,7 +375,11 @@ const PasskeySection = () => {
 
       {lastPasskeyLocked ? (
         <div
-          className={css({ color: "fgFaint", fontSize: "0.6875rem", mt: "lg" })}
+          className={css({
+            color: "textTertiary",
+            fontSize: "0.6875rem",
+            mt: "lg",
+          })}
         >
           パスワードサインインが無効なので、最後のパスキーは削除できません。先にパスキーを追加するか、パスワードサインインを有効にしてください。
         </div>
@@ -483,7 +502,11 @@ const PasswordSection = () => {
         </Button>
       </div>
       <div
-        className={css({ color: "fgFaint", fontSize: "0.6875rem", mt: "lg" })}
+        className={css({
+          color: "textTertiary",
+          fontSize: "0.6875rem",
+          mt: "lg",
+        })}
       >
         パスキーを全部失った場合は、サーバー上で
         <code> pnpm --filter @turf-notes/api enable-password </code>

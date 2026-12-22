@@ -16,7 +16,7 @@ import { ErrorBanner } from "../error-banner";
 /** 背景。tag-picker のダイアログと同じ濃さと重ね順に揃える。 */
 const overlay = css({
   alignItems: "center",
-  bg: "rgb(0 0 0 / 0.2)",
+  bg: "bgOverlay",
   display: "flex",
   inset: 0,
   justifyContent: "center",
@@ -29,12 +29,12 @@ const overlay = css({
 });
 
 const panel = css({
-  bg: "surface",
-  borderColor: "border",
+  bg: "bgSurface",
+  borderColor: "borderSubtle",
   borderRadius: "16px",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "0 12px 32px rgb(0 0 0 / 0.16)",
+  boxShadow: "dialog",
   display: "flex",
   flexDirection: "column",
   gap: "lg",
@@ -75,8 +75,8 @@ const iconSlot = cva({
   },
   variants: {
     variant: {
-      danger: { bg: "red.50", color: "danger" },
-      primary: { bg: "accentSubtle", color: "accent" },
+      danger: { bg: "dangerSubtle", color: "dangerText" },
+      primary: { bg: "accentSubtle", color: "accentText" },
     },
   },
 });
@@ -90,7 +90,7 @@ const title = css({
 
 const description = css({
   display: "block",
-  color: "fgMuted",
+  color: "textSecondary",
   fontSize: "0.8125rem",
   lineHeight: "1.7",
   m: 0,

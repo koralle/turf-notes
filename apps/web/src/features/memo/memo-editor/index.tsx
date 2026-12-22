@@ -26,6 +26,7 @@ import {
   useTransition,
 } from "react";
 import { css } from "styled-system/css";
+import { visuallyHidden } from "styled-system/patterns";
 
 import { ReferenceSection } from "./components/reference-section";
 import { TagPicker } from "./components/tag-picker";
@@ -52,8 +53,8 @@ const formLayout = css({
 
 const topbar = css({
   alignItems: "center",
-  bg: "surface",
-  borderBottomColor: "border",
+  bg: "bgSurface",
+  borderBottomColor: "borderSubtle",
   borderBottomStyle: "solid",
   borderBottomWidth: "1px",
   display: { base: "none", md: "flex" },
@@ -90,11 +91,11 @@ const editorCol = css({
 });
 
 const rail = css({
-  bg: "surface",
-  borderLeftColor: "border",
+  bg: "bgSurface",
+  borderLeftColor: "borderSubtle",
   borderLeftStyle: "solid",
   borderLeftWidth: { base: "0", lg: "1px" },
-  borderTopColor: "border",
+  borderTopColor: "borderSubtle",
   borderTopStyle: "solid",
   borderTopWidth: { base: "1px", lg: "0" },
   display: "flex",
@@ -116,8 +117,8 @@ const saveErrorSlot = css({
 const topbarError = css({ flex: 1, minWidth: 0 });
 
 const mobileBar = css({
-  bg: "surface",
-  borderTopColor: "border",
+  bg: "bgSurface",
+  borderTopColor: "borderSubtle",
   borderTopStyle: "solid",
   borderTopWidth: "1px",
   display: { base: "block", md: "none" },
@@ -353,6 +354,11 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
           <DiscardBar
             onContinue={() => {
               pendingNavigation.reset();
+              // バーが消えるとフォーカスが body に落ち、次の Tab が文書の先頭からになる。
+              // 編集の先頭（タイトル欄）に戻す。
+              document
+                .querySelector<HTMLElement>(`[id="${ids.title}"]`)
+                ?.focus();
             }}
             onDiscard={() => {
               pendingNavigation.proceed();
@@ -372,7 +378,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
         noValidate
         onSubmit={onSubmit}
       >
-        <h1 className="visually-hidden">
+        <h1 className={visuallyHidden()}>
           {memo === undefined ? "新規メモ" : "メモを編集"}
         </h1>
         <div className={topbar}>

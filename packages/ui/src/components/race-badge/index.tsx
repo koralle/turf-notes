@@ -13,7 +13,7 @@ export const raceBadgeClass = css({
   alignSelf: "flex-start",
   bg: "accentSubtle",
   borderRadius: "999px",
-  color: "accent",
+  color: "accentText",
   fontSize: "0.71875rem",
   fontVariantNumeric: "tabular-nums",
   fontWeight: 600,

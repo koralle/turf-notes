@@ -10,7 +10,7 @@ describe("TagChip", () => {
       <TagChip tag={{ kind: "horse", name: "ソダシ" }} />
     );
 
-    await expect.element(screen.getByText("ソダシ")).toBeVisible();
+    await expect.element(screen.getByText(/ソダシ/u)).toBeVisible();
   });
 
   test("onRemove を渡さなければ外すボタンを出さない", async () => {
@@ -19,6 +19,14 @@ describe("TagChip", () => {
     );
 
     expect(screen.getByRole("button").elements()).toHaveLength(0);
+  });
+
+  test("種類は読み上げ用の名前でも伝える（色だけに頼らない）", async () => {
+    const screen = await render(
+      <TagChip tag={{ kind: "person", name: "武豊" }} />
+    );
+
+    expect(screen.container.textContent).toContain("人");
   });
 
   test("外すボタンを押すと onRemove を呼ぶ", async () => {

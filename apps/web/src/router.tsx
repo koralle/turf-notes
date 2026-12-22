@@ -13,7 +13,7 @@ import { routeTree } from "./routeTree.gen";
 import { createAppQueryClient } from "./rpc/query-client";
 
 const notFound = css({
-  color: "fgMuted",
+  color: "textSecondary",
   fontSize: "0.8125rem",
   p: "4xl",
   textAlign: "center",

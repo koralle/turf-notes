@@ -3,6 +3,7 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import type { TagWithCount } from "@turf-notes/api-contract/schemas";
 import type { TagId } from "@turf-notes/domain";
 import { tagIdOf } from "@turf-notes/domain";
 import {
@@ -28,10 +29,22 @@ export const Route = createFileRoute("/_app/tags/$tagId")({
   loader: async ({ context, params }) => {
     const id = tagIdOf(params.tagId);
 
-    if (id !== null) {
-      await context.queryClient.infiniteQuery(tagMemosQuery(id));
+    if (id === null) {
+      return { tagName: null };
     }
+
+    await context.queryClient.infiniteQuery(tagMemosQuery(id));
+
+    // タグ名は親（`/_app`）の loader が温めている一覧から引く。
+    const tags = context.queryClient.getQueryData<TagWithCount[]>(
+      tagsQuery.queryKey
+    );
+
+    return { tagName: tags?.find((tag) => tag.id === id)?.name ?? null };
   },
+  head: ({ loaderData }) => ({
+    meta: [{ title: `${loaderData?.tagName ?? "タグ"} · Turf Notes` }],
+  }),
   errorComponent: ReadError,
   component: TagPage,
 });
@@ -66,7 +79,7 @@ const headActions = css({
 
 const kindLine = css({
   alignItems: "center",
-  color: "fgMuted",
+  color: "textSecondary",
   display: { base: "flex", md: "none" },
   fontSize: "0.71875rem",
   gap: "sm",
@@ -82,7 +95,7 @@ const missing = css({
 
 const missingLink = css({
   alignItems: "center",
-  color: "accent",
+  color: "accentText",
   display: "inline-flex",
   gap: "xs",
   textDecoration: "underline",
@@ -91,7 +104,7 @@ const missingLink = css({
 
 const eyebrow = css({
   alignItems: "center",
-  color: "fgFaint",
+  color: "textTertiary",
   display: { base: "none", md: "flex" },
   fontSize: "0.6875rem",
   gap: "xs",

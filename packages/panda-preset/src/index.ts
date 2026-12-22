@@ -1,14 +1,7 @@
 import { definePreset } from "@pandacss/dev";
 import presetPanda from "@pandacss/preset-panda";
 
-// preset-panda の green / gray は Tailwind 由来の色で、このアプリのスケールと同名のまま
-// 同居してしまう。extend は深くマージするので上書きでは消せないため、色カテゴリごと
-// 「preset から green / gray を抜いたもの」に置き換える（`theme.tokens` は extend と違い置き換え）。
-const {
-  gray: _presetGray,
-  green: _presetGreen,
-  ...presetColors
-} = presetPanda.theme.tokens.colors;
+import { colorRamps, semanticColors } from "./palette";
 
 // 同じ理由で fonts も置き換える（preset の値は配列なので extend では上書きできない）。
 // preset の sans は日本語フォントを含まず、同梱している Noto Sans JP が効かなくなる。
@@ -34,11 +27,17 @@ const presetFonts = {
  * UI パッケージとアプリの両方がこの preset を使う。`presets` の最後に置くこと
  * （後に書いた preset が先のものを上書きする）。
  */
+
 const uiPreset = definePreset({
   name: "turf-notes-ui",
   theme: {
+    // 色は3層。primitive（src/lib/palette.ts）は段に名前を振った値、semantic は
+    // 用途（semanticTokens.colors）、component は recipe 側。
+    // tokens.colors は extend ではなく置き換えなので、preset-panda の Tailwind 由来の色
+    // （red / blue / amber / gray / neutral …）は一切残らない。名前の衝突を避けるのでは
+    // なく、preset の色を持たない構成にしている。ADR-0008。
     tokens: {
-      colors: presetColors,
+      colors: colorRamps,
       fonts: presetFonts,
     },
     extend: {
@@ -64,44 +63,7 @@ const uiPreset = definePreset({
           },
         },
       },
-      // トークンは3層。primitive は値そのもの（gray / green の11段、fonts.sans、
-      // preset-panda の spacing / radii / fontSizes 等）、semantic は用途（下の
-      // semanticTokens）、component は recipe 側（必要なときだけ足す）。単色14色は
-      // gray / green スケール上の値ではないため、中間のスケールを作らず semantic 層に
-      // 値のまま置く。名前と値は従来の primitive トークンから変えない。
       tokens: {
-        colors: {
-          // 無彩色（R=G=B）の 11 段のスケール（明るい側から 10 → 110）。
-          // preset の gray は上の tokens.colors で消しているので、`gray.*` はこの 1 系統だけ。
-          gray: {
-            10: { value: "#e8e8e8" },
-            20: { value: "#dbdbdb" },
-            30: { value: "#c9c9c9" },
-            40: { value: "#b0b0b0" },
-            50: { value: "#929292" },
-            60: { value: "#717171" },
-            70: { value: "#525252" },
-            80: { value: "#383838" },
-            90: { value: "#252525" },
-            100: { value: "#181818" },
-            110: { value: "#0f0f0f" },
-          },
-          // 基準色 #15830d から作った 11 段のスケール（明るい側から 10 → 110）。
-          // preset の green は上の tokens.colors で消しているので、`green.*` はこの 1 系統だけ。
-          green: {
-            10: { value: "#a1ff97" },
-            20: { value: "#94f88b" },
-            30: { value: "#82e578" },
-            40: { value: "#68cb60" },
-            50: { value: "#48ab40" },
-            60: { value: "#1e8917" },
-            70: { value: "#006700" },
-            80: { value: "#004b00" },
-            90: { value: "#003500" },
-            100: { value: "#002500" },
-            110: { value: "#001b00" },
-          },
-        },
         // モーション（Phase 3 で凍結）。UI の既定は 300ms 未満、400ms は
         // モーダル／シートの入場だけ。退場は入場より一段短くする。
         durations: {
@@ -141,33 +103,36 @@ const uiPreset = definePreset({
         },
       },
       semanticTokens: {
-        colors: {
-          // 命名は用途で揃える。canvas=画面の地、surface=面、fg=文字、border=境界。
-          // 地は白い面が浮いて見える濃さにする（Apple メモ／Craft の一覧画面と同じ作法）。
-          // 色相は無彩色寄りのまま、深緑1色をアクセントとして残す。
-          canvas: { value: "#f4f3ef" },
-          surface: { value: "#ffffff" },
-          surfaceSubtle: { value: "#eceae3" },
-          fg: { value: "#1d1c18" },
-          // 補助テキストは小さく出すので、WCAG AA の 4.5:1 を満たす濃さにする。
-          fgMuted: { value: "#54534d" },
-          fgFaint: { value: "#6e6c64" },
-          fgOnSubtle: { value: "#403f38" },
-          border: { value: "#e3e0d5" },
-          // 入力欄・セレクトの境界。面と地のどちらに対しても 3:1 以上にする（WCAG 1.4.11）。
-          // カードや区切り線は border のままでよい（面の影が境界を担う）。
-          borderField: { value: "#8f8b7d" },
-          // accentSubtle の面に載せても AA (4.5:1) を満たす濃さにする。
-          accent: { value: "#166534" },
-          accentSubtle: { value: "#e7f4ec" },
-          horse: { value: "#166534" },
-          horseSubtle: { value: "#e7f4ec" },
-          // personSubtle の上に載る文字なので AA (4.5:1) を満たす濃さにする（旧 #2563eb は 4.49:1）。
-          person: { value: "#1d4ed8" },
-          personSubtle: { value: "#e9effd" },
-          theme: { value: "#8a5a08" },
-          themeSubtle: { value: "#f7efda" },
-          danger: { value: "#b42318" },
+        colors: semanticColors,
+        // 影は「浮きの高さ」で4段。ライトは暖色の墨を薄く、ダークは黒を濃く敷く
+        // （同じ不透明度では暗い地に影が乗っているように見えない）。
+        // 直値で書くとライト専用の墨が残り、ダークでカードが地に溶ける。
+        // 名前は preset-panda の shadows（sm / md / lg / xl …）と衝突させない。
+        shadows: {
+          card: {
+            value: {
+              base: "0 1px 3px rgb(28 27 23 / 0.06)",
+              _dark: "0 1px 3px rgb(0 0 0 / 0.4)",
+            },
+          },
+          lift: {
+            value: {
+              base: "0 4px 14px rgb(28 27 23 / 0.10)",
+              _dark: "0 4px 14px rgb(0 0 0 / 0.45)",
+            },
+          },
+          popover: {
+            value: {
+              base: "0 8px 24px rgb(0 0 0 / 0.14)",
+              _dark: "0 8px 24px rgb(0 0 0 / 0.55)",
+            },
+          },
+          dialog: {
+            value: {
+              base: "0 12px 32px rgb(0 0 0 / 0.16)",
+              _dark: "0 12px 32px rgb(0 0 0 / 0.65)",
+            },
+          },
         },
         fonts: {
           // 地の文の書体。値はプリミティブ `fonts.sans` が正本。
@@ -230,6 +195,9 @@ const uiPreset = definePreset({
 /**
  * アプリとパッケージが同じ preset 列を使う。片方だけに preset や condition を足すと、
  * 型は通るのに CSS が出ない（逆も起きる）ので、列ごと 1 か所に置く。
+ * 上流の preset は名前の文字列で置く。Panda は文字列の preset を *設定ファイルのある
+ * ディレクトリ* から解決する（`resolvePreset` → `importInstalledConfig(preset, cwd)`）ので、
+ * `@pandacss/preset-base` / `preset-panda` は preset を読み込む側の devDependencies にも要る。
  */
 export const uiPresets = [
   "@pandacss/preset-base",

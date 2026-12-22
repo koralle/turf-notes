@@ -16,7 +16,7 @@ const group = css({
 
 const groupLabel = css({
   alignItems: "baseline",
-  color: "fg",
+  color: "textPrimary",
   display: "flex",
   fontSize: "0.9375rem",
   fontWeight: 600,
@@ -31,21 +31,21 @@ const groupLabelText = css({
   gap: "sm",
 });
 
-const groupIcon = css({ color: "fgMuted", flexShrink: 0 });
+const groupIcon = css({ color: "textSecondary", flexShrink: 0 });
 
 const groupCount = css({
-  color: "fgFaint",
+  color: "textTertiary",
   fontSize: "0.75rem",
   fontVariantNumeric: "tabular-nums",
 });
 
 const row = css({
-  bg: "surface",
-  borderColor: "border",
+  bg: "bgSurface",
+  borderColor: "borderSubtle",
   borderRadius: "14px",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "0 1px 3px rgb(28 27 23 / 0.05)",
+  boxShadow: "card",
   // 画面外の行を描画しない指定は index.css の .memo-row（content-visibility）にある。
   display: "block",
   py: "xl",
@@ -55,12 +55,12 @@ const row = css({
   transitionProperty: "box-shadow, border-color",
   transitionTimingFunction: "standard",
   _hover: {
-    borderColor: "accent",
-    boxShadow: "0 4px 14px rgb(28 27 23 / 0.10)",
+    borderColor: "accentBorder",
+    boxShadow: "lift",
   },
   _focusVisible: {
     outline: "2px solid",
-    outlineColor: "accent",
+    outlineColor: "focusRing",
     outlineOffset: "2px",
   },
 });
@@ -72,7 +72,7 @@ const headRow = css({
 });
 
 const titleStyle = css({
-  color: "fg",
+  color: "textPrimary",
   flex: 1,
   fontSize: "0.9375rem",
   lineClamp: 2,
@@ -81,14 +81,14 @@ const titleStyle = css({
 });
 
 const timeStyle = css({
-  color: "fgFaint",
+  color: "textTertiary",
   flexShrink: 0,
   fontSize: "0.71875rem",
   fontVariantNumeric: "tabular-nums",
 });
 
 const excerptStyle = css({
-  color: "fgMuted",
+  color: "textSecondary",
   fontSize: "0.8125rem",
   lineClamp: 2,
   lineHeight: "normal",
@@ -105,7 +105,7 @@ const metaStyle = css({
 
 const refStyle = css({
   alignItems: "center",
-  color: "fgFaint",
+  color: "textTertiary",
   display: "inline-flex",
   fontSize: "0.71875rem",
   gap: "xs",

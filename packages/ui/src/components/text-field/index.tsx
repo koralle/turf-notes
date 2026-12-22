@@ -20,17 +20,17 @@ const visibleLabel = css({
 const inputWithMargin = css({ mt: "sm" });
 
 const hintStyle = css({
-  color: "fgFaint",
+  color: "textTertiary",
   display: "block",
   fontSize: "0.71875rem",
   mt: "sm",
 });
 
-const errorStyle = css({ color: "danger", display: "block", mt: "sm" });
+const errorStyle = css({ color: "dangerText", display: "block", mt: "sm" });
 
 /** エラー中は欄自体も赤枠＋薄い赤地にする（Discord / ソフィBe のログイン欄と同じ見せ方）。 */
 // エラー文の色は errorStyle（FieldError 側）が持つ。
-const errorInput = css({ bg: "red.50", borderColor: "danger" });
+const errorInput = css({ bg: "dangerSubtle", borderColor: "dangerBorder" });
 
 export interface TextFieldProps {
   /** アプリ側のフォーム（conform等）とつなぐときに渡す。 */

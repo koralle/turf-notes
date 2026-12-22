@@ -7,7 +7,7 @@ import { useSignIn } from "../-hooks/use-sign-in";
 import type { PasskeySignInOutcome } from "../-lib/passkey-sign-in";
 
 const hint = css({
-  color: "fgMuted",
+  color: "textSecondary",
   fontSize: { base: "0.8125rem", md: "0.75rem" },
   lineHeight: 1.8,
   mb: "xl",
@@ -19,7 +19,7 @@ const secondary = css({
 });
 
 const recoveryNote = css({
-  color: "fgFaint",
+  color: "textTertiary",
   fontSize: "0.6875rem",
   lineHeight: 1.7,
   mt: "lg",

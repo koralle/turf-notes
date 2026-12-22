@@ -2,6 +2,7 @@ import type { TagKind } from "@turf-notes/domain";
 import { ChessKnight, Hash, User } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { css } from "styled-system/css";
+import { visuallyHidden } from "styled-system/patterns";
 
 import { kindLabels, tagColorOf } from "../../lib/tag-kind";
 
@@ -24,7 +25,7 @@ export const TagKindIcon = ({ kind }: { kind: TagKind }) => {
         className={`${iconStyle} ${tagColorOf[kind]}`}
         size={14}
       />
-      <span className="visually-hidden">{`${kindLabels[kind]} `}</span>
+      <span className={visuallyHidden()}>{`${kindLabels[kind]} `}</span>
     </>
   );
 };

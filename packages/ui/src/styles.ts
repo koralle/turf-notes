@@ -3,7 +3,7 @@ import { visuallyHidden } from "styled-system/patterns";
 
 export const label = css({
   alignItems: "center",
-  color: "fgMuted",
+  color: "textSecondary",
   display: "flex",
   fontSize: "0.75rem",
   fontWeight: 600,
@@ -13,7 +13,7 @@ export const label = css({
 });
 
 export const hint = css({
-  color: "fgFaint",
+  color: "textTertiary",
   display: "block",
   fontSize: "0.75rem",
   lineHeight: "normal",
@@ -27,8 +27,8 @@ export const hiddenLabel = visuallyHidden();
 // 入力欄は白い面として置く（地が canvas なので境界で区切れる）。
 // 境界は 3:1 を満たす borderField。フォーカスは他の操作部品と同じ 2px の accent リング。
 export const field = css({
-  bg: "surface",
-  borderColor: "borderField",
+  bg: "bgSurface",
+  borderColor: "borderDefault",
   borderRadius: "10px",
   borderStyle: "solid",
   borderWidth: "1px",
@@ -39,11 +39,11 @@ export const field = css({
   py: "md",
   px: "lg",
   w: "100%",
-  _focus: { borderColor: "accent" },
+  _focus: { borderColor: "accentBorder" },
   _focusVisible: {
-    borderColor: "accent",
+    borderColor: "accentBorder",
     outline: "2px solid",
-    outlineColor: "accent",
+    outlineColor: "focusRing",
     outlineOffset: "1px",
   },
   // md の自動高さはマウス前提。タブレットの指では幅によらず44pxを保つ。
@@ -57,8 +57,8 @@ export const chipWrap = css({ display: "flex", flexWrap: "wrap", gap: "sm" });
 /** _focusVisible だけではマウスで開いたときに枠の色が消えるので、_focus にも置く。 */
 export const selectTrigger = css({
   alignItems: "center",
-  bg: "surface",
-  borderColor: "borderField",
+  bg: "bgSurface",
+  borderColor: "borderDefault",
   borderRadius: "10px",
   borderStyle: "solid",
   borderWidth: "1px",
@@ -74,8 +74,15 @@ export const selectTrigger = css({
   px: "lg",
   textAlign: "left",
   w: "100%",
-  _focus: { borderColor: "accent", outline: "none" },
-  _focusVisible: { borderColor: "accent", outline: "none" },
+  _focus: { borderColor: "accentBorder" },
+  // 枠色の差（borderDefault と accentBorder は 1.5:1 前後）だけではフォーカスが見えないので、
+  // ほかの操作部品と同じリングを重ねる。
+  _focusVisible: {
+    borderColor: "accentBorder",
+    outline: "2px solid",
+    outlineColor: "focusRing",
+    outlineOffset: "1px",
+  },
   _pointerCoarse: { minH: "44px" },
 });
 
@@ -87,15 +94,15 @@ export const selectValue = css({
   whiteSpace: "nowrap",
 });
 
-export const selectChevron = css({ color: "fgFaint", flexShrink: 0 });
+export const selectChevron = css({ color: "textTertiary", flexShrink: 0 });
 
 export const popover = css({
-  bg: "surface",
-  borderColor: "border",
+  bg: "bgSurface",
+  borderColor: "borderSubtle",
   borderRadius: "12px",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "0 8px 24px rgb(0 0 0 / 0.12)",
+  boxShadow: "popover",
   maxH: "240px",
   minW: "var(--trigger-width)",
   overflow: "auto",
@@ -118,13 +125,20 @@ export const listItem = css({
   py: "md",
   px: "lg",
   _focus: { bg: "accentSubtle" },
-  _selected: { color: "accent", fontWeight: 600 },
+  // 面の差（accentSubtle と bgSurface は 1.05〜1.15:1）だけではフォーカスが見えないので、
+  // 他の操作部品と同じリングを内側に重ねる。
+  _focusVisible: {
+    outline: "2px solid",
+    outlineColor: "focusRing",
+    outlineOffset: "-2px",
+  },
+  _selected: { color: "accentText", fontWeight: 600 },
 });
 
 export const dateGroup = css({
   alignItems: "center",
-  bg: "surface",
-  borderColor: "borderField",
+  bg: "bgSurface",
+  borderColor: "borderDefault",
   borderRadius: "10px",
   borderStyle: "solid",
   borderWidth: "1px",
@@ -135,7 +149,7 @@ export const dateGroup = css({
   py: "md",
   px: "lg",
   w: "100%",
-  _focusWithin: { borderColor: "accent", outline: "none" },
+  _focusWithin: { borderColor: "accentBorder", outline: "none" },
   _pointerCoarse: { minH: "44px" },
 });
 
@@ -148,13 +162,20 @@ export const dateInput = css({
 
 export const dateSegment = css({
   borderRadius: "3px",
+  // 素の outline はマウスで当てたときにも出るので落とし、キーボードのときだけ _focusVisible で戻す。
+  outline: "none",
   p: "1px 2px",
-  _focus: { bg: "accentSubtle", outline: "none" },
+  _focus: { bg: "accentSubtle" },
+  _focusVisible: {
+    outline: "2px solid",
+    outlineColor: "focusRing",
+    outlineOffset: "0",
+  },
 });
 
 export const calendarButton = css({
   alignItems: "center",
-  color: "fgFaint",
+  color: "textTertiary",
   cursor: "pointer",
   display: "flex",
   flexShrink: 0,
@@ -162,17 +183,22 @@ export const calendarButton = css({
   ml: "auto",
   minH: "24px",
   minW: "24px",
-  _focusVisible: { color: "accent", outline: "none" },
+  _focusVisible: {
+    color: "accentText",
+    outline: "2px solid",
+    outlineColor: "focusRing",
+    outlineOffset: "0",
+  },
   _pointerCoarse: { minH: "44px", minW: "44px" },
 });
 
 export const calendarPopover = css({
-  bg: "surface",
-  borderColor: "border",
+  bg: "bgSurface",
+  borderColor: "borderSubtle",
   borderRadius: "12px",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "0 8px 24px rgb(0 0 0 / 0.12)",
+  boxShadow: "popover",
   overscrollBehavior: "contain",
   p: "md",
   zIndex: 10,
@@ -194,18 +220,23 @@ export const calendarHeading = css({
 
 export const calendarNav = css({
   borderRadius: "4px",
-  color: "fgMuted",
+  color: "textSecondary",
   cursor: "pointer",
   fontSize: "0.625rem",
   py: "xs",
   px: "sm",
-  _focusVisible: { color: "accent", outline: "none" },
+  _focusVisible: {
+    color: "accentText",
+    outline: "2px solid",
+    outlineColor: "focusRing",
+    outlineOffset: "0",
+  },
 });
 
 export const calendarGrid = css({ borderCollapse: "collapse" });
 
 export const calendarWeekday = css({
-  color: "fgFaint",
+  color: "textTertiary",
   fontSize: "0.625rem",
   fontWeight: "normal",
   p: "2px",
@@ -219,9 +250,23 @@ export const calendarCell = css({
   h: "28px",
   textAlign: "center",
   w: "28px",
-  _focus: { outline: "none" },
-  "&[data-disabled]": { color: "fgFaint", cursor: "default" },
+  // 素の outline はマウスで当てたときにも出るので落とし、キーボードのときだけ戻す。
+  outline: "none",
+  _focusVisible: {
+    outline: "2px solid",
+    outlineColor: "focusRing",
+    outlineOffset: "-2px",
+  },
+  "&[data-disabled]": { color: "textTertiary", cursor: "default" },
   "&[data-focused]": { bg: "accentSubtle" },
-  "&[data-outside-visible-range], &[data-outside-month]": { color: "fgFaint" },
-  "&[data-selected]": { bg: "accent", color: "#fff" },
+  "&[data-outside-visible-range], &[data-outside-month]": {
+    color: "textTertiary",
+  },
+  // 選択中のセルは accentSolid で塗るため、フォーカスリングを focusRing のままだと
+  // 同じ段の色になり 1.00:1 で消える。塗りの上専用のリングに差し替える。
+  "&[data-selected]": {
+    bg: "accentSolid",
+    color: "accentOnSolid",
+    _focusVisible: { outlineColor: "focusRingOnSolid" },
+  },
 });

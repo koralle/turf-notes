@@ -51,6 +51,7 @@
     "@storybook/tanstack-react": "catalog:storybook",
     "@turf-notes/db": "workspace:*",
     "@turf-notes/forge": "workspace:*",
+    "@turf-notes/panda-preset": "workspace:*",
     "@types/node": "catalog:typescript",
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",

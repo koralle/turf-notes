@@ -14,9 +14,9 @@ import { errorSpacing, hiddenLabel } from "../../styles";
 const block = css({ display: "block" });
 
 const input = css({
-  bg: "canvas",
+  bg: "bgPage",
   border: "none",
-  color: "fg",
+  color: "textPrimary",
   fontSize: { base: "1.1875rem", md: "1.3125rem" },
   outline: "none",
   p: "0",
@@ -24,14 +24,14 @@ const input = css({
   w: "100%",
   _focusVisible: {
     outline: "2px solid",
-    outlineColor: "accent",
+    outlineColor: "focusRing",
     outlineOffset: "4px",
   },
-  _placeholder: { color: "fgFaint" },
+  _placeholder: { color: "textTertiary" },
 });
 
 const hint = css({
-  color: "fgFaint",
+  color: "textTertiary",
   display: "block",
   fontSize: "0.71875rem",
   mt: "sm",

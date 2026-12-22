@@ -10,14 +10,14 @@ export const kindLabels: Record<TagKind, string> = {
 
 /** 種類を色で見分けるための点。タグ一覧・チップで共有する。 */
 export const tagDotOf = {
-  horse: css({ bg: "horse" }),
-  person: css({ bg: "person" }),
-  theme: css({ bg: "theme" }),
+  horse: css({ bg: "horseDot" }),
+  person: css({ bg: "personDot" }),
+  theme: css({ bg: "themeDot" }),
 } as const;
 
 /** 種類をアイコンの色で見分けるためのスタイル。 */
 export const tagColorOf = {
-  horse: css({ color: "horse" }),
-  person: css({ color: "person" }),
-  theme: css({ color: "theme" }),
+  horse: css({ color: "horseText" }),
+  person: css({ color: "personText" }),
+  theme: css({ color: "themeText" }),
 } as const;

@@ -1,0 +1,27 @@
+{
+  "name": "@turf-notes/panda-preset",
+  "private": true,
+  "description": "デザイントークンの正本。Panda の preset を組み立てて返すだけで、CSS も UI 部品も持たない",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vp test run",
+    "test:coverage": "vp test run --coverage",
+    "typecheck": "tsrs"
+  },
+  "dependencies": {
+    "@pandacss/dev": "catalog:ui",
+    "@pandacss/preset-panda": "catalog:ui"
+  },
+  "devDependencies": {
+    "@turf-notes/forge": "workspace:*",
+    "@vitest/coverage-v8": "catalog:vite",
+    "tsrs": "catalog:typescript",
+    "typescript": "catalog:typescript",
+    "vite-plus": "catalog:vite",
+    "vitest": "catalog:test"
+  }
+}

@@ -35,22 +35,26 @@ export const Route = createFileRoute("/_app/memos/$memoId")({
 
     // uuid でない id は問い合わせない（API は入力不正として弾くので「無い」として扱う）。
     if (id === null) {
-      return { missing: true };
+      return { heading: null, missing: true };
     }
 
     try {
-      await context.queryClient.query(memoQuery(id));
+      const memo = await context.queryClient.query(memoQuery(id));
+
+      return { heading: memo.heading, missing: false };
     } catch (error) {
       // 「無い」は取得の失敗ではないので、画面に出す data として返す（SSR でも同じ見た目になる）。
       if (isMissing(error)) {
-        return { missing: true };
+        return { heading: null, missing: true };
       }
 
       throw error;
     }
-
-    return { missing: false };
   },
+  // タイトルは取得できた見出し。取れなかったときは画面の種類だけを出す。
+  head: ({ loaderData }) => ({
+    meta: [{ title: `${loaderData?.heading ?? "メモ"} · Turf Notes` }],
+  }),
   errorComponent: ReadError,
   component: MemoDetailPage,
 });
@@ -65,12 +69,12 @@ const wrap = css({
 });
 
 const card = css({
-  bg: "surface",
-  borderColor: "border",
+  bg: "bgSurface",
+  borderColor: "borderSubtle",
   borderRadius: "16px",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "0 1px 3px rgb(28 27 23 / 0.05)",
+  boxShadow: "card",
   // md では戻りリンクが上に来て間隔を持つので、カード側の余白は落とす。
   mt: { base: "xl", md: "0" },
   py: { base: "2xl", md: "4xl" },
@@ -83,7 +87,7 @@ const card = css({
  * モバイルは MobileHeader の戻るが同じ行き先を持つので出さない。
  */
 const backLink = css({
-  _hover: { bg: "surfaceSubtle" },
+  _hover: { bg: "bgHover" },
   display: { base: "none", md: "inline-flex" },
   mb: "xl",
 });
@@ -126,7 +130,7 @@ const section = css({ mt: { base: "3xl", md: "4xl" } });
 
 const sectionLabel = css({
   alignItems: "center",
-  color: "fgMuted",
+  color: "textSecondary",
   display: "flex",
   fontSize: "0.78125rem",
   fontWeight: 600,
@@ -140,14 +144,14 @@ const refIcon = css({ flexShrink: 0 });
 const refLink = css({
   _focusVisible: {
     outline: "2px solid",
-    outlineColor: "accent",
+    outlineColor: "focusRing",
     outlineOffset: "-2px",
   },
   alignItems: "center",
-  borderBottomColor: "border",
+  borderBottomColor: "borderSubtle",
   borderBottomStyle: "solid",
   borderBottomWidth: { base: "1px", md: "0" },
-  color: "accent",
+  color: "accentText",
   display: "flex",
   fontSize: "0.8125rem",
   gap: "sm",

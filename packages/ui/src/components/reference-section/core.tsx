@@ -15,7 +15,7 @@ const list = css({ display: "flex", flexDirection: "column" });
 
 const refItem = css({
   alignItems: "center",
-  borderBottomColor: "border",
+  borderBottomColor: "borderSubtle",
   borderBottomStyle: "solid",
   borderBottomWidth: { base: "1px", md: "0" },
   display: "flex",
@@ -24,7 +24,7 @@ const refItem = css({
   minH: { base: "42px", md: "auto" },
 });
 
-const refArrow = css({ color: "fgFaint", flexShrink: 0 });
+const refArrow = css({ color: "textTertiary", flexShrink: 0 });
 
 const refName = css({
   flex: 1,
@@ -36,7 +36,7 @@ const refName = css({
 
 const refRemove = css({
   alignItems: "center",
-  color: "fgFaint",
+  color: "textTertiary",
   cursor: "pointer",
   display: "flex",
   h: { base: "44px", md: "auto" },
@@ -47,7 +47,7 @@ const refRemove = css({
 const actionLink = css({
   alignItems: "center",
   gap: "xs",
-  color: "fgMuted",
+  color: "textSecondary",
   cursor: "pointer",
   display: "flex",
   fontSize: { base: "0.8125rem", md: "0.71875rem" },

@@ -15,9 +15,9 @@ const base = {
 
 /** 種類色の淡い面＋濃い文字。ドットだけでは種類が見分けづらいので面ごと色づける（Notion のタグ表示）。 */
 const colorStyle = {
-  horse: { bg: "horseSubtle", color: "horse" },
-  person: { bg: "personSubtle", color: "person" },
-  theme: { bg: "themeSubtle", color: "theme" },
+  horse: { bg: "horseSubtle", color: "horseText" },
+  person: { bg: "personSubtle", color: "personText" },
+  theme: { bg: "themeSubtle", color: "themeText" },
 } as const;
 
 /**
@@ -35,10 +35,3 @@ export const tagChipClassOf = {
   person: css({ ...base, ...colorStyle.person }),
   theme: css({ ...base, ...colorStyle.theme }),
 } satisfies Record<TagKind, string>;
-
-export const tagDotClass = css({
-  borderRadius: "999px",
-  flex: "0 0 5px",
-  h: "5px",
-  w: "5px",
-});
