@@ -248,13 +248,6 @@
       "source": "emilkowalski/skills",
       "sourceType": "github"
     },
-    "responsive-strategy": {
-      "commit": "63f63a8ae0d8cafcf26c31509aab0cf95c485395",
-      "computedHash": "83359a05603cbe0e92ea507eae72a03ff7939010cec740f0e7030b14417cf879",
-      "skillPath": "skills/responsive-strategy/SKILL.md",
-      "source": "batuhankarasakal/Skills",
-      "sourceType": "github"
-    },
     "review-animations": {
       "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
       "computedHash": "8215466a2b0eda64c03974209488d6e084623e7e867d59180f63cc4f0f794338",

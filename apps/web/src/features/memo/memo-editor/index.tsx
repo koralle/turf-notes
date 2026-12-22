@@ -36,9 +36,6 @@ import { useSaveMemo } from "./hooks/use-save-memo";
 const renderTagPicker = (props: TagPickerProps) => <TagPicker {...props} />;
 
 const root = css({
-  // 2カラムにするかは画面の幅ではなく、このエディタに与えられた幅で決める
-  // （サイドバーの有無・分割表示・拡大で main の幅は変わる）。
-  container: "pane / inline-size",
   display: "flex",
   flex: 1,
   flexDirection: "column",
@@ -72,48 +69,40 @@ const scrollArea = css({
   flex: 1,
   flexDirection: "column",
   minHeight: 0,
-  overflow: { base: "auto", "@pane/split": "hidden" },
+  overflow: { base: "auto", lg: "hidden" },
 });
 
 const body = css({
   display: "flex",
-  flex: { base: "none", "@pane/split": 1 },
-  flexDirection: { base: "column", "@pane/split": "row" },
+  flex: { base: "none", lg: 1 },
+  flexDirection: { base: "column", lg: "row" },
   minHeight: 0,
 });
 
 const editorCol = css({
   flex: 1,
-  // 行長の上限。広い画面では本文の左右に余白を足す（右レールは右端のまま）。
-  maxW: "measure",
   minWidth: 0,
-  // 右レールは右端に残し、本文は左のページ端から始める。
-  mr: "auto",
-  overflow: { base: "visible", "@pane/split": "auto" },
+  overflow: { base: "visible", lg: "auto" },
   p: { base: "2xl" },
-  py: { "@pane/split": "4xl" },
-  // 2カラムの左右 48px はこのシートだけの広い余白なので生値（rem 相対）。
-  px: { "@pane/split": "3rem" },
+  py: { lg: "4xl" },
+  // lg の左右 48px はこのシートだけの広い余白なので生値（rem 相対）。
+  px: { lg: "3rem" },
 });
 
 const rail = css({
   bg: "surface",
   borderLeftColor: "border",
   borderLeftStyle: "solid",
-  borderLeftWidth: { base: "0", "@pane/split": "1px" },
+  borderLeftWidth: { base: "0", lg: "1px" },
   borderTopColor: "border",
   borderTopStyle: "solid",
-  borderTopWidth: { base: "1px", "@pane/split": "0" },
+  borderTopWidth: { base: "1px", lg: "0" },
   display: "flex",
-  flex: { base: "none", "@pane/split": "0 0 296px" },
+  flex: { base: "none", lg: "0 0 296px" },
   flexDirection: "column",
   gap: "xl",
-  // 横向きスマホのように高さが足りないとき、右レールは自分の枠でスクロールする
-  // （split の本文は overflow: hidden なので、ここが visible だと下が切れる）。
-  minHeight: 0,
-  overflowY: { base: "visible", "@pane/split": "auto" },
   p: "3xl",
-  width: { base: "auto", "@pane/split": "296px" },
+  width: { base: "auto", lg: "296px" },
 });
 
 const saveErrorSpacing = css({ mb: "sm" });

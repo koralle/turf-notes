@@ -76,11 +76,7 @@ export const overlay = css({
   overscrollBehavior: "contain",
   // 横向きスマホのように高さが足りない画面でも、はんれつまで送れるようにする。
   overflowY: "auto",
-  // ノッチ・ホームインジケータの内側に置く。
-  paddingBlock:
-    "max(var(--spacing-xl), env(safe-area-inset-top)) max(var(--spacing-xl), env(safe-area-inset-bottom))",
-  paddingInline:
-    "max(var(--spacing-xl), env(safe-area-inset-left)) max(var(--spacing-xl), env(safe-area-inset-right))",
+  p: "xl",
   position: "fixed",
   zIndex: 30,
 });
@@ -198,12 +194,8 @@ export const suggestionChip = css({
   display: "inline-flex",
   fontSize: "0.71875rem",
   gap: "xs",
-  // タグ名は 32 文字まで。Button の nowrap を打ち消して、長い名前も折り返す。
-  maxWidth: "100%",
   minH: "32px",
-  overflowWrap: "anywhere",
   px: "md",
-  whiteSpace: "normal",
   _focusVisible: { outline: "2px solid", outlineColor: "accent" },
   _hover: { bg: "accentSubtle", borderColor: "accent" },
   _pointerCoarse: { minH: "44px" },
@@ -315,11 +307,8 @@ export const candidateMain = css({
   display: "inline-flex",
   fontSize: "0.71875rem",
   gap: "xs",
-  maxWidth: "100%",
   minH: "32px",
-  overflowWrap: "anywhere",
   px: "md",
-  whiteSpace: "normal",
   _focusVisible: { outline: "2px solid", outlineColor: "accent" },
   _hover: { filter: "brightness(0.96)" },
   _pointerCoarse: { minH: "44px" },
@@ -344,9 +333,6 @@ export const attachedLabel = css({
   display: "inline-flex",
   fontSize: "0.71875rem",
   gap: "xs",
-  maxWidth: "100%",
   minH: "32px",
-  overflowWrap: "anywhere",
   px: "md",
-  whiteSpace: "normal",
 });

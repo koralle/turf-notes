@@ -26,8 +26,6 @@ export const hiddenLabel = visuallyHidden();
 
 // 入力欄は白い面として置く（地が canvas なので境界で区切れる）。
 // 境界は 3:1 を満たす borderField。フォーカスは他の操作部品と同じ 2px の accent リング。
-// 入力欄の文字は触る端末では 16px を下回らせない（iOS がフォーカス時に拡大する）。
-// 高さ 44px も同じ理由で触る端末の基準。マウスでは字面に合わせて詰める。
 export const field = css({
   bg: "surface",
   borderColor: "borderField",
@@ -35,8 +33,8 @@ export const field = css({
   borderStyle: "solid",
   borderWidth: "1px",
   fontFamily: "inherit",
-  fontSize: "1rem",
-  minH: "44px",
+  fontSize: { base: "1rem", md: "0.875rem" },
+  minH: { base: "44px", md: "auto" },
   minW: 0,
   py: "md",
   px: "lg",
@@ -48,7 +46,8 @@ export const field = css({
     outlineColor: "accent",
     outlineOffset: "1px",
   },
-  _pointerFine: { fontSize: "0.875rem", minH: "auto" },
+  // md の自動高さはマウス前提。タブレットの指では幅によらず44pxを保つ。
+  _pointerCoarse: { minH: "44px" },
 });
 
 export const fieldStack = css({ display: "grid", gap: "sm" });
@@ -66,10 +65,10 @@ export const selectTrigger = css({
   cursor: "pointer",
   display: "flex",
   fontFamily: "inherit",
-  fontSize: "1rem",
+  fontSize: { base: "1rem", md: "0.875rem" },
   gap: "sm",
   justifyContent: "space-between",
-  minH: "44px",
+  minH: { base: "44px", md: "auto" },
   minW: 0,
   py: "md",
   px: "lg",
@@ -77,7 +76,7 @@ export const selectTrigger = css({
   w: "100%",
   _focus: { borderColor: "accent", outline: "none" },
   _focusVisible: { borderColor: "accent", outline: "none" },
-  _pointerFine: { fontSize: "0.875rem", minH: "auto" },
+  _pointerCoarse: { minH: "44px" },
 });
 
 export const selectValue = css({
@@ -130,14 +129,14 @@ export const dateGroup = css({
   borderStyle: "solid",
   borderWidth: "1px",
   display: "flex",
-  fontSize: "1rem",
+  fontSize: { base: "1rem", md: "0.875rem" },
   gap: "xs",
-  minH: "44px",
+  minH: { base: "44px", md: "auto" },
   py: "md",
   px: "lg",
   w: "100%",
   _focusWithin: { borderColor: "accent", outline: "none" },
-  _pointerFine: { fontSize: "0.875rem", minH: "auto" },
+  _pointerCoarse: { minH: "44px" },
 });
 
 export const dateInput = css({
@@ -198,12 +197,9 @@ export const calendarNav = css({
   color: "fgMuted",
   cursor: "pointer",
   fontSize: "0.625rem",
-  minH: "24px",
-  minW: "24px",
   py: "xs",
   px: "sm",
   _focusVisible: { color: "accent", outline: "none" },
-  _pointerCoarse: { minH: "44px", minW: "44px" },
 });
 
 export const calendarGrid = css({ borderCollapse: "collapse" });
@@ -223,8 +219,6 @@ export const calendarCell = css({
   h: "28px",
   textAlign: "center",
   w: "28px",
-  // 7列 x 44px は 320px の画面に入らないので、触る端末では 40px まで広げる。
-  _pointerCoarse: { h: "40px", w: "40px" },
   _focus: { outline: "none" },
   "&[data-disabled]": { color: "fgFaint", cursor: "default" },
   "&[data-focused]": { bg: "accentSubtle" },

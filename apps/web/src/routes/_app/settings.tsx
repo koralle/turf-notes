@@ -42,7 +42,7 @@ export const Route = createFileRoute("/_app/settings")({
 const wrap = css({
   maxWidth: "640px",
   px: "page",
-  py: "pageTop",
+  py: { base: "2xl", md: "4xl" },
 });
 
 const section = css({
@@ -573,7 +573,7 @@ function SettingsPage() {
     <div className={wrap}>
       <h1
         className={css({
-          fontSize: "pageTitle",
+          fontSize: { base: "1.0625rem", md: "1.1875rem" },
           m: 0,
           textStyle: "heading",
         })}

@@ -29,8 +29,6 @@ export const TagChip = ({
           minH: "24px",
           minW: "24px",
           ml: "1px",
-          // 触る端末では外すボタンを 44x44 にする。
-          _pointerCoarse: { minH: "44px", minW: "44px" },
         })}
         onPress={onRemove}
       >

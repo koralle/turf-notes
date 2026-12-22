@@ -9,9 +9,6 @@ const base = {
   fontSize: "0.71875rem",
   fontWeight: 600,
   gap: "sm",
-  // 長いタグ名でも行からはみ出さない（折り返す）。
-  maxWidth: "100%",
-  overflowWrap: "anywhere",
   px: "md",
   py: "xs",
 } as const;

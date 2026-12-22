@@ -183,7 +183,7 @@ const meta = preview.type<{ args: ShellStoryArgs }>().meta({
 /** 登録タグが多くても最近の10件のみアイコン付きでフラット列挙し、0件タグは出さない。 */
 export const ManyTags = meta.story({
   play: async ({ canvasElement }) => {
-    if (!window.matchMedia("(min-width: 42.25em)").matches) {
+    if (!window.matchMedia("(min-width: 768px)").matches) {
       return;
     }
 
@@ -240,7 +240,7 @@ export const ActiveTag = meta.story({
     tags: manyTagsFixture,
   },
   play: async ({ canvasElement }) => {
-    if (!window.matchMedia("(min-width: 42.25em)").matches) {
+    if (!window.matchMedia("(min-width: 768px)").matches) {
       return;
     }
 

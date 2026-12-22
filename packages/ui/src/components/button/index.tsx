@@ -55,8 +55,8 @@ export const buttonClass = cva({
         px: "xl",
         py: "lg",
         // 指で触る端末では触れる高さを保ち、マウスの端末では字面の高さに合わせる。
-        // 幅ではなく入力手段で分ける（タブレットは広くても指）。
-        _pointerFine: { minH: "auto" },
+        // 768px は panda の md。タブレット（768px 以上）も指で触るので消さない。
+        "@media (pointer: fine) and (min-width: 768px)": { minH: "auto" },
       },
       md: {
         fontSize: "0.84375rem",
@@ -64,7 +64,7 @@ export const buttonClass = cva({
         minH: "44px",
         px: "xl",
         py: "md",
-        _pointerFine: { minH: "auto" },
+        "@media (pointer: fine) and (min-width: 768px)": { minH: "auto" },
       },
       sm: {
         fontSize: "0.8125rem",
@@ -72,7 +72,7 @@ export const buttonClass = cva({
         minH: "44px",
         px: "lg",
         py: "sm",
-        _pointerFine: { minH: "auto" },
+        "@media (pointer: fine) and (min-width: 768px)": { minH: "auto" },
       },
     },
     variant: {
