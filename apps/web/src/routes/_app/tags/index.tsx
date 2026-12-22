@@ -24,13 +24,13 @@ export const Route = createFileRoute("/_app/tags/")({
 const wrap = css({
   maxW: "720px",
   pb: "4xl",
-  pt: { base: "xl", md: "2xl" },
+  pt: "pageTop",
   px: "page",
   w: "100%",
 });
 
 const title = css({
-  fontSize: { base: "1.0625rem", md: "1.1875rem" },
+  fontSize: "pageTitle",
   m: 0,
   textStyle: "heading",
 });

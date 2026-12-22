@@ -56,11 +56,16 @@ export const Route = createFileRoute("/_app/memos/$memoId")({
 });
 
 const wrap = css({
+  // コンテナはカードの外側に置く（要素は自分自身をクエリできない）。
+  // カードの 4xl 余白はこの列の幅で決まる。
+  container: "pane / inline-size",
+  maxW: "measurePadded",
+  w: "100%",
   pb: {
     base: "calc(var(--spacing-3xl) + env(safe-area-inset-bottom))",
     md: "4xl",
   },
-  pt: { base: "xl", md: "4xl" },
+  pt: "pageTop",
   px: "page",
 });
 
@@ -71,10 +76,12 @@ const card = css({
   borderStyle: "solid",
   borderWidth: "1px",
   boxShadow: "0 1px 3px rgb(28 27 23 / 0.05)",
+  // 余白は画面ではなく、このカードが置かれた列の幅で決める
+  // （サイドバーの有無で同じ幅でも余白が変わらないように）。
   // md では戻りリンクが上に来て間隔を持つので、カード側の余白は落とす。
   mt: { base: "xl", md: "0" },
-  py: { base: "2xl", md: "4xl" },
-  px: { base: "xl", md: "4xl" },
+  py: { base: "2xl", "@pane/row": "4xl" },
+  px: { base: "xl", "@pane/row": "4xl" },
 });
 
 /**
@@ -96,7 +103,7 @@ const titleRow = css({
 
 const h1 = css({
   flex: 1,
-  fontSize: { base: "1.25rem", md: "1.5rem" },
+  fontSize: "pageTitleLarge",
   m: 0,
   minWidth: 0,
   textStyle: "heading",

@@ -30,7 +30,11 @@ const overlay = css({
   overscrollBehavior: "contain",
   // 横向きスマホのように高さが足りない画面でも、はんれつまで送れるようにする。
   overflowY: "auto",
-  p: "xl",
+  // ノッチ・ホームインジケータの内側に置く（design より内側が広ければそちら）。
+  paddingBlock:
+    "max(var(--spacing-xl), env(safe-area-inset-top)) max(var(--spacing-xl), env(safe-area-inset-bottom))",
+  paddingInline:
+    "max(var(--spacing-xl), env(safe-area-inset-left)) max(var(--spacing-xl), env(safe-area-inset-right))",
   position: "fixed",
   zIndex: 30,
 });

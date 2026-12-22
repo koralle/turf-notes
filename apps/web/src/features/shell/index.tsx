@@ -14,8 +14,9 @@ const shell = css({
   flexDirection: { base: "column", md: "row" },
   // 横向きスマホではサイドバーをやめるので、タブバーが下に来るよう縦積みに戻す。
   _shortTouch: { "&&": { flexDirection: "column" } },
-  // レイアウト高は svh（ツールバー表示時の安定値）。dvh はツールバーの開閉で伸縮する。
-  height: "100svh",
+  // アプリの骨格は dvh。ツールバーが隠れれば伸び、Android のキーボードで
+  // レイアウトが縮めば（interactive-widget=resizes-content）下のバーも一緒に上がる。
+  height: "100dvh",
   overflow: "hidden",
 });
 
@@ -28,13 +29,13 @@ const sidebar = css({
   // 横向きスマホ（高さが足りないタッチ端末）はタブバー側に切り替える。
   // `&&` は md の display に勝つため（同じ詳細度だと条件の並び順で負ける）。
   _shortTouch: { "&&": { display: "none" } },
-  flex: "0 0 244px",
+  flex: "0 0 15.25rem",
   flexDirection: "column",
   gap: "2px",
   overflow: "auto",
   py: "3xl",
   px: "xl",
-  width: "244px",
+  width: "15.25rem",
   _pointerCoarse: { py: "xl" },
 });
 
@@ -50,12 +51,12 @@ const skipLink = css({
   display: "inline-flex",
   fontSize: "0.8125rem",
   fontWeight: 600,
-  left: "lg",
+  left: "calc(var(--spacing-lg) + env(safe-area-inset-left))",
   position: "fixed",
   px: "xl",
   py: "md",
   textDecoration: "none",
-  top: "lg",
+  top: "calc(var(--spacing-lg) + env(safe-area-inset-top))",
   zIndex: 50,
 });
 
