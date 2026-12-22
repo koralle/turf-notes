@@ -9,13 +9,19 @@ import {
 } from "@tanstack/react-router";
 import type { TagWithCount } from "@turf-notes/api-contract/schemas";
 import type { TagKind } from "@turf-notes/domain";
-import { tagId } from "@turf-notes/domain";
+import { tagId, userId } from "@turf-notes/domain";
 import { expect, within } from "storybook/test";
 import { css } from "styled-system/css";
 
 import { AppShell } from ".";
 import preview from "../../../.storybook/preview";
-import { tagsQuery } from "../../rpc/queries";
+import { tagsQuery, meQuery } from "../../rpc/queries";
+
+const userFixture = {
+  email: "koralle@example.com",
+  id: userId("user-1"),
+  name: "koralle",
+};
 
 const makeTag = (
   id: number,
@@ -158,6 +164,7 @@ const renderShell = ({ initialPath, tags }: ShellStoryArgs) => {
   });
 
   queryClient.setQueryData(tagsQuery.queryKey, tags);
+  queryClient.setQueryData(meQuery.queryKey, userFixture);
 
   const router = createRouter({
     history: createMemoryHistory({ initialEntries: [initialPath] }),
@@ -227,6 +234,16 @@ export const ManyTags = meta.story({
     await expect(
       within(mainNav).getByRole("link", { name: "タグ 16件" })
     ).toHaveAttribute("href", "/tags");
+
+    // 新規作成の導線と、足元のアカウント行（名前・設定）。
+    await expect(
+      await canvas.findByRole("link", { name: "新規メモを作成する" })
+    ).toHaveAttribute("href", "/memos/new");
+    await expect(canvas.getByText("koralle@example.com")).toBeInTheDocument();
+    await expect(canvas.getByRole("link", { name: "設定" })).toHaveAttribute(
+      "href",
+      "/settings"
+    );
 
     const currentLinks = canvas.getAllByRole("link", { current: "page" });
 
