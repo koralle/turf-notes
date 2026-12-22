@@ -183,6 +183,10 @@ describe("TagEditDialog", () => {
 
     await expect.element(page.getByLabelText("名前")).toBeVisible();
 
+    await userEvent.click(page.getByRole("button", { name: /キャンセル/u }));
+
+    await expect.element(page.getByLabelText("名前")).toBeVisible();
+
     deferred.resolve(true);
   });
 
