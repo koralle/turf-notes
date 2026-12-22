@@ -17,12 +17,11 @@ const refItem = css({
   alignItems: "center",
   borderBottomColor: "border",
   borderBottomStyle: "solid",
-  // 2カラムの右レールに入ったときだけ詰める（画面幅ではなくエディタの箱で決める）。
-  borderBottomWidth: { base: "1px", "@pane/split": "0" },
+  borderBottomWidth: { base: "1px", md: "0" },
   display: "flex",
   fontSize: "0.75rem",
   gap: "sm",
-  minH: { base: "42px", "@pane/split": "auto" },
+  minH: { base: "42px", md: "auto" },
 });
 
 const refArrow = css({ color: "fgFaint", flexShrink: 0 });
@@ -40,11 +39,9 @@ const refRemove = css({
   color: "fgFaint",
   cursor: "pointer",
   display: "flex",
-  // 触る端末では 44x44、マウスでは 32x32（24px の下限は割らない）。
-  h: "44px",
+  h: { base: "44px", md: "auto" },
   justifyContent: "center",
-  w: "44px",
-  _pointerFine: { h: "32px", w: "32px" },
+  w: { base: "32px", md: "auto" },
 });
 
 const actionLink = css({
@@ -53,17 +50,12 @@ const actionLink = css({
   color: "fgMuted",
   cursor: "pointer",
   display: "flex",
-  fontSize: { base: "0.8125rem", "@pane/split": "0.71875rem" },
-  minH: "44px",
+  fontSize: { base: "0.8125rem", md: "0.71875rem" },
+  minH: { base: "40px", md: "auto" },
   mt: "md",
-  // メモの見出しは長さ無制限。Button の nowrap を打ち消して折り返す。
-  overflowWrap: "anywhere",
   textAlign: "left",
   textDecoration: "underline",
   w: "100%",
-  whiteSpace: "normal",
-  // 候補の行は文字リンクだが、押せる行なのでマウスでも 32px を保つ。
-  _pointerFine: { minH: "32px" },
 });
 
 export interface ReferenceSectionCoreProps {

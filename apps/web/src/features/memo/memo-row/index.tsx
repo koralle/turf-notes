@@ -9,14 +9,6 @@ import { excerptAfterHeading } from "./excerpt";
 
 const list = css({ display: "flex", flexDirection: "column", gap: "lg" });
 
-/** 日付見出しごと行長の上限に収める（見出しとカードの幅を揃える）。 */
-const listContainer = css({
-  display: "flex",
-  flexDirection: "column",
-  maxW: "measure",
-  w: "100%",
-});
-
 const group = css({
   mt: "3xl",
   "&:first-child": { mt: "md" },
@@ -206,7 +198,7 @@ export const MemoList = memo(({ memos }: { memos: MemoSummary[] }) => {
   }
 
   return (
-    <div className={listContainer}>
+    <div className={css({ display: "flex", flexDirection: "column" })}>
       {groups.map((groupItem) => (
         <section className={group} key={groupItem.key}>
           <h2 className={groupLabel}>
