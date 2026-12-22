@@ -34,7 +34,15 @@ const backStyle = css({
   },
 });
 
-const titleStyle = css({ fontSize: "1rem", textStyle: "heading" });
+// ここは画面の見出しの要約。長いタイトルでヘッダーを伸ばさず、本文側で全文を見せる。
+const titleStyle = css({
+  fontSize: "1rem",
+  minWidth: 0,
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  textStyle: "heading",
+  whiteSpace: "nowrap",
+});
 
 const actionSlot = css({
   alignItems: "center",

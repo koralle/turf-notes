@@ -17,11 +17,12 @@ const refItem = css({
   alignItems: "center",
   borderBottomColor: "border",
   borderBottomStyle: "solid",
-  borderBottomWidth: { base: "1px", md: "0" },
+  // 2カラムの右レールに入ったときだけ詰める（画面幅ではなくエディタの箱で決める）。
+  borderBottomWidth: { base: "1px", "@pane/split": "0" },
   display: "flex",
   fontSize: "0.75rem",
   gap: "sm",
-  minH: { base: "42px", md: "auto" },
+  minH: { base: "42px", "@pane/split": "auto" },
 });
 
 const refArrow = css({ color: "fgFaint", flexShrink: 0 });
@@ -39,9 +40,11 @@ const refRemove = css({
   color: "fgFaint",
   cursor: "pointer",
   display: "flex",
-  h: { base: "44px", md: "auto" },
+  // 触る端末では 44x44、マウスでは 32x32（24px の下限は割らない）。
+  h: "44px",
   justifyContent: "center",
-  w: { base: "32px", md: "auto" },
+  w: "44px",
+  _pointerFine: { h: "32px", w: "32px" },
 });
 
 const actionLink = css({
@@ -50,12 +53,14 @@ const actionLink = css({
   color: "fgMuted",
   cursor: "pointer",
   display: "flex",
-  fontSize: { base: "0.8125rem", md: "0.71875rem" },
-  minH: { base: "40px", md: "auto" },
+  fontSize: { base: "0.8125rem", "@pane/split": "0.71875rem" },
+  minH: "44px",
   mt: "md",
   textAlign: "left",
   textDecoration: "underline",
   w: "100%",
+  // 候補の行は文字リンクだが、押せる行なのでマウスでも 32px を保つ。
+  _pointerFine: { minH: "32px" },
 });
 
 export interface ReferenceSectionCoreProps {

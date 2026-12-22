@@ -26,6 +26,16 @@ body {
 /* preflight は切っている。kiso.css が拾わない、この画面固有の既定だけここで落とす。
    @layer base に入れないと、Panda の utilities より優先されてしまう。 */
 @layer base {
+  /* ユーザーが貼った長い URL やコードが、320px でも横スクロールを作らないようにする。
+     地の文は単語が入らないときだけ折り返し、リンクとコードはどこでも折る。 */
+  body {
+    overflow-wrap: break-word;
+  }
+
+  :where(a, code) {
+    overflow-wrap: anywhere;
+  }
+
   /* kiso.css はボタンの border と padding を意図的に残すので、そこだけ落とす。
      色・書体・カーソルは kiso.css（reset レイヤー）が受け持つ。 */
   button {
@@ -43,26 +53,6 @@ body {
   .memo-row {
     content-visibility: auto;
     contain-intrinsic-size: auto 140px;
-  }
-}
-
-/* 一覧の見出し。スマートフォンでは2行で切る。
-   -webkit-box-orient は Panda の型にないため、ここでだけ素の CSS で書く。 */
-@layer base {
-  .memo-heading {
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    display: -webkit-box;
-    overflow: hidden;
-  }
-
-  @media (min-width: 768px) {
-    .memo-heading {
-      display: block;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
   }
 }
 

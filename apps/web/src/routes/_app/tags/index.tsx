@@ -30,7 +30,7 @@ const wrap = css({
 });
 
 const title = css({
-  fontSize: { base: "1.0625rem", md: "1.1875rem" },
+  fontSize: "pageTitle",
   m: 0,
   textStyle: "heading",
 });

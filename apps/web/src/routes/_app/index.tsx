@@ -31,6 +31,9 @@ const topbar = css({
   alignItems: "center",
   display: "flex",
   flexWrap: { base: "wrap", md: "nowrap" },
+  // カードと同じ幅に揃える（左右のページ余白を含めた幅で、左端を揃える）。
+  maxW: "measurePadded",
+  w: "100%",
   rowGap: { base: "lg", md: "xl" },
   columnGap: "xl",
   px: "page",
@@ -53,11 +56,13 @@ const searchWrap = css({
   display: "flex",
   flex: { base: "1 1 100%", md: "0 1 400px" },
   gap: "md",
-  h: { base: "44px", md: "auto" },
+  // 指で触る端末では 44px を保ち、マウスでは詰める。幅ではなく入力手段で分ける。
+  h: "44px",
   marginLeft: { md: "auto" },
   px: "xl",
-  py: { base: "0", md: "md" },
+  py: "0",
   _focusWithin: { borderColor: "accent" },
+  _pointerFine: { h: "auto", py: "md" },
 });
 
 const searchIcon = css({
@@ -72,11 +77,12 @@ const searchInput = css({
   color: "fg",
   flex: 1,
   fontFamily: "inherit",
-  fontSize: { base: "1rem", md: "0.8125rem" },
+  fontSize: "1rem",
   minWidth: 0,
   outline: "none",
   p: 0,
   _placeholder: { color: "fgMuted" },
+  _pointerFine: { fontSize: "0.8125rem" },
 });
 
 const clearButton = css({

@@ -41,6 +41,31 @@ const uiPreset = definePreset({
       colors: presetColors,
       fonts: presetFonts,
     },
+    // 幅の段は2種類だけ。混ぜない。
+    //
+    // - breakpoint（`md`）はページシェル専用。viewport を聞いてよいのは
+    //   「サイドバーを出すか、下タブに切り替えるか」のような画面全体の骨格だけ。
+    // - 部品の形は container で決める（下の containers / containerNames）。
+    //
+    // md は端末名（`768px`）ではなく、中身が入る幅から決める。ホームの上部バーは
+    // 検索 + 新規ボタン + 隙間で中身 22.875rem（実測 366px）、両端の余白を入れると
+    // 26.3125rem（実測 421px）。サイドバー 15.25rem を足すと 41.5625rem（665px）。
+    // 折り返さないための余裕 0.6875rem（実測 11px）を足して 42.25rem。
+    // px ではなく em なので、既定文字サイズを大きくしている人ほど早く切り替わる
+    // （サイドバーと余白も rem なので同じ比率で伸びる）。
+    breakpoints: {
+      md: "42.25em",
+    },
+    // 部品は自分の箱に聞く。`container: "pane / inline-size"` を置いた要素が
+    // 基準になり、子のスタイルで `@pane/row` のように参照する。
+    // 段は用途ではなく「その幅で何ができるか」で名付ける。
+    containerNames: ["pane"],
+    containers: {
+      // 1行を横並びにできる幅。メモ詳細カードの 4xl 余白はここから。
+      row: "30rem",
+      // 2ペイン。エディタの本文 25rem + 右レール 18.5rem + 左右余白 6rem。
+      split: "50rem",
+    },
     extend: {
       textStyles: {
         body: {
@@ -70,6 +95,26 @@ const uiPreset = definePreset({
       // gray / green スケール上の値ではないため、中間のスケールを作らず semantic 層に
       // 値のまま置く。名前と値は従来の primitive トークンから変えない。
       tokens: {
+        // 読む幅の上限。15px の文字で 75 文字以内に収まる 70rem で、これより広い
+        // 画面では余白を増やす（本文の行長を伸ばさない）。`measurePadded` は左右の
+        // ページ余白を含めた幅で、見出しをカードの端に揃えるために使う。
+        sizes: {
+          measure: { value: "70rem" },
+          measurePadded: {
+            value: "calc(var(--sizes-measure) + 2 * var(--spacing-page))",
+          },
+        },
+        // 文字は操作部品・本文とも設計の固定値のまま（画面幅で拡大すると業務ツールが
+        // Web ページに見える）。fluid にしてよいのはページ見出しだけで、
+        // 17px → 19px（設定・一覧）と 20px → 24px（メモ詳細）の2段。
+        fontSizes: {
+          pageTitle: {
+            value: "clamp(1.0625rem, 1.0136rem + 0.2174vw, 1.1875rem)",
+          },
+          pageTitleLarge: {
+            value: "clamp(1.25rem, 1.1522rem + 0.4348vw, 1.5rem)",
+          },
+        },
         colors: {
           // 無彩色（R=G=B）の 11 段のスケール（明るい側から 10 → 110）。
           // preset の gray は上の tokens.colors で消しているので、`gray.*` はこの 1 系統だけ。
@@ -180,13 +225,20 @@ const uiPreset = definePreset({
         // 余白（padding / margin / gap / inset offset）。4px グリッドを rem で表し、
         // root の文字サイズに追従させる（旧来の 5 / 7 / 9 / 10 / 11 / 14 / 18 / 22px の
         // 生値を近い段へ寄せた）。段は再利用される間隔の大きさで名付け、用途ごとの
-        // トークンは作らない。画面の左右余白だけは fluid な `page` に寄せる
-        // （1rem〜2rem を viewport の 4% で補間。旧 18px と md の 32 / 40px の
-        // ばらつきとブレークポイントでの段差をなくす）。
+        // トークンは作らない。画面の左右余白だけは fluid な `page` に寄せる。
+        //
+        // fluid は clamp(最小, 切片rem + 傾きvw, 最大)。切片に rem を残すのは、
+        // 拡大すると vw だけの値は縮む（ズームで CSS 幅が半分になる）ため。
+        // 上限は最小の 2.5 倍まで（WCAG 1.4.4 の 200% を満たす）。
         // 1px の境界・光学調整、safe-area を含む合成値、固定寸法に紐づく逃がし余白は
         // 段に寄せず、呼び出し側で px のまま書く。幅・高さの 100% のような相対値もそのまま。
         spacing: {
-          page: { value: "clamp(1rem, 4vw, 2rem)" },
+          // 左右。0.25rem + 3.5vw は 16px（343px 以下）→ 32px（800px 以上）で、
+          // 従来の 16px → 32px の見え方を変えずに、拡大しても潰れない形にしたもの。
+          page: { value: "clamp(1rem, 0.25rem + 3.5vw, 2rem)" },
+          // ページの上下。1.25rem（360px）→ 2rem（1280px）をなめらかに補間する
+          // （従来は md で 20px から 32px へ段差があった）。
+          pageBlock: { value: "clamp(1.25rem, 0.9565rem + 1.3043vw, 2rem)" },
           xs: { value: "0.25rem" },
           sm: { value: "0.375rem" },
           md: { value: "0.5rem" },
@@ -207,7 +259,8 @@ const uiPreset = definePreset({
       },
     },
     // 横向きスマホ。幅は広いが高さが足りないので、PC 用の2カラム（サイドバー・上部バー）をやめる。
-    shortTouch: "@media (max-height: 520px) and (pointer: coarse)",
+    // 32.5em は 520px。px で書くと文字を大きくしている人に効かないので em で持つ。
+    shortTouch: "@media (max-height: 32.5em) and (pointer: coarse)",
   },
   // reduced-motion はここ1か所。utilities レイヤーに勝つため !important で止める。
   // View Transition 疑似要素と scroll-driven animation も防御的に止める。

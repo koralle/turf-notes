@@ -33,11 +33,16 @@ export const Route = createFileRoute("/_app/races/$date/$venue/$raceNumber")({
 });
 
 const head = css({
+  maxW: "measurePadded",
   px: "page",
   pt: { base: "lg", md: "2xl" },
+  w: "100%",
 });
 
 const timeline = css({
+  maxW: "measurePadded",
+  // flex 列の中では auto マージンだけだと内容幅まで縮むので、幅を明示する。
+  w: "100%",
   pb: {
     base: "calc(var(--spacing-3xl) + env(safe-area-inset-bottom))",
     md: "lg",

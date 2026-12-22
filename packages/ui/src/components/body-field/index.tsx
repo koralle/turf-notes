@@ -14,7 +14,7 @@ const area = css({
   borderWidth: "1px",
   boxShadow: "0 1px 3px rgb(28 27 23 / 0.05)",
   color: "fg",
-  fontSize: { base: "1rem", md: "0.9375rem" },
+  fontSize: "1rem",
   lineHeight: "loose",
   mt: "xl",
   minHeight: { base: "320px", md: "360px" },
@@ -30,6 +30,8 @@ const area = css({
     outlineColor: "accent",
     outlineOffset: "1px",
   },
+  // 触る端末では 16px を下回らせない（iOS のフォーカス時拡大を防ぐ）。
+  _pointerFine: { fontSize: "0.9375rem" },
 });
 
 const errorSpacing = css({ display: "block", mt: "lg" });
