@@ -8,7 +8,7 @@ const iconStyle = css({
   borderRadius: "999px",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "0 1px 3px rgb(28 27 23 / 0.06)",
+  boxShadow: "card",
   color: "textTertiary",
   display: "flex",
   h: "56px",

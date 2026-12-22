@@ -10,13 +10,14 @@ import {
  * 配色は `.dark` クラス1つで切り替える（`prefers-color-scheme` とは併用しない）。
  * サーバーは OS の設定を知らないので、ハイドレートを待たずに初回描画の前に
  * クラスを決める必要がある。useEffect に置くと、ライトで描かれてから暗転する。
- * 保存が無ければ OS の設定に従い、以降は保存値を優先する。
+ *
+ * shortcut: 切り替えの UI が無く OS の設定に従うだけ。手元で選ばせたくなったら、
+ * ここで localStorage を読み、設定画面に 3 択（OS に従う／ライト／ダーク）を置く。
  */
 const applyColorScheme = `(() => {
-  const saved = localStorage.getItem("theme");
-  const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
   document.documentElement.classList.toggle("dark", dark);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#181713" : "#f3f2ef");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#181713" : "#f2f0eb");
 })();`;
 
 export const Route = createRootRouteWithContext<{
@@ -35,7 +36,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           name="viewport"
         />
         {/* CSS 変数を受けないので、スクリプトが .dark に合わせて書き換える。 */}
-        <meta content="#f3f2ef" name="theme-color" />
+        <meta content="#f2f0eb" name="theme-color" />
         {/* 初回描画の前に配色を決める。ハイドレート後では遅い。 */}
         <script>{applyColorScheme}</script>
         <title>Turf Notes</title>

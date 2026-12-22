@@ -63,7 +63,6 @@ export const colorRamps = {
   danger: {
     0: { value: "oklch(99.5% 0.0001 29.5)" },
     10: { value: "oklch(95.1% 0.0029 29.5)" },
-    20: { value: "oklch(88.6% 0.0118 29.5)" },
     30: { value: "oklch(79.8% 0.0460 29.5)" },
     40: { value: "oklch(69.7% 0.1121 29.5)" },
     50: { value: "oklch(60.9% 0.1867 29.5)" },
@@ -173,9 +172,6 @@ export const semanticColors = {
   },
   dangerSubtle: {
     value: { base: "{colors.danger.10}", _dark: "{colors.danger.90}" },
-  },
-  dangerSubtleHover: {
-    value: { base: "{colors.danger.20}", _dark: "{colors.danger.80}" },
   },
   dangerBorder: {
     value: { base: "{colors.danger.60}", _dark: "{colors.danger.50}" },

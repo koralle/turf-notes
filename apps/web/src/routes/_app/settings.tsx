@@ -52,7 +52,7 @@ const section = css({
   borderRadius: "16px",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "0 1px 3px rgb(28 27 23 / 0.05)",
+  boxShadow: "card",
   mt: { base: "xl", md: "xl" },
   p: { base: "xl", md: "3xl" },
 });

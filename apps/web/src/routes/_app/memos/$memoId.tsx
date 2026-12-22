@@ -74,7 +74,7 @@ const card = css({
   borderRadius: "16px",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "0 1px 3px rgb(28 27 23 / 0.05)",
+  boxShadow: "card",
   // md では戻りリンクが上に来て間隔を持つので、カード側の余白は落とす。
   mt: { base: "xl", md: "0" },
   py: { base: "2xl", md: "4xl" },

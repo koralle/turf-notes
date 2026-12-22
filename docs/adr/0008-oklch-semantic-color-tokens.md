@@ -10,7 +10,7 @@
 - **色相は5系統 + 無彩色**。無彩色 95（現行 `#f4f3ef` の暖色）、accent 151.33（`#166534` をピン留め）、danger 29.5（`#b42318`）、タグは horse 196 / person 264 / theme 72。
 - **ランプは1本を両テーマで共有する。** ライトは浅い段、ダークは深い段を指す。テーマごとに別の値を持たない。
 - **段の明度は規則から作る。** `L(u) = 上端 - (上端-下端) · (u - 0.0682·sin(2πu))`。両端で 0.04 前後、中ほどで 0.09 前後になる（比 2.5）。明るい側だけを細かくするとダークの面が入らなくなるので、両端を細かく取る。
-- **段数は役割が決める。** 無彩色 13 段、accent と danger は各 11 段、タグは各 5 段。置いた段は全てどれかの役割に使われる（`palette.test.ts` が検査する）。
+- **段数は役割が決める。** 無彩色 13 段、accent 11 段、danger 10 段、タグは各 5 段。置いた段は全てどれかの役割に使われる（`palette.test.ts` が検査する）。
 - **彩度は色相ごとに、その色相が sRGB で出せる最大に対する割合で置く。** 割合は段の位置の折れ線で与える（0.03 → 0.20 → 0.85 → 0.95 → 0.30）。淡い面は低く、中ほどで最大、暗い側は「ダークの淡い面」として使うので 0.6 前後まで戻す。同じ L でも青は琥珀の3倍以上の彩度を取れるので、絶対値ではなく割合で揃える。
 - **無彩色の彩度は 0.009 で頭打ち。** 名付けられない程度の暖色に留める。
 - **切り替えは `_dark`（`.dark &`）のみ。** `_osDark` は使わない。`<html>` のクラス1つで切り替わり、`color-scheme` も同じクラスに紐づける。
@@ -45,7 +45,7 @@
 | 20  | 91.0% | 0.0090 | `#e3e1db` | 内   |
 | 30  | 85.1% | 0.0090 | `#d0cec8` | 内   |
 | 40  | 77.8% | 0.0090 | `#b8b7b0` | 内   |
-| 50  | 69.3% | 0.0090 | `#9e9c96` | 内   |
+| 50  | 72.0% | 0.0090 | `#a6a59e` | 内   |
 | 60  | 60.0% | 0.0090 | `#82807a` | 内   |
 | 70  | 50.7% | 0.0090 | `#676560` | 内   |
 | 80  | 42.2% | 0.0090 | `#4f4e48` | 内   |
@@ -53,6 +53,8 @@
 | 100 | 29.0% | 0.0090 | `#2d2b26` | 内   |
 | 110 | 24.4% | 0.0090 | `#21201b` | 内   |
 | 120 | 20.5% | 0.0090 | `#181713` | 内   |
+
+段50 だけは規則から 69.3% ではなく 72.0% に上げてある。ダークの `textTertiary`（この段）が `bgHover`（sand.90）の上で 4.5:1 を割るため。
 
 **accent（ブランド）**（H=151.33） — 段70 がブランド色 `#166534` そのもの（ピン留め）。色相 151.33 を全段で保つ。
 
@@ -76,7 +78,6 @@
 | --- | ----- | ------ | --------- | ---- |
 | 0   | 99.5% | 0.0001 | `#fdfdfd` | 内   |
 | 10  | 95.1% | 0.0029 | `#f1eeee` | 内   |
-| 20  | 88.6% | 0.0118 | `#e1d7d5` | 内   |
 | 30  | 79.8% | 0.0460 | `#d9b3ac` | 内   |
 | 40  | 69.7% | 0.1121 | `#da8274` | 内   |
 | 50  | 60.9% | 0.1867 | `#dc4939` | 内   |
@@ -140,7 +141,6 @@
 | `accentOnSolid`     | accent.0  | `#fdfdfd` | accent.100 | `#0e150f` |
 | `focusRing`         | accent.70 | `#166534` | accent.40  | `#61a674` |
 | `dangerSubtle`      | danger.10 | `#f1eeee` | danger.90  | `#3f150f` |
-| `dangerSubtleHover` | danger.20 | `#e1d7d5` | danger.80  | `#861e15` |
 | `dangerBorder`      | danger.60 | `#c82c1f` | danger.50  | `#dc4939` |
 | `dangerSolid`       | danger.70 | `#b42318` | danger.40  | `#da8274` |
 | `dangerSolidHover`  | danger.80 | `#861e15` | danger.30  | `#d9b3ac` |
@@ -264,7 +264,6 @@ semanticTokens: {
     accentOnSolid: { value: { base: "{colors.accent.0}", _dark: "{colors.accent.110}" } },
     dangerText: { value: { base: "{colors.danger.70}", _dark: "{colors.danger.30}" } },
     dangerSubtle: { value: { base: "{colors.danger.10}", _dark: "{colors.danger.100}" } },
-    dangerSubtleHover: { value: { base: "{colors.danger.20}", _dark: "{colors.danger.90}" } },
     dangerBorder: { value: { base: "{colors.danger.50}", _dark: "{colors.danger.50}" } },
     dangerSolid: { value: { base: "{colors.danger.70}", _dark: "{colors.danger.60}" } },
     dangerSolidHover: { value: { base: "{colors.danger.80}", _dark: "{colors.danger.40}" } },

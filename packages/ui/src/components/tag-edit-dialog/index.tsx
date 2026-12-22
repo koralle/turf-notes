@@ -41,7 +41,7 @@ const panel = css({
   borderRadius: "16px",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "0 12px 32px rgb(0 0 0 / 0.16)",
+  boxShadow: "dialog",
   // overflow: auto の器の中で上下中央に置く（align-items: center だけだと上端が切れる）。
   my: "auto",
   maxW: "100%",

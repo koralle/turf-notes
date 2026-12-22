@@ -38,7 +38,7 @@ const popover = css({
   borderRadius: "12px",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "0 8px 24px rgb(0 0 0 / 0.12)",
+  boxShadow: "popover",
   minW: "168px",
   overscrollBehavior: "contain",
   p: "xs",

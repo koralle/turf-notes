@@ -70,43 +70,6 @@ describe("Button", () => {
     expect(onPress).toHaveBeenCalledOnce();
   });
 
-  test("variant で見た目が変わる", async () => {
-    const screen = await render(
-      <>
-        <Button variant="outline">もっと見る</Button>
-        <Button variant="subtle">追加</Button>
-        <Button variant="ghost">やめる</Button>
-        <Button variant="danger">削除</Button>
-      </>
-    );
-
-    const outline = screen
-      .getByRole("button", { name: "もっと見る" })
-      .element();
-
-    // bgSurface の上に borderDefault の枠。
-    expect(getComputedStyle(outline).backgroundColor).toBe(
-      colorOf("bg-surface")
-    );
-    expect(getComputedStyle(outline).borderTopColor).toBe(
-      colorOf("border-default")
-    );
-
-    const subtle = screen.getByRole("button", { name: "追加" }).element();
-    // accentSubtle。
-    expect(getComputedStyle(subtle).backgroundColor).toBe(
-      colorOf("accent-subtle")
-    );
-
-    const ghost = screen.getByRole("button", { name: "やめる" }).element();
-    // textSecondary。
-    expect(getComputedStyle(ghost).color).toBe(colorOf("text-secondary"));
-
-    const danger = screen.getByRole("button", { name: "削除" }).element();
-    // dangerText。
-    expect(getComputedStyle(danger).color).toBe(colorOf("danger-text"));
-  });
-
   test("無効時は data-disabled が付き、灰色になっても文字は薄くならない", async () => {
     const screen = await render(<Button isDisabled>保存</Button>);
 

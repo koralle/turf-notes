@@ -10,7 +10,7 @@ const bar = css({
   borderBottomColor: "borderSubtle",
   borderBottomStyle: "solid",
   borderBottomWidth: "1px",
-  boxShadow: "0 8px 24px rgb(28 27 23 / 0.14)",
+  boxShadow: "popover",
   display: "flex",
   flexWrap: "wrap",
   gap: "lg",

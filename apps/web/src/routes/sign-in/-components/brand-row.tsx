@@ -16,7 +16,7 @@ export const BrandRow = () => (
         alignItems: "center",
         bg: "accentSolid",
         borderRadius: "8px",
-        boxShadow: "0 1px 3px rgb(28 27 23 / 0.18)",
+        boxShadow: "card",
         color: "accentOnSolid",
         display: "flex",
         fontSize: "0.8125rem",

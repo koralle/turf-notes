@@ -116,7 +116,7 @@ export const buttonClass = cva({
         bg: "accentSolid",
         border: "none",
         borderRadius: "10px",
-        boxShadow: "0 1px 2px rgb(28 27 23 / 0.12)",
+        boxShadow: "card",
         color: "accentOnSolid",
         _hover: { bg: "accentSolidHover" },
         "&[data-disabled]": { bg: "bgDisabled", color: "textSecondary" },
