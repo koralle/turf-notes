@@ -6,18 +6,31 @@ import {
   createRootRouteWithContext,
 } from "@tanstack/react-router";
 
+import {
+  themeColorDark,
+  themeColorLight,
+  themeStorageKey,
+  useTheme,
+} from "../hooks/use-theme";
+
 /**
  * 配色は `.dark` クラス1つで切り替える（`prefers-color-scheme` とは併用しない）。
- * サーバーは OS の設定を知らないので、ハイドレートを待たずに初回描画の前に
- * クラスを決める必要がある。useEffect に置くと、ライトで描かれてから暗転する。
+ * サーバーは OS の設定も localStorage も知らないので、ハイドレートを待たずに
+ * 初回描画の前にクラスを決める必要がある。useEffect に置くと、ライトで描かれてから暗転する。
  *
- * shortcut: 切り替えの UI が無く OS の設定に従うだけ。手元で選ばせたくなったら、
- * ここで localStorage を読み、設定画面に 3 択（OS に従う／ライト／ダーク）を置く。
+ * 選んだ外観（ライト／ダーク／システム）は設定画面が localStorage に置く。
+ * 同じ処理が `useTheme`（src/hooks/use-theme.ts）にもあるので、片方だけ直さないこと。
  */
 const applyColorScheme = `(() => {
-  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  let stored = null;
+  try {
+    stored = localStorage.getItem(${JSON.stringify(themeStorageKey)});
+  } catch {
+    // 保存が使えない環境では端末の設定に従う（ここで投げると配色が決まらない）。
+  }
+  const dark = stored === "dark" || (stored !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.classList.toggle("dark", dark);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#181713" : "#f2f0eb");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? ${JSON.stringify(themeColorDark)} : ${JSON.stringify(themeColorLight)});
 })();`;
 
 export const Route = createRootRouteWithContext<{
@@ -25,6 +38,16 @@ export const Route = createRootRouteWithContext<{
 }>()({
   shellComponent: RootDocument,
 });
+
+/**
+ * 端末の外観の変化を全ルートで追うためだけの器（何も描かない）。
+ * `useTheme` の購読は、フックを呼んだ画面が開いている間しか生きない。
+ */
+const ThemeSync = () => {
+  useTheme();
+
+  return null;
+};
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
@@ -36,7 +59,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           name="viewport"
         />
         {/* CSS 変数を受けないので、スクリプトが .dark に合わせて書き換える。 */}
-        <meta content="#f2f0eb" name="theme-color" />
+        <meta content={themeColorLight} name="theme-color" />
         {/* 初回描画の前に配色を決める。ハイドレート後では遅い。 */}
         <script>{applyColorScheme}</script>
         <title>Turf Notes</title>
@@ -47,6 +70,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <ThemeSync />
         {children}
         <Scripts />
       </body>

@@ -1,13 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { canSetPasswordSignIn } from "@turf-notes/domain";
-import { Button, ConfirmDialog, ErrorBanner, TextField } from "@turf-notes/ui";
+import {
+  Button,
+  ConfirmDialog,
+  ErrorBanner,
+  SegmentedControl,
+  TextField,
+} from "@turf-notes/ui";
 import {
   Database,
   Download,
   Fingerprint,
   Lock,
   LogOut,
+  Palette,
   Pencil,
   Plus,
   Save,
@@ -20,6 +27,7 @@ import { css } from "styled-system/css";
 
 import { authClient } from "../../features/auth/auth-client";
 import { passkeysQuery } from "../../features/auth/queries";
+import { parseThemePreference, useTheme } from "../../hooks/use-theme";
 import { client, errorCode, orpc } from "../../rpc/client";
 import { authMethodsQuery, meQuery } from "../../rpc/queries";
 
@@ -332,7 +340,7 @@ const PasskeySection = () => {
                   <div
                     className={css({
                       color: "textTertiary",
-                      fontSize: "0.6875rem",
+                      fontSize: "0.75rem",
                     })}
                   >
                     {formatDate(passkey.createdAt)} 登録
@@ -377,7 +385,7 @@ const PasskeySection = () => {
         <div
           className={css({
             color: "textTertiary",
-            fontSize: "0.6875rem",
+            fontSize: "0.75rem",
             mt: "lg",
           })}
         >
@@ -504,7 +512,7 @@ const PasswordSection = () => {
       <div
         className={css({
           color: "textTertiary",
-          fontSize: "0.6875rem",
+          fontSize: "0.75rem",
           mt: "lg",
         })}
       >
@@ -519,6 +527,40 @@ const PasswordSection = () => {
             : "設定を保存できませんでした"}
         </ErrorBanner>
       ) : null}
+    </div>
+  );
+};
+
+const themeOptions = [
+  { id: "light", label: "ライト" },
+  { id: "dark", label: "ダーク" },
+  { id: "system", label: "システム" },
+];
+
+const ThemeSection = () => {
+  const { preference, setPreference } = useTheme();
+
+  return (
+    <div className={section}>
+      <h2 className={sectionTitle}>
+        <Palette aria-hidden="true" size={16} />
+        外観
+      </h2>
+      {/* ほかのセクションと同じ「左に説明・右に操作」の行にする。 */}
+      <div className={accountRow}>
+        <div className={css({ flex: 1, minWidth: 0 })}>
+          <div className={muted}>「システム」は端末の設定に従います。</div>
+        </div>
+        <SegmentedControl
+          label="外観"
+          onChange={(value) => {
+            // 帯の値は文字列なので、知っている3つ以外は通さない。
+            setPreference(parseThemePreference(value));
+          }}
+          options={themeOptions}
+          value={preference}
+        />
+      </div>
     </div>
   );
 };
@@ -604,6 +646,7 @@ function SettingsPage() {
         設定
       </h1>
       <AccountSection />
+      <ThemeSection />
       <PasskeySection />
       <PasswordSection />
       <DataSection />
