@@ -224,7 +224,11 @@ export const ManyTags = meta.story({
       name: "最近のタグ",
     });
 
-    const tagLinks = within(recentNav).getAllByRole("link");
+    // 見出しの行に「すべて」の導線が入るので、タグの行だけを数える。
+    const tagLinks = within(recentNav)
+      .getAllByRole("link")
+      .filter((link) => (link.getAttribute("href") ?? "").startsWith("/tags/"));
+
     await expect(tagLinks).toHaveLength(10);
 
     await expect(within(recentNav).queryByText("エリザベス女王杯")).toBeNull();

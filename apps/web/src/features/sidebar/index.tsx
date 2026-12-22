@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { TagKindIcon, buttonClass } from "@turf-notes/ui";
-import { Home, Plus, Settings, Tag, User } from "lucide-react";
+import { Home, Plus, RotateCw, Settings, Tag, User } from "lucide-react";
 import { useId } from "react";
 import { css, cx } from "styled-system/css";
 import { visuallyHidden } from "styled-system/patterns";
@@ -93,15 +93,62 @@ const navItem = css({
   _pointerCoarse: { minH: "44px" },
 });
 
+const sideHead = css({
+  alignItems: "baseline",
+  display: "flex",
+  gap: "sm",
+  justifyContent: "space-between",
+  mt: "xl",
+  mb: "md",
+  px: "md",
+  _pointerCoarse: { mb: "sm", mt: "lg" },
+});
+
 const sideLabel = css({
   color: "textTertiary",
   fontSize: "0.71875rem",
   fontWeight: 600,
   letterSpacing: "0.03em",
+});
+
+// 10件で切った一覧の続きがあることだけを、切った位置に書く。
+const sideMore = css({
+  color: "textTertiary",
+  flexShrink: 0,
+  fontSize: "0.71875rem",
+  textDecoration: "none",
+  _focusVisible: {
+    outline: "2px solid",
+    outlineColor: "focusRing",
+    outlineOffset: "2px",
+  },
+  _hover: { color: "textPrimary", textDecoration: "underline" },
+});
+
+const tagsError = css({
+  color: "textTertiary",
+  fontSize: "0.75rem",
+  lineHeight: 1.5,
   mt: "xl",
-  mb: "md",
   px: "md",
-  _pointerCoarse: { mb: "sm", mt: "lg" },
+});
+
+const tagsRetry = css({
+  alignItems: "center",
+  color: "accentText",
+  display: "inline-flex",
+  fontSize: "0.75rem",
+  fontWeight: 600,
+  gap: "xs",
+  mt: "xs",
+  textDecoration: "underline",
+  textUnderlineOffset: "2px",
+  _focusVisible: {
+    outline: "2px solid",
+    outlineColor: "focusRing",
+    outlineOffset: "2px",
+  },
+  _hover: { color: "textPrimary" },
 });
 
 const tagRow = css({
@@ -254,10 +301,38 @@ export const Sidebar = () => {
             </li>
           </ul>
         </nav>
-        {recentTags.length === 0 ? null : (
+        {tags.isError ? (
+          <div className={tagsError}>
+            <p>タグを読み込めませんでした。</p>
+            <button
+              className={tagsRetry}
+              onClick={() => {
+                void tags.refetch();
+              }}
+              type="button"
+            >
+              <RotateCw aria-hidden="true" size={13} />
+              再試行
+            </button>
+          </div>
+        ) : null}
+        {tags.isError || recentTags.length === 0 ? null : (
           <nav aria-labelledby={recentTagsId}>
-            <div className={sideLabel} id={recentTagsId}>
-              最近のタグ
+            <div className={sideHead}>
+              <span className={sideLabel} id={recentTagsId}>
+                最近のタグ
+              </span>
+              {allTags.length > recentTags.length ? (
+                <Link
+                  // タグの詳細を開いている間まで「現在地」にしない。
+                  activeOptions={{ exact: true }}
+                  aria-label="すべてのタグ"
+                  className={sideMore}
+                  to="/tags"
+                >
+                  すべて
+                </Link>
+              ) : null}
             </div>
             <ol className={navList}>
               {recentTags.map((tag) => (
@@ -268,7 +343,9 @@ export const Sidebar = () => {
                     to="/tags/$tagId"
                   >
                     <TagKindIcon kind={tag.kind} />
-                    <span className={tagName}>{tag.name}</span>
+                    <span className={tagName} title={tag.name}>
+                      {tag.name}
+                    </span>
                     <span className={countStyle}>
                       <span aria-hidden="true">{tag.memoCount}</span>
                       <span className={srOnly}>{`${tag.memoCount}件`}</span>
@@ -280,25 +357,32 @@ export const Sidebar = () => {
           </nav>
         )}
       </div>
-      {me.data === undefined ? null : (
-        <div className={account}>
-          <span aria-hidden="true" className={avatar}>
-            <User size={16} />
-          </span>
-          <div className={accountText}>
-            <div className={accountName} title={me.data.name}>
-              {me.data.name}
+      {/*
+        `_app` の beforeLoad が me を待ってから描くので、me は必ずある。
+        下の `me.data === undefined` は型を閉じるためだけの分岐で、画面の状態ではない。
+        設定の導線はユーザー情報を要らないので分岐の外に置く。
+      */}
+      <div className={account}>
+        {me.data === undefined ? null : (
+          <>
+            <span aria-hidden="true" className={avatar}>
+              <User size={16} />
+            </span>
+            <div className={accountText}>
+              <div className={accountName} title={me.data.name}>
+                {me.data.name}
+              </div>
+              {/* 幅が足りないときは省略するので、見え切らない文字列は title で補う。 */}
+              <div className={accountMail} title={me.data.email}>
+                {me.data.email}
+              </div>
             </div>
-            {/* 幅が足りないときは省略するので、見え切らない文字列は title で補う。 */}
-            <div className={accountMail} title={me.data.email}>
-              {me.data.email}
-            </div>
-          </div>
-          <Link aria-label="設定" className={iconButton} to="/settings">
-            <Settings aria-hidden="true" size={16} />
-          </Link>
-        </div>
-      )}
+          </>
+        )}
+        <Link aria-label="設定" className={iconButton} to="/settings">
+          <Settings aria-hidden="true" size={16} />
+        </Link>
+      </div>
     </div>
   );
 };

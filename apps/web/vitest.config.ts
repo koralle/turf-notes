@@ -131,7 +131,11 @@ export default defineConfig({
           // addon は `storybook:<Storybook の configDir>` の名前でプロジェクトを引くので、
           // ここで別名を付けると Storybook のテストパネルがプロジェクトを見つけられない。
           name: `storybook:${storybookConfigDir}`,
-          browser: chromiumBrowser("storybook-chromium"),
+          // サイドバーは md 未満で畳まれるので、ストーリーはデスクトップ幅で走らせる。
+          browser: {
+            ...chromiumBrowser("storybook-chromium"),
+            viewport: { height: 720, width: 1280 },
+          },
         },
       },
     ],
