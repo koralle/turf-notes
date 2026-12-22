@@ -33,6 +33,15 @@ skills:
 # 通らないため、8 系に寄せても動く（add / install / check を確認済み）。
 # skills が tar 8 を宣言したらこの行は消す。
 overrides:
+  # osv-scanner（code scanning）が medium 以上で報告している依存の下限。
+  # 親が修正版を宣言したら、その行は消す。
+  cross-spawn@7.0.6: 7.1.1
+  glob@13.0.6: 14.0.9
+  minimatch@10.2.6: 11.0.10
+  minimatch@11.0.9: 11.0.10
+  semver@6.3.1: 6.3.2
+  semver@7.8.5: 7.8.6
+  ws@8.22.0: 8.23.1
   skills>tar: 8.1.8
   vite@*: catalog:vite
   vitest@*: catalog:vite
