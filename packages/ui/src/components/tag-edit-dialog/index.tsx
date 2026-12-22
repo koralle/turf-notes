@@ -271,6 +271,7 @@ export const TagEditDialog = ({
       return;
     }
 
+    /* v8 ignore if -- @preserve 保存ボタンは未変更でも送信中でも disabled になり、Enter の暗黙送信も起きないため到達しない */
     if (submitBlocked) {
       return;
     }
