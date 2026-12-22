@@ -300,3 +300,32 @@ jobs:
         with:
           working-directory: packages/oxlint-plugin
           vite-config-path: vitest.config.ts
+
+  e2e:
+    name: E2E
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/composite-actions/cache-and-install
+      # ブラウザ本体は e2e エンジンが初回実行時に取得するので、
+      # ここではシステムライブラリだけを用意する。
+      - name: Install Playwright system dependencies
+        run: pnpm --filter @turf-notes/web exec playwright install-deps chromium
+      # e2e は web／ui／api／db と e2e.config.ts をまたぐため、
+      # affected で絞らず全件回す（数分で終わる）。
+      # DB は Testcontainers の使い捨て libSQL のため、
+      # Docker の使えるランナー VM のまま実行する。
+      - run: pnpm run test:e2e
+      - name: Upload E2E results
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-results
+          path: |
+            .e2e/results
+            .e2e/logs/app.log
+          retention-days: 14
+          include-hidden-files: true

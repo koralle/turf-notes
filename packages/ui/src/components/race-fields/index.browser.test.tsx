@@ -170,6 +170,36 @@ describe("RaceFields", () => {
     await expect.element(trigger).toHaveTextContent("11R");
   });
 
+  test("競馬場は「選択しない」で未選択に戻せる", async () => {
+    const onVenueChange = vi.fn<(venue: string) => void>();
+
+    const screen = await render(<Harness onVenueChange={onVenueChange} />);
+    const trigger = screen.getByRole("button", { name: /競馬場/u });
+
+    await userEvent.click(trigger);
+    await userEvent.click(page.getByRole("option", { name: "東京" }));
+    await userEvent.click(trigger);
+    await userEvent.click(page.getByRole("option", { name: "選択しない" }));
+
+    expect(onVenueChange).toHaveBeenLastCalledWith("");
+    await expect.element(trigger).toHaveTextContent("競馬場");
+  });
+
+  test("レース番号は「選択しない」で未選択に戻せる", async () => {
+    const onNumberChange = vi.fn<(number: string) => void>();
+
+    const screen = await render(<Harness onNumberChange={onNumberChange} />);
+    const trigger = screen.getByRole("button", { name: /レース番号/u });
+
+    await userEvent.click(trigger);
+    await userEvent.click(page.getByRole("option", { name: "11R" }));
+    await userEvent.click(trigger);
+    await userEvent.click(page.getByRole("option", { name: "選択しない" }));
+
+    expect(onNumberChange).toHaveBeenLastCalledWith("");
+    await expect.element(trigger).toHaveTextContent("R");
+  });
+
   test("レース名の入力がそのまま渡る", async () => {
     const onNameChange = vi.fn<(name: string) => void>();
 

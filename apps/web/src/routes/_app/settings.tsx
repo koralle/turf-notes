@@ -223,6 +223,19 @@ const PasskeySection = () => {
     },
   });
 
+  // Transition 内で reject させない。理由は mutation.error から下で出す。
+  const deletePasskeyAction = async () => {
+    if (deleteTarget === null) {
+      return;
+    }
+
+    try {
+      await deletePasskey.mutateAsync(deleteTarget.id);
+    } catch {
+      // mutation.error が理由を持つ。
+    }
+  };
+
   const passkeyList = passkeys.data?.data ?? [];
 
   // パスワードサインインが無効なときに最後の1つを消すと、サインイン手段が無くなる。
@@ -381,6 +394,7 @@ const PasskeySection = () => {
         </ErrorBanner>
       ) : null}
       <ConfirmDialog
+        action={deletePasskeyAction}
         confirmLabel="削除"
         description="このパスキーは使えなくなります。この操作は取り消せません。"
         error={
@@ -390,15 +404,8 @@ const PasskeySection = () => {
         }
         icon={<Trash2 aria-hidden="true" size={18} />}
         isOpen={deleteTarget !== null}
-        isPending={deletePasskey.isPending}
-        onConfirm={() => {
-          if (deleteTarget !== null) {
-            deletePasskey.mutate(deleteTarget.id);
-          }
-        }}
         onOpenChange={(open) => {
-          // 送信中は閉じない（結果が確定する前に画面が戻ると失敗に気づけない）。
-          if (!open && !deletePasskey.isPending) {
+          if (!open) {
             setDeleteTarget(null);
           }
         }}

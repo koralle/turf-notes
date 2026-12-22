@@ -8,9 +8,9 @@ import { Button } from "../button";
 
 const meta = preview.meta({
   args: {
+    action: fn<(value: TagEditValue) => void>(),
     isOpen: false,
     onOpenChange: fn<(isOpen: boolean) => void>(),
-    onSubmit: fn<(value: TagEditValue) => void>(),
     tag: { kind: "horse", name: "ソダシ" },
   },
   component: TagEditDialog,
@@ -59,7 +59,7 @@ export const Default = meta.story({
     await userEvent.type(nameField, "白毛のソダシ");
     await userEvent.click(screen.getByRole("button", { name: "保存" }));
 
-    await expect(args.onSubmit).toHaveBeenCalledWith({
+    await expect(args.action).toHaveBeenCalledWith({
       kind: "horse",
       name: "白毛のソダシ",
     });

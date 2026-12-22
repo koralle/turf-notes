@@ -1,5 +1,6 @@
 import { Trash2, X } from "lucide-react";
 import type { ReactNode } from "react";
+import { useTransition } from "react";
 import {
   Dialog,
   Heading,
@@ -105,22 +106,24 @@ const actions = css({
 
 /**
  * 取り消し前提の二択確認。開閉は呼び出し側が持ち、確定しても閉じるかどうかは
- * 呼び出し側が決める（失敗時は開いたまま理由を出せる）。
+ * 呼び出し側がした action の結果で決める（失敗時は開いたまま理由を出せる）。
+ * 送信中の保留・閉じ防止（Escape / overlay）はダイアログ自身が持つ。
  * 初期フォーカスは安全側のキャンセルに置く（DiscardBar と同じ）。
  */
 export const ConfirmDialog = ({
+  action,
   cancelLabel = "キャンセル",
   confirmLabel,
   description: text,
   error,
   icon,
   isOpen,
-  isPending,
-  onConfirm,
   onOpenChange,
   title: heading,
   variant = "primary",
 }: {
+  /** 確定の操作。reject しても ErrorBoundary には届かない。 */
+  action?: () => void | Promise<void>;
   cancelLabel?: string;
   confirmLabel: string;
   /** 結果の説明（例: 元に戻せない旨）。 */
@@ -130,59 +133,74 @@ export const ConfirmDialog = ({
   /** 見出しの横に出すアイコン。 */
   icon?: ReactNode;
   isOpen: boolean;
-  isPending?: boolean;
-  onConfirm: () => void;
   onOpenChange: (isOpen: boolean) => void;
   title: string;
   variant?: "danger" | "primary";
-}) => (
-  <ModalOverlay
-    className={overlay}
-    isDismissable
-    isOpen={isOpen}
-    onOpenChange={onOpenChange}
-  >
-    <Modal className={panel}>
-      <Dialog role="alertdialog">
-        {({ close }) => (
-          <>
-            <div className={header}>
-              {icon === undefined ? null : (
-                <span aria-hidden="true" className={iconSlot({ variant })}>
-                  {icon}
-                </span>
+}) => {
+  const [isPending, startTransition] = useTransition();
+
+  return (
+    <ModalOverlay
+      className={overlay}
+      isDismissable
+      isOpen={isOpen}
+      onOpenChange={(open) => {
+        // 送信中は閉じない（結果が確定する前に画面が戻ると失敗に気づけない）。
+        if (open || !isPending) {
+          onOpenChange(open);
+        }
+      }}
+    >
+      <Modal className={panel}>
+        <Dialog role="alertdialog">
+          {({ close }) => (
+            <>
+              <div className={header}>
+                {icon === undefined ? null : (
+                  <span aria-hidden="true" className={iconSlot({ variant })}>
+                    {icon}
+                  </span>
+                )}
+                <Heading className={title} slot="title">
+                  {heading}
+                </Heading>
+              </div>
+              {text === undefined ? null : (
+                <Text className={description} slot="description">
+                  {text}
+                </Text>
               )}
-              <Heading className={title} slot="title">
-                {heading}
-              </Heading>
-            </div>
-            {text === undefined ? null : (
-              <Text className={description} slot="description">
-                {text}
-              </Text>
-            )}
-            {error === undefined || error === null ? null : (
-              <ErrorBanner>{error}</ErrorBanner>
-            )}
-            <div className={actions}>
-              <Button autoFocus onPress={close} variant="outline">
-                <X aria-hidden="true" size={14} />
-                {cancelLabel}
-              </Button>
-              <Button
-                {...(isPending === undefined ? {} : { isPending })}
-                onPress={onConfirm}
-                variant={variant === "danger" ? "dangerSolid" : "primary"}
-              >
-                {variant === "danger" ? (
-                  <Trash2 aria-hidden="true" size={14} />
-                ) : null}
-                {confirmLabel}
-              </Button>
-            </div>
-          </>
-        )}
-      </Dialog>
-    </Modal>
-  </ModalOverlay>
-);
+              {error === undefined || error === null ? null : (
+                <ErrorBanner>{error}</ErrorBanner>
+              )}
+              <div className={actions}>
+                <Button autoFocus onPress={close} variant="outline">
+                  <X aria-hidden="true" size={14} />
+                  {cancelLabel}
+                </Button>
+                <Button
+                  isPending={isPending}
+                  onPress={() => {
+                    startTransition(async () => {
+                      try {
+                        await action?.();
+                      } catch {
+                        // Transition 内の reject は ErrorBoundary に届くためここで止める（理由は error で出す）。
+                      }
+                    });
+                  }}
+                  variant={variant === "danger" ? "dangerSolid" : "primary"}
+                >
+                  {variant === "danger" ? (
+                    <Trash2 aria-hidden="true" size={14} />
+                  ) : null}
+                  {confirmLabel}
+                </Button>
+              </div>
+            </>
+          )}
+        </Dialog>
+      </Modal>
+    </ModalOverlay>
+  );
+};

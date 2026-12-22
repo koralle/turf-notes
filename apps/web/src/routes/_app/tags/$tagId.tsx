@@ -247,7 +247,7 @@ const TagBody = ({ id }: { id: TagId }) => {
         )}
         {memoList.hasNextPage ? (
           <LoadMore
-            onClick={async () => {
+            action={async () => {
               await memoList.fetchNextPage();
             }}
           />

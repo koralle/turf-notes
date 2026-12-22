@@ -11,8 +11,8 @@ const meta = preview.meta({
     confirmLabel: "削除",
     description: "削除したメモは元に戻せません。",
     icon: <Trash2 aria-hidden="true" size={18} />,
+    action: fn<() => void>(),
     isOpen: false,
-    onConfirm: fn<() => void>(),
     onOpenChange: fn<(isOpen: boolean) => void>(),
     title: "このメモを削除しますか？",
     variant: "danger",
@@ -70,14 +70,14 @@ export const Default = meta.story({
         throw new Error("ダイアログが閉じていません");
       }
     });
-    await expect(args.onConfirm).not.toHaveBeenCalled();
+    await expect(args.action).not.toHaveBeenCalled();
 
     await userEvent.click(
       canvas.getByRole("button", { name: "ダイアログを開く" })
     );
     await userEvent.click(screen.getByRole("button", { name: /削除/u }));
 
-    await expect(args.onConfirm).toHaveBeenCalledOnce();
+    await expect(args.action).toHaveBeenCalledOnce();
   },
 });
 

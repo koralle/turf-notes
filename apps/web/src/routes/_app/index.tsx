@@ -2,7 +2,7 @@ import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { EmptyState, LoadMore, buttonClass } from "@turf-notes/ui";
 import { NotebookText, Plus, Search, SearchX, X } from "lucide-react";
-import { memo, useEffect, useState } from "react";
+import { memo, useDeferredValue, useEffect, useState } from "react";
 import { css } from "styled-system/css";
 import * as v from "valibot";
 
@@ -227,18 +227,22 @@ function HomePage() {
   );
 }
 
-/** タイムライン本体。検索語を変えても、前の結果が出ている間は待たない（keepPreviousData）。 */
+/**
+ * タイムライン本体。確定した検索語の反映は deferred にし、再取得中は前の結果を残す。
+ * 表示中の検索語も deferred 側にそろえる（新しい検索語と古い件数が食い違わないように）。
+ */
 const Timeline = memo(({ search }: { search: string }) => {
-  const list = useSuspenseInfiniteQuery(memoListQuery(search));
+  const deferredSearch = useDeferredValue(search);
+  const list = useSuspenseInfiniteQuery(memoListQuery(deferredSearch));
 
   const items = list.data.pages.flatMap((page) => page.items);
 
   let liveText = "";
 
-  if (search !== "" && !list.isFetching) {
+  if (deferredSearch !== "" && !list.isFetching) {
     liveText = list.hasNextPage
-      ? `「${search}」の結果 ${items.length}件以上を表示中`
-      : `「${search}」の結果 ${items.length}件`;
+      ? `「${deferredSearch}」の結果 ${items.length}件以上を表示中`
+      : `「${deferredSearch}」の結果 ${items.length}件`;
   }
 
   const liveRegion = (
@@ -253,10 +257,14 @@ const Timeline = memo(({ search }: { search: string }) => {
         {liveRegion}
         <EmptyState
           icon={
-            search === "" ? <NotebookText size={28} /> : <SearchX size={28} />
+            deferredSearch === "" ? (
+              <NotebookText size={28} />
+            ) : (
+              <SearchX size={28} />
+            )
           }
         >
-          {search === ""
+          {deferredSearch === ""
             ? "まだメモがありません。新規メモから始めてください。"
             : "見つかりませんでした。"}
         </EmptyState>
@@ -267,15 +275,15 @@ const Timeline = memo(({ search }: { search: string }) => {
   return (
     <>
       {liveRegion}
-      {search !== "" && !list.hasNextPage ? (
+      {deferredSearch !== "" && !list.hasNextPage ? (
         <div className={resultNote}>
-          「{search}」の検索結果 {items.length}件
+          「{deferredSearch}」の検索結果 {items.length}件
         </div>
       ) : null}
       <MemoList memos={items} />
       {list.hasNextPage ? (
         <LoadMore
-          onClick={async () => {
+          action={async () => {
             await list.fetchNextPage();
           }}
         />

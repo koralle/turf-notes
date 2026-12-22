@@ -41,6 +41,22 @@ describe("Menu", () => {
       .toBeVisible();
   });
 
+  test("開いたメニューはEscapeで閉じる（項目は選ばれない）", async () => {
+    const { onAction } = renderMenu();
+
+    await userEvent.click(page.getByRole("button", { name: "その他の操作" }));
+    await expect
+      .element(page.getByRole("menuitem", { name: /削除/u }))
+      .toBeVisible();
+
+    await userEvent.keyboard("{Escape}");
+
+    await expect
+      .element(page.getByRole("menuitem", { name: /削除/u }))
+      .not.toBeInTheDocument();
+    expect(onAction).not.toHaveBeenCalled();
+  });
+
   test("項目を選ぶと、その id だけを親へ知らせる", async () => {
     const { onAction } = renderMenu();
 

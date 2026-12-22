@@ -3,7 +3,7 @@ import { tagDisplayName, tagKinds, tagNameLimit } from "@turf-notes/domain";
 import type { TagKind } from "@turf-notes/domain";
 import { CircleAlert, Pencil, X } from "lucide-react";
 import type { SyntheticEvent } from "react";
-import { useId, useState } from "react";
+import { useId, useState, useTransition } from "react";
 import {
   Button as AriaButton,
   Dialog,
@@ -150,32 +150,33 @@ export interface TagEditValue {
 }
 
 /**
- * タグの名前と種類を編集するダイアログ。開閉と送信は呼び出し側が持ち、
- * 値の初期化（開くたびに現在のタグへ戻す）・入力中の検証・変更の有無だけをここで見る。
+ * タグの名前と種類を編集するダイアログ。開閉は呼び出し側が持ち、
+ * 値の初期化（開くたびに現在のタグへ戻す）・入力中の検証・変更の有無と、
+ * 送信中の保留・閉じ防止だけをここで見る。
  * 送信に失敗したときは開いたまま理由を出せる（ConfirmDialog と同じ作り）。
  */
 export const TagEditDialog = ({
+  action,
   error,
   isOpen,
-  isPending,
   nameError: serverNameErrorProp,
   onOpenChange,
-  onSubmit,
   tag,
 }: {
+  /** 保存の操作。reject しても ErrorBoundary には届かない。 */
+  action?: (value: TagEditValue) => void | Promise<void>;
   /** 送信そのものの失敗（通信など）の理由。名前欄ではなく箱で出す。 */
   error?: string | null;
   isOpen: boolean;
-  isPending?: boolean;
   /**
    * 保存時にサーバーが名前を弾いた理由（重複など）。名前欄のエラーとして出し、
    * 名前を変えたら消える。入力中の検証エラーとは別物。
    */
   nameError?: string | null;
   onOpenChange: (isOpen: boolean) => void;
-  onSubmit: (value: TagEditValue) => void;
   tag: Pick<TagSummary, "kind" | "name">;
 }) => {
+  const [isPending, startTransition] = useTransition();
   const serverNameError = serverNameErrorProp ?? null;
 
   // 開くたびに、現在のタグの形へ戻す。前回途中で閉じた入力を持ち越さない。
@@ -254,8 +255,7 @@ export const TagEditDialog = ({
 
   const unchanged = display === tag.name && kind === tag.kind;
 
-  const canSubmit =
-    clientNameError === null && !unchanged && isPending !== true;
+  const canSubmit = clientNameError === null && !unchanged && !isPending;
 
   const submit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -266,7 +266,15 @@ export const TagEditDialog = ({
       return;
     }
 
-    onSubmit({ kind, name: display });
+    const value = { kind, name: display };
+
+    startTransition(async () => {
+      try {
+        await action?.(value);
+      } catch {
+        // Transition 内の reject は ErrorBoundary に届くためここで止める（理由は error で出す）。
+      }
+    });
   };
 
   return (
@@ -276,7 +284,7 @@ export const TagEditDialog = ({
       isOpen={isOpen}
       onOpenChange={(open) => {
         // 送信中は閉じない（結果が確定する前に画面が戻ると失敗に気づけない）。
-        if (open || isPending !== true) {
+        if (open || !isPending) {
           onOpenChange(open);
         }
       }}
@@ -295,7 +303,7 @@ export const TagEditDialog = ({
                 <AriaButton
                   aria-label="閉じる"
                   className={closeButton}
-                  isDisabled={isPending === true}
+                  isDisabled={isPending}
                   onPress={close}
                 >
                   <X aria-hidden="true" size={16} />
@@ -314,7 +322,7 @@ export const TagEditDialog = ({
                   )
                 }
                 hint={`${tagNameLimit}文字まで。同じ名前のタグがあると保存できません。`}
-                isDisabled={isPending === true}
+                isDisabled={isPending}
                 label="名前"
                 onBlur={() => {
                   markTouched();
@@ -329,7 +337,7 @@ export const TagEditDialog = ({
                 </span>
                 <SelectField
                   id={kindFieldId}
-                  isDisabled={isPending === true}
+                  isDisabled={isPending}
                   label="種類"
                   onChange={(value) => {
                     const next = tagKinds.find(
@@ -355,7 +363,7 @@ export const TagEditDialog = ({
                   キャンセル
                 </Button>
                 <Button
-                  {...(isPending === undefined ? {} : { isPending })}
+                  isPending={isPending}
                   isDisabled={!canSubmit}
                   type="submit"
                 >

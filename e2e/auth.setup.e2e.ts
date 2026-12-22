@@ -8,14 +8,25 @@ import { credentials, expect } from "e2e";
 test.setup(
   "開発ユーザーでサインインする",
   { sessions: ["me"] },
-  async ({ agent, app, browser, session }) => {
+  async ({ app, browser, screen, session }) => {
     const me = credentials.user("me");
 
     await app.open("/sign-in");
-    await agent.act(
-      "メールアドレスに{email}、パスワードに{password}を入れて「パスワードでサインイン」を押し、ホーム画面が表示されるまで進める",
-      { params: { email: me.username, password: me.password } }
-    );
+    // hydration前に送信するとReactのonSubmitが付いておらず通常のGET送信になってしまうため、
+    // ReactがDOMに付随させたプロパティが見えるまで待つ。
+    await expect
+      .poll(
+        async () =>
+          await browser.evaluate<boolean>(
+            `(() => { const form = document.querySelector("form"); return form !== null && Object.keys(form).some((key) => key.startsWith("__reactFiber$")); })()`
+          )
+      )
+      .toBe(true);
+    await screen.getByLabel("メールアドレス").pressSequentially(me.username);
+    await screen.getByLabel("パスワード").fill(me.password);
+    await screen
+      .getByRole("button", "パスワードでサインイン", { visible: true })
+      .tap();
 
     await expect(browser).toHaveURL("/");
 

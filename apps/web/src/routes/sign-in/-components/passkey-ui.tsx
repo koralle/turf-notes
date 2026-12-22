@@ -1,5 +1,6 @@
 import { Button, ErrorBanner } from "@turf-notes/ui";
 import { ChevronDown, ChevronUp, Fingerprint } from "lucide-react";
+import { useTransition } from "react";
 import { css } from "styled-system/css";
 
 import { useSignIn } from "../-hooks/use-sign-in";
@@ -58,6 +59,9 @@ export const PasskeyUI = ({
     onSuccess: onSuccessSignIn,
   });
 
+  const [isSigningIn, startSignIn] = useTransition();
+  const isPending = isSigningIn || passkey.isPending;
+
   const label = "パスキーでサインイン";
 
   if (!hasPasskey) {
@@ -81,11 +85,13 @@ export const PasskeyUI = ({
       )}
       <Button
         // 保留に入ると RAC がボタン名を assertive で読み上げるので、名前を進行中の文言に差し替える。
-        aria-label={passkey.isPending ? `${label}しています` : label}
+        aria-label={isPending ? `${label}しています` : label}
         className={css({ w: "100%" })}
-        isPending={passkey.isPending}
+        isPending={isPending}
         onPress={() => {
-          passkey.signIn();
+          startSignIn(async () => {
+            await passkey.signInAction();
+          });
         }}
         size="lg"
       >
