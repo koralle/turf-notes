@@ -93,9 +93,25 @@ describe("TagEditDialog", () => {
     await expect
       .element(page.getByText("タグ名を入力してください"))
       .toBeVisible();
+  });
+
+  test("名前が空でも保存は押せて、押すと理由を出して名前欄へフォーカスする", async () => {
+    const action = vi.fn<(value: TagEditValue) => void>();
+
+    await render(<Harness action={action} />);
+    await openDialog();
+
+    const nameField = page.getByLabelText("名前");
+    await nameField.fill("");
+
+    // 欄から外さず押しても、無効で行き止まりにならない。
+    await userEvent.click(page.getByRole("button", { name: "保存" }));
+
     await expect
-      .element(page.getByRole("button", { name: "保存" }))
-      .toBeDisabled();
+      .element(page.getByText("タグ名を入力してください"))
+      .toBeVisible();
+    await expect.element(nameField).toHaveFocus();
+    expect(action).not.toHaveBeenCalled();
   });
 
   test("サーバーの名前エラーは名前欄に出て、名前を変えると消える", async () => {

@@ -8,39 +8,49 @@
 @import "@fontsource/noto-sans-jp/500.css";
 @import "@fontsource/noto-sans-jp/700.css";
 
-html {
-  color-scheme: light;
+/* このファイルのセレクタは全て :where() で詳細度0にする。base の中で詳細度の
+   争いを起こさず、上書きを「後ろのレイヤー（utilities）」か「後ろに書いた規則」だけで
+   決められるようにするため。
+   ただし :where() を付けても、レイヤーの外に置いた規則は unlayered として全レイヤーに
+   勝つ。詳細度0が効くのは同じレイヤーの中だけなので、規則は必ず @layer base に置く。 */
+@layer base {
+  :where(html) {
+    color-scheme: light;
+  }
+
+  /* ダークは .dark クラス1つで切り替える（prefers-color-scheme とは併用しない）。
+     color-scheme も同じクラスに紐づける。ここを light のままにすると、
+     スクロールバーとフォーム部品だけ白いままになる。 */
+  :where(html.dark) {
+    color-scheme: dark;
+  }
+
+  :where(body) {
+    /* 地の文の書体は panda.config.ts の `fonts.body`（セマンティックトークン）が正本。
+       子孫はすべて継承するので、ここ以外に font-family は書かない。
+       フォーム部品だけは UA スタイルシートが書体を持つため、`inherit` で受け直す。 */
+    font-family: var(--fonts-body);
+    -webkit-font-smoothing: antialiased;
+    color: var(--colors-text-primary);
+    background: var(--colors-bg-page);
+  }
 }
 
-body {
-  /* 地の文の書体は panda.config.ts の `fonts.body`（セマンティックトークン）が正本。
-     子孫はすべて継承するので、ここ以外に font-family は書かない。
-     フォーム部品だけは UA スタイルシートが書体を持つため、`inherit` で受け直す。 */
-  font-family: var(--fonts-body);
-  color-scheme: light;
-  -webkit-font-smoothing: antialiased;
-  color: var(--colors-fg);
-  background: var(--colors-canvas);
-}
-
-/* preflight は切っている。kiso.css が拾わない、この画面固有の既定だけここで落とす。
-   @layer base に入れないと、Panda の utilities より優先されてしまう。 */
+/* preflight は切っている。kiso.css が拾わない、この画面固有の既定だけここで落とす。 */
 @layer base {
   /* kiso.css はボタンの border と padding を意図的に残すので、そこだけ落とす。
      色・書体・カーソルは kiso.css（reset レイヤー）が受け持つ。 */
-  button {
+  :where(button) {
     border: none;
     padding: 0;
   }
 
-  input,
-  select,
-  textarea {
+  :where(input, select, textarea) {
     min-width: 0;
   }
 
   /* 長い一覧でも画面外の行は描画しない（積み増しで200行規模になってもスクロールを軽くする）。 */
-  .memo-row {
+  :where(.memo-row) {
     content-visibility: auto;
     contain-intrinsic-size: auto 140px;
   }
@@ -49,7 +59,7 @@ body {
 /* 一覧の見出し。スマートフォンでは2行で切る。
    -webkit-box-orient は Panda の型にないため、ここでだけ素の CSS で書く。 */
 @layer base {
-  .memo-heading {
+  :where(.memo-heading) {
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     display: -webkit-box;
@@ -57,7 +67,7 @@ body {
   }
 
   @media (min-width: 768px) {
-    .memo-heading {
+    :where(.memo-heading) {
       display: block;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -68,83 +78,80 @@ body {
 
 /* Markdown の表示（メモ詳細）。生 HTML は通していない。 */
 @layer base {
-  .markdown > :first-child {
+  :where(.markdown > :first-child) {
     margin-block-start: 0;
   }
 
-  .markdown h1,
-  .markdown h2,
-  .markdown h3 {
+  :where(.markdown h1, .markdown h2, .markdown h3) {
     font-weight: 600;
     line-height: 1.5;
   }
 
-  .markdown h1 {
+  :where(.markdown h1) {
     font-size: 1.15em;
     margin: 1.6em 0 0.5em;
   }
 
-  .markdown h2 {
+  :where(.markdown h2) {
     font-size: 1.08em;
     margin: 1.6em 0 0.5em;
   }
 
-  .markdown h3 {
+  :where(.markdown h3) {
     font-size: 1em;
     margin: 1.4em 0 0.4em;
   }
 
-  .markdown p {
+  :where(.markdown p) {
     margin: 0 0 1em;
   }
 
-  .markdown ul,
-  .markdown ol {
+  :where(.markdown ul, .markdown ol) {
     margin: 0 0 1em;
     padding-inline-start: 1.4em;
     /* kiso.css は list-style-type を消すので、箇条書きの点だけ戻す。 */
     list-style-type: revert;
   }
 
-  .markdown li {
+  :where(.markdown li) {
     margin-block: 0.2em;
   }
 
-  .markdown a {
-    color: var(--colors-accent);
+  :where(.markdown a) {
+    color: var(--colors-accent-text);
     text-decoration: underline;
     text-underline-offset: 2px;
   }
 
-  .markdown code {
-    background: var(--colors-surface-subtle);
+  :where(.markdown code) {
+    background: var(--colors-bg-sunken);
     border-radius: 4px;
     font-size: 0.92em;
     padding: 1px 5px;
   }
 
-  .markdown pre {
-    background: var(--colors-surface-subtle);
+  :where(.markdown pre) {
+    background: var(--colors-bg-sunken);
     border-radius: 8px;
     overflow: auto;
     padding: 12px;
   }
 
-  .markdown pre code {
+  :where(.markdown pre code) {
     background: none;
     padding: 0;
   }
 
-  .markdown blockquote {
-    border-inline-start: 3px solid var(--colors-border);
-    color: var(--colors-fg-faint);
+  :where(.markdown blockquote) {
+    border-inline-start: 3px solid var(--colors-border-subtle);
+    color: var(--colors-text-tertiary);
     margin: 0 0 1em;
     padding-inline-start: 14px;
   }
 
-  .markdown hr {
+  :where(.markdown hr) {
     border: none;
-    border-block-start: 1px solid var(--colors-border);
+    border-block-start: 1px solid var(--colors-border-subtle);
     margin: 24px 0;
   }
 }
@@ -153,7 +160,7 @@ body {
    ここで一度だけ決める。プレゼンテーション属性（stroke-width="2"）より CSS が優先される。
    別の太さにしたいときは Panda の utilities（後段のレイヤー）で上書きする。 */
 @layer base {
-  .lucide {
+  :where(.lucide) {
     stroke-width: 1.7;
   }
 }
@@ -161,8 +168,8 @@ body {
 /* react-aria-components は無効時に data-disabled、保留時に data-pending を付ける。
    ボタンとリンクは薄めない（ボタンは variant 側で灰色にしてコントラストを保つ）。 */
 @layer base {
-  [data-disabled]:not(button):not(a),
-  [data-pending]:not(button):not(a) {
+  :where([data-disabled]:not(button):not(a)),
+  :where([data-pending]:not(button):not(a)) {
     cursor: not-allowed;
     opacity: 0.45;
   }
@@ -171,26 +178,9 @@ body {
 /* 強制カラーモードでも現在地のリンクが背景色の喪失に埋もれないようにする */
 @layer base {
   @media (forced-colors: active) {
-    a[aria-current="page"] {
+    :where(a[aria-current="page"]) {
       text-decoration: underline;
       text-underline-offset: 3px;
     }
-  }
-}
-
-/* 視覚的に隠しつつスクリーンリーダーに伝える補助ラベル用 */
-@layer base {
-  .visually-hidden:where(:not(:focus-within, :active)) {
-    position: absolute !important;
-    clip-path: inset(50%) !important;
-    overflow: hidden !important;
-    width: 1px !important;
-    height: 1px !important;
-    min-width: 0 !important;
-    min-height: 0 !important;
-    margin: -1px !important;
-    padding: 0 !important;
-    border: 0 !important;
-    white-space: nowrap !important;
   }
 }

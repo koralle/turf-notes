@@ -23,7 +23,7 @@ import { TextField } from "../text-field";
 /** 背景。ConfirmDialog と同じ濃さと重ね順に揃える。 */
 const overlay = css({
   alignItems: "center",
-  bg: "rgb(0 0 0 / 0.2)",
+  bg: "bgOverlay",
   display: "flex",
   inset: 0,
   justifyContent: "center",
@@ -36,8 +36,8 @@ const overlay = css({
 });
 
 const panel = css({
-  bg: "surface",
-  borderColor: "border",
+  bg: "bgSurface",
+  borderColor: "borderSubtle",
   borderRadius: "16px",
   borderStyle: "solid",
   borderWidth: "1px",
@@ -77,7 +77,7 @@ const iconSlot = css({
   alignItems: "center",
   bg: "accentSubtle",
   borderRadius: "999px",
-  color: "accent",
+  color: "accentText",
   display: "flex",
   flexShrink: 0,
   h: "36px",
@@ -96,7 +96,7 @@ const title = css({
 const closeButton = css({
   alignItems: "center",
   borderRadius: "6px",
-  color: "fgMuted",
+  color: "textSecondary",
   cursor: "pointer",
   display: "flex",
   flexShrink: 0,
@@ -105,7 +105,7 @@ const closeButton = css({
   ml: "auto",
   w: { base: "44px", md: "32px" },
   _pointerCoarse: { h: "44px", w: "44px" },
-  _focusVisible: { outline: "2px solid", outlineColor: "accent" },
+  _focusVisible: { outline: "2px solid", outlineColor: "focusRing" },
   _hover: { bg: "accentSubtle" },
 });
 
@@ -223,6 +223,7 @@ export const TagEditDialog = ({
 
   const { kind, name, touched } = draft;
   const kindFieldId = useId();
+  const nameFieldId = useId();
 
   const setName = (next: string) => {
     setDraft({ ...draft, name: next });
@@ -255,14 +256,22 @@ export const TagEditDialog = ({
 
   const unchanged = display === tag.name && kind === tag.kind;
 
-  const canSubmit = clientNameError === null && !unchanged && !isPending;
+  // 名前が不正でもボタンは押せるままにし、送信時に理由を出して欄へフォーカスを移す。
+  // 不正で disabled にすると、blur するまで理由が出ないので行き止まりになる。
+  const submitBlocked = unchanged || isPending;
 
   const submit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
     markTouched();
 
-    /* v8 ignore if -- @preserve 保存ボタンは canSubmit で disabled になり、Enter の暗黙送信も起きないため到達しない */
-    if (!canSubmit) {
+    if (clientNameError !== null) {
+      // useId の値は CSS の識別子に使えないので、属性セレクタで引く。
+      document.querySelector<HTMLElement>(`[id="${nameFieldId}"]`)?.focus();
+
+      return;
+    }
+
+    if (submitBlocked) {
       return;
     }
 
@@ -322,6 +331,7 @@ export const TagEditDialog = ({
                   )
                 }
                 hint={`${tagNameLimit}文字まで。同じ名前のタグがあると保存できません。`}
+                id={nameFieldId}
                 isDisabled={isPending}
                 label="名前"
                 onBlur={() => {
@@ -364,7 +374,7 @@ export const TagEditDialog = ({
                 </Button>
                 <Button
                   isPending={isPending}
-                  isDisabled={!canSubmit}
+                  isDisabled={submitBlocked}
                   type="submit"
                 >
                   保存

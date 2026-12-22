@@ -2,7 +2,7 @@ import { css } from "styled-system/css";
 
 /** フォールバックの枠。読み込み中・失敗・見つからないで同じ見た目にする。 */
 export const fallbackBox = css({
-  color: "fgMuted",
+  color: "textSecondary",
   display: "block",
   fontSize: "0.8125rem",
   p: "4xl",
@@ -18,7 +18,7 @@ export const skeletonWrap = css({
 });
 
 export const skeletonRow = css({
-  bg: "surfaceSubtle",
+  bg: "bgSunken",
   borderRadius: "14px",
   minH: "120px",
 });
@@ -31,7 +31,7 @@ export const fallbackAction = css({
   gap: "xs",
   verticalAlign: "baseline",
   border: "none",
-  color: "accent",
+  color: "accentText",
   cursor: "pointer",
   fontFamily: "inherit",
   fontSize: "inherit",

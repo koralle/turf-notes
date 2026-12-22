@@ -145,7 +145,8 @@ const RaceFieldsBase = ({
                 <CalendarDays aria-hidden size={14} />
               </Button>
             </Group>
-            <Popover className={calendarPopover}>
+            {/* Popover は role="dialog" を出す。名前がないと支援技術では「ダイアログ」とだけ読まれる。 */}
+            <Popover aria-label="日付を選択" className={calendarPopover}>
               <Calendar>
                 <header className={calendarHeader}>
                   <Button

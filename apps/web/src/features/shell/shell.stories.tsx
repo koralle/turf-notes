@@ -51,7 +51,7 @@ const manyTagsFixture: TagWithCount[] = [
 ];
 
 const mainPreviewStyle = css({
-  color: "fgMuted",
+  color: "textSecondary",
   fontSize: "0.8125rem",
   p: { base: "xl", md: "4xl" },
 });
@@ -66,7 +66,7 @@ const HomePreview = () => (
   <div className={mainPreviewStyle}>
     <h1
       className={css({
-        color: "fg",
+        color: "textPrimary",
         fontSize: "1.1875rem",
         textStyle: "heading",
       })}
@@ -81,7 +81,7 @@ const TagsPreview = () => (
   <div className={mainPreviewStyle}>
     <h1
       className={css({
-        color: "fg",
+        color: "textPrimary",
         fontSize: "1.1875rem",
         textStyle: "heading",
       })}
@@ -96,7 +96,7 @@ const TagDetailPreview = () => (
   <div className={mainPreviewStyle}>
     <h1
       className={css({
-        color: "fg",
+        color: "textPrimary",
         fontSize: "1.1875rem",
         textStyle: "heading",
       })}
@@ -111,7 +111,7 @@ const SettingsPreview = () => (
   <div className={mainPreviewStyle}>
     <h1
       className={css({
-        color: "fg",
+        color: "textPrimary",
         fontSize: "1.1875rem",
         textStyle: "heading",
       })}
@@ -200,6 +200,18 @@ export const ManyTags = meta.story({
     });
 
     await expect(skip).toHaveAttribute("href", "#main-content");
+
+    // 通常は読み上げ用に隠れていて、フォーカスで見える。
+    // Panda の _focusVisible は [data-focus-visible] にも当たるので、
+    // 疑似クラスの当たり方に依らず、詳細度の約束だけを確かめられる。
+    await expect(getComputedStyle(skip).width).toBe("1px");
+
+    skip.dataset["focusVisible"] = "";
+
+    await expect(getComputedStyle(skip).width).not.toBe("1px");
+    await expect(getComputedStyle(skip).position).toBe("fixed");
+
+    delete skip.dataset["focusVisible"];
 
     const recentNav = await canvas.findByRole("navigation", {
       name: "最近のタグ",

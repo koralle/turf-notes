@@ -321,6 +321,32 @@ describe("保存していない変更があるときの離脱", () => {
     await expect.element(page.getByText("ホーム")).toBeVisible();
   });
 
+  test("確認バーは戻るボタンを隠さず、編集を続けると先頭の欄にフォーカスが戻る", async () => {
+    await renderEditor();
+
+    await userEvent.fill(page.getByLabelText("本文"), "道中で力みが出た。");
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    const back = page.getByRole("button", { name: "戻る" }).element();
+    const rect = back.getBoundingClientRect();
+
+    // 中心がバーに覆われていないこと。重なっていると、見えない戻るボタンに
+    // キーボードで入ってしまう（2.4.11）。
+    expect(
+      back.contains(
+        document.elementFromPoint(
+          rect.left + rect.width / 2,
+          rect.top + rect.height / 2
+        )
+      )
+    ).toBe(true);
+
+    await userEvent.click(page.getByRole("button", { name: "編集を続ける" }));
+
+    // バーの削除でフォーカスが body に落ちない（2.4.3）。
+    await expect.element(page.getByLabelText("タイトル")).toHaveFocus();
+  });
+
   test("何も変えていなければ、戻るでそのまま移動する", async () => {
     await renderEditor();
 

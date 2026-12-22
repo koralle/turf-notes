@@ -4,12 +4,12 @@ import { css } from "styled-system/css";
 
 const banner = css({
   alignItems: "flex-start",
-  bg: "red.50",
-  borderColor: "danger",
+  bg: "dangerSubtle",
+  borderColor: "dangerBorder",
   borderRadius: "8px",
   borderStyle: "solid",
   borderWidth: "1px",
-  color: "danger",
+  color: "dangerText",
   display: "flex",
   fontSize: "0.75rem",
   gap: "md",

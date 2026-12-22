@@ -1,5 +1,5 @@
 import { defineConfig } from "@pandacss/dev";
-import { uiPresets } from "@turf-notes/ui/panda-preset";
+import { uiPresets } from "@turf-notes/panda-preset";
 
 /**
  * デザイントークンは `@turf-notes/ui` の preset が正本。

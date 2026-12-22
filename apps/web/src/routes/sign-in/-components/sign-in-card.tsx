@@ -12,8 +12,8 @@ const page = css({
 });
 
 const card = css({
-  bg: { base: "canvas", md: "surface" },
-  borderColor: "border",
+  bg: { base: "bgPage", md: "bgSurface" },
+  borderColor: "borderSubtle",
   borderRadius: { base: "0", md: "20px" },
   borderStyle: "solid",
   borderWidth: { base: "0", md: "1px" },

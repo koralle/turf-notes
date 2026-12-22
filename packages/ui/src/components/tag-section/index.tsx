@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { memo, useState } from "react";
 import { Button, Tag, TagGroup, TagList } from "react-aria-components";
 import type { Key } from "react-aria-components";
-import { css, cx } from "styled-system/css";
+import { css } from "styled-system/css";
 
 import {
   addPendingTagIfNew,
@@ -15,11 +15,11 @@ import {
   removeTagId,
 } from "../../lib/draft";
 import type { PendingTag } from "../../lib/draft";
-import { tagDotOf } from "../../lib/tag-kind";
 import type { MemoDraftErrors } from "../../lib/validation";
 import { chipWrap, errorSpacing, label } from "../../styles";
 import { InlineError } from "../inline-error";
-import { tagChipClassOf, tagDotClass } from "../tag-chip/styles";
+import { tagChipClassOf } from "../tag-chip/styles";
+import { TagKindIcon } from "../tag-kind-icon";
 import { TagPickerDialog } from "../tag-picker/dialog";
 import type { TagPickerProps } from "../tag-picker/inline";
 
@@ -34,7 +34,7 @@ const chipRow = css({
 
 const removeButton = css({
   alignItems: "center",
-  color: "fgFaint",
+  color: "textTertiary",
   cursor: "pointer",
   display: "inline-flex",
   fontSize: "0.625rem",
@@ -44,7 +44,7 @@ const removeButton = css({
   ml: "1px",
   _focusVisible: {
     outline: "2px solid",
-    outlineColor: "accent",
+    outlineColor: "focusRing",
     outlineOffset: "-2px",
   },
 });
@@ -225,7 +225,8 @@ const TagSectionBase = ({
                 key={`${tag.kind}:${tag.name}`}
                 textValue={tag.name}
               >
-                <span className={cx(tagDotClass, tagDotOf[tag.kind])} />
+                {/* 種類は色だけでは伝わらない（1.4.1）ので、アイコンと読み上げ用の名前を添える。 */}
+                <TagKindIcon kind={tag.kind} />
                 {tag.name}
                 <Button
                   aria-label={`${tag.name} を外す`}
@@ -243,7 +244,8 @@ const TagSectionBase = ({
                 key={tag.id}
                 textValue={tag.name}
               >
-                <span className={cx(tagDotClass, tagDotOf[tag.kind])} />
+                {/* 種類は色だけでは伝わらない（1.4.1）ので、アイコンと読み上げ用の名前を添える。 */}
+                <TagKindIcon kind={tag.kind} />
                 {tag.name}
                 <Button
                   aria-label={`${tag.name} を外す`}

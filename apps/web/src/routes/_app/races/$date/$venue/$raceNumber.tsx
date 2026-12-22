@@ -29,6 +29,14 @@ export const Route = createFileRoute("/_app/races/$date/$venue/$raceNumber")({
     }
   },
   errorComponent: ReadError,
+  // レース名は一覧から拾わず URL の3つ組だけで作る（取得前でも同じタイトルになる）。
+  head: ({ params }) => ({
+    meta: [
+      {
+        title: `${fullDate(params.date)} ${params.venue} ${params.raceNumber}R · Turf Notes`,
+      },
+    ],
+  }),
   component: RacePage,
 });
 
@@ -120,7 +128,7 @@ const RaceView = ({
         <div
           className={css({
             alignItems: "center",
-            color: "fgFaint",
+            color: "textTertiary",
             display: { base: "none", md: "flex" },
             fontSize: "0.6875rem",
             gap: "xs",
@@ -143,7 +151,7 @@ const RaceView = ({
         {raceName === undefined || raceName === null ? null : (
           <div
             className={css({
-              color: "fgMuted",
+              color: "textSecondary",
               fontSize: "0.78125rem",
               mt: "xs",
             })}

@@ -2,12 +2,16 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { TagKindIcon } from "@turf-notes/ui";
 import { Home, SlidersHorizontal, Tag } from "lucide-react";
-import { ViewTransition, useId, useRef } from "react";
+import { ViewTransition, useEffect, useId, useRef } from "react";
 import type { ReactNode } from "react";
 import { css } from "styled-system/css";
+import { visuallyHidden } from "styled-system/patterns";
 
 import { selectSidebarTags } from "../../lib/sidebar-tags";
 import { tagsQuery } from "../../rpc/queries";
+
+/** 読み上げにだけ渡す件数ラベル用。毎レンダー呼ばずに1つ作る。 */
+const srOnly = visuallyHidden();
 
 const shell = css({
   display: "flex",
@@ -20,8 +24,8 @@ const shell = css({
 });
 
 const sidebar = css({
-  bg: "surface",
-  borderRightColor: "border",
+  bg: "bgSurface",
+  borderRightColor: "borderSubtle",
   borderRightStyle: "solid",
   borderRightWidth: "1px",
   display: { base: "none", md: "flex" },
@@ -38,30 +42,41 @@ const sidebar = css({
   _pointerCoarse: { py: "xl" },
 });
 
-const skipLink = css({
-  alignItems: "center",
-  bg: "surface",
-  borderColor: "accent",
-  borderRadius: "8px",
-  borderStyle: "solid",
-  borderWidth: "2px",
-  boxShadow: "0 4px 12px rgba(0, 0, 0, 0.12)",
-  color: "fg",
-  display: "inline-flex",
-  fontSize: "0.8125rem",
-  fontWeight: 600,
+// 既定は読み上げ用にだけ残し（visuallyHidden と同じ）、フォーカスで初めて見える。
+// 隠れている間の position / clip / 幅 / 高さ / 余白 は srOnly が持っている。
+// _focusVisible は疑似クラス分だけ詳細度が高いので、ここで打ち消せば
+// スタイルシートの並び順に依らずに見える状態になる。
+const skipLink = css(visuallyHidden.raw(), {
   left: "lg",
-  position: "fixed",
-  px: "xl",
-  py: "md",
-  textDecoration: "none",
   top: "lg",
   zIndex: 50,
+  _focusVisible: {
+    alignItems: "center",
+    bg: "bgSurface",
+    borderColor: "accentBorder",
+    borderRadius: "8px",
+    borderStyle: "solid",
+    borderWidth: "2px",
+    boxShadow: "0 4px 12px rgba(0, 0, 0, 0.12)",
+    clip: "auto",
+    color: "textPrimary",
+    display: "inline-flex",
+    fontSize: "0.8125rem",
+    fontWeight: 600,
+    h: "auto",
+    m: 0,
+    overflow: "visible",
+    position: "fixed",
+    px: "xl",
+    py: "md",
+    textDecoration: "none",
+    w: "auto",
+  },
 });
 
 const brand = css({
   alignItems: "center",
-  color: "fg",
+  color: "textPrimary",
   display: "flex",
   gap: "md",
   pb: "xl",
@@ -71,10 +86,10 @@ const brand = css({
 
 const mark = css({
   alignItems: "center",
-  bg: "accent",
+  bg: "accentSolid",
   borderRadius: "8px",
   boxShadow: "0 1px 3px rgb(28 27 23 / 0.18)",
-  color: "#fff",
+  color: "accentOnSolid",
   display: "flex",
   fontSize: "0.75rem",
   fontWeight: 700,
@@ -92,7 +107,7 @@ const navList = css({
 const navItem = css({
   alignItems: "center",
   borderRadius: "8px",
-  color: "fgMuted",
+  color: "textSecondary",
   display: "flex",
   fontSize: "0.84375rem",
   gap: "md",
@@ -101,18 +116,18 @@ const navItem = css({
   px: "md",
   py: "md",
   textDecoration: "none",
-  _hover: { bg: "canvas", color: "fg" },
+  _hover: { bg: "bgPage", color: "textPrimary" },
   _focusVisible: {
     outline: "2px solid",
-    outlineColor: "accent",
+    outlineColor: "focusRing",
     outlineOffset: "-2px",
   },
-  _currentPage: { bg: "accentSubtle", color: "accent", fontWeight: 600 },
+  _currentPage: { bg: "accentSubtle", color: "accentText", fontWeight: 600 },
   _pointerCoarse: { minH: "44px" },
 });
 
 const sideLabel = css({
-  color: "fgFaint",
+  color: "textTertiary",
   fontSize: "0.71875rem",
   fontWeight: 600,
   letterSpacing: "0.03em",
@@ -125,7 +140,7 @@ const sideLabel = css({
 const tagRow = css({
   alignItems: "center",
   borderRadius: "8px",
-  color: "fg",
+  color: "textPrimary",
   display: "flex",
   fontSize: "0.78125rem",
   gap: "md",
@@ -134,13 +149,13 @@ const tagRow = css({
   px: "md",
   py: "xs",
   textDecoration: "none",
-  _hover: { bg: "canvas" },
+  _hover: { bg: "bgPage" },
   _focusVisible: {
     outline: "2px solid",
-    outlineColor: "accent",
+    outlineColor: "focusRing",
     outlineOffset: "-2px",
   },
-  _currentPage: { bg: "accentSubtle", color: "accent", fontWeight: 600 },
+  _currentPage: { bg: "accentSubtle", color: "accentText", fontWeight: 600 },
   _pointerCoarse: { minH: "44px" },
 });
 
@@ -153,16 +168,16 @@ const tagName = css({
 });
 
 const countStyle = css({
-  color: "fgFaint",
+  color: "textTertiary",
   flexShrink: 0,
   fontSize: "0.6875rem",
   fontVariantNumeric: "tabular-nums",
   ml: "auto",
-  "a[aria-current=page] &": { color: "fgMuted" },
+  "a[aria-current=page] &": { color: "textSecondary" },
 });
 
 const mainCol = css({
-  bg: "canvas",
+  bg: "bgPage",
   display: "flex",
   flex: 1,
   flexDirection: "column",
@@ -208,7 +223,7 @@ const Sidebar = () => {
               {allTags.length > 0 ? (
                 <span className={countStyle}>
                   <span aria-hidden="true">{allTags.length}</span>
-                  <span className="visually-hidden">{`${allTags.length}件`}</span>
+                  <span className={srOnly}>{`${allTags.length}件`}</span>
                 </span>
               ) : null}
             </Link>
@@ -238,7 +253,7 @@ const Sidebar = () => {
                   <span className={tagName}>{tag.name}</span>
                   <span className={countStyle}>
                     <span aria-hidden="true">{tag.memoCount}</span>
-                    <span className="visually-hidden">{`${tag.memoCount}件`}</span>
+                    <span className={srOnly}>{`${tag.memoCount}件`}</span>
                   </span>
                 </Link>
               </li>
@@ -252,8 +267,8 @@ const Sidebar = () => {
 
 const tabBar = css({
   alignItems: "stretch",
-  bg: "surface",
-  borderTopColor: "border",
+  bg: "bgSurface",
+  borderTopColor: "borderSubtle",
   borderTopStyle: "solid",
   borderTopWidth: "1px",
   display: { base: "flex", md: "none" },
@@ -285,7 +300,7 @@ const tabIcon = css({
 
 const tab = css({
   alignItems: "center",
-  color: "fgMuted",
+  color: "textSecondary",
   display: "flex",
   flex: 1,
   flexDirection: "column",
@@ -296,10 +311,10 @@ const tab = css({
   textDecoration: "none",
   _focusVisible: {
     outline: "2px solid",
-    outlineColor: "accent",
+    outlineColor: "focusRing",
     outlineOffset: "-2px",
   },
-  _currentPage: { color: "accent", fontWeight: 600 },
+  _currentPage: { color: "accentText", fontWeight: 600 },
 });
 
 const MobileTabs = () => (
@@ -347,6 +362,19 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
 
   const mainRef = useRef<HTMLElement>(null);
 
+  // クライアント遷移ではフォーカスも画面の読み上げも起きないので、新しい画面の
+  // 本文へ移す（読み上げはそこで始まる）。初回描画では奪わない。
+  const lastPathname = useRef(pathname);
+
+  useEffect(() => {
+    if (lastPathname.current === pathname) {
+      return;
+    }
+
+    lastPathname.current = pathname;
+    mainRef.current?.focus();
+  }, [pathname]);
+
   const isTopLevel =
     pathname === "/" || pathname === "/tags" || pathname === "/settings";
 
@@ -360,7 +388,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
       }}
     >
       <a
-        className={`${skipLink} visually-hidden`}
+        className={skipLink}
         href="#main-content"
         onClick={(event) => {
           event.preventDefault();

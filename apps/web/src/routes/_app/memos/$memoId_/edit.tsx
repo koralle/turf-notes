@@ -30,6 +30,7 @@ export const Route = createFileRoute("/_app/memos/$memoId_/edit")({
 
     return { missing: false };
   },
+  head: () => ({ meta: [{ title: "メモを編集 · Turf Notes" }] }),
   errorComponent: ReadError,
   component: EditMemoPage,
 });

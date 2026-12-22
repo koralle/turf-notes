@@ -130,9 +130,9 @@ describe("TagSection", () => {
       />
     );
 
-    await expect.element(page.getByText("ソダシ")).toBeVisible();
-    await expect.element(page.getByText("展開")).toBeVisible();
-    await expect.element(page.getByText("イクイノックス")).toBeVisible();
+    await expect.element(page.getByText(/ソダシ/u)).toBeVisible();
+    await expect.element(page.getByText(/展開/u)).toBeVisible();
+    await expect.element(page.getByText(/イクイノックス/u)).toBeVisible();
     expect(page.getByRole("status").query()).toBeNull();
   });
 
@@ -150,7 +150,7 @@ describe("TagSection", () => {
     await userEvent.click(removeButton(screen.container, "ソダシ"));
 
     expect(onRemove).toHaveBeenLastCalledWith(tagId(1));
-    expect(page.getByText("ソダシ").query()).toBeNull();
+    expect(page.getByText(/ソダシ/u).query()).toBeNull();
   });
 
   test("保留タグの × で、その位置を親に伝える", async () => {
@@ -205,7 +205,7 @@ describe("TagSection", () => {
 
     await userEvent.click(page.getByRole("button", { name: "完了" }));
 
-    expect(page.getByText("武豊").elements()).toHaveLength(1);
+    expect(page.getByText(/武豊/u).elements()).toHaveLength(1);
   });
 
   test("スマートフォン幅でも中央ダイアログで開く", async () => {
@@ -236,11 +236,11 @@ describe("TagSection", () => {
     await userEvent.click(page.getByRole("button", { name: "一覧から追加" }));
 
     // 下書きの間は外のチップに出ない。
-    expect(page.getByText("武豊").query()).toBeNull();
+    expect(page.getByText(/武豊/u).query()).toBeNull();
 
     await userEvent.click(page.getByRole("button", { name: "完了" }));
 
-    expect(page.getByText("武豊").elements()).toHaveLength(1);
+    expect(page.getByText(/武豊/u).elements()).toHaveLength(1);
   });
 
   test("モーダルでは作成・付け外しも下書きに留まり、完了で一式が届く", async () => {
@@ -281,6 +281,6 @@ describe("TagSection", () => {
     await userEvent.click(page.getByRole("button", { name: "一覧から追加" }));
     await userEvent.click(page.getByRole("button", { name: "閉じる" }));
 
-    expect(page.getByText("武豊").query()).toBeNull();
+    expect(page.getByText(/武豊/u).query()).toBeNull();
   });
 });

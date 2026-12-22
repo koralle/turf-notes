@@ -8,11 +8,11 @@ import { css } from "styled-system/css";
 export const trigger = css({
   alignItems: "center",
   bg: "transparent",
-  borderColor: "accent",
+  borderColor: "accentBorder",
   borderRadius: "8px",
   borderStyle: "solid",
   borderWidth: "1px",
-  color: "accent",
+  color: "accentText",
   cursor: "pointer",
   display: "inline-flex",
   flexBasis: "100%",
@@ -25,7 +25,7 @@ export const trigger = css({
   px: "lg",
   _focusVisible: {
     outline: "2px solid",
-    outlineColor: "accent",
+    outlineColor: "focusRing",
     outlineOffset: "1px",
   },
   _hover: { bg: "accentSubtle" },
@@ -40,7 +40,7 @@ export const triggerLabel = css({
 
 export const searchSlot = css({ display: "grid", gap: "xs", pb: "lg" });
 
-export const searchError = css({ color: "danger", fontSize: "0.71875rem" });
+export const searchError = css({ color: "dangerText", fontSize: "0.71875rem" });
 
 export const kindSlot = css({ flex: "0 0 92px", w: "92px" });
 
@@ -64,12 +64,16 @@ export const name = css({
   whiteSpace: "nowrap",
 });
 
-export const empty = css({ color: "fgFaint", fontSize: "0.75rem", py: "lg" });
+export const empty = css({
+  color: "textTertiary",
+  fontSize: "0.75rem",
+  py: "lg",
+});
 
 /** 画面の中央に置く。トリガーの位置に合わせる Popover だと、rail の端で切れる。 */
 export const overlay = css({
   alignItems: "center",
-  bg: "rgb(0 0 0 / 0.2)",
+  bg: "bgOverlay",
   display: "flex",
   inset: 0,
   justifyContent: "center",
@@ -108,7 +112,7 @@ export const title = css({
 export const closeButton = css({
   alignItems: "center",
   borderRadius: "6px",
-  color: "fgMuted",
+  color: "textSecondary",
   cursor: "pointer",
   display: "flex",
   flexShrink: 0,
@@ -116,14 +120,14 @@ export const closeButton = css({
   justifyContent: "center",
   ml: "auto",
   w: { base: "44px", md: "32px" },
-  _focusVisible: { outline: "2px solid", outlineColor: "accent" },
+  _focusVisible: { outline: "2px solid", outlineColor: "focusRing" },
   _hover: { bg: "accentSubtle" },
   _pointerCoarse: { h: "44px", w: "44px" },
 });
 
 export const panel = css({
-  bg: "surface",
-  borderColor: "border",
+  bg: "bgSurface",
+  borderColor: "borderSubtle",
   borderRadius: "12px",
   borderStyle: "solid",
   borderWidth: "1px",
@@ -176,7 +180,7 @@ export const inlineScroll = css({
 });
 
 export const inlineLabel = css({
-  color: "fgFaint",
+  color: "textTertiary",
   fontSize: "0.6875rem",
   fontWeight: 600,
 });
@@ -184,20 +188,22 @@ export const inlineLabel = css({
 /** 候補チップ。付いているチップと同じ行に収まる大きさで、押したら即付く。 */
 export const suggestionChip = css({
   alignItems: "center",
-  bg: "surfaceSubtle",
-  borderColor: "border",
+  bg: "bgSunken",
+  // 押せるチップなので、面の差（bgSunken と bgSurface は 1.2:1 ほど）だけでは
+  // 境界にならない。操作部品の縁として 3:1 を満たす borderDefault を使う。
+  borderColor: "borderDefault",
   borderRadius: "999px",
   borderStyle: "solid",
   borderWidth: "1px",
-  color: "fg",
+  color: "textPrimary",
   cursor: "pointer",
   display: "inline-flex",
   fontSize: "0.71875rem",
   gap: "xs",
   minH: "32px",
   px: "md",
-  _focusVisible: { outline: "2px solid", outlineColor: "accent" },
-  _hover: { bg: "accentSubtle", borderColor: "accent" },
+  _focusVisible: { outline: "2px solid", outlineColor: "focusRing" },
+  _hover: { bg: "accentSubtle", borderColor: "accentBorder" },
   _pointerCoarse: { minH: "44px" },
 });
 
@@ -211,7 +217,7 @@ export const suggestionWrap = css({
 export const resultRow = css({
   alignItems: "center",
   borderRadius: "6px",
-  color: "fg",
+  color: "textPrimary",
   cursor: "pointer",
   display: "flex",
   gap: "md",
@@ -219,9 +225,9 @@ export const resultRow = css({
   px: "sm",
   textAlign: "left",
   w: "100%",
-  _focusVisible: { outline: "2px solid", outlineColor: "accent" },
+  _focusVisible: { outline: "2px solid", outlineColor: "focusRing" },
   _hover: { bg: "accentSubtle" },
-  "&[data-selected]": { bg: "accentSubtle", color: "accent" },
+  "&[data-selected]": { bg: "accentSubtle", color: "accentText" },
 });
 
 /** インラインの新規作成行。塗りボタンと種類セレクタを1行に並べる。 */
@@ -235,7 +241,7 @@ export const inlineCreateButton = css({
   alignItems: "center",
   bg: "accentSubtle",
   borderRadius: "8px",
-  color: "accent",
+  color: "accentText",
   cursor: "pointer",
   display: "flex",
   flex: 1,
@@ -246,8 +252,8 @@ export const inlineCreateButton = css({
   minWidth: 0,
   px: "lg",
   textAlign: "left",
-  _focusVisible: { outline: "2px solid", outlineColor: "accent" },
-  _hover: { bg: "accent", color: "#fff" },
+  _focusVisible: { outline: "2px solid", outlineColor: "focusRing" },
+  _hover: { bg: "accentSolid", color: "accentOnSolid" },
 });
 
 /** 作成ボタンの名前。見切れさせず、長い名前は折り返す。 */
@@ -269,10 +275,10 @@ export const candidateKindSlot = css({
 
 export const doneButton = css({
   alignItems: "center",
-  bg: "accent",
+  bg: "accentSolid",
   border: "none",
   borderRadius: "10px",
-  color: "#fff",
+  color: "accentOnSolid",
   cursor: "pointer",
   display: "flex",
   flexShrink: 0,
@@ -283,10 +289,10 @@ export const doneButton = css({
   w: "100%",
   _focusVisible: {
     outline: "2px solid",
-    outlineColor: "accent",
+    outlineColor: "focusRing",
     outlineOffset: "2px",
   },
-  _hover: { filter: "brightness(0.92)" },
+  _hover: { bg: "accentSolidHover" },
 });
 
 /** 本文候補チップの器。付与ボタンと×を内包するので pill は span 側に持たせる。 */
@@ -298,7 +304,10 @@ export const candidateChip = css({
 });
 
 /** まだタグが無い `#名前` の候補。色は種類が決まっていないので作成ボタンと同じ配色にする。 */
-export const candidateChipNew = css({ bg: "accentSubtle", color: "accent" });
+export const candidateChipNew = css({
+  bg: "accentSubtle",
+  color: "accentText",
+});
 
 export const candidateMain = css({
   alignItems: "center",
@@ -309,22 +318,22 @@ export const candidateMain = css({
   gap: "xs",
   minH: "32px",
   px: "md",
-  _focusVisible: { outline: "2px solid", outlineColor: "accent" },
+  _focusVisible: { outline: "2px solid", outlineColor: "focusRing" },
   _hover: { filter: "brightness(0.96)" },
   _pointerCoarse: { minH: "44px" },
 });
 
 export const candidateDismiss = css({
   alignItems: "center",
-  color: "fgFaint",
+  color: "textTertiary",
   cursor: "pointer",
   display: "inline-flex",
   h: "32px",
   justifyContent: "center",
   w: "24px",
   _pointerCoarse: { h: "44px", w: "44px" },
-  _focusVisible: { outline: "2px solid", outlineColor: "accent" },
-  _hover: { color: "danger" },
+  _focusVisible: { outline: "2px solid", outlineColor: "focusRing" },
+  _hover: { color: "dangerText" },
 });
 
 /** 付いているタグの名前部分（ボタンではないのでポインタ/ホバーは付けない）。 */

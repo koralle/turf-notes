@@ -4,6 +4,7 @@ import { EmptyState, LoadMore, buttonClass } from "@turf-notes/ui";
 import { NotebookText, Plus, Search, SearchX, X } from "lucide-react";
 import { memo, useDeferredValue, useEffect, useState } from "react";
 import { css } from "styled-system/css";
+import { visuallyHidden } from "styled-system/patterns";
 import * as v from "valibot";
 
 import { QueryBoundary } from "../../components/query-boundary";
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/_app/")({
   loaderDeps: ({ search }) => ({ q: search.q ?? "" }),
   loader: async ({ context, deps }) =>
     await context.queryClient.infiniteQuery(memoListQuery(deps.q)),
+  head: () => ({ meta: [{ title: "メモ · Turf Notes" }] }),
   errorComponent: ReadError,
   component: HomePage,
 });
@@ -44,8 +46,8 @@ const newButtonWrap = css({ display: { base: "none", md: "block" } });
 // デスクトップはタイトルと並べて上限幅に収める（Slack の上部検索型）。
 const searchWrap = css({
   alignItems: "center",
-  bg: "surface",
-  borderColor: "borderField",
+  bg: "bgSurface",
+  borderColor: "borderDefault",
   borderRadius: "10px",
   boxShadow: "0 1px 3px rgb(28 27 23 / 0.05)",
   borderStyle: "solid",
@@ -57,31 +59,39 @@ const searchWrap = css({
   marginLeft: { md: "auto" },
   px: "xl",
   py: { base: "0", md: "md" },
-  _focusWithin: { borderColor: "accent" },
+  // 入力欄自身は outline を消しているので、リングは器に描く（入力欄は flex:1 で器いっぱいに
+  // 広がるため、同じ枠に重ねるほうが素直）。枠色だけの変化は 1.5:1 程度で見えない。
+  _focusWithin: {
+    borderColor: "accentBorder",
+    outline: "2px solid",
+    outlineColor: "focusRing",
+    outlineOffset: "1px",
+  },
 });
 
 const searchIcon = css({
-  color: "fgFaint",
+  color: "textTertiary",
   display: "flex",
   flexShrink: 0,
 });
 
 const searchInput = css({
-  bg: "surface",
+  bg: "bgSurface",
   border: "none",
-  color: "fg",
+  color: "textPrimary",
   flex: 1,
   fontFamily: "inherit",
   fontSize: { base: "1rem", md: "0.8125rem" },
   minWidth: 0,
+  // リングは外側の searchWrap が _focusWithin で持つ。
   outline: "none",
   p: 0,
-  _placeholder: { color: "fgMuted" },
+  _placeholder: { color: "textSecondary" },
 });
 
 const clearButton = css({
   alignItems: "center",
-  color: "fgFaint",
+  color: "textTertiary",
   display: "flex",
   flexShrink: 0,
   h: "100%",
@@ -89,7 +99,7 @@ const clearButton = css({
   w: "44px",
   _focusVisible: {
     outline: "2px solid",
-    outlineColor: "accent",
+    outlineColor: "focusRing",
     outlineOffset: "-2px",
   },
 });
@@ -98,7 +108,7 @@ const clearButton = css({
 const clearSpacer = css({ flexShrink: 0, w: "44px" });
 
 const resultNote = css({
-  color: "fgFaint",
+  color: "textTertiary",
   display: { base: "block", md: "none" },
   fontSize: "0.6875rem",
   mb: "lg",
@@ -118,10 +128,10 @@ const timeline = css({
 
 const fab = css({
   alignItems: "center",
-  bg: "accent",
+  bg: "accentSolid",
   borderRadius: "16px",
   boxShadow: "0 8px 20px rgb(21 128 61 / 0.32)",
-  color: "#fff",
+  color: "accentOnSolid",
   display: { base: "flex", md: "none" },
   h: "54px",
   justifyContent: "center",
@@ -131,7 +141,7 @@ const fab = css({
   zIndex: 20,
   _focusVisible: {
     outline: "2px solid",
-    outlineColor: "fg",
+    outlineColor: "textPrimary",
     outlineOffset: "2px",
   },
 });
@@ -169,7 +179,7 @@ function HomePage() {
     <>
       <div className={topbar}>
         {/* 見出しは読み上げ用にだけ残す（画面上は検索バーがヘッダーになる） */}
-        <h1 className="visually-hidden">メモ</h1>
+        <h1 className={visuallyHidden()}>メモ</h1>
         <div className={searchWrap}>
           <span aria-hidden="true" className={searchIcon}>
             <Search size={17} />
@@ -246,7 +256,7 @@ const Timeline = memo(({ search }: { search: string }) => {
   }
 
   const liveRegion = (
-    <span aria-live="polite" className="visually-hidden">
+    <span aria-live="polite" className={visuallyHidden()}>
       {liveText}
     </span>
   );

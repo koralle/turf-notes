@@ -14,10 +14,10 @@ export const BrandRow = () => (
       aria-hidden="true"
       className={css({
         alignItems: "center",
-        bg: "accent",
+        bg: "accentSolid",
         borderRadius: "8px",
         boxShadow: "0 1px 3px rgb(28 27 23 / 0.18)",
-        color: "#fff",
+        color: "accentOnSolid",
         display: "flex",
         fontSize: "0.8125rem",
         fontWeight: 700,

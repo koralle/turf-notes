@@ -174,7 +174,11 @@ describe("ReferenceSectionCore", () => {
     await render(<Harness errors={{ links: "参照は12件までです" }} />);
 
     await expect.element(page.getByText("参照は12件までです")).toBeVisible();
-    expect(page.getByRole("status").element().id).toBe(`${inputId}-error`);
+    // 検索欄が aria-describedby で指すので、live region にはしない（二重に読ませない）。
+    expect(page.getByText("参照は12件までです").element().id).toBe(
+      `${inputId}-error`
+    );
+    expect(page.getByRole("status").query()).toBeNull();
     expect(search().element().getAttribute("aria-describedby")).toBe(
       `${inputId}-error`
     );

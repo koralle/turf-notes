@@ -7,13 +7,15 @@ import { hiddenLabel } from "../../styles";
 const block = css({ display: "block" });
 
 const area = css({
-  bg: "surface",
-  borderColor: "border",
+  bg: "bgSurface",
+  // 入力欄の境界は操作部品の縁なので、区切り線（borderSubtle）ではなく
+  // 3:1 を満たす borderDefault を使う。
+  borderColor: "borderDefault",
   borderRadius: "12px",
   borderStyle: "solid",
   borderWidth: "1px",
   boxShadow: "0 1px 3px rgb(28 27 23 / 0.05)",
-  color: "fg",
+  color: "textPrimary",
   fontSize: { base: "1rem", md: "0.9375rem" },
   lineHeight: "loose",
   mt: "xl",
@@ -23,11 +25,11 @@ const area = css({
   resize: "vertical",
   textStyle: "body",
   w: "100%",
-  _focus: { borderColor: "accent" },
+  _focus: { borderColor: "accentBorder" },
   _focusVisible: {
-    borderColor: "accent",
+    borderColor: "accentBorder",
     outline: "2px solid",
-    outlineColor: "accent",
+    outlineColor: "focusRing",
     outlineOffset: "1px",
   },
 });

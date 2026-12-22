@@ -3,13 +3,13 @@ import { css } from "styled-system/css";
 
 const iconStyle = css({
   alignItems: "center",
-  bg: "surface",
-  borderColor: "border",
+  bg: "bgSurface",
+  borderColor: "borderSubtle",
   borderRadius: "999px",
   borderStyle: "solid",
   borderWidth: "1px",
   boxShadow: "0 1px 3px rgb(28 27 23 / 0.06)",
-  color: "fgFaint",
+  color: "textTertiary",
   display: "flex",
   h: "56px",
   justifyContent: "center",
@@ -29,7 +29,7 @@ export const EmptyState = ({
 }) => (
   <div
     className={css({
-      color: "fgMuted",
+      color: "textSecondary",
       fontSize: "0.875rem",
       lineHeight: "loose",
       px: "xl",

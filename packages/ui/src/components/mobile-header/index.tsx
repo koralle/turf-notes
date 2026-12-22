@@ -4,8 +4,8 @@ import { css } from "styled-system/css";
 
 const headerStyle = css({
   alignItems: "center",
-  bg: "surface",
-  borderBottomColor: "border",
+  bg: "bgSurface",
+  borderBottomColor: "borderSubtle",
   borderBottomStyle: "solid",
   borderBottomWidth: "1px",
   display: { base: "flex", md: "none" },
@@ -22,14 +22,14 @@ const headerStyle = css({
 
 const backStyle = css({
   alignItems: "center",
-  color: "fgMuted",
+  color: "textSecondary",
   display: "flex",
   h: "44px",
   justifyContent: "center",
   w: "44px",
   _focusVisible: {
     outline: "2px solid",
-    outlineColor: "accent",
+    outlineColor: "focusRing",
     outlineOffset: "-2px",
   },
 });
@@ -44,7 +44,7 @@ const actionSlot = css({
 });
 
 const noteStyle = css({
-  color: "fgFaint",
+  color: "textTertiary",
   fontSize: "0.71875rem",
   ml: "auto",
   pr: "lg",

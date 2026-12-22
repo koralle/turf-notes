@@ -19,6 +19,7 @@ import { tagsQuery } from "../../../rpc/queries";
 
 export const Route = createFileRoute("/_app/tags/")({
   component: TagsPage,
+  head: () => ({ meta: [{ title: "タグ · Turf Notes" }] }),
 });
 
 const wrap = css({
@@ -38,7 +39,7 @@ const title = css({
 const group = css({ mt: "xl" });
 
 const groupLabel = css({
-  color: "fgMuted",
+  color: "textSecondary",
   fontSize: "0.78125rem",
   fontWeight: 600,
   mb: "md",
@@ -46,8 +47,8 @@ const groupLabel = css({
 });
 
 const groupCard = css({
-  bg: "surface",
-  borderColor: "border",
+  bg: "bgSurface",
+  borderColor: "borderSubtle",
   borderRadius: "14px",
   borderStyle: "solid",
   borderWidth: "1px",
@@ -58,18 +59,18 @@ const groupCard = css({
 /** 行全体。遷移リンクと「…」メニューを並べる（ボタンはリンクの中に入れられない）。 */
 const rowWrap = css({
   alignItems: "center",
-  borderBottomColor: "border",
+  borderBottomColor: "borderSubtle",
   borderBottomStyle: "solid",
   borderBottomWidth: "1px",
   display: "flex",
   pr: "sm",
-  _hover: { bg: "canvas" },
+  _hover: { bg: "bgPage" },
   "&:last-child": { borderBottomWidth: "0" },
 });
 
 const row = css({
   alignItems: "center",
-  color: "fg",
+  color: "textPrimary",
   display: "flex",
   flex: 1,
   fontSize: "0.90625rem",
@@ -80,7 +81,7 @@ const row = css({
   textDecoration: "none",
   _focusVisible: {
     outline: "2px solid",
-    outlineColor: "accent",
+    outlineColor: "focusRing",
     outlineOffset: "-2px",
   },
 });
@@ -101,9 +102,9 @@ const name = css({
 });
 
 const count = css({
-  bg: "surfaceSubtle",
+  bg: "bgSunken",
   borderRadius: "999px",
-  color: "fgMuted",
+  color: "textSecondary",
   fontSize: "0.75rem",
   fontVariantNumeric: "tabular-nums",
   fontWeight: 600,

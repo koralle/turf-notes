@@ -12,7 +12,7 @@ import { css, cva, cx } from "styled-system/css";
 const trigger = css({
   alignItems: "center",
   borderRadius: "8px",
-  color: "fgMuted",
+  color: "textSecondary",
   cursor: "pointer",
   display: "inline-flex",
   flexShrink: 0,
@@ -25,16 +25,16 @@ const trigger = css({
   "&[data-pressed]": { transform: "scale(0.97)" },
   _focusVisible: {
     outline: "2px solid",
-    outlineColor: "accent",
+    outlineColor: "focusRing",
     outlineOffset: "2px",
   },
-  _hover: { bg: "surfaceSubtle", color: "fg" },
+  _hover: { bg: "bgHover", color: "textPrimary" },
   _pointerCoarse: { h: "44px", w: "44px" },
 });
 
 const popover = css({
-  bg: "surface",
-  borderColor: "border",
+  bg: "bgSurface",
+  borderColor: "borderSubtle",
   borderRadius: "12px",
   borderStyle: "solid",
   borderWidth: "1px",
@@ -67,7 +67,7 @@ const itemClass = cva({
   base: {
     alignItems: "center",
     borderRadius: "8px",
-    color: "fg",
+    color: "textPrimary",
     cursor: "pointer",
     display: "flex",
     fontSize: "0.84375rem",
@@ -77,14 +77,21 @@ const itemClass = cva({
     outline: "none",
     px: "lg",
     "& svg": { flexShrink: 0 },
-    "&[data-focused]": { bg: "surfaceSubtle" },
+    "&[data-focused]": { bg: "bgHover" },
+    // 面の差（bgHover と bgSurface は 1.4〜1.6:1）だけではフォーカスが見えないので、
+    // 他の操作部品と同じリングを内側に重ねる。
+    _focusVisible: {
+      outline: "2px solid",
+      outlineColor: "focusRing",
+      outlineOffset: "-2px",
+    },
     _pointerCoarse: { minH: "44px" },
   },
   variants: {
     danger: {
       true: {
-        color: "danger",
-        "&[data-focused]": { bg: "red.50" },
+        color: "dangerText",
+        "&[data-focused]": { bg: "dangerSubtle" },
       },
     },
   },

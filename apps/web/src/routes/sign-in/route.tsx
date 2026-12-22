@@ -21,14 +21,15 @@ export const Route = createFileRoute("/sign-in")({
       // 取れなくても画面は出す（パスワードの既定表示になるだけ）。
     }
   },
+  head: () => ({ meta: [{ title: "サインイン · Turf Notes" }] }),
   component: SignInPage,
 });
 
 const divider = css({
-  borderTopColor: "border",
+  borderTopColor: "borderSubtle",
   borderTopStyle: "solid",
   borderTopWidth: "1px",
-  color: "fgFaint",
+  color: "textTertiary",
   fontSize: "0.65625rem",
   letterSpacing: "0.08em",
   mt: "xl",

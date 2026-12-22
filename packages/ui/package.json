@@ -5,8 +5,7 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts",
-    "./panda-preset": "./panda-preset.ts"
+    ".": "./src/index.ts"
   },
   "scripts": {
     "panda:codegen": "panda codegen --max-warnings=0",
@@ -30,6 +29,7 @@
     "@pandacss/preset-panda": "catalog:ui",
     "@storybook/tanstack-react": "catalog:storybook",
     "@turf-notes/forge": "workspace:*",
+    "@turf-notes/panda-preset": "workspace:*",
     "@types/react": "catalog:react",
     "@types/react-dom": "catalog:react",
     "@vitejs/plugin-react": "catalog:vite",
