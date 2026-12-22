@@ -9,11 +9,9 @@ import { excerptAfterHeading } from "./excerpt";
 
 const list = css({ display: "flex", flexDirection: "column", gap: "lg" });
 
-/** 日付見出しごと行長の上限に収める（見出しとカードの幅を揃える）。 */
 const listContainer = css({
   display: "flex",
   flexDirection: "column",
-  maxW: "measure",
   w: "100%",
 });
 

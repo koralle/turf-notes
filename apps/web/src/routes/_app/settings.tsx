@@ -40,7 +40,10 @@ export const Route = createFileRoute("/_app/settings")({
 });
 
 const wrap = css({
-  maxWidth: "640px",
+  // フォームは measure までは広げない。余った幅は左右の余白に分ける。
+  maxW: "40rem",
+  mx: "auto",
+  w: "100%",
   px: "page",
   py: "pageTop",
 });

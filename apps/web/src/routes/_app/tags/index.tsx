@@ -22,7 +22,8 @@ export const Route = createFileRoute("/_app/tags/")({
 });
 
 const wrap = css({
-  maxW: "720px",
+  maxW: "measurePage",
+  mx: "auto",
   pb: "4xl",
   pt: "pageTop",
   px: "page",

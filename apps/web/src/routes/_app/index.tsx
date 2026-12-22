@@ -31,8 +31,9 @@ const topbar = css({
   alignItems: "center",
   display: "flex",
   flexWrap: { base: "wrap", md: "nowrap" },
-  // カードと同じ幅に揃える（左右のページ余白を含めた幅で、左端を揃える）。
-  maxW: "measurePadded",
+  // 一覧と同じ列に揃える（余った幅は左右に分ける）。
+  maxW: "measurePage",
+  mx: "auto",
   w: "100%",
   rowGap: { base: "lg", md: "xl" },
   columnGap: "xl",
@@ -112,6 +113,8 @@ const resultNote = css({
 
 const timeline = css({
   flex: 1,
+  maxW: "measurePage",
+  mx: "auto",
   overflow: "auto",
   // FAB（下76px＋高さ54px）の分を空ける。最終行がFABの下に潜らないように。
   pb: {
@@ -120,6 +123,7 @@ const timeline = css({
   },
   px: "page",
   pt: "sm",
+  w: "100%",
 });
 
 const fab = css({

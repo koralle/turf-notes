@@ -59,7 +59,9 @@ const wrap = css({
   // コンテナはカードの外側に置く（要素は自分自身をクエリできない）。
   // カードの 4xl 余白はこの列の幅で決まる。
   container: "pane / inline-size",
+  // 読む面は measure で止め、余った幅は左右の余白に分ける（右に寄せない）。
   maxW: "measurePadded",
+  mx: "auto",
   w: "100%",
   pb: {
     base: "calc(var(--spacing-3xl) + env(safe-area-inset-bottom))",
