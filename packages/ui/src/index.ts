@@ -36,6 +36,10 @@ export type { ReferenceSectionCoreProps } from "./components/reference-section/c
 
 export { ReferenceSectionCore } from "./components/reference-section/core";
 
+export { SegmentedControl } from "./components/segmented-control";
+
+export type { SegmentedControlProps } from "./components/segmented-control";
+
 export { TagChip } from "./components/tag-chip";
 
 export { TagEditDialog } from "./components/tag-edit-dialog";
