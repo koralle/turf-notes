@@ -6,18 +6,14 @@ describe("メモを書いて保存する", { session: "me" }, () => {
   const title = "皐月賞の反省";
   const body = "4コーナーで外に出すのが遅れた。次は内を突きたい。";
 
-  test("保存したメモがメモのページに残る", async ({
-    agent,
-    app,
-    browser,
-    screen,
-  }) => {
+  test("保存したメモがメモのページに残る", async ({ app, browser, screen }) => {
     await app.open("/memos/new");
+    // hydration 前に打つとcontrolledな値が空へ巻き戻るため、完了を待つ。
+    await screen.getByRole("spinbutton", "年, 開催日").waitFor();
 
-    await agent.act(
-      "タイトルに{title}を、本文に{body}を入力して、保存ボタンを押す",
-      { params: { body, title } }
-    );
+    await screen.getByLabel("タイトル").pressSequentially(title);
+    await screen.getByLabel("本文").pressSequentially(body);
+    await screen.getByRole("button", "保存", { visible: true }).tap();
     await screen.getByRole("heading", title).waitFor();
     // 保存されたことを画面の状態ではなく保存後のページで確かめる。
     await browser.reload();

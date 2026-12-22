@@ -54,6 +54,23 @@ export const TagDialogs = ({
     },
   });
 
+  // Transition 内で reject させない。理由は mutation.error から下で出す。
+  const updateAction = async (value: TagEditValue) => {
+    try {
+      await update.mutateAsync(value);
+    } catch {
+      // mutation.error が理由を持つ。
+    }
+  };
+
+  const deleteAction = async () => {
+    try {
+      await remove.mutateAsync();
+    } catch {
+      // mutation.error が理由を持つ。
+    }
+  };
+
   let updateError: string | null = null;
   let updateNameError: string | null = null;
 
@@ -73,17 +90,15 @@ export const TagDialogs = ({
   return (
     <>
       <TagEditDialog
+        action={updateAction}
         error={updateError}
         isOpen={editOpen}
-        isPending={update.isPending}
         nameError={updateNameError}
         onOpenChange={onEditOpenChange}
-        onSubmit={(value) => {
-          update.mutate(value);
-        }}
         tag={tag}
       />
       <ConfirmDialog
+        action={deleteAction}
         confirmLabel="削除"
         description={deleteDescription}
         error={
@@ -91,16 +106,7 @@ export const TagDialogs = ({
         }
         icon={<Trash2 aria-hidden="true" size={18} />}
         isOpen={deleteOpen}
-        isPending={remove.isPending}
-        onConfirm={() => {
-          remove.mutate();
-        }}
-        onOpenChange={(open) => {
-          // 送信中は閉じない（メモ詳細の削除と同じ作り。結果が確定する前に画面が戻ると失敗に気づけない）。
-          if (open || !remove.isPending) {
-            onDeleteOpenChange(open);
-          }
-        }}
+        onOpenChange={onDeleteOpenChange}
         title={`「${tag.name}」を削除しますか？`}
         variant="danger"
       />

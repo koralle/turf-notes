@@ -1,6 +1,7 @@
 import { useForm } from "@conform-to/react/future";
 import { Button, ErrorBanner, TextField } from "@turf-notes/ui";
 import { Lock } from "lucide-react";
+import { useTransition } from "react";
 import { css } from "styled-system/css";
 
 import { useSignIn } from "../-hooks/use-sign-in";
@@ -19,16 +20,26 @@ interface SignInFormProps {
 export const SignInForm = ({ onSignIn, onSuccessSignIn }: SignInFormProps) => {
   const label = "パスワードでサインイン";
 
-  const { signIn, isPending, error } = useSignIn({
+  const {
+    signInAction,
+    isPending: mutationPending,
+    error,
+  } = useSignIn({
     onSignIn,
     onSuccess: onSuccessSignIn,
   });
+
+  // 送信の保留はフォーム単位で持つ。
+  const [isSubmitting, startSubmit] = useTransition();
+  const isPending = isSubmitting || mutationPending;
 
   const { form, fields } = useForm(signInFormSchema, {
     shouldValidate: "onBlur",
     onSubmit: (event, { value }) => {
       event.preventDefault();
-      signIn(value);
+      startSubmit(async () => {
+        await signInAction(value);
+      });
     },
   });
 

@@ -26,10 +26,9 @@ export const authMethodsQuery = orpc.auth.methods.queryOptions({
 });
 
 /** タイムライン。検索語ごとに 1 本の無限クエリになる。
- * 検索語が変わっても前の結果を出し続ける（全置換のローディングにしない）。 */
+ * 検索語の切替は画面側の deferred が担う（前の結果を残したまま待つ。ADR-0006）。 */
 export const memoListQuery = (q: string) =>
   orpc.memos.list.infiniteOptions({
-    placeholderData: keepPreviousData,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     // SAFETY: 最初のページはカーソル無しから始まる。ここだけ `undefined` を
     // `string | undefined` として渡す（次のページからはサーバーの値が入る）。
@@ -45,7 +44,6 @@ export const memoListQuery = (q: string) =>
 /** タグページ。 */
 export const tagMemosQuery = (tagId: TagId) =>
   orpc.memos.list.infiniteOptions({
-    placeholderData: keepPreviousData,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     // SAFETY: 最初のページはカーソル無しから始まる（`memoListQuery` と同じ）。
     initialPageParam: undefined as string | undefined,
@@ -66,7 +64,7 @@ export const memoQuery = (id: string) =>
   orpc.memos.detail.queryOptions({ input: { id }, staleTime: FRESH_FOR });
 
 /** 編集画面の参照検索。1ページ目だけを候補に使う。空文字では問い合わせない。
- * 入力のたびに候補が空へ潰れないよう、前の結果を出し続ける。 */
+ * 入力のたびに候補が空へ潰れないよう、前の結果を出し続ける（ADR-0006 の例外）。 */
 export const memoRefSearchQuery = (q: string) =>
   orpc.memos.list.queryOptions({
     input: q === "" ? skipToken : { q },

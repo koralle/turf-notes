@@ -22,9 +22,11 @@
 
 `skipToken` で「問い合わせない」を表す読み取りは Suspense と組み合わせない。取得が始まらないので、境界は永久に待つ。URL の妥当性は先に見て、不正なら問い合わせない画面（「見つかりません」や空の一覧）を出す。この理由で、タグページとレースページの `skipToken` は消え、`tagMemosQuery` / `raceMemosQuery` は妥当な ID だけを受ける。
 
-## 検索で前の結果を残さない
+## 検索語の切替はトランジションで前の結果を残す
 
-`keepPreviousData` は使わない。前の結果を出している間は検索語だけが新しくなり、件数と行が食い違う。その状態を見分ける `isPlaceholderData` は suspense フックの型に出てこないので、`isFetching` のような別の信号で代用することになり、実態と合わない条件が増える。検索語が変わったら一覧は「読み込み中…」に戻す（検索欄は境界の外なのでフォーカスは残る）。
+`keepPreviousData` は使わない（suspense フックは `placeholderData` を無効化するため、定義に置いても効かない）。タイムラインの検索語が確定したら（debounce 後の反映を）`useDeferredValue` で遅らせ、一覧の再サスペンド中はフォールバックに戻らず前の結果を残したまま待つ。件数や検索語の表示は、実際に表示中の検索語（deferred 側）にそろえる。検索欄は境界の外で緊急更新のままなので、フォーカスは残る。
+
+例外は編集画面の参照検索だけである。候補取得は `useQuery` のままで `keepPreviousData` を使い、入力のたびに候補が空へ潰れないようにする。
 
 ## Considered Options
 
@@ -36,7 +38,7 @@
 - **失敗したクエリをクライアントへ渡す**: 直列化で `code` が落ちるので、「見つかりません」と「読み込みに失敗」を区別できなくなる。`dehydrateOptions.shouldDehydrateQuery` を success だけにして、クライアントが取り直す（一時的な障害ならそこで戻る）。
 - **境界を `_app` の layout に 1 つだけ置く**: 画面の失敗がすべて同じ表示になり、検索欄やヘッダーまで巻き込む。「どの画面のどこが取れなかったか」を出せない。
 - **route の `errorComponent` で `reset` を使う**: サーバー側では `reset` が `undefined` で渡る（`Match.js`）。クライアントでも「エラー状態を消す」以上のことをしないので、`router.invalidate()` で loader ごとやり直す。
-- **`keepPreviousData` を使わず、検索語ごとに境界を待たせる**: こちらを採った（上の節）。
+- **`keepPreviousData` を使い、前画面を境界のフォールバック無しに残す**: suspense フックでは `placeholderData` が無効化されるため採れない。代わりに検索語の切替をトランジションにし、前の結果を残す（上の節）。
 
 ## Consequences
 

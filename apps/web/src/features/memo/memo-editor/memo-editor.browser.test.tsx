@@ -199,6 +199,61 @@ describe("MemoEditor のフォーム", () => {
     expect(createCalls).toBe(1);
   });
 
+  test("409（memo-conflict）のときは読み込み直しを促し、ErrorBoundary には落ちず再送信できる", async () => {
+    let updateCalls = 0;
+
+    network.use(
+      rpcMockHandler({
+        memos: {
+          update: mockImpl.memos.update.handler(({ errors, input }) => {
+            updateCalls += 1;
+
+            if (updateCalls === 1) {
+              throw errors["memo-conflict"]();
+            }
+
+            return { id: input.id };
+          }),
+        },
+      })
+    );
+
+    const existing: MemoDetail = {
+      backlinks: [],
+      body: "元の本文",
+      createdAt: Date.parse("2026-11-02T18:24:00+09:00"),
+      excerpt: "元の本文",
+      heading: "元の本文",
+      id: savedMemoId,
+      linkCount: 0,
+      links: [],
+      race: null,
+      tags: [],
+      title: null,
+      version: 1,
+    };
+
+    await renderEditor(existing);
+    await userEvent.fill(page.getByLabelText("本文"), "書き直した本文");
+    await userEvent.click(page.getByRole("button", { name: "保存" }));
+
+    await expect
+      .element(
+        page
+          .getByText("他の画面で更新されています。読み込み直してください")
+          .first()
+      )
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "保存" }))
+      .toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: "保存" }));
+
+    await expect.element(page.getByText("保存しました")).toBeVisible();
+    expect(updateCalls).toBe(2);
+  });
+
   test("保存には、打ち込んだタグを作って id を足した中身を送る", async () => {
     // Arrange
     const createdTagId = tagId(100);

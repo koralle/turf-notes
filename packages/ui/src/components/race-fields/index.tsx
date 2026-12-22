@@ -63,12 +63,20 @@ const keyRow = css({
 
 const block = css({ display: "block" });
 
-const venueOptions = venues.map((venue) => ({ id: venue, label: venue }));
+const clearOptionId = "__none__";
 
-const raceNumberOptions = raceNumbers.map((number) => ({
-  id: String(number),
-  label: `${number}R`,
-}));
+const venueOptions = [
+  { id: clearOptionId, label: "選択しない" },
+  ...venues.map((venue) => ({ id: venue, label: venue })),
+];
+
+const raceNumberOptions = [
+  { id: clearOptionId, label: "選択しない" },
+  ...raceNumbers.map((number) => ({
+    id: String(number),
+    label: `${number}R`,
+  })),
+];
 
 const toCalendarDate = (date: string): CalendarDate | null => {
   try {
@@ -174,7 +182,9 @@ const RaceFieldsBase = ({
           <SelectField
             id={ids.venue}
             label="競馬場"
-            onChange={onVenueChange}
+            onChange={(venue) => {
+              onVenueChange(venue === clearOptionId ? "" : venue);
+            }}
             options={venueOptions}
             placeholder="競馬場"
             value={value.venue}
@@ -182,7 +192,9 @@ const RaceFieldsBase = ({
           <SelectField
             id={ids.number}
             label="レース番号"
-            onChange={onNumberChange}
+            onChange={(number) => {
+              onNumberChange(number === clearOptionId ? "" : number);
+            }}
             options={raceNumberOptions}
             placeholder="R"
             value={value.number}

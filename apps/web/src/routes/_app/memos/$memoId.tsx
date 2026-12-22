@@ -219,6 +219,15 @@ function MemoDetailPage() {
     return <MissingMemo />;
   }
 
+  // Transition 内で reject させない。理由は mutation.error から下で出す。
+  const deleteAction = async () => {
+    try {
+      await remove.mutateAsync();
+    } catch {
+      // mutation.error が理由を持つ。
+    }
+  };
+
   const requestDelete = () => {
     // 前回の失敗表示を持ち越さない。
     remove.reset();
@@ -240,6 +249,7 @@ function MemoDetailPage() {
       />
       <MemoDetail memoId={memoId} onDeleteRequest={requestDelete} />
       <ConfirmDialog
+        action={deleteAction}
         confirmLabel="削除"
         description="削除したメモは元に戻せません。"
         error={
@@ -247,16 +257,7 @@ function MemoDetailPage() {
         }
         icon={<Trash2 aria-hidden="true" size={18} />}
         isOpen={deleteDialogOpen}
-        isPending={remove.isPending}
-        onConfirm={() => {
-          remove.mutate();
-        }}
-        onOpenChange={(open) => {
-          // 送信中は閉じない（結果が確定する前に画面が戻ると失敗に気づけない）。
-          if (open || !remove.isPending) {
-            setDeleteDialogOpen(open);
-          }
-        }}
+        onOpenChange={setDeleteDialogOpen}
         title="このメモを削除しますか？"
         variant="danger"
       />

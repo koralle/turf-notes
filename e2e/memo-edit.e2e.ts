@@ -1,22 +1,41 @@
+import type { Screen } from "@e2e-dev/core";
 import { test } from "@e2e-dev/web";
 import { expect } from "e2e";
 
 /**
- * 編集画面を開いた状態を用意する。下ごしらえなので、入力と保存だけはエージェントに任せ、
- * 保存後の画面遷移は待ってから画面の操作で進める（DB は実行ごとに作り直すので、タイトルは固定でよい）。
+ * 欄の値を新しい値に置き換える。fill は DOM の値だけを差し替え controlled な draft に
+ * 載らないため、1打鍵で同期させて最後の1字を戻す。
+ */
+const replaceFieldValue = async (
+  screen: Screen,
+  label: string,
+  value: string
+) => {
+  const field = screen.getByLabel(label);
+
+  await field.fill(value);
+  await field.pressSequentially("x");
+  await field.press("Backspace");
+};
+
+/**
+ * 編集画面を開いた状態を用意する（DB は実行ごとに作り直すので、タイトルは固定でよい）。
  */
 const editorTest = test.extend<{ editor: { body: string; title: string } }>({
-  editor: async ({ agent, app, screen }, use) => {
+  editor: async ({ app, screen }, use) => {
     const title = "皐月賞の反省";
     const body = "4コーナーで外に出すのが遅れた。";
 
     await app.open("/memos/new");
-    await agent.act("新規メモにタイトルと本文を入れて保存する", {
-      params: { body, title },
-    });
+    // hydration 前に打つとcontrolledな値が空へ巻き戻るため、完了を待つ。
+    await screen.getByRole("spinbutton", "年, 開催日").waitFor();
+    await screen.getByLabel("タイトル").pressSequentially(title);
+    await screen.getByLabel("本文").pressSequentially(body);
+    await screen.getByRole("button", "保存", { visible: true }).tap();
     await screen.getByRole("heading", title).waitFor();
 
-    await screen.getByRole("link", "編集").tap();
+    await screen.getByRole("button", "その他の操作", { visible: true }).tap();
+    await screen.getByRole("menuitem", "編集").tap();
     await screen.getByDisplayValue(title).waitFor();
 
     await use({ body, title });
@@ -26,13 +45,13 @@ const editorTest = test.extend<{ editor: { body: string; title: string } }>({
 editorTest.describe("メモを編集する", { session: "me" }, () => {
   editorTest(
     "編集したタイトルと本文が詳細ページに残る",
-    async ({ agent, browser, editor, screen }) => {
+    async ({ browser, editor, screen }) => {
       const editedTitle = `${editor.title}（追記）`;
       const editedBody = `${editor.body}次は内を突きたい。`;
 
-      await agent.act("タイトルを{title}に、本文を{body}に書き換えて保存する", {
-        params: { body: editedBody, title: editedTitle },
-      });
+      await replaceFieldValue(screen, "タイトル", editedTitle);
+      await replaceFieldValue(screen, "本文", editedBody);
+      await screen.getByRole("button", "保存", { visible: true }).tap();
       await screen.getByRole("heading", editedTitle).waitFor();
       await browser.reload();
 
@@ -43,10 +62,14 @@ editorTest.describe("メモを編集する", { session: "me" }, () => {
 
   editorTest(
     "未保存の変更があるまま離れようとすると確認する",
-    async ({ agent, editor, screen }) => {
-      await agent.act("本文を{body}に書き換えてから「← 戻る」を押す", {
-        params: { body: `${editor.body}次は内を突きたい。` },
-      });
+    async ({ editor, screen }) => {
+      await replaceFieldValue(
+        screen,
+        "本文",
+        `${editor.body}次は内を突きたい。`
+      );
+      await screen.getByRole("button", "戻る", { visible: true }).tap();
+      await screen.getByText("保存していない変更があります。").waitFor();
 
       await expect(
         screen.getByText("保存していない変更があります。")
@@ -58,13 +81,13 @@ editorTest.describe("メモを編集する", { session: "me" }, () => {
 
   editorTest(
     "「編集を続ける」を選ぶと変更を残したまま編集画面に留まる",
-    async ({ agent, editor, screen }) => {
+    async ({ editor, screen }) => {
       const editedBody = `${editor.body}次は内を突きたい。`;
 
-      await agent.act(
-        "本文を{body}に書き換えてから「← 戻る」を押し、「編集を続ける」を選ぶ",
-        { params: { body: editedBody } }
-      );
+      await replaceFieldValue(screen, "本文", editedBody);
+      await screen.getByRole("button", "戻る", { visible: true }).tap();
+      await screen.getByText("保存していない変更があります。").waitFor();
+      await screen.getByRole("button", "編集を続ける").tap();
 
       await expect(screen.getByLabel("本文")).toHaveValue(editedBody);
       await expect(
@@ -75,13 +98,14 @@ editorTest.describe("メモを編集する", { session: "me" }, () => {
 
   editorTest(
     "「破棄して移動」を選ぶと変更を捨ててホームに移る",
-    async ({ agent, editor, screen }) => {
+    async ({ editor, screen }) => {
       const discardedTitle = `${editor.title}（没案）`;
 
-      await agent.act(
-        "タイトルを{title}に書き換えてから「← 戻る」を押し、「破棄して移動」を選ぶ",
-        { params: { title: discardedTitle } }
-      );
+      await replaceFieldValue(screen, "タイトル", discardedTitle);
+      await screen.getByRole("button", "戻る", { visible: true }).tap();
+      await screen.getByText("保存していない変更があります。").waitFor();
+      await screen.getByRole("button", "破棄して移動").tap();
+      await screen.getByRole("heading", "メモ").waitFor();
 
       await expect(screen.getByRole("heading", "メモ")).toBeVisible();
       await expect(screen.getByText(discardedTitle)).toBeHidden();

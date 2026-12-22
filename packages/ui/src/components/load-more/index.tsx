@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { useTransition } from "react";
 import { css } from "styled-system/css";
 
 import { Button } from "../button";
@@ -9,28 +9,27 @@ const layout = css({ mt: "xl", w: "100%" });
 /**
  * 一覧の続きを読むボタン。ホームとタグページで同じ見た目にする。
  * 取得中は保留状態にして、連打と「何も起きていない」感を防ぐ。
+ * 保留状態はこの部品の transition が持ち、`action` の完了まで続く。
  */
-export const LoadMore = ({ onClick }: { onClick: () => Promise<void> }) => {
-  const [isPending, setIsPending] = useState(false);
-
-  const onPress = async () => {
-    setIsPending(true);
-
-    try {
-      await onClick();
-    } catch {
-      // 失敗は一覧側の境界が表示する。ここでは保留を解くだけ。
-    }
-
-    setIsPending(false);
-  };
+export const LoadMore = ({
+  action,
+}: {
+  action: () => void | Promise<void>;
+}) => {
+  const [isPending, startTransition] = useTransition();
 
   return (
     <Button
       className={layout}
       isPending={isPending}
       onPress={() => {
-        void onPress();
+        startTransition(async () => {
+          try {
+            await action();
+          } catch {
+            // Transition 内の reject は ErrorBoundary に届くためここで止める。
+          }
+        });
       }}
       variant="outline"
     >

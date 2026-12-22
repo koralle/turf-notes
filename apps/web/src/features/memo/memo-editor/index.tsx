@@ -23,6 +23,7 @@ import {
   useId,
   useMemo,
   useRef,
+  useTransition,
 } from "react";
 import { css } from "styled-system/css";
 
@@ -310,10 +311,14 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
     }
   };
 
+  // 送信の保留はフォーム単位で持つ。検証とフォーカス移動は緊急のまま先に済ませる。
+  const [isSubmitting, startSubmit] = useTransition();
+  const isSaving = isSubmitting || save.isPending;
+
   const onSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (save.isPending) {
+    if (isSaving) {
       return;
     }
 
@@ -332,10 +337,14 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
     }
 
     editor.showErrors({});
-    save.submit(result.payload);
+    const { payload } = result;
+
+    startSubmit(async () => {
+      await save.submitAction(payload);
+    });
   };
 
-  const saveLabel = save.isPending ? "保存しています" : "保存";
+  const saveLabel = isSaving ? "保存しています" : "保存";
 
   return (
     <div className={root}>
@@ -383,7 +392,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
           )}
           <Button
             aria-label={saveLabel}
-            isPending={save.isPending}
+            isPending={isSaving}
             style={{ marginLeft: "auto" }}
             type="submit"
           >
@@ -474,7 +483,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
           <Button
             aria-label={saveLabel}
             className={css({ w: "100%" })}
-            isPending={save.isPending}
+            isPending={isSaving}
             size="lg"
             type="submit"
           >

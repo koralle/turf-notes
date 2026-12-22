@@ -9,13 +9,13 @@ import { TagEditDialog } from "./index";
 
 /** 開閉は親が持つ形で使うので、テストでも状態を持つ器を通す。 */
 const Harness = ({
+  action,
   error,
   nameError,
-  onSubmit,
 }: {
+  action: (value: TagEditValue) => void | Promise<void>;
   error?: string | null;
   nameError?: string | null;
-  onSubmit: (value: TagEditValue) => void;
 }) => {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -29,11 +29,11 @@ const Harness = ({
         編集ダイアログを開く
       </Button>
       <TagEditDialog
+        action={action}
         {...(error === undefined ? {} : { error })}
         isOpen={isOpen}
         {...(nameError === undefined ? {} : { nameError })}
         onOpenChange={setIsOpen}
-        onSubmit={onSubmit}
         tag={{ kind: "horse", name: "ソダシ" }}
       />
     </>
@@ -48,7 +48,7 @@ const openDialog = async () => {
 
 describe("TagEditDialog", () => {
   test("開くと名前欄に現在の名前が入り、変更が無ければ保存できない", async () => {
-    await render(<Harness onSubmit={vi.fn<(value: TagEditValue) => void>()} />);
+    await render(<Harness action={vi.fn<(value: TagEditValue) => void>()} />);
     await openDialog();
 
     const nameField = page.getByLabelText("名前");
@@ -61,9 +61,9 @@ describe("TagEditDialog", () => {
   });
 
   test("名前を変えて保存すると表示形で知らせる", async () => {
-    const onSubmit = vi.fn<(value: TagEditValue) => void>();
+    const action = vi.fn<(value: TagEditValue) => void>();
 
-    await render(<Harness onSubmit={onSubmit} />);
+    await render(<Harness action={action} />);
     await openDialog();
 
     const nameField = page.getByLabelText("名前");
@@ -71,14 +71,14 @@ describe("TagEditDialog", () => {
     await nameField.fill("  白毛のソダシ  ");
     await userEvent.click(page.getByRole("button", { name: "保存" }));
 
-    expect(onSubmit).toHaveBeenCalledWith({
+    expect(action).toHaveBeenCalledWith({
       kind: "horse",
       name: "白毛のソダシ",
     });
   });
 
   test("名前を空にしてもフォーカスを外すまで理由は出ず、外すと出る", async () => {
-    await render(<Harness onSubmit={vi.fn<(value: TagEditValue) => void>()} />);
+    await render(<Harness action={vi.fn<(value: TagEditValue) => void>()} />);
     await openDialog();
 
     await page.getByLabelText("名前").fill("");
@@ -101,8 +101,8 @@ describe("TagEditDialog", () => {
   test("サーバーの名前エラーは名前欄に出て、名前を変えると消える", async () => {
     await render(
       <Harness
+        action={vi.fn<(value: TagEditValue) => void>()}
         nameError="同じ名前のタグがすでにあります。別の名前に変えてください。"
-        onSubmit={vi.fn<(value: TagEditValue) => void>()}
       />
     );
     await openDialog();
@@ -130,29 +130,28 @@ describe("TagEditDialog", () => {
   });
 
   test("サーバーの名前エラーは、届かなくなると消える", async () => {
-    const onSubmit = vi.fn<(value: TagEditValue) => void>();
+    const action = vi.fn<(value: TagEditValue) => void>();
 
     const screen = await render(
-      <Harness nameError="重複しています" onSubmit={onSubmit} />
+      <Harness action={action} nameError="重複しています" />
     );
 
     await openDialog();
 
     await expect.element(page.getByText("重複しています")).toBeVisible();
 
-    await screen.rerender(<Harness nameError={null} onSubmit={onSubmit} />);
+    await screen.rerender(<Harness action={action} nameError={null} />);
 
     await expect
       .element(page.getByText("重複しています"))
       .not.toBeInTheDocument();
   });
 
-  test("isPending を渡さなくても開いて閉じられる", async () => {
+  test("action を渡さなくても開いて閉じられる", async () => {
     await render(
       <TagEditDialog
         isOpen
         onOpenChange={() => {}}
-        onSubmit={() => {}}
         tag={{ kind: "horse", name: "ソダシ" }}
       />
     );
@@ -163,40 +162,76 @@ describe("TagEditDialog", () => {
       .toBeVisible();
   });
 
-  test("送信中は Escape でも閉じない", async () => {
-    await render(
-      <TagEditDialog
-        isOpen
-        isPending
-        onOpenChange={() => {}}
-        onSubmit={() => {}}
-        tag={{ kind: "horse", name: "ソダシ" }}
-      />
-    );
+  test("送信中は Escape でも閉じず、入力欄も無効になる", async () => {
+    const deferred = Promise.withResolvers<boolean>();
+
+    const action = async () => {
+      await deferred.promise;
+    };
+
+    await render(<Harness action={action} />);
+    await openDialog();
+    await page.getByLabelText("名前").fill("白毛のソダシ");
+    await userEvent.click(page.getByRole("button", { name: "保存" }));
+
+    await expect
+      .element(page.getByRole("progressbar", { name: "読み込み中" }))
+      .toBeVisible();
+    await expect.element(page.getByLabelText("名前")).toBeDisabled();
 
     await userEvent.keyboard("{Escape}");
 
     await expect.element(page.getByLabelText("名前")).toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: /キャンセル/u }));
+
+    await expect.element(page.getByLabelText("名前")).toBeVisible();
+
+    deferred.resolve(true);
+  });
+
+  test("action が失敗しても開いたまま再送信できる", async () => {
+    let calls = 0;
+
+    const action = async (): Promise<void> => {
+      calls += 1;
+      await Promise.resolve();
+
+      if (calls === 1) {
+        throw new Error("失敗");
+      }
+    };
+
+    await render(<Harness action={action} />);
+    await openDialog();
+    await page.getByLabelText("名前").fill("白毛のソダシ");
+    await userEvent.click(page.getByRole("button", { name: "保存" }));
+
+    await expect.element(page.getByLabelText("名前")).toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: "保存" }));
+
+    expect(calls).toBe(2);
   });
 
   test("種類を変えただけでも保存できる", async () => {
-    const onSubmit = vi.fn<(value: TagEditValue) => void>();
+    const action = vi.fn<(value: TagEditValue) => void>();
 
-    await render(<Harness onSubmit={onSubmit} />);
+    await render(<Harness action={action} />);
     await openDialog();
 
     await userEvent.click(page.getByRole("button", { name: "馬 種類" }));
     await userEvent.click(page.getByRole("option", { name: "主題" }));
     await userEvent.click(page.getByRole("button", { name: "保存" }));
 
-    expect(onSubmit).toHaveBeenCalledWith({ kind: "theme", name: "ソダシ" });
+    expect(action).toHaveBeenCalledWith({ kind: "theme", name: "ソダシ" });
   });
 
   test("保存に失敗したときの理由をダイアログ内に出せる", async () => {
     await render(
       <Harness
+        action={vi.fn<(value: TagEditValue) => void>()}
         error="同じ名前のタグがすでにあります。別の名前にしてください。"
-        onSubmit={vi.fn<(value: TagEditValue) => void>()}
       />
     );
     await openDialog();
@@ -211,9 +246,9 @@ describe("TagEditDialog", () => {
   });
 
   test("閉じるボタンで保存せずに閉じられる", async () => {
-    const onSubmit = vi.fn<(value: TagEditValue) => void>();
+    const action = vi.fn<(value: TagEditValue) => void>();
 
-    await render(<Harness onSubmit={onSubmit} />);
+    await render(<Harness action={action} />);
     await openDialog();
 
     await page.getByLabelText("名前").fill("白毛のソダシ");
@@ -222,11 +257,11 @@ describe("TagEditDialog", () => {
     await expect
       .element(page.getByRole("heading", { name: "タグを編集" }))
       .not.toBeInTheDocument();
-    expect(onSubmit).not.toHaveBeenCalled();
+    expect(action).not.toHaveBeenCalled();
   });
 
   test("キャンセルして開き直すと、途中の入力は持ち越さない", async () => {
-    await render(<Harness onSubmit={vi.fn<(value: TagEditValue) => void>()} />);
+    await render(<Harness action={vi.fn<(value: TagEditValue) => void>()} />);
     await openDialog();
 
     await page.getByLabelText("名前").fill("途中の入力");
