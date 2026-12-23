@@ -18,6 +18,31 @@ const colorOf = (token: string) => {
   return value;
 };
 
+/**
+ * 同じ色かどうかを、文字列ではなく 1px に塗った画素で比べる。
+ * ブラウザは計算値の書式を文脈しだいで `oklch(...)` にも `oklab(...)` にも変えるので、
+ * 文字列の一致で比べると環境によって落ちる（CI の UI package で実際に起きた）。
+ */
+const pixelOf = (color: string) => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1;
+  canvas.height = 1;
+  const context = canvas.getContext("2d");
+
+  if (context === null) {
+    throw new Error("2D canvas is unavailable");
+  }
+
+  context.fillStyle = color;
+  context.fillRect(0, 0, 1, 1);
+
+  return [...context.getImageData(0, 0, 1, 1).data].join(",");
+};
+
+const expectSameColor = (actual: string, token: string) => {
+  expect(pixelOf(actual)).toBe(pixelOf(colorOf(token)));
+};
+
 describe("Button", () => {
   test("既定は主要ボタンで、押すと onPress が発火する", async () => {
     const onPress = vi.fn<() => void>();
@@ -26,9 +51,7 @@ describe("Button", () => {
     const button = screen.getByRole("button", { name: "保存" }).element();
 
     // accentSolid。
-    expect(getComputedStyle(button).backgroundColor).toBe(
-      colorOf("accent-solid")
-    );
+    expectSameColor(getComputedStyle(button).backgroundColor, "accent-solid");
     expect(getComputedStyle(button).fontWeight).toBe("600");
     // form の中に置いても、押したときに送信しない既定。
     expect(button.getAttribute("type")).toBe("button");
@@ -79,9 +102,7 @@ describe("Button", () => {
     expect(button.element().hasAttribute("disabled")).toBe(true);
     // opacity では薄めず、textSecondary の文字でコントラストを保つ。
     expect(getComputedStyle(button.element()).opacity).toBe("1");
-    expect(getComputedStyle(button.element()).color).toBe(
-      colorOf("text-secondary")
-    );
+    expectSameColor(getComputedStyle(button.element()).color, "text-secondary");
   });
 
   test("subtleとghostとdangerの無効色もコントラストを保つ", async () => {
@@ -101,12 +122,12 @@ describe("Button", () => {
 
     // subtle は bgSunken の面に textSecondary、ghost は textTertiary。
     const subtle = screen.getByRole("button", { name: "追加" }).element();
-    expect(getComputedStyle(subtle).backgroundColor).toBe(colorOf("bg-sunken"));
-    expect(getComputedStyle(subtle).color).toBe(colorOf("text-secondary"));
+    expectSameColor(getComputedStyle(subtle).backgroundColor, "bg-sunken");
+    expectSameColor(getComputedStyle(subtle).color, "text-secondary");
     const ghost = screen.getByRole("button", { name: "やめる" }).element();
-    expect(getComputedStyle(ghost).color).toBe(colorOf("text-tertiary"));
+    expectSameColor(getComputedStyle(ghost).color, "text-tertiary");
     const danger = screen.getByRole("button", { name: "削除" }).element();
-    expect(getComputedStyle(danger).color).toBe(colorOf("text-tertiary"));
+    expectSameColor(getComputedStyle(danger).color, "text-tertiary");
   });
 
   test("pending 時は読み込み中のプログレスバーが同居する", async () => {
@@ -134,9 +155,7 @@ describe("Button", () => {
     const button = screen.getByRole("button", { name: "保存" }).element();
 
     expect(button.classList.contains("custom-marker")).toBe(true);
-    expect(getComputedStyle(button).backgroundColor).toBe(
-      colorOf("accent-solid")
-    );
+    expectSameColor(getComputedStyle(button).backgroundColor, "accent-solid");
   });
 
   test("buttonClass は button 以外の要素（リンク）にも付けられる", async () => {
@@ -148,9 +167,7 @@ describe("Button", () => {
 
     const link = screen.getByRole("link", { name: "新規メモ" }).element();
 
-    expect(getComputedStyle(link).backgroundColor).toBe(
-      colorOf("accent-solid")
-    );
+    expectSameColor(getComputedStyle(link).backgroundColor, "accent-solid");
   });
 
   test("ラベルの左右のアイコンは潰れず、間隔が付いて、ラベルは折り返さない", async () => {
