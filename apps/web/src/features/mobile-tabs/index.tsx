@@ -8,8 +8,8 @@ const tabBar = css({
   borderTopColor: "borderSubtle",
   borderTopStyle: "solid",
   borderTopWidth: "1px",
-  display: { base: "flex", md: "none" },
-  _shortTouch: { "&&": { display: "flex" } },
+  display: "flex",
+  _sidebar: { display: "none" },
   flex: "0 0 auto",
   minH: "60px",
 });

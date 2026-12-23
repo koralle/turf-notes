@@ -10,10 +10,9 @@ const sidebar = css({
   borderInlineEndColor: "borderSubtle",
   borderInlineEndStyle: "solid",
   borderInlineEndWidth: "1px",
-  display: { base: "none", md: "flex" },
-  // 横向きスマホ（高さが足りないタッチ端末）はタブバー側に切り替える。
-  // `&&` は md の display に勝つため（同じ詳細度だと条件の並び順で負ける）。
-  _shortTouch: { "&&": { display: "none" } },
+  display: "none",
+  // 2カラムのときだけ出す。条件は preset の `sidebar` が正本。
+  _sidebar: { display: "flex" },
   flex: "0 0 244px",
   flexDirection: "column",
   // 幅は 244px で固定する。flex アイテムの `min-width: auto` のままだと、
