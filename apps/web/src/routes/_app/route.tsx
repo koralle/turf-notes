@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 
-import { AppShell } from "../../features/shell";
+import { AppShell } from "../../features/layout";
 import { errorCode } from "../../rpc/client";
 import { meQuery, tagsQuery } from "../../rpc/queries";
 

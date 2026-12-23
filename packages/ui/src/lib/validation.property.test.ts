@@ -95,6 +95,10 @@ const anyRaceName = fc.oneof(
   paddedString(raceNameLimit)
 );
 
+/** 保留タグ（`タグn`）と正規化形が重ならない `#名前`。 */
+const hashtagsOf = (count: number) =>
+  Array.from({ length: count }, (_, index) => `#お題${index}`);
+
 const anyDraft: fc.Arbitrary<MemoDraft> = fc.record({
   body: anyBody,
   links: anyLinks,
@@ -204,21 +208,45 @@ describe("validateMemoDraft", () => {
     }
   );
 
-  test.prop([anyDraft])(
-    "タグと参照の件数は上限を超えたときだけ弾く",
-    (draft) => {
-      // Arrange
-      const overTags =
-        draft.tagIds.length + draft.pendingTags.length > memoLimits.tags;
+  test.prop([anyDraft])("参照は上限を超えたときだけ弾く", (draft) => {
+    // Arrange
+    const overLinks = draft.links.length > memoLimits.links;
 
-      const overLinks = draft.links.length > memoLimits.links;
+    // Act
+    const errors = errorsOf(draft);
 
+    // Assert
+    expect(errors.links).toBe(overLinks ? linkLimitMessage : undefined);
+  });
+
+  /**
+   * タグの数え上げ用の下書き。本文とタイトルの `#名前` も保存時にタグになるので、
+   * 期待値は `extractHashtagNames` を呼ばずに「足した数」として持つ（実装と同じ式を
+   * 書くと、式ごと間違っていても通る）。ハッシュタグは保留タグと名前が重ならない
+   * 別の語で作り、本文の頭には必ず空白を置いて区切りにする。
+   */
+  const anyTagCountDraft = fc
+    .tuple(anyDraft, fc.integer({ max: 3, min: 0 }))
+    .map(([draft, hashtagCount]) => ({
+      draft: {
+        ...draft,
+        body: ["本文", ...hashtagsOf(hashtagCount)].join(" "),
+        // `#` が無ければハッシュタグは 0 個。下地の本文・タイトルからは落とす。
+        title: draft.title.replaceAll("#", ""),
+      },
+      tagTotal: draft.tagIds.length + draft.pendingTags.length + hashtagCount,
+    }));
+
+  test.prop([anyTagCountDraft])(
+    "タグは id・保留・本文の #名前 を足した数で上限を決める",
+    ({ draft, tagTotal }) => {
       // Act
       const errors = errorsOf(draft);
 
       // Assert
-      expect(errors.tags).toBe(overTags ? tagLimitMessage : undefined);
-      expect(errors.links).toBe(overLinks ? linkLimitMessage : undefined);
+      expect(errors.tags).toBe(
+        tagTotal > memoLimits.tags ? tagLimitMessage : undefined
+      );
     }
   );
 

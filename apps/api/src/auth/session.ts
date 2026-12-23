@@ -1,5 +1,6 @@
-import { userId } from "@turf-notes/domain";
+import { userSchema } from "@turf-notes/domain";
 import type { User } from "@turf-notes/domain";
+import * as v from "valibot";
 
 import type { Auth } from "./create-auth";
 
@@ -16,9 +17,11 @@ export const cookieSessionAuthenticator =
       return null;
     }
 
-    return {
-      id: userId(session.user.id),
-      name: session.user.name,
+    // Better Auth の name は空文字でも通る（`z.string()`）ので、`User` の約束はここで確かめる。
+    // 名前の無いアカウントを画面まで流さない。
+    return v.parse(userSchema, {
       email: session.user.email,
-    };
+      id: session.user.id,
+      name: session.user.name,
+    });
   };

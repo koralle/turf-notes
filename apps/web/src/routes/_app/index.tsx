@@ -32,18 +32,16 @@ export const Route = createFileRoute("/_app/")({
 const topbar = css({
   alignItems: "center",
   display: "flex",
-  flexWrap: { base: "wrap", md: "nowrap" },
-  rowGap: { base: "lg", md: "xl" },
-  columnGap: "xl",
   px: "page",
   pt: { base: "xl", md: "2xl" },
 });
 
-// 見た目はボタンだが、することは遷移なのでリンク。
-const newButtonWrap = css({ display: { base: "none", md: "block" } });
+// 読み上げにだけ渡す文字列用。入力のたびにレンダーする画面なので、ここで1つ作る。
+const srOnly = visuallyHidden();
 
 // モバイルはタイトル行の下に全幅で置く（Apple メモ型）。
 // デスクトップはタイトルと並べて上限幅に収める（Slack の上部検索型）。
+// 新規作成の導線はサイドバー（モバイルはタブバー）が持つので、ここには置かない。
 const searchWrap = css({
   alignItems: "center",
   bg: "bgSurface",
@@ -117,33 +115,9 @@ const resultNote = css({
 const timeline = css({
   flex: 1,
   overflow: "auto",
-  // FAB（下76px＋高さ54px）の分を空ける。最終行がFABの下に潜らないように。
-  pb: {
-    base: "calc(146px + env(safe-area-inset-bottom))",
-    md: "4xl",
-  },
+  pb: { base: "2xl", md: "4xl" },
   px: "page",
   pt: "sm",
-});
-
-const fab = css({
-  alignItems: "center",
-  bg: "accentSolid",
-  borderRadius: "16px",
-  boxShadow: "popover",
-  color: "accentOnSolid",
-  display: { base: "flex", md: "none" },
-  h: "54px",
-  justifyContent: "center",
-  position: "fixed",
-  right: "calc(var(--spacing-xl) + env(safe-area-inset-right))",
-  w: "54px",
-  zIndex: 20,
-  _focusVisible: {
-    outline: "2px solid",
-    outlineColor: "textPrimary",
-    outlineOffset: "2px",
-  },
 });
 
 function HomePage() {
@@ -179,7 +153,7 @@ function HomePage() {
     <>
       <div className={topbar}>
         {/* 見出しは読み上げ用にだけ残す（画面上は検索バーがヘッダーになる） */}
-        <h1 className={visuallyHidden()}>メモ</h1>
+        <h1 className={srOnly}>メモ</h1>
         <div className={searchWrap}>
           <span aria-hidden="true" className={searchIcon}>
             <Search size={17} />
@@ -211,12 +185,6 @@ function HomePage() {
             </button>
           )}
         </div>
-        <div className={newButtonWrap}>
-          <Link className={buttonClass()} to="/memos/new">
-            <Plus aria-hidden="true" size={14} />
-            新規メモ
-          </Link>
-        </div>
       </div>
 
       <div className={timeline}>
@@ -224,15 +192,6 @@ function HomePage() {
           <Timeline search={search} />
         </QueryBoundary>
       </div>
-
-      <Link
-        aria-label="新規メモ"
-        className={fab}
-        style={{ bottom: "calc(76px + env(safe-area-inset-bottom))" }}
-        to="/memos/new"
-      >
-        <Plus aria-hidden="true" size={22} />
-      </Link>
     </>
   );
 }
@@ -256,7 +215,7 @@ const Timeline = memo(({ search }: { search: string }) => {
   }
 
   const liveRegion = (
-    <span aria-live="polite" className={visuallyHidden()}>
+    <span aria-live="polite" className={srOnly}>
       {liveText}
     </span>
   );
@@ -266,6 +225,14 @@ const Timeline = memo(({ search }: { search: string }) => {
       <>
         {liveRegion}
         <EmptyState
+          action={
+            deferredSearch === "" ? (
+              <Link className={buttonClass()} to="/memos/new">
+                <Plus aria-hidden="true" size={14} />
+                新規メモ
+              </Link>
+            ) : undefined
+          }
           icon={
             deferredSearch === "" ? (
               <NotebookText size={28} />
@@ -275,7 +242,7 @@ const Timeline = memo(({ search }: { search: string }) => {
           }
         >
           {deferredSearch === ""
-            ? "まだメモがありません。新規メモから始めてください。"
+            ? "まだメモがありません。"
             : "見つかりませんでした。"}
         </EmptyState>
       </>

@@ -14,12 +14,12 @@ export type UserId = v.InferOutput<typeof userIdSchema>;
 /** 文字列から UserId を作る。セッションなど外から来た id はこれを通す。 */
 export const userId = (value: string): UserId => v.parse(userIdSchema, value);
 
-/** サインインしているユーザー。 */
+/** サインインしているユーザー。名前とメールアドレスはアカウントが必ず持つ（空は作らせない）。 */
 export const userSchema = readonlyValue(
   v.object({
     id: userIdSchema,
-    name: v.string(),
-    email: v.string(),
+    name: v.pipe(v.string(), v.minLength(1)),
+    email: v.pipe(v.string(), v.email()),
   })
 );
 

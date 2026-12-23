@@ -24,9 +24,13 @@ export const listTags = async (
       kind: tags.kind,
       // 削除済みメモは結合で NULL になるので、件数と最終利用日時は結合相手から取る。
       memoCount: count(memos.id),
+      // タグを付けた日時（メモの作成日時ではない）。削除済みのメモしか無ければ null。
       // Drizzle の SQLiteTimestamp は max() に対して Date デコーダを噛ませない場合があるため、
       // 数値の Unix ms として明示的にデコードする（未結合時は null）。
-      lastUsedAt: sql`max(${memos.createdAt})`.mapWith(Number).nullable(),
+      lastUsedAt:
+        sql`max(case when ${memos.id} is not null then ${memoTags.addedAt} end)`
+          .mapWith(Number)
+          .nullable(),
     })
     .from(tags)
     .leftJoin(memoTags, eq(memoTags.tagId, tags.id))

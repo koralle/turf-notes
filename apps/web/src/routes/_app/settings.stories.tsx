@@ -23,7 +23,10 @@ export const Default = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(await canvas.findByText("Turf User")).toBeInTheDocument();
+    // サイドバーの足元にも同じ名前が出るので、ページ側に絞って見る。
+    const main = within(canvas.getByRole("main"));
+
+    await expect(await main.findByText("Turf User")).toBeInTheDocument();
     await expect(await canvas.findByText("MacBook")).toBeInTheDocument();
     await expect(
       canvas.getByText(/最後のパスキーは削除できません/u)

@@ -70,6 +70,8 @@ const uiPreset = definePreset({
           fastest: { value: "70ms" },
           faster: { value: "110ms" },
           fast: { value: "150ms" },
+          // fast と moderate の間。行の面が次の行へ移るような、短いが目で追いたい移動。
+          brisk: { value: "190ms" },
           moderate: { value: "240ms" },
           slow: { value: "400ms" },
         },

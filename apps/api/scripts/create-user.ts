@@ -17,6 +17,12 @@ const [
   password = "dev-password-1234",
 ] = process.argv.slice(2);
 
+// 空のまま作れると、名前の無い行が UI に出る（Better Auth の name は空文字でも通る）。
+if (email.trim() === "" || name.trim() === "") {
+  console.error("email と name は空にできません");
+  process.exit(1);
+}
+
 const db = connectDb(url, process.env["TURSO_AUTH_TOKEN"]);
 const auth = createAuth({ db, secret, baseURL });
 

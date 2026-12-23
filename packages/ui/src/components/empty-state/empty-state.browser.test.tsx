@@ -32,4 +32,16 @@ describe("EmptyState", () => {
       .element(screen.getByText(/まだメモがありません。/u))
       .toBeVisible();
   });
+
+  test("action を渡すと導線を出す", async () => {
+    const screen = await render(
+      <EmptyState action={<a href="/memos/new">新規メモ</a>}>
+        まだメモがありません。
+      </EmptyState>
+    );
+
+    await expect
+      .element(screen.getByRole("link", { name: "新規メモ" }))
+      .toBeVisible();
+  });
 });

@@ -87,12 +87,14 @@ export const Empty = meta.story({
   ],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    // 本文側にだけ新規作成の導線を出す（サイドバーにも同じ名前のリンクがある）。
+    const main = within(await canvas.findByRole("main"));
 
-    await expect(
-      await canvas.findByText(
-        "まだメモがありません。新規メモから始めてください。"
-      )
-    ).toBeInTheDocument();
+    await expect(main.getByText("まだメモがありません。")).toBeInTheDocument();
+    await expect(main.getByRole("link", { name: "新規メモ" })).toHaveAttribute(
+      "href",
+      "/memos/new"
+    );
   },
 });
 

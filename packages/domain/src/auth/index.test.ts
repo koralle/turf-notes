@@ -49,6 +49,14 @@ describe("userSchema", () => {
     );
   });
 
+  test("名前が空、またはメールアドレスがメールの形でない場合はエラーになる", () => {
+    expect(v.safeParse(userSchema, { ...user, name: "" }).success).toBe(false);
+    expect(v.safeParse(userSchema, { ...user, email: "" }).success).toBe(false);
+    expect(v.safeParse(userSchema, { ...user, email: "me" }).success).toBe(
+      false
+    );
+  });
+
   test("パース結果のプロパティは型レベルで readonly になる", () => {
     const parsed = v.parse(userSchema, user);
     expectTypeOf(parsed.id).toEqualTypeOf<UserId>();

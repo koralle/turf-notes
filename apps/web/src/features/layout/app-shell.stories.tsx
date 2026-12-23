@@ -9,13 +9,19 @@ import {
 } from "@tanstack/react-router";
 import type { TagWithCount } from "@turf-notes/api-contract/schemas";
 import type { TagKind } from "@turf-notes/domain";
-import { tagId } from "@turf-notes/domain";
+import { tagId, userId } from "@turf-notes/domain";
 import { expect, within } from "storybook/test";
 import { css } from "styled-system/css";
 
 import { AppShell } from ".";
 import preview from "../../../.storybook/preview";
-import { tagsQuery } from "../../rpc/queries";
+import { tagsQuery, meQuery } from "../../rpc/queries";
+
+const userFixture = {
+  email: "koralle@example.com",
+  id: userId("user-1"),
+  name: "koralle",
+};
 
 const makeTag = (
   id: number,
@@ -158,6 +164,7 @@ const renderShell = ({ initialPath, tags }: ShellStoryArgs) => {
   });
 
   queryClient.setQueryData(tagsQuery.queryKey, tags);
+  queryClient.setQueryData(meQuery.queryKey, userFixture);
 
   const router = createRouter({
     history: createMemoryHistory({ initialEntries: [initialPath] }),
@@ -217,7 +224,11 @@ export const ManyTags = meta.story({
       name: "最近のタグ",
     });
 
-    const tagLinks = within(recentNav).getAllByRole("link");
+    // 見出しの行に「すべて」の導線が入るので、タグの行だけを数える。
+    const tagLinks = within(recentNav)
+      .getAllByRole("link")
+      .filter((link) => (link.getAttribute("href") ?? "").startsWith("/tags/"));
+
     await expect(tagLinks).toHaveLength(10);
 
     await expect(within(recentNav).queryByText("エリザベス女王杯")).toBeNull();
@@ -228,19 +239,36 @@ export const ManyTags = meta.story({
       within(mainNav).getByRole("link", { name: "タグ 16件" })
     ).toHaveAttribute("href", "/tags");
 
+    // 新規作成の導線。足元の行はユーザー情報と設定の導線を兼ねる。
+    const cta = canvas.getByRole("link", { name: "新規メモ" });
+
+    await expect(cta).toHaveAttribute("href", "/memos/new");
+
+    // 長いタグ名があっても列は 244px のままで、CTA はその内側に収まる。
+    // min-width: auto のままだと長いタグ名で列が押し広げられ、ここが 319px になる。
+    await expect(cta.getBoundingClientRect().width).toBeLessThan(300);
+
+    await expect(canvas.getByText("koralle")).toBeInTheDocument();
+    await expect(canvas.getByRole("link", { name: /設定/u })).toHaveAttribute(
+      "href",
+      "/settings"
+    );
+
     const currentLinks = canvas.getAllByRole("link", { current: "page" });
 
     await expect(currentLinks).toHaveLength(1);
     await expect(currentLinks[0]).toHaveTextContent("ホーム");
 
     await expect(
-      within(recentNav).getByRole("link", { name: "馬 キタサンブラック 4件" })
+      within(recentNav).getByRole("link", {
+        name: "馬 キタサンブラック メモ4件",
+      })
     ).toBeInTheDocument();
     await expect(
-      within(recentNav).getByRole("link", { name: "人 川田将雅 3件" })
+      within(recentNav).getByRole("link", { name: "人 川田将雅 メモ3件" })
     ).toBeInTheDocument();
     await expect(
-      within(recentNav).getByRole("link", { name: "主題 東京芝2000 5件" })
+      within(recentNav).getByRole("link", { name: "主題 東京芝2000 メモ5件" })
     ).toBeInTheDocument();
   },
 });
@@ -263,7 +291,7 @@ export const ActiveTag = meta.story({
 
     await expect(currentLinks).toHaveLength(1);
     await expect(currentLinks[0]).toHaveAccessibleName(
-      "馬 キタサンブラック 4件"
+      "馬 キタサンブラック メモ4件"
     );
   },
 });
@@ -276,7 +304,7 @@ export const TagsIndex = meta.story({
   },
 });
 
-/** タグが未登録の初期状態。「最近のタグ」セクションは出ない。 */
+/** タグが未登録の初期状態。「最近のタグ」セクションは「まだありません」になる。 */
 export const EmptyTags = meta.story({
   args: {
     initialPath: "/",

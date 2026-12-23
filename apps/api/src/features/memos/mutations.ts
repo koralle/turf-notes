@@ -141,9 +141,12 @@ export const createMemo = async (
     });
 
     if (finalTagIds.length > 0) {
+      // 付けた時刻を記録する（サイドバーの「最近のタグ」がこれで並ぶ）。
+      const addedAt = new Date();
+
       await tx
         .insert(memoTags)
-        .values(finalTagIds.map((tagId) => ({ memoId: id, tagId })));
+        .values(finalTagIds.map((tagId) => ({ addedAt, memoId: id, tagId })));
     }
 
     if (linkIds.length > 0) {
@@ -234,12 +237,28 @@ export const updateMemo = async (
       return rows.length > 0 ? { kind: "conflict" } : { kind: "not-found" };
     }
 
+    // 付いていたタグの付与日時は引き継ぐ。保存のたびに「最近のタグ」が動かないように。
+    const attached = await tx
+      .select({ addedAt: memoTags.addedAt, tagId: memoTags.tagId })
+      .from(memoTags)
+      .where(eq(memoTags.memoId, input.id));
+
+    const attachedBefore = new Map(
+      attached.map((row) => [row.tagId, row.addedAt])
+    );
+
     await tx.delete(memoTags).where(eq(memoTags.memoId, input.id));
 
     if (finalTagIds.length > 0) {
-      await tx
-        .insert(memoTags)
-        .values(finalTagIds.map((tagId) => ({ memoId: input.id, tagId })));
+      const addedAt = new Date();
+
+      await tx.insert(memoTags).values(
+        finalTagIds.map((tagId) => ({
+          addedAt: attachedBefore.get(tagId) ?? addedAt,
+          memoId: input.id,
+          tagId,
+        }))
+      );
     }
 
     await tx.delete(memoLinks).where(eq(memoLinks.fromMemoId, input.id));
