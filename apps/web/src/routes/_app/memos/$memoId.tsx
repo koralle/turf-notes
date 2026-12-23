@@ -108,9 +108,9 @@ const h1 = css({
 
 /** デスクトップではカードのタイトル行右、モバイルではヘッダーに同じ並びを出す。 */
 const cardActions = css({
-  display: { base: "none", md: "flex" },
-  // 横向きスマホではヘッダーの操作群に切り替える（同じ並びが二重に出ないように）。
-  _shortTouch: { "&&": { display: "none" } },
+  display: "none",
+  // 2カラムのときだけ。横向きスマホはヘッダーの操作群に切り替える（二重に出さない）。
+  _sidebar: { display: "flex" },
   flexShrink: 0,
 });
 

@@ -57,9 +57,9 @@ const topbar = css({
   borderBottomColor: "borderSubtle",
   borderBottomStyle: "solid",
   borderBottomWidth: "1px",
-  display: { base: "none", md: "flex" },
-  // 横向きスマホではモバイル用の下部バーに切り替える（バーが二重にならないように）。
-  _shortTouch: { "&&": { display: "none" } },
+  display: "none",
+  // 2カラムのときだけ。横向きスマホは下のモバイル用バーに切り替える（二重に出さない）。
+  _sidebar: { display: "flex" },
   gap: "lg",
   px: "4xl",
   py: "lg",
@@ -121,8 +121,8 @@ const mobileBar = css({
   borderTopColor: "borderSubtle",
   borderTopStyle: "solid",
   borderTopWidth: "1px",
-  display: { base: "block", md: "none" },
-  _shortTouch: { "&&": { display: "block" } },
+  display: "block",
+  _sidebar: { display: "none" },
   flex: "0 0 auto",
   py: "lg",
   px: "xl",

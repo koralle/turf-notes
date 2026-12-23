@@ -173,8 +173,13 @@ const uiPreset = definePreset({
         "&:is(:hover, [data-hover])": "@slot",
       },
     },
-    // 横向きスマホ。幅は広いが高さが足りないので、PC 用の2カラム（サイドバー・上部バー）をやめる。
-    shortTouch: "@media (max-height: 520px) and (pointer: coarse)",
+    // サイドバー（PC 用の2カラム）を出す条件。横向きスマホは幅が広くても高さが足りないので
+    // タブバー側に切り替える。サイドバー・タブバー・上部バー・ページ幅が同じ判断をするので、
+    // 「2カラムかどうか」はここ1か所だけに書く。
+    // 否定を MQ4 の `not` ではなくカンマ区切り（= または）で書いているのは、
+    // カンマがどのブラウザでも効くため。
+    sidebar:
+      "@media (min-width: 48rem) and (min-height: 521px), (min-width: 48rem) and (pointer: fine)",
   },
   // reduced-motion はここ1か所。utilities レイヤーに勝つため !important で止める。
   // View Transition 疑似要素と scroll-driven animation も防御的に止める。

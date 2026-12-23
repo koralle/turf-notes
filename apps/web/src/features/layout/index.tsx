@@ -9,9 +9,9 @@ import { Sidebar } from "../sidebar";
 
 const shell = css({
   display: "flex",
-  flexDirection: { base: "column", md: "row" },
-  // 横向きスマホではサイドバーをやめるので、タブバーが下に来るよう縦積みに戻す。
-  _shortTouch: { "&&": { flexDirection: "column" } },
+  flexDirection: "column",
+  // サイドバーが出るときだけ横並び。条件は preset の `sidebar` が正本。
+  _sidebar: { flexDirection: "row" },
   // レイアウト高は svh（ツールバー表示時の安定値）。dvh はツールバーの開閉で伸縮する。
   height: "100svh",
   overflow: "hidden",
