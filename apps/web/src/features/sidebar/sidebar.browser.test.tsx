@@ -1,0 +1,915 @@
+import { ORPCError } from "@orpc/client";
+import { QueryClientProvider } from "@tanstack/react-query";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
+import type { TagWithCount } from "@turf-notes/api-contract/schemas";
+import type { TagKind, User } from "@turf-notes/domain";
+import { tagId, userId } from "@turf-notes/domain";
+import { css } from "styled-system/css";
+import { network } from "virtual:msw";
+import { afterEach, describe, expect, test } from "vite-plus/test";
+import { page, userEvent } from "vite-plus/test/browser";
+import { render } from "vitest-browser-react";
+
+import { Sidebar } from ".";
+import { mockImpl, rpcMockHandler } from "../../mocks/rpc";
+import type { RpcMockOverrides } from "../../mocks/rpc";
+import { createAppQueryClient } from "../../rpc/query-client";
+
+const makeTag = (
+  id: number,
+  name: string,
+  kind: TagKind,
+  memoCount: number,
+  lastUsedAt: number | null
+): TagWithCount => ({
+  id: tagId(id),
+  kind,
+  lastUsedAt,
+  memoCount,
+  name,
+});
+
+const user: User = {
+  email: "koralle@example.com",
+  id: userId("user-1"),
+  name: "koralle",
+};
+
+const longUser: User = {
+  email: "koralle.turf-notes.workbench@example.com",
+  id: userId("user-2"),
+  name: "競馬メモ収集担当（koralle）",
+};
+
+/** よくある一覧。最近のタグは使用順に10件までで、11件目以降は出ない。 */
+const tagsFixture: TagWithCount[] = [
+  makeTag(1, "キタサンブラック", "horse", 4, 16_000),
+  makeTag(2, "川田将雅", "person", 3, 15_000),
+  makeTag(3, "東京芝2000", "theme", 5, 14_000),
+  makeTag(4, "ダノンダックス", "horse", 1, 13_000),
+  makeTag(5, "菅原明良", "person", 2, 12_000),
+  makeTag(6, "ニジンスキー（Nijinsky）長距離血統検証メモ", "horse", 1, 11_000),
+  makeTag(7, "道悪巧者・パワー型血統", "theme", 2, 10_000),
+  makeTag(8, "戸崎圭太", "person", 1, 9000),
+  makeTag(9, "シルバーステート", "horse", 1, 8000),
+  makeTag(10, "ダービー", "theme", 1, 7000),
+  makeTag(11, "フレンチデピュティ", "horse", 1, 6000),
+  makeTag(12, "松山弘平", "person", 1, 5000),
+  makeTag(13, "トニービン", "horse", 1, 4000),
+  makeTag(14, "田辺裕信", "person", 1, 3000),
+  makeTag(15, "エリザベス女王杯", "theme", 0, null),
+  makeTag(16, "短期免許外国人", "horse", 0, null),
+];
+
+/** タグはあるが、まだどのメモにも付けていない。 */
+const unusedTags: TagWithCount[] = [
+  makeTag(1, "キタサンブラック", "horse", 0, null),
+  makeTag(2, "川田将雅", "person", 0, null),
+  makeTag(3, "東京芝2000", "theme", 0, null),
+  makeTag(4, "ダノンダックス", "horse", 0, null),
+  makeTag(5, "エリザベス女王杯", "theme", 0, null),
+];
+
+/** 省略記号に潰れる名前。 */
+const longTags: TagWithCount[] = [
+  makeTag(
+    1,
+    "ニジンスキー（Nijinsky）＝サドラーズウェルズ系の底力とスタミナを再評価する",
+    "horse",
+    12,
+    16_000
+  ),
+  makeTag(2, "川田将雅", "person", 3, 15_000),
+  makeTag(
+    3,
+    "東京芝2000m・道悪・先行有利という3条件が重なったレースの反省",
+    "theme",
+    7,
+    14_000
+  ),
+  makeTag(4, "ダノンダックス", "horse", 1, 13_000),
+  makeTag(5, "菅原明良", "person", 2, 12_000),
+];
+
+/** 種類を順番に割り当てるための並び。 */
+const kindsCycle: readonly TagKind[] = ["horse", "person", "theme"];
+
+/** 全件使用中のタグを N 件作る。表示順は id 昇順になる。 */
+const usedTagsFixture = (count: number): TagWithCount[] =>
+  Array.from({ length: count }, (_, i) =>
+    makeTag(
+      i + 1,
+      `タグ${i + 1}`,
+      kindsCycle[i % 3] ?? "theme",
+      (i % 3) + 1,
+      (count - i) * 1000
+    )
+  );
+
+// サイドバーは高さのある親の中でしか足元が下に落ちないので、画面いっぱいの箱に入れる。
+const stage = css({ display: "flex", height: "100vh" });
+
+const innerRoot = createRootRoute({ component: Sidebar });
+
+// リンクの遷移先だけ用意する。タブバー側の画面はここでは描かない。
+const routeTree = innerRoot.addChildren([
+  createRoute({ getParentRoute: () => innerRoot, path: "/" }),
+  createRoute({ getParentRoute: () => innerRoot, path: "/tags" }),
+  createRoute({ getParentRoute: () => innerRoot, path: "/tags/$tagId" }),
+  createRoute({ getParentRoute: () => innerRoot, path: "/settings" }),
+]);
+
+const defaultOverrides = (): RpcMockOverrides => ({
+  me: mockImpl.me.handler(() => user),
+  tags: { list: mockImpl.tags.list.handler(() => tagsFixture) },
+});
+
+const renderSidebar = async (
+  options: { overrides?: RpcMockOverrides; path?: string } = {}
+) => {
+  network.use(rpcMockHandler(options.overrides ?? defaultOverrides()));
+
+  return await render(
+    <div className={stage}>
+      <QueryClientProvider client={createAppQueryClient()}>
+        <RouterProvider
+          router={createRouter({
+            history: createMemoryHistory({
+              initialEntries: [options.path ?? "/"],
+            }),
+            routeTree,
+          })}
+        />
+      </QueryClientProvider>
+    </div>
+  );
+};
+
+// 表示幅を変えたテストが後続へ漏れないよう、毎回 PC 幅に戻す。
+afterEach(async () => {
+  await page.viewport(1280, 720);
+});
+
+/** 足元行のアバター（人アイコン）を読む。ユーザー未取得時は `null`。 */
+const avatarIconOf = (container: HTMLElement): Element | null => {
+  const settings = container.querySelector('a[href="/settings"]');
+
+  const avatar = settings?.parentElement?.querySelector(
+    'span[aria-hidden="true"]'
+  );
+
+  return avatar?.querySelector("svg") ?? null;
+};
+
+/** 最近のタグ行の href を表示順に並べる。 */
+const recentTagHrefs = (container: HTMLElement): (string | null)[] =>
+  [...container.querySelectorAll('a[href^="/tags/"]')].map((a) =>
+    a.getAttribute("href")
+  );
+
+/** 行の末尾にある件数ピルの背景色を読む。 */
+const pillBgOf = (row: Element): string | null => {
+  const pill = row.lastElementChild;
+
+  return pill === null ? null : getComputedStyle(pill).backgroundColor;
+};
+
+/** 要素上で走っているトランジションの完了を待つ。 */
+const waitForTransitions = async (el: Element): Promise<void> => {
+  await Promise.all(
+    el.getAnimations().map(async (animation) => await animation.finished)
+  );
+};
+
+/** 常に失敗するモック用。 */
+const failRequest = (): never => {
+  throw new ORPCError("INTERNAL_SERVER_ERROR");
+};
+
+/** サイドバー根元の表示種別を読む。幅で畳まれると `none` になる。 */
+const sidebarDisplayOf = (container: HTMLElement): string | null => {
+  const cta = container.querySelector('a[href="/memos/new"]');
+  const root = cta?.parentElement;
+
+  return root === null || root === undefined
+    ? null
+    : getComputedStyle(root).display;
+};
+
+describe("Sidebar の通常表示", () => {
+  test("導線のリンク先とアイコンの太さが文字の太さに合う", async () => {
+    const screen = await renderSidebar();
+
+    await expect
+      .element(screen.getByRole("link", { name: "新規メモを作成する" }))
+      .toBeVisible();
+
+    const cta = screen.container.querySelector('a[href="/memos/new"]');
+    const home = screen.container.querySelector('a[href="/"]');
+
+    // CTA のアイコンは 600 ウェイトの文字に合わせて太く描かれる。
+    expect(cta?.querySelector("svg")?.getAttribute("stroke-width")).toBe("2");
+    // 通常時のナビアイコンは 400 ウェイトの文字に合わせた細さで、拡大にも追従しない。
+    expect(home?.querySelector("svg")?.getAttribute("stroke-width")).toBe(
+      "1.5"
+    );
+    expect(home?.querySelector("path")?.getAttribute("vector-effect")).toBe(
+      "non-scaling-stroke"
+    );
+    expect(
+      screen.container
+        .querySelector('a[href="/settings"]')
+        ?.getAttribute("href")
+    ).toBe("/settings");
+  });
+
+  test("ホームが現在地で、タグの件数と「すべて」への導線が出る", async () => {
+    const screen = await renderSidebar();
+
+    await expect
+      .element(screen.getByRole("link", { name: "タグ 16件" }))
+      .toBeVisible();
+    expect(
+      screen.container
+        .querySelector('a[href="/"]')
+        ?.getAttribute("aria-current")
+    ).toBe("page");
+    expect(
+      screen
+        .getByRole("link", { name: "タグ 16件" })
+        .element()
+        .getAttribute("href")
+    ).toBe("/tags");
+    // 11件目以降があるので、切った位置に続きへの導線が出る。
+    expect(
+      screen.container
+        .querySelector('a[aria-label="すべてのタグ"]')
+        ?.getAttribute("href")
+    ).toBe("/tags");
+  });
+
+  test("最近のタグは最終使用順に10件まで出る", async () => {
+    const screen = await renderSidebar();
+
+    await expect
+      .element(screen.getByRole("link", { name: "馬 キタサンブラック 4件" }))
+      .toBeVisible();
+    expect(recentTagHrefs(screen.container)).toStrictEqual([
+      "/tags/1",
+      "/tags/2",
+      "/tags/3",
+      "/tags/4",
+      "/tags/5",
+      "/tags/6",
+      "/tags/7",
+      "/tags/8",
+      "/tags/9",
+      "/tags/10",
+    ]);
+    expect(screen.container.textContent).not.toContain("エリザベス女王杯");
+  });
+
+  test("ナビはランドマークで、スクロールは閉じ込められる", async () => {
+    const screen = await renderSidebar();
+
+    await expect
+      .element(screen.getByRole("link", { name: "新規メモを作成する" }))
+      .toBeVisible();
+
+    const mainNav = screen.container.querySelector('nav[aria-label="メイン"]');
+
+    expect(mainNav).not.toBeNull();
+
+    const scrollStyle =
+      mainNav === null
+        ? null
+        : getComputedStyle(mainNav.parentElement ?? mainNav);
+
+    const rootEl = mainNav?.parentElement?.parentElement;
+
+    expect(scrollStyle?.overscrollBehavior).toBe("contain");
+    expect(scrollStyle?.scrollbarWidth).toBe("thin");
+    expect(
+      rootEl === null || rootEl === undefined
+        ? null
+        : getComputedStyle(rootEl).display
+    ).toBe("flex");
+  });
+
+  test("アカウント行に名前・メール・アバターのアイコンが出る", async () => {
+    const screen = await renderSidebar();
+
+    await expect.element(screen.getByText(user.email)).toBeVisible();
+    expect(screen.container.textContent).toContain(user.name);
+    // 画像を持たないので、アバターは人のアイコンで表す。
+    expect(avatarIconOf(screen.container)).not.toBeNull();
+  });
+
+  test("キーボードで最初に当たるのは CTA で、フォーカスリングが付く", async () => {
+    await page.viewport(1280, 720);
+
+    const screen = await renderSidebar();
+    const cta = screen.getByRole("link", { name: "新規メモを作成する" });
+
+    await expect.element(cta).toBeVisible();
+    await userEvent.tab();
+    expect(document.activeElement).toBe(cta.element());
+    expect(cta.element().matches(":focus-visible")).toBe(true);
+  });
+
+  test("ホバー面はタグ行と設定ボタンで同じ色になる", async () => {
+    await page.viewport(1280, 720);
+
+    const screen = await renderSidebar();
+
+    const firstTag = screen.getByRole("link", {
+      name: "馬 キタサンブラック 4件",
+    });
+
+    await expect.element(firstTag).toBeVisible();
+    await userEvent.hover(firstTag);
+    await waitForTransitions(firstTag.element());
+    const rowHoverBg = getComputedStyle(firstTag.element()).backgroundColor;
+
+    const settings = screen.getByRole("link", { name: "設定" });
+
+    await userEvent.hover(settings);
+    await waitForTransitions(settings.element());
+
+    const settingsHoverBg = getComputedStyle(
+      settings.element()
+    ).backgroundColor;
+
+    expect(rowHoverBg).not.toBe("rgba(0, 0, 0, 0)");
+    expect(settingsHoverBg).toBe(rowHoverBg);
+    await userEvent.unhover(settings);
+  });
+});
+
+describe("Sidebar の空と未使用", () => {
+  test("タグ未登録では件数も最近のタグも出ない", async () => {
+    const screen = await renderSidebar({
+      overrides: {
+        me: mockImpl.me.handler(() => user),
+        tags: { list: mockImpl.tags.list.handler(() => []) },
+      },
+    });
+
+    await expect
+      .element(screen.getByRole("link", { name: "設定" }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("link", { name: "タグ" }))
+      .toBeVisible();
+    expect(screen.container.querySelector('a[href^="/tags/"]')).toBeNull();
+    await expect
+      .element(screen.getByRole("navigation", { name: "最近のタグ" }))
+      .not.toBeInTheDocument();
+  });
+
+  test("未使用タグだけでは件数は出るが最近のタグは出ない", async () => {
+    const screen = await renderSidebar({
+      overrides: {
+        me: mockImpl.me.handler(() => user),
+        tags: { list: mockImpl.tags.list.handler(() => unusedTags) },
+      },
+    });
+
+    await expect
+      .element(screen.getByRole("link", { name: "タグ 5件" }))
+      .toBeVisible();
+    expect(screen.container.querySelector('a[href^="/tags/"]')).toBeNull();
+    await expect
+      .element(screen.getByRole("navigation", { name: "最近のタグ" }))
+      .not.toBeInTheDocument();
+  });
+});
+
+describe("Sidebar の長い名前", () => {
+  test("省略されるタグ名とアカウント名は title で読める", async () => {
+    const screen = await renderSidebar({
+      overrides: {
+        me: mockImpl.me.handler(() => longUser),
+        tags: { list: mockImpl.tags.list.handler(() => longTags) },
+      },
+    });
+
+    await expect
+      .element(
+        screen.getByRole("link", { name: /サドラーズウェルズ系の底力/u })
+      )
+      .toBeVisible();
+    await expect
+      .element(
+        screen.getByTitle(
+          "ニジンスキー（Nijinsky）＝サドラーズウェルズ系の底力とスタミナを再評価する"
+        )
+      )
+      .toBeInTheDocument();
+    await expect.element(screen.getByTitle(longUser.name)).toBeInTheDocument();
+    await expect.element(screen.getByTitle(longUser.email)).toBeInTheDocument();
+  });
+
+  test("アバターのアイコンが出て「すべて」は出ない", async () => {
+    const screen = await renderSidebar({
+      overrides: {
+        me: mockImpl.me.handler(() => longUser),
+        tags: { list: mockImpl.tags.list.handler(() => longTags) },
+      },
+    });
+
+    await expect.element(screen.getByText(longUser.email)).toBeVisible();
+    expect(avatarIconOf(screen.container)).not.toBeNull();
+    expect(
+      screen.container.querySelector('a[aria-label="すべてのタグ"]')
+    ).toBeNull();
+  });
+});
+
+describe("Sidebar のエラーと再試行", () => {
+  test("取得失敗時は件数なしで再試行アイコンが出る", async () => {
+    const screen = await renderSidebar({
+      overrides: {
+        me: mockImpl.me.handler(() => user),
+        tags: {
+          list: mockImpl.tags.list.handler(() => {
+            throw new ORPCError("INTERNAL_SERVER_ERROR");
+          }),
+        },
+      },
+    });
+
+    await expect
+      .element(screen.getByText("タグを読み込めませんでした。"))
+      .toBeVisible();
+
+    const tagsLink = screen.container.querySelector('a[href="/tags"]');
+
+    expect(tagsLink?.textContent).not.toContain("16");
+    expect(
+      screen
+        .getByRole("button", { name: "再試行" })
+        .element()
+        .querySelector("svg")
+        ?.getAttribute("stroke-width")
+    ).toBe("2");
+  });
+
+  test("再試行しても失敗が残り、ナビと設定は使える", async () => {
+    const screen = await renderSidebar({
+      overrides: {
+        me: mockImpl.me.handler(() => user),
+        tags: {
+          list: mockImpl.tags.list.handler(() => {
+            throw new ORPCError("INTERNAL_SERVER_ERROR");
+          }),
+        },
+      },
+    });
+
+    await expect
+      .element(screen.getByText("タグを読み込めませんでした。"))
+      .toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "再試行" }));
+    await expect
+      .element(screen.getByText("タグを読み込めませんでした。"))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("link", { name: "ホーム" }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("link", { name: "設定" }))
+      .toBeVisible();
+  });
+
+  test("再試行で回復すると失敗表示が消えて一覧が出る", async () => {
+    let attempts = 0;
+
+    const screen = await renderSidebar({
+      overrides: {
+        me: mockImpl.me.handler(() => user),
+        tags: {
+          list: mockImpl.tags.list.handler(() => {
+            attempts += 1;
+
+            return attempts === 1 ? failRequest() : tagsFixture;
+          }),
+        },
+      },
+    });
+
+    await expect
+      .element(screen.getByText("タグを読み込めませんでした。"))
+      .toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "再試行" }));
+    await expect
+      .element(screen.getByRole("link", { name: "馬 キタサンブラック 4件" }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByText("タグを読み込めませんでした。"))
+      .not.toBeInTheDocument();
+    await expect
+      .element(screen.getByRole("link", { name: "タグ 16件" }))
+      .toBeVisible();
+  });
+});
+
+describe("Sidebar の取得中とユーザー失敗", () => {
+  test("タグ取得中は件数と最近のタグが出ない", async () => {
+    const gate = Promise.withResolvers<undefined>();
+
+    const screen = await renderSidebar({
+      overrides: {
+        me: mockImpl.me.handler(() => user),
+        tags: {
+          list: mockImpl.tags.list.handler(async () => {
+            await gate.promise;
+
+            return tagsFixture;
+          }),
+        },
+      },
+    });
+
+    await expect
+      .element(screen.getByRole("link", { name: "新規メモを作成する" }))
+      .toBeVisible();
+
+    const tagsLink = screen.container.querySelector('a[href="/tags"]');
+
+    expect(tagsLink?.textContent).not.toContain("16");
+    expect(screen.container.querySelector('a[href^="/tags/"]')).toBeNull();
+    await expect
+      .element(screen.getByRole("link", { name: "設定" }))
+      .toBeVisible();
+
+    gate.resolve(undefined);
+  });
+
+  test("タグ取得が終わると件数と最近のタグが現れる", async () => {
+    const gate = Promise.withResolvers<undefined>();
+
+    const screen = await renderSidebar({
+      overrides: {
+        me: mockImpl.me.handler(() => user),
+        tags: {
+          list: mockImpl.tags.list.handler(async () => {
+            await gate.promise;
+
+            return tagsFixture;
+          }),
+        },
+      },
+    });
+
+    gate.resolve(undefined);
+
+    await expect
+      .element(screen.getByRole("link", { name: "タグ 16件" }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("link", { name: "馬 キタサンブラック 4件" }))
+      .toBeVisible();
+  });
+
+  test("ユーザー取得中は名前とアバターが出ず、取得後に現れる", async () => {
+    const gate = Promise.withResolvers<undefined>();
+
+    const screen = await renderSidebar({
+      overrides: {
+        me: mockImpl.me.handler(async () => {
+          await gate.promise;
+
+          return user;
+        }),
+        tags: { list: mockImpl.tags.list.handler(() => tagsFixture) },
+      },
+    });
+
+    await expect
+      .element(screen.getByRole("link", { name: "設定" }))
+      .toBeVisible();
+    expect(avatarIconOf(screen.container)).toBeNull();
+    await expect.element(screen.getByText(user.email)).not.toBeInTheDocument();
+
+    gate.resolve(undefined);
+
+    await expect.element(screen.getByText(user.email)).toBeVisible();
+    expect(avatarIconOf(screen.container)).not.toBeNull();
+  });
+
+  test("ユーザー取得に失敗しても設定は残り、アカウント表示は出ない", async () => {
+    const screen = await renderSidebar({
+      overrides: {
+        me: mockImpl.me.handler(() => {
+          throw new ORPCError("INTERNAL_SERVER_ERROR");
+        }),
+        tags: { list: mockImpl.tags.list.handler(() => tagsFixture) },
+      },
+    });
+
+    await expect
+      .element(screen.getByRole("link", { name: "設定" }))
+      .toBeVisible();
+    await expect.element(screen.getByText(user.email)).not.toBeInTheDocument();
+    expect(avatarIconOf(screen.container)).toBeNull();
+  });
+});
+
+describe("Sidebar の現在地", () => {
+  test("タグ一覧ではナビと「すべて」が現在地で、行は現在地でない", async () => {
+    const screen = await renderSidebar({ path: "/tags" });
+
+    await expect
+      .element(screen.getByRole("link", { name: "タグ 16件" }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("link", { name: "馬 キタサンブラック 4件" }))
+      .toBeVisible();
+    expect(
+      screen
+        .getByRole("link", { name: "タグ 16件" })
+        .element()
+        .getAttribute("aria-current")
+    ).toBe("page");
+    expect(
+      screen
+        .getByRole("link", { name: "すべてのタグ" })
+        .element()
+        .getAttribute("aria-current")
+    ).toBe("page");
+    expect(
+      screen
+        .getByRole("link", { name: "馬 キタサンブラック 4件" })
+        .element()
+        .getAttribute("aria-current")
+    ).toBeNull();
+  });
+
+  test("タグ詳細では該当行だけが現在地になる", async () => {
+    const screen = await renderSidebar({ path: "/tags/2" });
+
+    await expect
+      .element(screen.getByRole("link", { name: "人 川田将雅 3件" }))
+      .toBeVisible();
+    expect(
+      screen
+        .getByRole("link", { name: "人 川田将雅 3件" })
+        .element()
+        .getAttribute("aria-current")
+    ).toBe("page");
+    expect(
+      screen
+        .getByRole("link", { name: "ホーム" })
+        .element()
+        .getAttribute("aria-current")
+    ).toBeNull();
+    expect(
+      screen
+        .getByRole("link", { name: "タグ 16件" })
+        .element()
+        .getAttribute("aria-current")
+    ).toBeNull();
+    expect(
+      screen
+        .getByRole("link", { name: "すべてのタグ" })
+        .element()
+        .getAttribute("aria-current")
+    ).toBeNull();
+  });
+
+  test("現在地の行の件数ピルだけベタ塗りになる", async () => {
+    const screen = await renderSidebar({ path: "/tags/2" });
+
+    await expect
+      .element(screen.getByRole("link", { name: "人 川田将雅 3件" }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("link", { name: "馬 キタサンブラック 4件" }))
+      .toBeVisible();
+
+    const currentRow = screen
+      .getByRole("link", { name: "人 川田将雅 3件" })
+      .element();
+
+    const inactiveRow = screen
+      .getByRole("link", { name: "馬 キタサンブラック 4件" })
+      .element();
+
+    expect(inactiveRow.getAttribute("aria-current")).toBeNull();
+    expect(pillBgOf(currentRow)).not.toBe("rgba(0, 0, 0, 0)");
+    expect(pillBgOf(currentRow)).not.toBe(pillBgOf(inactiveRow));
+  });
+
+  test("現在地の面はその行をアンカーにしていて、行が変わると移動する", async () => {
+    const screen = await renderSidebar({ path: "/tags/2" });
+
+    await expect
+      .element(screen.getByRole("link", { name: "人 川田将雅 3件" }))
+      .toBeVisible();
+
+    const current = screen
+      .getByRole("link", { name: "人 川田将雅 3件" })
+      .element();
+
+    const list = current.closest("ol");
+
+    if (list === null) {
+      throw new Error("タグ行の一覧が見つからない");
+    }
+
+    const face = getComputedStyle(list, "::before");
+
+    // 面は現在地の行をアンカーにする（anchor positioning）。名前が食い違うと面は出ない。
+    expect(getComputedStyle(current).getPropertyValue("anchor-name")).toBe(
+      face.getPropertyValue("position-anchor")
+    );
+    expect(face.getPropertyValue("position-anchor")).not.toBe("");
+    // 面はインセットの差分で移動する。移動をアニメーションできないブラウザでは即座に切り替わる。
+    expect(face.getPropertyValue("transition-property")).toContain("inset");
+    expect(face.getPropertyValue("transition-duration")).not.toBe("0s");
+  });
+
+  test("設定では設定だけが現在地になる", async () => {
+    const screen = await renderSidebar({ path: "/settings" });
+
+    await expect
+      .element(screen.getByRole("link", { name: "タグ 16件" }))
+      .toBeVisible();
+    expect(
+      screen
+        .getByRole("link", { name: "設定" })
+        .element()
+        .getAttribute("aria-current")
+    ).toBe("page");
+    expect(
+      screen
+        .getByRole("link", { name: "ホーム" })
+        .element()
+        .getAttribute("aria-current")
+    ).toBeNull();
+    expect(
+      screen
+        .getByRole("link", { name: "タグ 16件" })
+        .element()
+        .getAttribute("aria-current")
+    ).toBeNull();
+  });
+
+  test("設定を開いてもタグ行は現在地にならない", async () => {
+    const screen = await renderSidebar({ path: "/settings" });
+
+    await expect
+      .element(screen.getByRole("link", { name: "馬 キタサンブラック 4件" }))
+      .toBeVisible();
+    expect(
+      screen
+        .getByRole("link", { name: "馬 キタサンブラック 4件" })
+        .element()
+        .getAttribute("aria-current")
+    ).toBeNull();
+  });
+
+  test("一覧に無いタグではどこも現在地でない", async () => {
+    const screen = await renderSidebar({ path: "/tags/999" });
+
+    await expect
+      .element(screen.getByRole("link", { name: "馬 キタサンブラック 4件" }))
+      .toBeVisible();
+    expect(screen.container.querySelector('[aria-current="page"]')).toBeNull();
+  });
+});
+
+describe("Sidebar の件数の境界と並び順", () => {
+  test("使用中タグがちょうど10件では全部出て「すべて」は出ない", async () => {
+    const screen = await renderSidebar({
+      overrides: {
+        me: mockImpl.me.handler(() => user),
+        tags: {
+          list: mockImpl.tags.list.handler(() => usedTagsFixture(10)),
+        },
+      },
+    });
+
+    await expect
+      .element(screen.getByRole("link", { name: "タグ 10件" }))
+      .toBeVisible();
+    expect(recentTagHrefs(screen.container)).toStrictEqual([
+      "/tags/1",
+      "/tags/2",
+      "/tags/3",
+      "/tags/4",
+      "/tags/5",
+      "/tags/6",
+      "/tags/7",
+      "/tags/8",
+      "/tags/9",
+      "/tags/10",
+    ]);
+    expect(
+      screen.container.querySelector('a[aria-label="すべてのタグ"]')
+    ).toBeNull();
+  });
+
+  test("使用中タグが11件では10件まで出て「すべて」に残る", async () => {
+    const screen = await renderSidebar({
+      overrides: {
+        me: mockImpl.me.handler(() => user),
+        tags: {
+          list: mockImpl.tags.list.handler(() => usedTagsFixture(11)),
+        },
+      },
+    });
+
+    await expect
+      .element(screen.getByRole("link", { name: "タグ 11件" }))
+      .toBeVisible();
+    expect(recentTagHrefs(screen.container)).toStrictEqual([
+      "/tags/1",
+      "/tags/2",
+      "/tags/3",
+      "/tags/4",
+      "/tags/5",
+      "/tags/6",
+      "/tags/7",
+      "/tags/8",
+      "/tags/9",
+      "/tags/10",
+    ]);
+    expect(recentTagHrefs(screen.container)).not.toContain("/tags/11");
+    expect(
+      screen.container.querySelector('a[aria-label="すべてのタグ"]')
+    ).not.toBeNull();
+  });
+
+  test("一覧の並びと最終使用順が逆でも表示順は最終使用順になる", async () => {
+    const screen = await renderSidebar({
+      overrides: {
+        me: mockImpl.me.handler(() => user),
+        tags: {
+          list: mockImpl.tags.list.handler(() => tagsFixture.toReversed()),
+        },
+      },
+    });
+
+    await expect
+      .element(screen.getByRole("link", { name: "馬 キタサンブラック 4件" }))
+      .toBeVisible();
+    expect(recentTagHrefs(screen.container)).toStrictEqual([
+      "/tags/1",
+      "/tags/2",
+      "/tags/3",
+      "/tags/4",
+      "/tags/5",
+      "/tags/6",
+      "/tags/7",
+      "/tags/8",
+      "/tags/9",
+      "/tags/10",
+    ]);
+  });
+});
+
+describe("Sidebar の表示幅", () => {
+  test("PC 幅（1280px）ではサイドバーが見える", async () => {
+    await page.viewport(1280, 720);
+
+    const screen = await renderSidebar();
+
+    await expect
+      .element(screen.getByRole("link", { name: "新規メモを作成する" }))
+      .toBeVisible();
+  });
+
+  test("タブレット縦（768px境界）ではサイドバーが見える", async () => {
+    await page.viewport(768, 1024);
+
+    const screen = await renderSidebar();
+
+    await expect
+      .element(screen.getByRole("link", { name: "新規メモを作成する" }))
+      .toBeVisible();
+  });
+
+  test("768px未満ではサイドバーが畳まれる（境界の内側）", async () => {
+    await page.viewport(767, 1024);
+
+    const screen = await renderSidebar();
+
+    expect(sidebarDisplayOf(screen.container)).toBe("none");
+  });
+
+  test("スマートフォン縦（390px）ではサイドバーが畳まれる", async () => {
+    await page.viewport(390, 844);
+
+    const screen = await renderSidebar();
+
+    expect(sidebarDisplayOf(screen.container)).toBe("none");
+  });
+});

@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { TagKindIcon, buttonClass } from "@turf-notes/ui";
 import { Home, Plus, RotateCw, Settings, Tag, User } from "lucide-react";
 import { useId } from "react";
-import { css, cx } from "styled-system/css";
+import { css, cva, cx } from "styled-system/css";
 import { visuallyHidden } from "styled-system/patterns";
 
 import { selectSidebarTags } from "../../lib/sidebar-tags";
@@ -52,7 +52,9 @@ const mark = css({
 });
 
 // 内側は nav の行と同じ 8px を足して、見出しマークと行の字面を左端でそろえる。
+// 先頭のアイコン側は光学的に 2px 詰める（文字側よりアイコンが外へ押し出して見えるため）。
 const newMemo = css({
+  ps: "14px",
   w: "100%",
 });
 
@@ -63,12 +65,76 @@ const sidebarScroll = css({
   minHeight: 0,
   overflow: "auto",
   overscrollBehavior: "contain",
+  // 細いスクロールバーで、現れたときに中身の幅が詰まらないようにする。
+  scrollbarWidth: "thin",
 });
 
-const navList = css({
-  display: "flex",
-  flexDirection: "column",
-  gap: "2px",
+/**
+ * 現在地の面は行ではなく一覧の `::before` 1枚で描く。現在地の行をアンカーにして
+ * （anchor positioning）、行が変わると面だけが次の行へ移動する。面を行の後ろに
+ * 置けるので、色・太さの切り替えは行側のまま。
+ * アンカーを引けないブラウザでは面を出さず、行そのものを塗る（アンカーは文書全体で
+ * 解決されるので、名前は一覧ごとに変える。同じ名前にすると、現在地を持たない側の
+ * 一覧がもう一方の一覧の行に引き寄せられる）。
+ */
+const navList = cva({
+  base: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "2px",
+    position: "relative",
+    "&::before": {
+      bg: "accentSubtle",
+      borderRadius: "8px",
+      content: '""',
+      insetBlockEnd: "[anchor(self-end)]",
+      insetBlockStart: "[anchor(self-start)]",
+      insetInlineEnd: "[anchor(self-end)]",
+      insetInlineStart: "[anchor(self-start)]",
+      pointerEvents: "none",
+      position: "absolute",
+      transitionProperty: "inset",
+      transitionTimingFunction: "standard",
+    },
+    "@supports (position-anchor: --x)": {
+      // 面は ::before が持つ。行のホバー面がその上に乗ると、現在地の色が消える。
+      "& > li > a[aria-current=page]:hover": { bg: "transparent" },
+    },
+    "@supports not (position-anchor: --x)": {
+      "&::before": { content: "none" },
+      "& > li > a[aria-current=page]": { bg: "accentSubtle" },
+    },
+    // 強制色は background-color を落とすので、面は縁だけで残す。
+    // （面が出るのはアンカーを引けるブラウザだけ。引けない場合は太字だけが残る）
+    "@media (forced-colors: active)": {
+      "&::before": {
+        borderColor: "[CanvasText]",
+        borderStyle: "solid",
+        borderWidth: "1px",
+      },
+    },
+  },
+  variants: {
+    currentAnchor: {
+      main: {
+        "& > li > a[aria-current=page]": { anchorName: "--main-current" },
+        // 段差（36px + 2px）で 2 つしかないので、落ち着いて見せる。
+        "&::before": {
+          positionAnchor: "--main-current",
+          transitionDuration: "moderate",
+        },
+      },
+      tags: {
+        "& > li > a[aria-current=page]": { anchorName: "--tag-current" },
+        // 行が 28px と近く、行き来も頻繁なので短め。150ms だと面が飛んだように
+        // 見え、240ms だと重い。
+        "&::before": {
+          positionAnchor: "--tag-current",
+          transitionDuration: "brisk",
+        },
+      },
+    },
+  },
 });
 
 const navItem = css({
@@ -83,13 +149,18 @@ const navItem = css({
   px: "md",
   py: "md",
   textDecoration: "none",
-  _hover: { bg: "bgPage", color: "textPrimary" },
+  transitionDuration: "fast",
+  transitionProperty: "background-color, color",
+  transitionTimingFunction: "standard",
+  "& svg": { flexShrink: 0 },
+  _hover: { bg: "bgHover", color: "textPrimary" },
   _focusVisible: {
     outline: "2px solid",
     outlineColor: "focusRing",
     outlineOffset: "-2px",
   },
-  _currentPage: { bg: "accentSubtle", color: "accentText", fontWeight: 600 },
+  // 現在地の面は navList の ::before が持つ。
+  _currentPage: { color: "accentText", fontWeight: 600 },
   _pointerCoarse: { minH: "44px" },
 });
 
@@ -117,6 +188,9 @@ const sideMore = css({
   flexShrink: 0,
   fontSize: "0.71875rem",
   textDecoration: "none",
+  transitionDuration: "fast",
+  transitionProperty: "color",
+  transitionTimingFunction: "standard",
   _focusVisible: {
     outline: "2px solid",
     outlineColor: "focusRing",
@@ -143,6 +217,9 @@ const tagsRetry = css({
   mt: "xs",
   textDecoration: "underline",
   textUnderlineOffset: "2px",
+  transitionDuration: "fast",
+  transitionProperty: "color",
+  transitionTimingFunction: "standard",
   _focusVisible: {
     outline: "2px solid",
     outlineColor: "focusRing",
@@ -163,13 +240,17 @@ const tagRow = css({
   px: "md",
   py: "xs",
   textDecoration: "none",
-  _hover: { bg: "bgPage" },
+  transitionDuration: "fast",
+  transitionProperty: "background-color, color",
+  transitionTimingFunction: "standard",
+  _hover: { bg: "bgHover" },
   _focusVisible: {
     outline: "2px solid",
     outlineColor: "focusRing",
     outlineOffset: "-2px",
   },
-  _currentPage: { bg: "accentSubtle", color: "accentText", fontWeight: 600 },
+  // 現在地の面は navList の ::before が持つ。
+  _currentPage: { color: "accentText", fontWeight: 600 },
   _pointerCoarse: { minH: "44px" },
 });
 
@@ -181,13 +262,23 @@ const tagName = css({
   whiteSpace: "nowrap",
 });
 
+// 件数はピル型バッジにする。現在地の行ではベタ塗りのアクセントへ切り替えて、行の面と区別する。
 const countStyle = css({
+  bg: "bgSunken",
+  borderRadius: "999px",
   color: "textTertiary",
   flexShrink: 0,
   fontSize: "0.6875rem",
   fontVariantNumeric: "tabular-nums",
+  fontWeight: 500,
+  lineHeight: 1.25,
   ml: "auto",
-  "a[aria-current=page] &": { color: "textSecondary" },
+  px: "sm",
+  py: "2px",
+  transitionDuration: "fast",
+  transitionProperty: "background-color, color",
+  transitionTimingFunction: "standard",
+  "a[aria-current=page] &": { bg: "accentSolid", color: "accentOnSolid" },
 });
 
 const account = css({
@@ -242,7 +333,12 @@ const iconButton = css({
   h: { base: "44px", md: "32px" },
   justifyContent: "center",
   ml: "auto",
+  transitionDuration: "fast",
+  transitionProperty: "background-color, color",
+  transitionTimingFunction: "standard",
   w: { base: "44px", md: "32px" },
+  // 設定は一覧に入っていないので、面は持たずに塗りと色で現在地を示す。
+  _currentPage: { bg: "accentSubtle", color: "accentText" },
   _focusVisible: {
     outline: "2px solid",
     outlineColor: "focusRing",
@@ -271,15 +367,20 @@ export const Sidebar = () => {
         </span>
       </div>
       <Link className={cx(buttonClass(), newMemo)} to="/memos/new">
-        <Plus aria-hidden="true" size={15} />
+        <Plus aria-hidden="true" nonScalingStroke size={15} strokeWidth={2} />
         新規メモを作成する
       </Link>
       <div className={sidebarScroll}>
         <nav aria-label="メイン">
-          <ul className={navList}>
+          <ul className={navList({ currentAnchor: "main" })}>
             <li>
               <Link activeOptions={{ exact: true }} className={navItem} to="/">
-                <Home aria-hidden="true" size={15} />
+                <Home
+                  aria-hidden="true"
+                  nonScalingStroke
+                  size={15}
+                  strokeWidth={1.5}
+                />
                 ホーム
               </Link>
             </li>
@@ -289,7 +390,12 @@ export const Sidebar = () => {
                 className={navItem}
                 to="/tags"
               >
-                <Tag aria-hidden="true" size={15} />
+                <Tag
+                  aria-hidden="true"
+                  nonScalingStroke
+                  size={15}
+                  strokeWidth={1.5}
+                />
                 タグ
                 {allTags.length > 0 ? (
                   <span className={countStyle}>
@@ -311,7 +417,12 @@ export const Sidebar = () => {
               }}
               type="button"
             >
-              <RotateCw aria-hidden="true" size={13} />
+              <RotateCw
+                aria-hidden="true"
+                nonScalingStroke
+                size={13}
+                strokeWidth={2}
+              />
               再試行
             </button>
           </div>
@@ -334,7 +445,7 @@ export const Sidebar = () => {
                 </Link>
               ) : null}
             </div>
-            <ol className={navList}>
+            <ol className={navList({ currentAnchor: "tags" })}>
               {recentTags.map((tag) => (
                 <li key={tag.id}>
                   <Link
@@ -366,7 +477,7 @@ export const Sidebar = () => {
         {me.data === undefined ? null : (
           <>
             <span aria-hidden="true" className={avatar}>
-              <User size={16} />
+              <User nonScalingStroke size={16} strokeWidth={2} />
             </span>
             <div className={accountText}>
               <div className={accountName} title={me.data.name}>
@@ -380,7 +491,12 @@ export const Sidebar = () => {
           </>
         )}
         <Link aria-label="設定" className={iconButton} to="/settings">
-          <Settings aria-hidden="true" size={16} />
+          <Settings
+            aria-hidden="true"
+            nonScalingStroke
+            size={17}
+            strokeWidth={2}
+          />
         </Link>
       </div>
     </div>

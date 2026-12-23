@@ -9,7 +9,6 @@ import {
 import type { TagWithCount } from "@turf-notes/api-contract/schemas";
 import type { TagKind, User } from "@turf-notes/domain";
 import { tagId, userId } from "@turf-notes/domain";
-import { expect } from "storybook/test";
 import { css } from "styled-system/css";
 
 import { Sidebar } from ".";
@@ -106,9 +105,6 @@ const routeTree = innerRoot.addChildren([
   createRoute({ getParentRoute: () => innerRoot, path: "/settings" }),
 ]);
 
-/** 幅が足りないとサイドバー自体が畳まれる（タブバー側に切り替わる）ので、その場合は何も確かめない。 */
-const isSidebarShown = () => window.matchMedia("(min-width: 768px)").matches;
-
 interface SidebarStoryArgs {
   path: string;
 }
@@ -142,41 +138,6 @@ export const Default = meta.story({
       })
     ),
   ],
-  play: async ({ canvas }) => {
-    if (!isSidebarShown()) {
-      return;
-    }
-
-    await expect(
-      await canvas.findByRole("link", { name: "新規メモを作成する" })
-    ).toHaveAttribute("href", "/memos/new");
-
-    await expect(
-      await canvas.findByRole("link", { name: "タグ 16件" })
-    ).toHaveAttribute("href", "/tags");
-
-    // 最近のタグは使った順に10件まで。0件のタグは出さない。
-    await expect(
-      await canvas.findByRole("link", { name: "馬 キタサンブラック 4件" })
-    ).toHaveAttribute("href", "/tags/1");
-    await expect(
-      canvas.queryByText("エリザベス女王杯")
-    ).not.toBeInTheDocument();
-
-    // 11件目以降があるので、切った位置に続きへの導線が出る。
-    await expect(
-      await canvas.findByRole("link", { name: "すべてのタグ" })
-    ).toHaveAttribute("href", "/tags");
-
-    await expect(
-      canvas.getByRole("link", { current: "page" })
-    ).toHaveTextContent("ホーム");
-    await expect(canvas.getByText("koralle@example.com")).toBeInTheDocument();
-    await expect(canvas.getByRole("link", { name: "設定" })).toHaveAttribute(
-      "href",
-      "/settings"
-    );
-  },
 });
 
 /** タグが未登録の初期状態。「最近のタグ」は消え、ナビと足元だけが残る。 */
@@ -189,24 +150,6 @@ export const EmptyTags = meta.story({
       })
     ),
   ],
-  play: async ({ canvas }) => {
-    if (!isSidebarShown()) {
-      return;
-    }
-
-    await canvas.findByRole("link", { name: "新規メモを作成する" });
-
-    // 取得中や失敗と見分けが付くよう、ここでは件数も「すべて」も出さない。
-    await expect(
-      canvas.queryByRole("link", { name: "タグ" })
-    ).toBeInTheDocument();
-    await expect(
-      canvas.queryByRole("navigation", { name: "最近のタグ" })
-    ).toBeNull();
-    await expect(
-      canvas.queryByRole("link", { name: "設定" })
-    ).toBeInTheDocument();
-  },
 });
 
 /** タグはあるが、まだどのメモにも付いていない。件数だけが出て一覧は空。 */
@@ -219,18 +162,6 @@ export const UnusedTags = meta.story({
       })
     ),
   ],
-  play: async ({ canvas }) => {
-    if (!isSidebarShown()) {
-      return;
-    }
-
-    await expect(
-      await canvas.findByRole("link", { name: "タグ 5件" })
-    ).toBeInTheDocument();
-    await expect(
-      canvas.queryByRole("navigation", { name: "最近のタグ" })
-    ).toBeNull();
-  },
 });
 
 /** 長いタグ名・アカウント名・メール。すべて省略記号に潰れる。 */
@@ -243,28 +174,6 @@ export const LongNames = meta.story({
       })
     ),
   ],
-  play: async ({ canvas }) => {
-    if (!isSidebarShown()) {
-      return;
-    }
-
-    // 潰れた名前は title で読める。
-    const longTag = await canvas.findByRole("link", {
-      name: /サドラーズウェルズ系の底力/u,
-    });
-
-    await expect(longTag.querySelector("[title]")).toHaveAttribute(
-      "title",
-      "ニジンスキー（Nijinsky）＝サドラーズウェルズ系の底力とスタミナを再評価する"
-    );
-    await expect(await canvas.findByTitle(longUser.name)).toBeInTheDocument();
-    await expect(canvas.getByTitle(longUser.email)).toBeInTheDocument();
-
-    // 使っているタグが5件だけなので、続きへの導線は出ない。
-    await expect(
-      canvas.queryByRole("link", { name: "すべてのタグ" })
-    ).toBeNull();
-  },
 });
 
 /** タグの取得に失敗。空の一覧と見分けが付くよう、失敗と再試行を出す。 */
@@ -281,30 +190,6 @@ export const TagsError = meta.story({
       })
     ),
   ],
-  play: async ({ canvas, userEvent }) => {
-    if (!isSidebarShown()) {
-      return;
-    }
-
-    await expect(
-      await canvas.findByText("タグを読み込めませんでした。")
-    ).toBeInTheDocument();
-
-    // 再試行してもう一度失敗する。失敗の表示はそのまま残る。
-    await userEvent.click(canvas.getByRole("button", { name: "再試行" }));
-    await expect(
-      await canvas.findByText("タグを読み込めませんでした。")
-    ).toBeInTheDocument();
-
-    // タグ以外は生きているので、ナビと設定は使える。
-    await expect(
-      canvas.getByRole("link", { name: "ホーム" })
-    ).toBeInTheDocument();
-    await expect(canvas.getByRole("link", { name: "設定" })).toHaveAttribute(
-      "href",
-      "/settings"
-    );
-  },
 });
 
 /** タグ一覧を開いている。ナビの「タグ」が現在地になる。 */
@@ -318,20 +203,6 @@ export const CurrentTags = meta.story({
       })
     ),
   ],
-  play: async ({ canvas }) => {
-    if (!isSidebarShown()) {
-      return;
-    }
-
-    await expect(
-      await canvas.findByRole("link", { name: "タグ 16件", current: "page" })
-    ).toBeInTheDocument();
-
-    // 最近のタグの行は現在地にならない。
-    await expect(
-      canvas.getByRole("link", { name: "馬 キタサンブラック 4件" })
-    ).not.toHaveAttribute("aria-current");
-  },
 });
 
 /** タグを開いている。最近のタグの該当行が現在地になる。 */
@@ -345,18 +216,4 @@ export const CurrentTag = meta.story({
       })
     ),
   ],
-  play: async ({ canvas }) => {
-    if (!isSidebarShown()) {
-      return;
-    }
-
-    await expect(
-      await canvas.findByRole("link", { current: "page" })
-    ).toHaveAttribute("href", "/tags/2");
-
-    // タグ一覧への「すべて」は現在地ではない（前方一致で光らない）。
-    await expect(
-      canvas.getByRole("link", { name: "すべてのタグ" })
-    ).not.toHaveAttribute("aria-current");
-  },
 });
