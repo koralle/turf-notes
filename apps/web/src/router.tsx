@@ -45,7 +45,7 @@ const RouteLoadFailed = () => (
 
 export const getRouter = () => {
   const queryClient = createAppQueryClient(
-    // SSR 中の 401 は `/_app` の beforeLoad がリダイレクトで処理する。
+    // SSR 中の 401 は `/_authenticated` の beforeLoad がリダイレクトで処理する。
     import.meta.env.SSR
       ? undefined
       : {

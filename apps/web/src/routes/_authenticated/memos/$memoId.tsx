@@ -29,7 +29,7 @@ import { RaceBadgeLink } from "../../../features/race/race-badge";
 import { client, isMissing, orpc } from "../../../rpc/client";
 import { memoQuery } from "../../../rpc/queries";
 
-export const Route = createFileRoute("/_app/memos/$memoId")({
+export const Route = createFileRoute("/_authenticated/memos/$memoId")({
   loader: async ({ context, params }) => {
     const id = memoIdOf(params.memoId);
 

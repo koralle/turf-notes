@@ -31,7 +31,7 @@ import { parseThemePreference, useTheme } from "../../hooks/use-theme";
 import { client, errorCode, orpc } from "../../rpc/client";
 import { authMethodsQuery, meQuery } from "../../rpc/queries";
 
-export const Route = createFileRoute("/_app/settings")({
+export const Route = createFileRoute("/_authenticated/settings")({
   loader: async ({ context }) => {
     // 画面ごとに出すセクションが違うので、両方を温めてから描く。
     // 片方がコケても設定画面は出す（各セクションは既定値で描ける。エラーはキャッシュに残る）。

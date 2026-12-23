@@ -63,7 +63,7 @@ spacing: {
 | --- | --- | --- |
 | `py: "2px"` | `py: "hair"` | `features/sidebar/count-badge.tsx` |
 | `gap: "2px"` | `gap: "hair"` | `features/sidebar/nav-list.ts` |
-| `pl: "2px"` / `py: "2px"` | `"hair"` | `routes/_app/tags/index.tsx`（2箇所） |
+| `pl: "2px"` / `py: "2px"` | `"hair"` | `routes/_authenticated/tags/index.tsx`（2箇所） |
 | `gap: "2px"` / `p: "2px"` | `"hair"` | `packages/ui/.../segmented-control/index.tsx`（2箇所） |
 | `p: "2px"` | `p: "hair"` | `packages/ui/src/styles.ts`（カレンダーの曜日） |
 | `py: "48px"` | `py: "5xl"` | `packages/ui/.../empty-state/index.tsx` |

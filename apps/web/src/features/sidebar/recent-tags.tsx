@@ -114,7 +114,7 @@ const tagName = css({
  * （空の一覧と見分けが付くように）。
  */
 export const RecentTags = () => {
-  // `/_app` の beforeLoad が温めている。ここは読むだけ。
+  // `/_authenticated` の beforeLoad が温めている。ここは読むだけ。
   const tags = useQuery(tagsQuery);
   const recentTagsId = useId();
   // 再取得を transition にすると、待っている間も一覧の描画を止めない。

@@ -36,7 +36,7 @@
 - **`QueryErrorResetBoundary` と `useQueryErrorResetBoundary` の reset で再試行する**: TanStack Query の想定経路だが、`reset()` は「境界が reset された」というフラグを立てるだけでクエリの状態は戻さない。取り直しは `retryOnMount` に頼るので、`retryOnMount: false` を既定にしているこのアプリでは何も起きない（実際に試すと、エラーを持ったままの結果が描画された）。
 - **`@suspensive/react-query` も入れる（`SuspenseQuery` / `Mutation`）**: `SuspenseQuery` は render props で query を JSX に埋める形になり、oRPC の queryOptions と `skipToken`、画面ごとの `staleTime` の置き場所が二重になる。Suspensive 自身もフックは TanStack Query から取るよう案内しているので、`@suspensive/react` だけを入れる。
 - **失敗したクエリをクライアントへ渡す**: 直列化で `code` が落ちるので、「見つかりません」と「読み込みに失敗」を区別できなくなる。`dehydrateOptions.shouldDehydrateQuery` を success だけにして、クライアントが取り直す（一時的な障害ならそこで戻る）。
-- **境界を `_app` の layout に 1 つだけ置く**: 画面の失敗がすべて同じ表示になり、検索欄やヘッダーまで巻き込む。「どの画面のどこが取れなかったか」を出せない。
+- **境界を `_authenticated` の layout に 1 つだけ置く**: 画面の失敗がすべて同じ表示になり、検索欄やヘッダーまで巻き込む。「どの画面のどこが取れなかったか」を出せない。
 - **route の `errorComponent` で `reset` を使う**: サーバー側では `reset` が `undefined` で渡る（`Match.js`）。クライアントでも「エラー状態を消す」以上のことをしないので、`router.invalidate()` で loader ごとやり直す。
 - **`keepPreviousData` を使い、前画面を境界のフォールバック無しに残す**: suspense フックでは `placeholderData` が無効化されるため採れない。代わりに検索語の切替をトランジションにし、前の結果を残す（上の節）。
 

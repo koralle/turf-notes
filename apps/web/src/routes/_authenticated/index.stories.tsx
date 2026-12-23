@@ -149,7 +149,7 @@ export const LoadError = meta.story({
   },
 });
 
-/** 未認証（401）のとき、親ルート `_app` の `beforeLoad` で `/sign-in` へ遷移する。 */
+/** 未認証（401）のとき、親ルート `_authenticated` の `beforeLoad` で `/sign-in` へ遷移する。 */
 export const Unauthorized = meta.story({
   loaders: [
     mswHandlers(

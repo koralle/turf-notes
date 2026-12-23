@@ -17,7 +17,7 @@ import { QueryBoundary } from "../../../components/query-boundary";
 import { TagDialogs } from "../../../features/tag/tag-dialogs";
 import { tagsQuery } from "../../../rpc/queries";
 
-export const Route = createFileRoute("/_app/tags/")({
+export const Route = createFileRoute("/_authenticated/tags/")({
   component: TagsPage,
   head: () => ({ meta: [{ title: "タグ · Turf Notes" }] }),
 });
@@ -124,7 +124,7 @@ function TagsPage() {
 }
 
 const TagGroups = () => {
-  // `/_app` の loader が温めている。ここは読むだけ。
+  // `/_authenticated` の loader が温めている。ここは読むだけ。
   const tags = useSuspenseQuery(tagsQuery);
 
   const all = tags.data;

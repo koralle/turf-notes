@@ -43,7 +43,7 @@ const navItem = css({
 
 /** ホームとタグ一覧。タグには全体の件数だけを添える。 */
 export const MainNav = () => {
-  // `/_app` の beforeLoad が温めている。ここは読むだけ。
+  // `/_authenticated` の beforeLoad が温めている。ここは読むだけ。
   const tags = useQuery(tagsQuery);
   const tagCount = tags.data?.length ?? 0;
 

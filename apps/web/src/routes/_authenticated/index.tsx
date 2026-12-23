@@ -19,7 +19,7 @@ const homeSearchSchema = v.fallback(v.object({ q: v.optional(v.string()) }), {
   q: undefined,
 });
 
-export const Route = createFileRoute("/_app/")({
+export const Route = createFileRoute("/_authenticated/")({
   validateSearch: homeSearchSchema,
   loaderDeps: ({ search }) => ({ q: search.q ?? "" }),
   loader: async ({ context, deps }) =>
