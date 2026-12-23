@@ -58,7 +58,7 @@ const manyTagsFixture: TagWithCount[] = [
 
 const mainPreviewStyle = css({
   color: "textSecondary",
-  fontSize: "0.8125rem",
+  fontSize: "ui",
   p: { base: "xl", md: "4xl" },
 });
 
@@ -73,7 +73,7 @@ const HomePreview = () => (
     <h1
       className={css({
         color: "textPrimary",
-        fontSize: "1.1875rem",
+        fontSize: "display",
         textStyle: "heading",
       })}
     >
@@ -88,7 +88,7 @@ const TagsPreview = () => (
     <h1
       className={css({
         color: "textPrimary",
-        fontSize: "1.1875rem",
+        fontSize: "display",
         textStyle: "heading",
       })}
     >
@@ -103,7 +103,7 @@ const TagDetailPreview = () => (
     <h1
       className={css({
         color: "textPrimary",
-        fontSize: "1.1875rem",
+        fontSize: "display",
         textStyle: "heading",
       })}
     >
@@ -118,7 +118,7 @@ const SettingsPreview = () => (
     <h1
       className={css({
         color: "textPrimary",
-        fontSize: "1.1875rem",
+        fontSize: "display",
         textStyle: "heading",
       })}
     >

@@ -71,7 +71,7 @@ const sectionTitle = css({
   alignItems: "center",
   color: "textPrimary",
   display: "flex",
-  fontSize: "0.9375rem",
+  fontSize: "prose",
   gap: "sm",
   m: "0",
   textStyle: "heading",
@@ -88,7 +88,7 @@ const row = css({
   py: "lg",
 });
 
-const muted = css({ color: "textSecondary", fontSize: "0.75rem" });
+const muted = css({ color: "textSecondary", fontSize: "meta" });
 const errorSpacing = css({ mt: "md" });
 
 const accountRow = css({
@@ -148,9 +148,7 @@ const AccountSection = () => {
       </h2>
       <div className={accountRow}>
         <div className={css({ flex: 1, minWidth: 0 })}>
-          <div className={css({ fontSize: "0.8125rem" })}>
-            {me.data?.name ?? "…"}
-          </div>
+          <div className={css({ fontSize: "ui" })}>{me.data?.name ?? "…"}</div>
           <div className={muted}>{me.data?.email ?? ""}</div>
         </div>
         <Button
@@ -262,7 +260,7 @@ const PasskeySection = () => {
       <div
         className={css({
           color: "textSecondary",
-          fontSize: "0.75rem",
+          fontSize: "meta",
           mt: "sm",
         })}
       >
@@ -273,7 +271,7 @@ const PasskeySection = () => {
         <div
           className={css({
             color: "textTertiary",
-            fontSize: "0.75rem",
+            fontSize: "meta",
             mt: "lg",
           })}
         >
@@ -335,13 +333,13 @@ const PasskeySection = () => {
             ) : (
               <>
                 <div className={css({ flex: 1, minWidth: 0 })}>
-                  <div className={css({ fontSize: "0.8125rem" })}>
+                  <div className={css({ fontSize: "ui" })}>
                     {passkey.name ?? "パスキー"}
                   </div>
                   <div
                     className={css({
                       color: "textTertiary",
-                      fontSize: "0.75rem",
+                      fontSize: "meta",
                     })}
                   >
                     {formatDate(passkey.createdAt)} 登録
@@ -386,7 +384,7 @@ const PasskeySection = () => {
         <div
           className={css({
             color: "textTertiary",
-            fontSize: "0.75rem",
+            fontSize: "meta",
             mt: "lg",
           })}
         >
@@ -486,7 +484,7 @@ const PasswordSection = () => {
         })}
       >
         <div className={css({ flex: 1 })}>
-          <div className={css({ fontSize: "0.8125rem" })}>
+          <div className={css({ fontSize: "ui" })}>
             {passwordEnabled ? "有効" : "無効"}
           </div>
           <div className={muted}>
@@ -513,7 +511,7 @@ const PasswordSection = () => {
       <div
         className={css({
           color: "textTertiary",
-          fontSize: "0.75rem",
+          fontSize: "meta",
           mt: "lg",
         })}
       >
@@ -608,9 +606,7 @@ const DataSection = () => {
         })}
       >
         <div className={css({ flex: 1 })}>
-          <div className={css({ fontSize: "0.8125rem" })}>
-            JSON エクスポート
-          </div>
+          <div className={css({ fontSize: "ui" })}>JSON エクスポート</div>
           <div className={muted}>
             メモ・タグ・参照をすべて1つのファイルに書き出します。
           </div>
@@ -639,7 +635,7 @@ function SettingsPage() {
     <div className={wrap}>
       <h1
         className={css({
-          fontSize: { base: "1.0625rem", md: "1.1875rem" },
+          fontSize: "display",
           m: 0,
           textStyle: "heading",
         })}

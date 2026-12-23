@@ -41,7 +41,7 @@ const tab = css({
   display: "flex",
   flex: 1,
   flexDirection: "column",
-  fontSize: "0.625rem",
+  fontSize: "meta",
   gap: "xs",
   justifyContent: "center",
   letterSpacing: "0.02em",
@@ -51,7 +51,7 @@ const tab = css({
     outlineColor: "focusRing",
     outlineOffset: "-2px",
   },
-  _currentPage: { color: "accentText", fontWeight: 600 },
+  _currentPage: { color: "accentText", fontWeight: 700 },
 });
 
 export const MobileTabs = () => (

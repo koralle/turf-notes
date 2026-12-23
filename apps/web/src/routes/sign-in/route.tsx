@@ -30,7 +30,7 @@ const divider = css({
   borderTopStyle: "solid",
   borderTopWidth: "1px",
   color: "textTertiary",
-  fontSize: "0.65625rem",
+  fontSize: "meta",
   letterSpacing: "0.08em",
   mt: "xl",
   pt: "xl",

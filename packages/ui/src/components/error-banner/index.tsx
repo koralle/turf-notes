@@ -11,7 +11,7 @@ const banner = css({
   borderWidth: "1px",
   color: "dangerText",
   display: "flex",
-  fontSize: "0.75rem",
+  fontSize: "meta",
   gap: "md",
   lineHeight: 1.7,
   py: "md",

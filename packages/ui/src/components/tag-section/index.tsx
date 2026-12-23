@@ -37,7 +37,7 @@ const removeButton = css({
   color: "textTertiary",
   cursor: "pointer",
   display: "inline-flex",
-  fontSize: "0.625rem",
+  fontSize: "meta",
   justifyContent: "center",
   minH: "24px",
   minW: "24px",

@@ -5,8 +5,8 @@ export const label = css({
   alignItems: "center",
   color: "textSecondary",
   display: "flex",
-  fontSize: "0.75rem",
-  fontWeight: 600,
+  fontSize: "meta",
+  fontWeight: 700,
   gap: "sm",
   letterSpacing: "0.02em",
   mb: "md",
@@ -15,7 +15,7 @@ export const label = css({
 export const hint = css({
   color: "textTertiary",
   display: "block",
-  fontSize: "0.75rem",
+  fontSize: "meta",
   lineHeight: "normal",
   mt: "sm",
 });
@@ -23,6 +23,13 @@ export const hint = css({
 export const errorSpacing = css({ display: "block", mb: "sm" });
 
 export const hiddenLabel = visuallyHidden();
+
+/**
+ * 入力欄の文字サイズ。モバイルの `1rem`（16px）は、iOS が入力欄のフォーカスで
+ * ページ全体をズームしない下限。`md` 以上は段（ui）に任せる。
+ * 入力欄はどれも同じ組を使う（片方だけ直すと iOS でそこだけ拡大する）。
+ */
+const fieldFontSize = { base: "1rem", md: "ui" } as const;
 
 // 入力欄は白い面として置く（地が canvas なので境界で区切れる）。
 // 境界は 3:1 を満たす borderField。フォーカスは他の操作部品と同じ 2px の accent リング。
@@ -33,7 +40,7 @@ export const field = css({
   borderStyle: "solid",
   borderWidth: "1px",
   fontFamily: "inherit",
-  fontSize: { base: "1rem", md: "0.875rem" },
+  fontSize: fieldFontSize,
   minH: { base: "44px", md: "auto" },
   minW: 0,
   py: "md",
@@ -65,14 +72,14 @@ export const selectTrigger = css({
   cursor: "pointer",
   display: "flex",
   fontFamily: "inherit",
-  fontSize: { base: "1rem", md: "0.875rem" },
+  fontSize: fieldFontSize,
   gap: "sm",
   justifyContent: "space-between",
   minH: { base: "44px", md: "auto" },
   minW: 0,
   py: "md",
   px: "lg",
-  textAlign: "left",
+  textAlign: "start",
   w: "100%",
   _focus: { borderColor: "accentBorder" },
   // 枠色の差（borderDefault と accentBorder は 1.5:1 前後）だけではフォーカスが見えないので、
@@ -120,7 +127,7 @@ export const listBox = css({
 export const listItem = css({
   borderRadius: "8px",
   cursor: "pointer",
-  fontSize: "0.875rem",
+  fontSize: "ui",
   outline: "none",
   py: "md",
   px: "lg",
@@ -132,7 +139,7 @@ export const listItem = css({
     outlineColor: "focusRing",
     outlineOffset: "-2px",
   },
-  _selected: { color: "accentText", fontWeight: 600 },
+  _selected: { color: "accentText", fontWeight: 700 },
 });
 
 export const dateGroup = css({
@@ -143,7 +150,7 @@ export const dateGroup = css({
   borderStyle: "solid",
   borderWidth: "1px",
   display: "flex",
-  fontSize: { base: "1rem", md: "0.875rem" },
+  fontSize: fieldFontSize,
   gap: "xs",
   minH: { base: "44px", md: "auto" },
   py: "md",
@@ -213,8 +220,8 @@ export const calendarHeader = css({
 
 export const calendarHeading = css({
   flex: 1,
-  fontSize: "0.75rem",
-  fontWeight: 600,
+  fontSize: "meta",
+  fontWeight: 700,
   textAlign: "center",
 });
 
@@ -222,7 +229,7 @@ export const calendarNav = css({
   borderRadius: "4px",
   color: "textSecondary",
   cursor: "pointer",
-  fontSize: "0.625rem",
+  fontSize: "meta",
   py: "xs",
   px: "sm",
   _focusVisible: {
@@ -237,16 +244,16 @@ export const calendarGrid = css({ borderCollapse: "collapse" });
 
 export const calendarWeekday = css({
   color: "textTertiary",
-  fontSize: "0.625rem",
+  fontSize: "meta",
   fontWeight: "normal",
-  p: "2px",
+  p: "hair",
   textAlign: "center",
 });
 
 export const calendarCell = css({
   borderRadius: "6px",
   cursor: "pointer",
-  fontSize: "0.75rem",
+  fontSize: "meta",
   h: "28px",
   textAlign: "center",
   w: "28px",

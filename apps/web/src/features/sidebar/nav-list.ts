@@ -7,12 +7,15 @@ import { cva } from "styled-system/css";
  * アンカーを引けないブラウザでは面を出さず、行そのものを塗る（アンカーは文書全体で
  * 解決されるので、名前は一覧ごとに変える。同じ名前にすると、現在地を持たない側の
  * 一覧がもう一方の一覧の行に引き寄せられる）。
+ *
+ * 行の高さは文字サイズに追従させない（36px / 28px、指で触る端末では 44px）。
+ * 文字は流体で 13〜14px 動くが、行の高さは触れる大きさと一覧の密度で決まる。
  */
 export const navList = cva({
   base: {
     display: "flex",
     flexDirection: "column",
-    gap: "2px",
+    gap: "hair",
     position: "relative",
     "&::before": {
       bg: "accentSubtle",

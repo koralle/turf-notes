@@ -79,7 +79,8 @@ const searchInput = css({
   color: "textPrimary",
   flex: 1,
   fontFamily: "inherit",
-  fontSize: { base: "1rem", md: "0.8125rem" },
+  // モバイルの 1rem は iOS の自動ズームの下限（16px）。md 以上は段（ui）。
+  fontSize: { base: "1rem", md: "ui" },
   minWidth: 0,
   // リングは外側の searchWrap が _focusWithin で持つ。
   outline: "none",
@@ -108,7 +109,7 @@ const clearSpacer = css({ flexShrink: 0, w: "44px" });
 const resultNote = css({
   color: "textTertiary",
   display: { base: "block", md: "none" },
-  fontSize: "0.6875rem",
+  fontSize: "meta",
   mb: "lg",
 });
 

@@ -40,14 +40,14 @@ const mark = css({
   boxShadow: "card",
   color: "accentOnSolid",
   display: "flex",
-  fontSize: "0.75rem",
+  fontSize: "meta",
   fontWeight: 700,
   h: "26px",
   justifyContent: "center",
   w: "26px",
 });
 
-const productName = css({ fontSize: "0.84375rem", fontWeight: 600 });
+const productName = css({ fontSize: "ui", fontWeight: 700 });
 
 // 見出しと新規ボタンは固定し、ナビとタグだけをスクロールさせる（足元のユーザー行は常に見える）。
 const sidebarScroll = css({

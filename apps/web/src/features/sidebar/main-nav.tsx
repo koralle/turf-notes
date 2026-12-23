@@ -12,7 +12,7 @@ const navItem = css({
   borderRadius: "8px",
   color: "textSecondary",
   display: "flex",
-  fontSize: "0.84375rem",
+  fontSize: "ui",
   gap: "md",
   minH: "36px",
   position: "relative",
@@ -37,7 +37,7 @@ const navItem = css({
     outlineOffset: "-2px",
   },
   // 現在地の面は navList の ::before が持つ。
-  _currentPage: { color: "accentText", fontWeight: 600 },
+  _currentPage: { color: "accentText", fontWeight: 700 },
   _pointerCoarse: { minH: "44px" },
 });
 

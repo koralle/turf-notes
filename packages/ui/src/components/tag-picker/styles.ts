@@ -17,8 +17,8 @@ export const trigger = css({
   display: "inline-flex",
   flexBasis: "100%",
   flexShrink: 0,
-  fontSize: "0.78125rem",
-  fontWeight: 600,
+  fontSize: "meta",
+  fontWeight: 700,
   gap: "sm",
   justifyContent: "center",
   minH: { base: "44px", md: "36px" },
@@ -40,7 +40,7 @@ export const triggerLabel = css({
 
 export const searchSlot = css({ display: "grid", gap: "xs", pb: "lg" });
 
-export const searchError = css({ color: "dangerText", fontSize: "0.71875rem" });
+export const searchError = css({ color: "dangerText", fontSize: "meta" });
 
 export const kindSlot = css({ flex: "0 0 92px", w: "92px" });
 
@@ -57,7 +57,7 @@ export const list = css({
 
 export const name = css({
   flex: 1,
-  fontSize: "0.8125rem",
+  fontSize: "ui",
   minWidth: 0,
   overflow: "hidden",
   textOverflow: "ellipsis",
@@ -66,7 +66,7 @@ export const name = css({
 
 export const empty = css({
   color: "textTertiary",
-  fontSize: "0.75rem",
+  fontSize: "meta",
   py: "lg",
 });
 
@@ -104,8 +104,8 @@ export const dialogBody = css({
 
 /** 見出しは typography だけ。 flex を持たせない（Dialog の内側で縦に伸びてしまう）。 */
 export const title = css({
-  fontSize: "0.8125rem",
-  fontWeight: 600,
+  fontSize: "ui",
+  fontWeight: 700,
   m: 0,
 });
 
@@ -181,8 +181,8 @@ export const inlineScroll = css({
 
 export const inlineLabel = css({
   color: "textTertiary",
-  fontSize: "0.6875rem",
-  fontWeight: 600,
+  fontSize: "meta",
+  fontWeight: 700,
 });
 
 /** 候補チップ。付いているチップと同じ行に収まる大きさで、押したら即付く。 */
@@ -198,7 +198,7 @@ export const suggestionChip = css({
   color: "textPrimary",
   cursor: "pointer",
   display: "inline-flex",
-  fontSize: "0.71875rem",
+  fontSize: "meta",
   gap: "xs",
   minH: "32px",
   px: "md",
@@ -223,7 +223,7 @@ export const resultRow = css({
   gap: "md",
   minH: "44px",
   px: "sm",
-  textAlign: "left",
+  textAlign: "start",
   w: "100%",
   _focusVisible: { outline: "2px solid", outlineColor: "focusRing" },
   _hover: { bg: "accentSubtle" },
@@ -245,13 +245,13 @@ export const inlineCreateButton = css({
   cursor: "pointer",
   display: "flex",
   flex: 1,
-  fontSize: "0.78125rem",
-  fontWeight: 600,
+  fontSize: "meta",
+  fontWeight: 700,
   gap: "xs",
   minH: "44px",
   minWidth: 0,
   px: "lg",
-  textAlign: "left",
+  textAlign: "start",
   _focusVisible: { outline: "2px solid", outlineColor: "focusRing" },
   _hover: { bg: "accentSolid", color: "accentOnSolid" },
 });
@@ -282,8 +282,8 @@ export const doneButton = css({
   cursor: "pointer",
   display: "flex",
   flexShrink: 0,
-  fontSize: "0.9375rem",
-  fontWeight: "600",
+  fontSize: "prose",
+  fontWeight: "700",
   h: "48px",
   justifyContent: "center",
   w: "100%",
@@ -314,7 +314,7 @@ export const candidateMain = css({
   color: "inherit",
   cursor: "pointer",
   display: "inline-flex",
-  fontSize: "0.71875rem",
+  fontSize: "meta",
   gap: "xs",
   minH: "32px",
   px: "md",
@@ -322,7 +322,7 @@ export const candidateMain = css({
   // 面の色は親のチップが持つ（種類ごとに horse / person / theme の淡色）。ここで名前の付いた
   // 色を敷くとチップの種類色が消えるので、文字色（= その種類の濃い色）を薄く重ねる。
   // 明度フィルタだとダークで差が出なかった。
-  _hover: { bg: "color-mix(in oklab, currentColor 12%, transparent)" },
+  _hover: { bg: "color-mix(in oklch, currentColor 12%, transparent)" },
   _pointerCoarse: { minH: "44px" },
 });
 
@@ -343,7 +343,7 @@ export const candidateDismiss = css({
 export const attachedLabel = css({
   alignItems: "center",
   display: "inline-flex",
-  fontSize: "0.71875rem",
+  fontSize: "meta",
   gap: "xs",
   minH: "32px",
   px: "md",

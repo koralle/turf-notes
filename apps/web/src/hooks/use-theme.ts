@@ -6,7 +6,9 @@ export type ThemePreference = "light" | "dark" | "system";
 /** localStorage のキー。`__root.tsx` の初回描画スクリプトも同じキーを読む。 */
 export const themeStorageKey = "turf-notes:theme";
 
-/** `theme-color` に入れる色。CSS 変数はメタタグで使えないので16進で持つ。 */
+/** `theme-color` に入れる色。CSS 変数はメタタグで使えないので16進で持つ。
+ * 値は `bgPage` のライト（sand.10）とダーク（sand.120）の sRGB 表記で、
+ * 段を動かしたらここも変える（`palette.test.ts` はこの2つを見ていない）。 */
 export const themeColorLight = "#f2f0eb";
 export const themeColorDark = "#181713";
 

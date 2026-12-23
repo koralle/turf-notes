@@ -39,6 +39,34 @@ const uiPreset = definePreset({
     tokens: {
       colors: colorRamps,
       fonts: presetFonts,
+      // 文字サイズは 360px → 1280px で動く流体の段。最小側は「読める床」、
+      // 最大側は「版面に余裕がある」前提で決めている。
+      //
+      // 段の間隔は最低 1px。0.5px 刻みの段は作らない（和文では見分けられず、
+      // 微調整が積もるだけ）。最小の段は 12px を下回らない——better-typography の
+      // 床で、チップやタブの文字もこれを守る。
+      //
+      // `tokens` に置いて preset-panda の数字段（2xs〜9xl）を丸ごと置き換える。
+      // 残すと `fontSize="14"` が効いてしまい（=14rem ではなく段の 14 番目）、
+      // 段がまた増える。色を置き換えているのと同じ理由。
+      //
+      // root の font-size は流体にしない——余白の段が rem なので、root を動かすと
+      // 余白まで一緒に伸びる（ADR-0009 のスケールが崩れる）。
+      // 入力欄だけは iOS の自動ズームを避けるためにモバイルで 1rem を保つ（呼び出し側）。
+      fontSizes: {
+        // 12 → 13px。メタ・補助ラベル・タブ・チップ・カレンダーの曜日
+        meta: { value: "clamp(0.75rem, 0.7255rem + 0.1087vw, 0.8125rem)" },
+        // 13 → 14px。ボタン・ナビ・メニュー・リスト項目
+        ui: { value: "clamp(0.8125rem, 0.788rem + 0.1087vw, 0.875rem)" },
+        // 15 → 16px。本文・Markdown・カードの見出し・大きいボタン
+        prose: { value: "clamp(0.9375rem, 0.913rem + 0.1087vw, 1rem)" },
+        // 16 → 18px。ダイアログとモバイルヘッダーの見出し
+        subhead: { value: "clamp(1rem, 0.9511rem + 0.2174vw, 1.125rem)" },
+        // 19 → 24px。ページ見出し（h1）とメモの題名
+        display: {
+          value: "clamp(1.1875rem, 1.0652rem + 0.5435vw, 1.5rem)",
+        },
+      },
     },
     extend: {
       textStyles: {
@@ -110,29 +138,30 @@ const uiPreset = definePreset({
         // （同じ不透明度では暗い地に影が乗っているように見えない）。
         // 直値で書くとライト専用の墨が残り、ダークでカードが地に溶ける。
         // 名前は preset-panda の shadows（sm / md / lg / xl …）と衝突させない。
+        // 色は OKLCH で書く（`rgb(28 27 23)` は sRGB 表記の同じ色）。
         shadows: {
           card: {
             value: {
-              base: "0 1px 3px rgb(28 27 23 / 0.06)",
-              _dark: "0 1px 3px rgb(0 0 0 / 0.4)",
+              base: "0 1px 3px oklch(22.2% 0.0077 95.41 / 0.06)",
+              _dark: "0 1px 3px oklch(0 0 0 / 0.4)",
             },
           },
           lift: {
             value: {
-              base: "0 4px 14px rgb(28 27 23 / 0.10)",
-              _dark: "0 4px 14px rgb(0 0 0 / 0.45)",
+              base: "0 4px 14px oklch(22.2% 0.0077 95.41 / 0.10)",
+              _dark: "0 4px 14px oklch(0 0 0 / 0.45)",
             },
           },
           popover: {
             value: {
-              base: "0 8px 24px rgb(0 0 0 / 0.14)",
-              _dark: "0 8px 24px rgb(0 0 0 / 0.55)",
+              base: "0 8px 24px oklch(0 0 0 / 0.14)",
+              _dark: "0 8px 24px oklch(0 0 0 / 0.55)",
             },
           },
           dialog: {
             value: {
-              base: "0 12px 32px rgb(0 0 0 / 0.16)",
-              _dark: "0 12px 32px rgb(0 0 0 / 0.65)",
+              base: "0 12px 32px oklch(0 0 0 / 0.16)",
+              _dark: "0 12px 32px oklch(0 0 0 / 0.65)",
             },
           },
         },
@@ -144,16 +173,20 @@ const uiPreset = definePreset({
             },
           },
         },
-        // 余白（padding / margin / gap / inset offset）。4px グリッドを rem で表し、
-        // root の文字サイズに追従させる（旧来の 5 / 7 / 9 / 10 / 11 / 14 / 18 / 22px の
-        // 生値を近い段へ寄せた）。段は再利用される間隔の大きさで名付け、用途ごとの
-        // トークンは作らない。画面の左右余白だけは fluid な `page` に寄せる
+        // 余白（padding / margin / gap / inset offset）。rem で表し、root の文字サイズに
+        // 追従させる。段は再利用される間隔の大きさで名付け、用途ごとのトークンは作らない
+        // （`hair` だけは「髪の毛1本」という太さの名で、2px 段そのものを指す）。
+        //
+        // 刻みは 8px 以下が 2px、12px 以上が 4px（ADR-0009）。2px の段を `hair` として
+        // 持つのは、行間・チップ内の2px が 7 箇所で直書きされていたため。
+        // 画面の左右余白だけは fluid な `page` に寄せる
         // （1rem〜2rem を viewport の 4% で補間。旧 18px と md の 32 / 40px の
         // ばらつきとブレークポイントでの段差をなくす）。
         // 1px の境界・光学調整、safe-area を含む合成値、固定寸法に紐づく逃がし余白は
         // 段に寄せず、呼び出し側で px のまま書く。幅・高さの 100% のような相対値もそのまま。
         spacing: {
           page: { value: "clamp(1rem, 4vw, 2rem)" },
+          hair: { value: "0.125rem" },
           xs: { value: "0.25rem" },
           sm: { value: "0.375rem" },
           md: { value: "0.5rem" },
@@ -162,6 +195,7 @@ const uiPreset = definePreset({
           "2xl": { value: "1.25rem" },
           "3xl": { value: "1.5rem" },
           "4xl": { value: "2rem" },
+          "5xl": { value: "3rem" },
         },
       },
     },

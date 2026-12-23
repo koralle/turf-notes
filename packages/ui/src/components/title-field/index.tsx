@@ -17,7 +17,7 @@ const input = css({
   bg: "bgPage",
   border: "none",
   color: "textPrimary",
-  fontSize: { base: "1.1875rem", md: "1.3125rem" },
+  fontSize: "display",
   outline: "none",
   p: "0",
   textStyle: "heading",
@@ -33,7 +33,7 @@ const input = css({
 const hint = css({
   color: "textTertiary",
   display: "block",
-  fontSize: "0.71875rem",
+  fontSize: "meta",
   mt: "sm",
 });
 

@@ -86,8 +86,7 @@ const editorCol = css({
   overflow: { base: "visible", lg: "auto" },
   p: { base: "2xl" },
   py: { lg: "4xl" },
-  // lg の左右 48px はこのシートだけの広い余白なので生値（rem 相対）。
-  px: { lg: "3rem" },
+  px: { lg: "5xl" },
 });
 
 const rail = css({
@@ -461,7 +460,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
                     <Clock aria-hidden="true" size={12} />
                     投稿
                   </div>
-                  <div className={css({ fontSize: "0.71875rem" })}>
+                  <div className={css({ fontSize: "meta" })}>
                     {new Date(memo.createdAt).toLocaleString("ja-JP", {
                       timeZone: "Asia/Tokyo",
                     })}

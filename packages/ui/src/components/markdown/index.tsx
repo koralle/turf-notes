@@ -13,8 +13,11 @@ export const Markdown = ({ source }: { source: string }) => {
 
   return (
     <div
-      className={`markdown ${css({ fontSize: "0.90625rem", textStyle: "body" })}`}
+      className={`markdown ${css({ fontSize: "prose", textStyle: "body" })}`}
       // markdown-it は html:false で生 HTML をエスケープするため、出力は安全
+      // （`<script>` は `&lt;script&gt;`、`javascript:` / `data:` / `vbscript:` のリンクは
+      // リンク化されず本文のまま残ることを実際の入力で確認済み）。
+      // Semgrep の dangerouslySetInnerHTML 警告はこの設定を見ないので出る（誤検知）。
       // oxlint-disable-next-line react/no-danger
       dangerouslySetInnerHTML={{ __html: html }}
     />

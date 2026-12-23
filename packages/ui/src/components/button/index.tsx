@@ -21,7 +21,7 @@ export const buttonClass = cva({
     alignItems: "safe center",
     cursor: "pointer",
     display: "inline-flex",
-    fontWeight: 600,
+    fontWeight: 700,
     justifyContent: "safe center",
     // リンクに同じ見た目を付けたときに下線が出ないようにする（トップの「新規メモ」）。
     textDecoration: "none",
@@ -49,7 +49,7 @@ export const buttonClass = cva({
   variants: {
     size: {
       lg: {
-        fontSize: { base: "0.9375rem", md: "0.875rem" },
+        fontSize: "prose",
         gap: "sm",
         minH: "48px",
         px: "xl",
@@ -59,7 +59,7 @@ export const buttonClass = cva({
         "@media (pointer: fine) and (min-width: 768px)": { minH: "auto" },
       },
       md: {
-        fontSize: "0.84375rem",
+        fontSize: "ui",
         gap: "xs",
         minH: "44px",
         px: "xl",
@@ -67,7 +67,7 @@ export const buttonClass = cva({
         "@media (pointer: fine) and (min-width: 768px)": { minH: "auto" },
       },
       sm: {
-        fontSize: "0.8125rem",
+        fontSize: "ui",
         gap: "xs",
         minH: "44px",
         px: "lg",

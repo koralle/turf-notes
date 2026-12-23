@@ -130,7 +130,7 @@ const RaceView = ({
             alignItems: "center",
             color: "textTertiary",
             display: { base: "none", md: "flex" },
-            fontSize: "0.6875rem",
+            fontSize: "meta",
             gap: "xs",
             letterSpacing: "0.08em",
           })}
@@ -140,7 +140,7 @@ const RaceView = ({
         </div>
         <h1
           className={css({
-            fontSize: "1.1875rem",
+            fontSize: "display",
             m: 0,
             mt: "xs",
             textStyle: "heading",
@@ -152,7 +152,7 @@ const RaceView = ({
           <div
             className={css({
               color: "textSecondary",
-              fontSize: "0.78125rem",
+              fontSize: "meta",
               mt: "xs",
             })}
           >

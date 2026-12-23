@@ -10,8 +10,8 @@ const group = css({
   bg: "bgSunken",
   borderRadius: "10px",
   display: "flex",
-  gap: "2px",
-  p: "2px",
+  gap: "hair",
+  p: "hair",
   w: { base: "100%", md: "auto" },
 });
 
@@ -29,7 +29,7 @@ const segment = css({
   cursor: "pointer",
   display: "flex",
   flex: 1,
-  fontSize: "0.8125rem",
+  fontSize: "ui",
   fontWeight: 500,
   justifyContent: "center",
   minH: { base: "44px", md: "36px" },
@@ -41,7 +41,7 @@ const segment = css({
   "&[data-selected]": {
     bg: "accentSubtle",
     color: "accentText",
-    fontWeight: 600,
+    fontWeight: 700,
   },
   // _hover は実ポインタのときだけ当たる。選択中は hover でも塗りを保つ
   // （data-selected と _hover は詳細度が同じなので、この規則で上書きする）。

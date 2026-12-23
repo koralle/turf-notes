@@ -19,7 +19,7 @@ const refItem = css({
   borderBottomStyle: "solid",
   borderBottomWidth: { base: "1px", md: "0" },
   display: "flex",
-  fontSize: "0.75rem",
+  fontSize: "meta",
   gap: "sm",
   minH: { base: "42px", md: "auto" },
 });
@@ -50,10 +50,10 @@ const actionLink = css({
   color: "textSecondary",
   cursor: "pointer",
   display: "flex",
-  fontSize: { base: "0.8125rem", md: "0.71875rem" },
+  fontSize: "ui",
   minH: { base: "40px", md: "auto" },
   mt: "md",
-  textAlign: "left",
+  textAlign: "start",
   textDecoration: "underline",
   w: "100%",
 });

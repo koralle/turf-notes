@@ -31,7 +31,7 @@ const wrap = css({
 });
 
 const title = css({
-  fontSize: { base: "1.0625rem", md: "1.1875rem" },
+  fontSize: "display",
   m: 0,
   textStyle: "heading",
 });
@@ -40,10 +40,10 @@ const group = css({ mt: "xl" });
 
 const groupLabel = css({
   color: "textSecondary",
-  fontSize: "0.78125rem",
-  fontWeight: 600,
+  fontSize: "meta",
+  fontWeight: 700,
   mb: "md",
-  pl: "2px",
+  pl: "hair",
 });
 
 const groupCard = css({
@@ -73,7 +73,7 @@ const row = css({
   color: "textPrimary",
   display: "flex",
   flex: 1,
-  fontSize: "0.90625rem",
+  fontSize: "prose",
   gap: "md",
   minH: "50px",
   minWidth: 0,
@@ -105,11 +105,11 @@ const count = css({
   bg: "bgSunken",
   borderRadius: "999px",
   color: "textSecondary",
-  fontSize: "0.75rem",
+  fontSize: "meta",
   fontVariantNumeric: "tabular-nums",
-  fontWeight: 600,
+  fontWeight: 700,
   px: "md",
-  py: "2px",
+  py: "hair",
 });
 
 function TagsPage() {
