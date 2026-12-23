@@ -10,8 +10,8 @@ const group = css({
   bg: "bgSunken",
   borderRadius: "10px",
   display: "flex",
-  gap: "2px",
-  p: "2px",
+  gap: "hair",
+  p: "hair",
   w: { base: "100%", md: "auto" },
 });
 

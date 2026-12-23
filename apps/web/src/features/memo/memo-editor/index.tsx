@@ -86,8 +86,7 @@ const editorCol = css({
   overflow: { base: "visible", lg: "auto" },
   p: { base: "2xl" },
   py: { lg: "4xl" },
-  // lg の左右 48px はこのシートだけの広い余白なので生値（rem 相対）。
-  px: { lg: "3rem" },
+  px: { lg: "5xl" },
 });
 
 const rail = css({

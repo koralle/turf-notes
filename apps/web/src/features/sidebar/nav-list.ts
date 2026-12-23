@@ -12,7 +12,7 @@ export const navList = cva({
   base: {
     display: "flex",
     flexDirection: "column",
-    gap: "2px",
+    gap: "hair",
     position: "relative",
     "&::before": {
       bg: "accentSubtle",

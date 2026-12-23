@@ -43,7 +43,7 @@ const groupLabel = css({
   fontSize: "0.78125rem",
   fontWeight: 600,
   mb: "md",
-  pl: "2px",
+  pl: "hair",
 });
 
 const groupCard = css({
@@ -109,7 +109,7 @@ const count = css({
   fontVariantNumeric: "tabular-nums",
   fontWeight: 600,
   px: "md",
-  py: "2px",
+  py: "hair",
 });
 
 function TagsPage() {

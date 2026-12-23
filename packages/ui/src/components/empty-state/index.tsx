@@ -43,7 +43,7 @@ export const EmptyState = ({
       fontSize: "0.875rem",
       lineHeight: "loose",
       px: "xl",
-      py: "48px",
+      py: "5xl",
       textAlign: "center",
       textStyle: "body",
     })}

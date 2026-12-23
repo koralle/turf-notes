@@ -16,7 +16,7 @@ const countStyle = css({
   lineHeight: 1.25,
   ms: "auto",
   px: "sm",
-  py: "2px",
+  py: "hair",
   transitionDuration: "fast",
   transitionProperty: "background-color, color",
   transitionTimingFunction: "standard",

@@ -239,7 +239,7 @@ export const calendarWeekday = css({
   color: "textTertiary",
   fontSize: "0.625rem",
   fontWeight: "normal",
-  p: "2px",
+  p: "hair",
   textAlign: "center",
 });
 
