@@ -322,7 +322,7 @@ export const candidateMain = css({
   // 面の色は親のチップが持つ（種類ごとに horse / person / theme の淡色）。ここで名前の付いた
   // 色を敷くとチップの種類色が消えるので、文字色（= その種類の濃い色）を薄く重ねる。
   // 明度フィルタだとダークで差が出なかった。
-  _hover: { bg: "color-mix(in oklab, currentColor 12%, transparent)" },
+  _hover: { bg: "color-mix(in oklch, currentColor 12%, transparent)" },
   _pointerCoarse: { minH: "44px" },
 });
 

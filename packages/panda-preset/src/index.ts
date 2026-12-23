@@ -110,29 +110,30 @@ const uiPreset = definePreset({
         // （同じ不透明度では暗い地に影が乗っているように見えない）。
         // 直値で書くとライト専用の墨が残り、ダークでカードが地に溶ける。
         // 名前は preset-panda の shadows（sm / md / lg / xl …）と衝突させない。
+        // 色は OKLCH で書く（`rgb(28 27 23)` は sRGB 表記の同じ色）。
         shadows: {
           card: {
             value: {
-              base: "0 1px 3px rgb(28 27 23 / 0.06)",
-              _dark: "0 1px 3px rgb(0 0 0 / 0.4)",
+              base: "0 1px 3px oklch(22.2% 0.0077 95.41 / 0.06)",
+              _dark: "0 1px 3px oklch(0 0 0 / 0.4)",
             },
           },
           lift: {
             value: {
-              base: "0 4px 14px rgb(28 27 23 / 0.10)",
-              _dark: "0 4px 14px rgb(0 0 0 / 0.45)",
+              base: "0 4px 14px oklch(22.2% 0.0077 95.41 / 0.10)",
+              _dark: "0 4px 14px oklch(0 0 0 / 0.45)",
             },
           },
           popover: {
             value: {
-              base: "0 8px 24px rgb(0 0 0 / 0.14)",
-              _dark: "0 8px 24px rgb(0 0 0 / 0.55)",
+              base: "0 8px 24px oklch(0 0 0 / 0.14)",
+              _dark: "0 8px 24px oklch(0 0 0 / 0.55)",
             },
           },
           dialog: {
             value: {
-              base: "0 12px 32px rgb(0 0 0 / 0.16)",
-              _dark: "0 12px 32px rgb(0 0 0 / 0.65)",
+              base: "0 12px 32px oklch(0 0 0 / 0.16)",
+              _dark: "0 12px 32px oklch(0 0 0 / 0.65)",
             },
           },
         },
