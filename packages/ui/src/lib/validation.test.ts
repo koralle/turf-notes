@@ -193,6 +193,43 @@ describe("タグと参照の上限", () => {
       links: linkLimitMessage,
     });
   });
+
+  test("本文とタイトルの #名前 もタグとして数える", () => {
+    // 既存 15 + 保留 4 で 19 個。本文の #名前 で 20 個ちょうど。
+    const draft: Partial<MemoDraft> = {
+      body: "本文 #お題",
+      pendingTags: [
+        { kind: "theme", name: "a" },
+        { kind: "theme", name: "b" },
+        { kind: "theme", name: "c" },
+        { kind: "theme", name: "d" },
+      ],
+      tagIds: tagIdList(15),
+    };
+
+    expect(errorsOf(draft)).toStrictEqual({});
+    // タイトルに 2 つ目の #名前 を足すと 21 個目。
+    expect(errorsOf({ ...draft, title: "#もう一つ" })).toStrictEqual({
+      tags: tagLimitMessage,
+    });
+  });
+
+  test("保留タグと同じ名前の #名前 は 1 回だけ数える", () => {
+    // 保留の お題 と本文の #お題 は保存後に同じタグになる。どちらも数えると 21 個。
+    expect(
+      errorsOf({
+        body: "本文 #お題",
+        pendingTags: [
+          { kind: "theme", name: "お題" },
+          { kind: "theme", name: "b" },
+          { kind: "theme", name: "c" },
+          { kind: "theme", name: "d" },
+          { kind: "theme", name: "e" },
+        ],
+        tagIds: tagIdList(15),
+      })
+    ).toStrictEqual({});
+  });
 });
 
 describe("保存する値", () => {
