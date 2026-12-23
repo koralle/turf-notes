@@ -24,6 +24,13 @@ export const errorSpacing = css({ display: "block", mb: "sm" });
 
 export const hiddenLabel = visuallyHidden();
 
+/**
+ * 入力欄の文字サイズ。モバイルの `1rem`（16px）は、iOS が入力欄のフォーカスで
+ * ページ全体をズームしない下限。`md` 以上は段（ui）に任せる。
+ * 入力欄はどれも同じ組を使う（片方だけ直すと iOS でそこだけ拡大する）。
+ */
+const fieldFontSize = { base: "1rem", md: "ui" } as const;
+
 // 入力欄は白い面として置く（地が canvas なので境界で区切れる）。
 // 境界は 3:1 を満たす borderField。フォーカスは他の操作部品と同じ 2px の accent リング。
 export const field = css({
@@ -33,7 +40,7 @@ export const field = css({
   borderStyle: "solid",
   borderWidth: "1px",
   fontFamily: "inherit",
-  fontSize: { base: "1rem", md: "ui" },
+  fontSize: fieldFontSize,
   minH: { base: "44px", md: "auto" },
   minW: 0,
   py: "md",
@@ -65,14 +72,14 @@ export const selectTrigger = css({
   cursor: "pointer",
   display: "flex",
   fontFamily: "inherit",
-  fontSize: { base: "1rem", md: "ui" },
+  fontSize: fieldFontSize,
   gap: "sm",
   justifyContent: "space-between",
   minH: { base: "44px", md: "auto" },
   minW: 0,
   py: "md",
   px: "lg",
-  textAlign: "left",
+  textAlign: "start",
   w: "100%",
   _focus: { borderColor: "accentBorder" },
   // 枠色の差（borderDefault と accentBorder は 1.5:1 前後）だけではフォーカスが見えないので、
@@ -143,7 +150,7 @@ export const dateGroup = css({
   borderStyle: "solid",
   borderWidth: "1px",
   display: "flex",
-  fontSize: { base: "1rem", md: "ui" },
+  fontSize: fieldFontSize,
   gap: "xs",
   minH: { base: "44px", md: "auto" },
   py: "md",
@@ -222,7 +229,7 @@ export const calendarNav = css({
   borderRadius: "4px",
   color: "textSecondary",
   cursor: "pointer",
-  fontSize: "caption",
+  fontSize: "meta",
   py: "xs",
   px: "sm",
   _focusVisible: {
@@ -237,7 +244,7 @@ export const calendarGrid = css({ borderCollapse: "collapse" });
 
 export const calendarWeekday = css({
   color: "textTertiary",
-  fontSize: "caption",
+  fontSize: "meta",
   fontWeight: "normal",
   p: "hair",
   textAlign: "center",

@@ -81,7 +81,7 @@ const kindLine = css({
   alignItems: "center",
   color: "textSecondary",
   display: { base: "flex", md: "none" },
-  fontSize: "caption",
+  fontSize: "meta",
   gap: "sm",
   mt: "sm",
 });
@@ -106,7 +106,7 @@ const eyebrow = css({
   alignItems: "center",
   color: "textTertiary",
   display: { base: "none", md: "flex" },
-  fontSize: "caption",
+  fontSize: "meta",
   gap: "xs",
   letterSpacing: "0.08em",
   mb: "xs",

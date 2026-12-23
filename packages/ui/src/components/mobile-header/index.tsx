@@ -45,7 +45,7 @@ const actionSlot = css({
 
 const noteStyle = css({
   color: "textTertiary",
-  fontSize: "caption",
+  fontSize: "meta",
   ml: "auto",
   pr: "lg",
 });

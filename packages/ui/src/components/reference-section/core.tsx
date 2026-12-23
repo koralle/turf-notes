@@ -53,7 +53,7 @@ const actionLink = css({
   fontSize: "ui",
   minH: { base: "40px", md: "auto" },
   mt: "md",
-  textAlign: "left",
+  textAlign: "start",
   textDecoration: "underline",
   w: "100%",
 });

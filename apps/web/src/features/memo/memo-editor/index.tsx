@@ -460,7 +460,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
                     <Clock aria-hidden="true" size={12} />
                     投稿
                   </div>
-                  <div className={css({ fontSize: "caption" })}>
+                  <div className={css({ fontSize: "meta" })}>
                     {new Date(memo.createdAt).toLocaleString("ja-JP", {
                       timeZone: "Asia/Tokyo",
                     })}

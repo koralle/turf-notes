@@ -78,12 +78,14 @@ const titleStyle = css({
   lineClamp: 2,
   minWidth: 0,
   textStyle: "heading",
+  // 2 行で切るとき、和文は最後の 1 字だけが次の行に残ることがある。
+  textWrap: "pretty",
 });
 
 const timeStyle = css({
   color: "textTertiary",
   flexShrink: 0,
-  fontSize: "caption",
+  fontSize: "meta",
   fontVariantNumeric: "tabular-nums",
 });
 
@@ -93,6 +95,7 @@ const excerptStyle = css({
   lineClamp: 2,
   lineHeight: "normal",
   mt: "sm",
+  textWrap: "pretty",
 });
 
 const metaStyle = css({
@@ -107,7 +110,7 @@ const refStyle = css({
   alignItems: "center",
   color: "textTertiary",
   display: "inline-flex",
-  fontSize: "caption",
+  fontSize: "meta",
   gap: "xs",
 });
 

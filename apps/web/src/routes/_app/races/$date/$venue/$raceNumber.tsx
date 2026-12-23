@@ -130,7 +130,7 @@ const RaceView = ({
             alignItems: "center",
             color: "textTertiary",
             display: { base: "none", md: "flex" },
-            fontSize: "caption",
+            fontSize: "meta",
             gap: "xs",
             letterSpacing: "0.08em",
           })}

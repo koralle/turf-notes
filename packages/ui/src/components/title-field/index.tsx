@@ -33,7 +33,7 @@ const input = css({
 const hint = css({
   color: "textTertiary",
   display: "block",
-  fontSize: "caption",
+  fontSize: "meta",
   mt: "sm",
 });
 

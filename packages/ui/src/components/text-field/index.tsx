@@ -22,7 +22,7 @@ const inputWithMargin = css({ mt: "sm" });
 const hintStyle = css({
   color: "textTertiary",
   display: "block",
-  fontSize: "caption",
+  fontSize: "meta",
   mt: "sm",
 });
 

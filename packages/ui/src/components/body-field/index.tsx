@@ -16,6 +16,7 @@ const area = css({
   borderWidth: "1px",
   boxShadow: "card",
   color: "textPrimary",
+  // モバイルの 1rem は iOS の自動ズームの下限（16px）。md 以上は本文の段。
   fontSize: { base: "1rem", md: "prose" },
   lineHeight: "loose",
   mt: "xl",

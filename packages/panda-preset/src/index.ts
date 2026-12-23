@@ -39,6 +39,34 @@ const uiPreset = definePreset({
     tokens: {
       colors: colorRamps,
       fonts: presetFonts,
+      // 文字サイズは 360px → 1280px で動く流体の段。最小側は「読める床」、
+      // 最大側は「版面に余裕がある」前提で決めている。
+      //
+      // 段の間隔は最低 1px。0.5px 刻みの段は作らない（和文では見分けられず、
+      // 微調整が積もるだけ）。最小の段は 12px を下回らない——better-typography の
+      // 床で、チップやタブの文字もこれを守る。
+      //
+      // `tokens` に置いて preset-panda の数字段（2xs〜9xl）を丸ごと置き換える。
+      // 残すと `fontSize="14"` が効いてしまい（=14rem ではなく段の 14 番目）、
+      // 段がまた増える。色を置き換えているのと同じ理由。
+      //
+      // root の font-size は流体にしない——余白の段が rem なので、root を動かすと
+      // 余白まで一緒に伸びる（ADR-0009 のスケールが崩れる）。
+      // 入力欄だけは iOS の自動ズームを避けるためにモバイルで 1rem を保つ（呼び出し側）。
+      fontSizes: {
+        // 12 → 13px。メタ・補助ラベル・タブ・チップ・カレンダーの曜日
+        meta: { value: "clamp(0.75rem, 0.7255rem + 0.1087vw, 0.8125rem)" },
+        // 13 → 14px。ボタン・ナビ・メニュー・リスト項目
+        ui: { value: "clamp(0.8125rem, 0.788rem + 0.1087vw, 0.875rem)" },
+        // 15 → 16px。本文・Markdown・カードの見出し・大きいボタン
+        prose: { value: "clamp(0.9375rem, 0.913rem + 0.1087vw, 1rem)" },
+        // 16 → 18px。ダイアログとモバイルヘッダーの見出し
+        subhead: { value: "clamp(1rem, 0.9511rem + 0.2174vw, 1.125rem)" },
+        // 19 → 24px。ページ見出し（h1）とメモの題名
+        display: {
+          value: "clamp(1.1875rem, 1.0652rem + 0.5435vw, 1.5rem)",
+        },
+      },
     },
     extend: {
       textStyles: {
@@ -64,30 +92,6 @@ const uiPreset = definePreset({
         },
       },
       tokens: {
-        // 文字サイズは 360px → 1280px で動く流体の段。最小側は「読める床」、
-        // 最大側は「版面に余裕がある」前提で決めている。段の間隔は最低 1px
-        // （0.5px 刻みの段は作らない。和文では見分けられず、微調整が積もるだけ）。
-        // root の font-size は流体にしない——余白の段が rem なので、root を動かすと
-        // 余白まで一緒に伸びる（ADR-0009 のスケールが崩れる）。
-        // 入力欄だけは iOS の自動ズームを避けるためにモバイルで 1rem を保つ（呼び出し側）。
-        fontSizes: {
-          // 11 → 12px。タブ・チップ・カレンダーの曜日
-          caption: {
-            value: "clamp(0.6875rem, 0.663rem + 0.1087vw, 0.75rem)",
-          },
-          // 12 → 13px。補助ラベル・件数・メタ
-          meta: { value: "clamp(0.75rem, 0.7255rem + 0.1087vw, 0.8125rem)" },
-          // 13 → 14px。ボタン・ナビ・メニュー・リスト項目
-          ui: { value: "clamp(0.8125rem, 0.788rem + 0.1087vw, 0.875rem)" },
-          // 15 → 16px。本文・Markdown・カードの見出し・大きいボタン
-          prose: { value: "clamp(0.9375rem, 0.913rem + 0.1087vw, 1rem)" },
-          // 16 → 18px。ダイアログとモバイルヘッダーの見出し
-          subhead: { value: "clamp(1rem, 0.9701rem + 0.163vw, 1.125rem)" },
-          // 19 → 24px。ページ見出し（h1）とメモの題名
-          display: {
-            value: "clamp(1.1875rem, 1.1522rem + 0.4348vw, 1.5rem)",
-          },
-        },
         // モーション（Phase 3 で凍結）。UI の既定は 300ms 未満、400ms は
         // モーダル／シートの入場だけ。退場は入場より一段短くする。
         durations: {

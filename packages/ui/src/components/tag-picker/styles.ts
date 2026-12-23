@@ -40,7 +40,7 @@ export const triggerLabel = css({
 
 export const searchSlot = css({ display: "grid", gap: "xs", pb: "lg" });
 
-export const searchError = css({ color: "dangerText", fontSize: "caption" });
+export const searchError = css({ color: "dangerText", fontSize: "meta" });
 
 export const kindSlot = css({ flex: "0 0 92px", w: "92px" });
 
@@ -181,7 +181,7 @@ export const inlineScroll = css({
 
 export const inlineLabel = css({
   color: "textTertiary",
-  fontSize: "caption",
+  fontSize: "meta",
   fontWeight: 700,
 });
 
@@ -198,7 +198,7 @@ export const suggestionChip = css({
   color: "textPrimary",
   cursor: "pointer",
   display: "inline-flex",
-  fontSize: "caption",
+  fontSize: "meta",
   gap: "xs",
   minH: "32px",
   px: "md",
@@ -223,7 +223,7 @@ export const resultRow = css({
   gap: "md",
   minH: "44px",
   px: "sm",
-  textAlign: "left",
+  textAlign: "start",
   w: "100%",
   _focusVisible: { outline: "2px solid", outlineColor: "focusRing" },
   _hover: { bg: "accentSubtle" },
@@ -251,7 +251,7 @@ export const inlineCreateButton = css({
   minH: "44px",
   minWidth: 0,
   px: "lg",
-  textAlign: "left",
+  textAlign: "start",
   _focusVisible: { outline: "2px solid", outlineColor: "focusRing" },
   _hover: { bg: "accentSolid", color: "accentOnSolid" },
 });
@@ -314,7 +314,7 @@ export const candidateMain = css({
   color: "inherit",
   cursor: "pointer",
   display: "inline-flex",
-  fontSize: "caption",
+  fontSize: "meta",
   gap: "xs",
   minH: "32px",
   px: "md",
@@ -343,7 +343,7 @@ export const candidateDismiss = css({
 export const attachedLabel = css({
   alignItems: "center",
   display: "inline-flex",
-  fontSize: "caption",
+  fontSize: "meta",
   gap: "xs",
   minH: "32px",
   px: "md",

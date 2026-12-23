@@ -20,7 +20,7 @@ const secondary = css({
 
 const recoveryNote = css({
   color: "textTertiary",
-  fontSize: "caption",
+  fontSize: "meta",
   lineHeight: 1.7,
   mt: "lg",
 });

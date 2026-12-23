@@ -60,6 +60,9 @@ export const Route = createFileRoute("/_app/memos/$memoId")({
 });
 
 const wrap = css({
+  // 和文の 1 行は 30〜40 字が読みやすい。カードごと読みやすい幅に止め、
+  // 行だけを狭めない（カードの中に文字の無い余白を作らない）。本文で 38 字。
+  maxWidth: "46rem",
   pb: {
     base: "calc(var(--spacing-3xl) + env(safe-area-inset-bottom))",
     md: "4xl",
