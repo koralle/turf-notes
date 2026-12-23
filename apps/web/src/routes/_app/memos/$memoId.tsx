@@ -100,7 +100,7 @@ const titleRow = css({
 
 const h1 = css({
   flex: 1,
-  fontSize: { base: "1.25rem", md: "1.5rem" },
+  fontSize: "display",
   m: 0,
   minWidth: 0,
   textStyle: "heading",
@@ -132,7 +132,7 @@ const sectionLabel = css({
   alignItems: "center",
   color: "textSecondary",
   display: "flex",
-  fontSize: "0.78125rem",
+  fontSize: "meta",
   fontWeight: 700,
   gap: "sm",
   letterSpacing: "0.02em",
@@ -153,7 +153,7 @@ const refLink = css({
   borderBottomWidth: { base: "1px", md: "0" },
   color: "accentText",
   display: "flex",
-  fontSize: "0.8125rem",
+  fontSize: "ui",
   gap: "sm",
   py: { base: "lg", md: "xs" },
 });

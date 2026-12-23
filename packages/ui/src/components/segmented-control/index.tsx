@@ -29,7 +29,7 @@ const segment = css({
   cursor: "pointer",
   display: "flex",
   flex: 1,
-  fontSize: "0.8125rem",
+  fontSize: "ui",
   fontWeight: 500,
   justifyContent: "center",
   minH: { base: "44px", md: "36px" },

@@ -31,7 +31,7 @@ const wrap = css({
 });
 
 const title = css({
-  fontSize: { base: "1.0625rem", md: "1.1875rem" },
+  fontSize: "display",
   m: 0,
   textStyle: "heading",
 });
@@ -40,7 +40,7 @@ const group = css({ mt: "xl" });
 
 const groupLabel = css({
   color: "textSecondary",
-  fontSize: "0.78125rem",
+  fontSize: "meta",
   fontWeight: 700,
   mb: "md",
   pl: "hair",
@@ -73,7 +73,7 @@ const row = css({
   color: "textPrimary",
   display: "flex",
   flex: 1,
-  fontSize: "0.90625rem",
+  fontSize: "prose",
   gap: "md",
   minH: "50px",
   minWidth: 0,
@@ -105,7 +105,7 @@ const count = css({
   bg: "bgSunken",
   borderRadius: "999px",
   color: "textSecondary",
-  fontSize: "0.75rem",
+  fontSize: "meta",
   fontVariantNumeric: "tabular-nums",
   fontWeight: 700,
   px: "md",

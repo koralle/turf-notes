@@ -49,7 +49,7 @@ export const buttonClass = cva({
   variants: {
     size: {
       lg: {
-        fontSize: { base: "0.9375rem", md: "0.875rem" },
+        fontSize: "prose",
         gap: "sm",
         minH: "48px",
         px: "xl",
@@ -59,7 +59,7 @@ export const buttonClass = cva({
         "@media (pointer: fine) and (min-width: 768px)": { minH: "auto" },
       },
       md: {
-        fontSize: "0.84375rem",
+        fontSize: "ui",
         gap: "xs",
         minH: "44px",
         px: "xl",
@@ -67,7 +67,7 @@ export const buttonClass = cva({
         "@media (pointer: fine) and (min-width: 768px)": { minH: "auto" },
       },
       sm: {
-        fontSize: "0.8125rem",
+        fontSize: "ui",
         gap: "xs",
         minH: "44px",
         px: "lg",

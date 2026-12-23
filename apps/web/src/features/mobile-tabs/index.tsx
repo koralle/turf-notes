@@ -41,7 +41,7 @@ const tab = css({
   display: "flex",
   flex: 1,
   flexDirection: "column",
-  fontSize: "0.625rem",
+  fontSize: "caption",
   gap: "xs",
   justifyContent: "center",
   letterSpacing: "0.02em",

@@ -10,7 +10,7 @@ const countStyle = css({
   borderRadius: "999px",
   color: "textTertiary",
   flexShrink: 0,
-  fontSize: "0.75rem",
+  fontSize: "meta",
   fontVariantNumeric: "tabular-nums",
   fontWeight: 500,
   lineHeight: 1.25,

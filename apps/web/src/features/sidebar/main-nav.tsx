@@ -12,7 +12,7 @@ const navItem = css({
   borderRadius: "8px",
   color: "textSecondary",
   display: "flex",
-  fontSize: "0.84375rem",
+  fontSize: "ui",
   gap: "md",
   minH: "36px",
   position: "relative",

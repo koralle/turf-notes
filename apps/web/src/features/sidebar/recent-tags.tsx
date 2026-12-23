@@ -23,7 +23,7 @@ const sideHead = css({
 
 const sideLabel = css({
   color: "textTertiary",
-  fontSize: "0.75rem",
+  fontSize: "meta",
   fontWeight: 700,
   // 字間は見出し（textStyles.heading）と同じ値に寄せる。
   letterSpacing: "0.05em",
@@ -35,7 +35,7 @@ const sideMore = css({
   color: "textTertiary",
   display: "inline-flex",
   flexShrink: 0,
-  fontSize: "0.75rem",
+  fontSize: "meta",
   // 文字だけだと当たり判定が行の高さに負けるので、24px を下限にする（2.5.8）。
   minH: "24px",
   textDecoration: "none",
@@ -53,7 +53,7 @@ const sideMore = css({
 
 const tagsError = css({
   color: "textTertiary",
-  fontSize: "0.75rem",
+  fontSize: "meta",
   lineHeight: 1.5,
   mt: "xl",
   px: "md",
@@ -65,7 +65,7 @@ const retryButton = css({ alignSelf: "flex-start", mt: "xs" });
 // 一覧の代わりに置く一行。行が無いことを黙って隠さない。
 const sideEmpty = css({
   color: "textTertiary",
-  fontSize: "0.75rem",
+  fontSize: "meta",
   lineHeight: 1.5,
   px: "md",
   py: "xs",
@@ -76,7 +76,7 @@ const tagRow = css({
   borderRadius: "8px",
   color: "textPrimary",
   display: "flex",
-  fontSize: "0.78125rem",
+  fontSize: "meta",
   gap: "md",
   minH: "28px",
   position: "relative",

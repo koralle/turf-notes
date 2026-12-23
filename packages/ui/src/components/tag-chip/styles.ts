@@ -6,7 +6,7 @@ const base = {
   alignItems: "center",
   borderRadius: "999px",
   display: "inline-flex",
-  fontSize: "0.71875rem",
+  fontSize: "caption",
   fontWeight: 700,
   gap: "sm",
   px: "md",

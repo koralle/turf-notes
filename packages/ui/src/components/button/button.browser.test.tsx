@@ -6,6 +6,10 @@ import { render } from "vitest-browser-react";
 
 import { Button, buttonClass } from ".";
 
+/** 計算値の `13.058px` から数値を取る（流体の段はビューポートで端数が付く）。 */
+const fontSizePx = (element: Element) =>
+  Number(getComputedStyle(element).fontSize.replace("px", ""));
+
 /** トークンの計算値を実際に解決して返す。色のリテラルをテストに書かないため。 */
 const colorOf = (token: string) => {
   const probe = document.createElement("div");
@@ -189,7 +193,7 @@ describe("Button", () => {
     }
   });
 
-  test("size で文字・余白・アイコンとの間隔が変わる", async () => {
+  test("size で文字サイズが流体の段の間で変わる", async () => {
     const screen = await render(
       <>
         <Button size="sm">小</Button>
@@ -197,16 +201,42 @@ describe("Button", () => {
       </>
     );
 
-    const small = screen.getByRole("button", { name: "小" }).element();
+    // sm は ui（13〜14px）、lg は prose（15〜16px）。clamp なのでビューポートで
+    // 値が変わる。固定値を書かず、段の範囲と大小関係で見る。
+    const small = fontSizePx(
+      screen.getByRole("button", { name: "小" }).element()
+    );
 
-    expect(getComputedStyle(small).fontSize).toBe("13px");
-    expect(getComputedStyle(small).paddingTop).toBe("6px");
+    const large = fontSizePx(
+      screen.getByRole("button", { name: "大" }).element()
+    );
 
-    const large = screen.getByRole("button", { name: "大" }).element();
+    expect(small).toBeGreaterThanOrEqual(13);
+    expect(small).toBeLessThanOrEqual(14);
+    expect(large).toBeGreaterThanOrEqual(15);
+    expect(large).toBeLessThanOrEqual(16);
+    expect(large).toBeGreaterThan(small);
+  });
 
-    expect(getComputedStyle(large).fontSize).toBe("15px");
-    expect(getComputedStyle(large).paddingTop).toBe("12px");
-    expect(getComputedStyle(large).columnGap).toBe("6px");
+  test("size で余白とアイコンとの間隔が変わる", async () => {
+    const screen = await render(
+      <>
+        <Button size="sm">小</Button>
+        <Button size="lg">大</Button>
+      </>
+    );
+
+    expect(
+      getComputedStyle(screen.getByRole("button", { name: "小" }).element())
+        .paddingTop
+    ).toBe("6px");
+
+    const large = getComputedStyle(
+      screen.getByRole("button", { name: "大" }).element()
+    );
+
+    expect(large.paddingTop).toBe("12px");
+    expect(large.columnGap).toBe("6px");
   });
 
   test("全幅でもラベルが横・縦とも中央に来る", async () => {

@@ -86,7 +86,7 @@ const iconSlot = css({
 });
 
 const title = css({
-  fontSize: "1rem",
+  fontSize: "subhead",
   fontWeight: 700,
   m: 0,
   textStyle: "heading",
@@ -113,7 +113,7 @@ const kindField = css({ display: "block", w: "100%" });
 
 const kindLabel = css({
   display: "block",
-  fontSize: "0.75rem",
+  fontSize: "meta",
   mb: "sm",
 });
 

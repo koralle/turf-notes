@@ -16,7 +16,7 @@ const area = css({
   borderWidth: "1px",
   boxShadow: "card",
   color: "textPrimary",
-  fontSize: { base: "1rem", md: "0.9375rem" },
+  fontSize: { base: "1rem", md: "prose" },
   lineHeight: "loose",
   mt: "xl",
   minHeight: { base: "320px", md: "360px" },

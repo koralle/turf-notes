@@ -17,7 +17,7 @@ export const trigger = css({
   display: "inline-flex",
   flexBasis: "100%",
   flexShrink: 0,
-  fontSize: "0.78125rem",
+  fontSize: "meta",
   fontWeight: 700,
   gap: "sm",
   justifyContent: "center",
@@ -40,7 +40,7 @@ export const triggerLabel = css({
 
 export const searchSlot = css({ display: "grid", gap: "xs", pb: "lg" });
 
-export const searchError = css({ color: "dangerText", fontSize: "0.71875rem" });
+export const searchError = css({ color: "dangerText", fontSize: "caption" });
 
 export const kindSlot = css({ flex: "0 0 92px", w: "92px" });
 
@@ -57,7 +57,7 @@ export const list = css({
 
 export const name = css({
   flex: 1,
-  fontSize: "0.8125rem",
+  fontSize: "ui",
   minWidth: 0,
   overflow: "hidden",
   textOverflow: "ellipsis",
@@ -66,7 +66,7 @@ export const name = css({
 
 export const empty = css({
   color: "textTertiary",
-  fontSize: "0.75rem",
+  fontSize: "meta",
   py: "lg",
 });
 
@@ -104,7 +104,7 @@ export const dialogBody = css({
 
 /** 見出しは typography だけ。 flex を持たせない（Dialog の内側で縦に伸びてしまう）。 */
 export const title = css({
-  fontSize: "0.8125rem",
+  fontSize: "ui",
   fontWeight: 700,
   m: 0,
 });
@@ -181,7 +181,7 @@ export const inlineScroll = css({
 
 export const inlineLabel = css({
   color: "textTertiary",
-  fontSize: "0.6875rem",
+  fontSize: "caption",
   fontWeight: 700,
 });
 
@@ -198,7 +198,7 @@ export const suggestionChip = css({
   color: "textPrimary",
   cursor: "pointer",
   display: "inline-flex",
-  fontSize: "0.71875rem",
+  fontSize: "caption",
   gap: "xs",
   minH: "32px",
   px: "md",
@@ -245,7 +245,7 @@ export const inlineCreateButton = css({
   cursor: "pointer",
   display: "flex",
   flex: 1,
-  fontSize: "0.78125rem",
+  fontSize: "meta",
   fontWeight: 700,
   gap: "xs",
   minH: "44px",
@@ -282,7 +282,7 @@ export const doneButton = css({
   cursor: "pointer",
   display: "flex",
   flexShrink: 0,
-  fontSize: "0.9375rem",
+  fontSize: "prose",
   fontWeight: "700",
   h: "48px",
   justifyContent: "center",
@@ -314,7 +314,7 @@ export const candidateMain = css({
   color: "inherit",
   cursor: "pointer",
   display: "inline-flex",
-  fontSize: "0.71875rem",
+  fontSize: "caption",
   gap: "xs",
   minH: "32px",
   px: "md",
@@ -343,7 +343,7 @@ export const candidateDismiss = css({
 export const attachedLabel = css({
   alignItems: "center",
   display: "inline-flex",
-  fontSize: "0.71875rem",
+  fontSize: "caption",
   gap: "xs",
   minH: "32px",
   px: "md",

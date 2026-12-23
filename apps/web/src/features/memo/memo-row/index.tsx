@@ -18,7 +18,7 @@ const groupLabel = css({
   alignItems: "baseline",
   color: "textPrimary",
   display: "flex",
-  fontSize: "0.9375rem",
+  fontSize: "prose",
   fontWeight: 700,
   justifyContent: "space-between",
   letterSpacing: "0.02em",
@@ -35,7 +35,7 @@ const groupIcon = css({ color: "textSecondary", flexShrink: 0 });
 
 const groupCount = css({
   color: "textTertiary",
-  fontSize: "0.75rem",
+  fontSize: "meta",
   fontVariantNumeric: "tabular-nums",
 });
 
@@ -74,7 +74,7 @@ const headRow = css({
 const titleStyle = css({
   color: "textPrimary",
   flex: 1,
-  fontSize: "0.9375rem",
+  fontSize: "prose",
   lineClamp: 2,
   minWidth: 0,
   textStyle: "heading",
@@ -83,13 +83,13 @@ const titleStyle = css({
 const timeStyle = css({
   color: "textTertiary",
   flexShrink: 0,
-  fontSize: "0.71875rem",
+  fontSize: "caption",
   fontVariantNumeric: "tabular-nums",
 });
 
 const excerptStyle = css({
   color: "textSecondary",
-  fontSize: "0.8125rem",
+  fontSize: "ui",
   lineClamp: 2,
   lineHeight: "normal",
   mt: "sm",
@@ -107,7 +107,7 @@ const refStyle = css({
   alignItems: "center",
   color: "textTertiary",
   display: "inline-flex",
-  fontSize: "0.71875rem",
+  fontSize: "caption",
   gap: "xs",
 });
 

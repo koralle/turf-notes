@@ -4,7 +4,7 @@ import { css } from "styled-system/css";
 const base = css({
   color: "dangerText",
   display: "block",
-  fontSize: "0.71875rem",
+  fontSize: "caption",
 });
 
 /**

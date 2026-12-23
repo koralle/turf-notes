@@ -5,7 +5,7 @@ export const label = css({
   alignItems: "center",
   color: "textSecondary",
   display: "flex",
-  fontSize: "0.75rem",
+  fontSize: "meta",
   fontWeight: 700,
   gap: "sm",
   letterSpacing: "0.02em",
@@ -15,7 +15,7 @@ export const label = css({
 export const hint = css({
   color: "textTertiary",
   display: "block",
-  fontSize: "0.75rem",
+  fontSize: "meta",
   lineHeight: "normal",
   mt: "sm",
 });
@@ -33,7 +33,7 @@ export const field = css({
   borderStyle: "solid",
   borderWidth: "1px",
   fontFamily: "inherit",
-  fontSize: { base: "1rem", md: "0.875rem" },
+  fontSize: { base: "1rem", md: "ui" },
   minH: { base: "44px", md: "auto" },
   minW: 0,
   py: "md",
@@ -65,7 +65,7 @@ export const selectTrigger = css({
   cursor: "pointer",
   display: "flex",
   fontFamily: "inherit",
-  fontSize: { base: "1rem", md: "0.875rem" },
+  fontSize: { base: "1rem", md: "ui" },
   gap: "sm",
   justifyContent: "space-between",
   minH: { base: "44px", md: "auto" },
@@ -120,7 +120,7 @@ export const listBox = css({
 export const listItem = css({
   borderRadius: "8px",
   cursor: "pointer",
-  fontSize: "0.875rem",
+  fontSize: "ui",
   outline: "none",
   py: "md",
   px: "lg",
@@ -143,7 +143,7 @@ export const dateGroup = css({
   borderStyle: "solid",
   borderWidth: "1px",
   display: "flex",
-  fontSize: { base: "1rem", md: "0.875rem" },
+  fontSize: { base: "1rem", md: "ui" },
   gap: "xs",
   minH: { base: "44px", md: "auto" },
   py: "md",
@@ -213,7 +213,7 @@ export const calendarHeader = css({
 
 export const calendarHeading = css({
   flex: 1,
-  fontSize: "0.75rem",
+  fontSize: "meta",
   fontWeight: 700,
   textAlign: "center",
 });
@@ -222,7 +222,7 @@ export const calendarNav = css({
   borderRadius: "4px",
   color: "textSecondary",
   cursor: "pointer",
-  fontSize: "0.625rem",
+  fontSize: "caption",
   py: "xs",
   px: "sm",
   _focusVisible: {
@@ -237,7 +237,7 @@ export const calendarGrid = css({ borderCollapse: "collapse" });
 
 export const calendarWeekday = css({
   color: "textTertiary",
-  fontSize: "0.625rem",
+  fontSize: "caption",
   fontWeight: "normal",
   p: "hair",
   textAlign: "center",
@@ -246,7 +246,7 @@ export const calendarWeekday = css({
 export const calendarCell = css({
   borderRadius: "6px",
   cursor: "pointer",
-  fontSize: "0.75rem",
+  fontSize: "meta",
   h: "28px",
   textAlign: "center",
   w: "28px",

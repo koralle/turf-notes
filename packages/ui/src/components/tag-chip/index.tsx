@@ -25,7 +25,7 @@ export const TagChip = ({
           color: "textTertiary",
           cursor: "pointer",
           display: "inline-flex",
-          fontSize: "0.625rem",
+          fontSize: "caption",
           justifyContent: "center",
           minH: "24px",
           minW: "24px",

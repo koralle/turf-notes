@@ -40,7 +40,7 @@ export const EmptyState = ({
   <div
     className={css({
       color: "textSecondary",
-      fontSize: "0.875rem",
+      fontSize: "ui",
       lineHeight: "loose",
       px: "xl",
       py: "5xl",

@@ -8,7 +8,7 @@ import type { PasskeySignInOutcome } from "../-lib/passkey-sign-in";
 
 const hint = css({
   color: "textSecondary",
-  fontSize: { base: "0.8125rem", md: "0.75rem" },
+  fontSize: "meta",
   lineHeight: 1.8,
   mb: "xl",
 });
@@ -20,7 +20,7 @@ const secondary = css({
 
 const recoveryNote = css({
   color: "textTertiary",
-  fontSize: "0.6875rem",
+  fontSize: "caption",
   lineHeight: 1.7,
   mt: "lg",
 });
