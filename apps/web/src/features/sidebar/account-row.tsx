@@ -80,8 +80,8 @@ const accountHint = visuallyHidden();
 /**
  * 足元のユーザー行。押すと自分の設定へ行く。
  *
- * `_app` の beforeLoad が meQuery を待ち、失敗すればアプリごとエラー画面になる
- * （`routes/_app/route.tsx`）。この行が描かれるときユーザーは必ずいるので、
+ * `_authenticated` の beforeLoad が meQuery を待ち、失敗すればアプリごとエラー画面になる
+ * （`routes/_authenticated/route.tsx`）。この行が描かれるときユーザーは必ずいるので、
  * `undefined` はその約束を外したときだけ。行ごと出さない。
  */
 export const AccountRow = () => {

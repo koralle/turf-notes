@@ -4,7 +4,7 @@ import { AppShell } from "../../features/layout";
 import { errorCode } from "../../rpc/client";
 import { meQuery, tagsQuery } from "../../rpc/queries";
 
-export const Route = createFileRoute("/_app")({
+export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async ({ context }) => {
     // セッションを先に確かめる。未サインインなら後続の loader は走らない。
     try {

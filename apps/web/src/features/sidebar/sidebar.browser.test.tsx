@@ -645,7 +645,7 @@ describe("Sidebar の取得中とユーザー失敗", () => {
       },
     });
 
-    // ユーザーが無い行は描かない（`_app` の beforeLoad が待つので実際には起きない）。
+    // ユーザーが無い行は描かない（`_authenticated` の beforeLoad が待つので実際には起きない）。
     expect(screen.container.querySelector('a[href="/settings"]')).toBeNull();
     expect(avatarIconOf(screen.container)).toBeNull();
 

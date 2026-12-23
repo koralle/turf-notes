@@ -44,7 +44,7 @@ describe("サイドバー", { session: "me" }, () => {
 
     // 足元の行は me が解決してから描かれる。
     expect(html.accountName).toBe(true);
-    // 最近のタグは `_app` の loader が温めた結果で描かれる（タグ 0 件でも見出しは出る）。
+    // 最近のタグは `_authenticated` の loader が温めた結果で描かれる（タグ 0 件でも見出しは出る）。
     expect(html.recentTags).toBe(true);
   });
 

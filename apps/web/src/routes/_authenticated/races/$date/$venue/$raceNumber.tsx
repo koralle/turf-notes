@@ -16,7 +16,9 @@ import { ReadError } from "../../../../../components/query-fallbacks";
 import { MemoList } from "../../../../../features/memo/memo-row";
 import { raceMemosQuery } from "../../../../../rpc/queries";
 
-export const Route = createFileRoute("/_app/races/$date/$venue/$raceNumber")({
+export const Route = createFileRoute(
+  "/_authenticated/races/$date/$venue/$raceNumber"
+)({
   loader: async ({ context, params }) => {
     const race = raceKeyOf({
       date: params.date,

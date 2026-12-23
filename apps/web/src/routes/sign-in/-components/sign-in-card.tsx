@@ -34,7 +34,7 @@ const title = css({
 });
 
 /**
- * `_app` のシェルと違い、サインインはレイアウトの外に出すので `main` が要る
+ * `_authenticated` のシェルと違い、サインインはレイアウトの外に出すので `main` が要る
  * （無いと支援技術が本文へ飛べず、Lighthouse の landmark-one-main も落ちる）。
  */
 export const SignInCard = ({ children }: { children: ReactNode }) => (

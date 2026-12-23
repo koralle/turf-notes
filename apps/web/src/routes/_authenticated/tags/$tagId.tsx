@@ -25,7 +25,7 @@ import { MemoList } from "../../../features/memo/memo-row";
 import { TagDialogs } from "../../../features/tag/tag-dialogs";
 import { tagMemosQuery, tagsQuery } from "../../../rpc/queries";
 
-export const Route = createFileRoute("/_app/tags/$tagId")({
+export const Route = createFileRoute("/_authenticated/tags/$tagId")({
   loader: async ({ context, params }) => {
     const id = tagIdOf(params.tagId);
 
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/_app/tags/$tagId")({
 
     await context.queryClient.infiniteQuery(tagMemosQuery(id));
 
-    // タグ名は親（`/_app`）の loader が温めている一覧から引く。
+    // タグ名は親（`/_authenticated`）の loader が温めている一覧から引く。
     const tags = context.queryClient.getQueryData<TagWithCount[]>(
       tagsQuery.queryKey
     );
@@ -187,7 +187,7 @@ const TagBody = ({ id }: { id: TagId }) => {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
-  // `/_app` の loader が温めている。ここは読むだけ。
+  // `/_authenticated` の loader が温めている。ここは読むだけ。
   const tags = useSuspenseQuery(tagsQuery);
   const memoList = useSuspenseInfiniteQuery(tagMemosQuery(id));
 
