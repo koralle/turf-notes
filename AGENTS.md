@@ -45,6 +45,8 @@ Use the repository’s installed Intent. If it is unavailable, report the missin
 
 npm パッケージ同梱のスキルは Intent が読む（`package.json` の `intent.skills`）。
 
+`impeccable` はユーザーが明示的に指示したときだけ使う。UI の変更を頼まれただけでは起動しない（`$impeccable` の明示、またはデザインの批評・監査の依頼があったときだけ）。
+
 ## コマンド
 
 | コマンド | 説明 |
