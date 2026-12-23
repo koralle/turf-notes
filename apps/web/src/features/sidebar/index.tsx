@@ -26,12 +26,12 @@ const sidebar = css({
 // ブランド。ロゴをホームへのリンクにするのが一般的だが、ルータは現在地のリンクに
 // 必ず aria-current を付けるので、"/" を指す導線が2つになり「現在のページ」を
 // 2 回読み上げる。ホームは下のナビが持つので、ここは装飾に留める。
+// 左端は新規作成のボタンと行の面にそろえる（中のアイコンは行の内側の余白ぶん右）。
 const brand = css({
   alignItems: "center",
   color: "textPrimary",
   display: "flex",
   gap: "md",
-  px: "md",
 });
 
 const mark = css({
