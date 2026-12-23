@@ -295,18 +295,19 @@ describe("Sidebar の通常表示", () => {
     ).toBe("flex");
   });
 
-  test("足元の行は名前・メール・アバターが入った設定へのリンクになる", async () => {
+  test("足元の行は名前とアバターだけの設定へのリンクになる", async () => {
     const screen = await renderSidebar();
 
-    await expect.element(screen.getByText(user.email)).toBeVisible();
-    expect(screen.container.textContent).toContain(user.name);
+    await expect.element(screen.getByText(user.name)).toBeVisible();
+    // メールアドレスはサイドバーに出さない（設定画面で見せる）。
+    expect(screen.container.textContent).not.toContain(user.email);
     // 画像を持たないので、アバターは人のアイコンで表す。
     expect(avatarIconOf(screen.container)).not.toBeNull();
     // 押せるのは行全体（アイコンだけではない）。
     const row = screen.getByRole("link", { name: /設定/u }).element();
 
     expect(row.getAttribute("href")).toBe("/settings");
-    expect(row.textContent).toContain(user.email);
+    expect(row.textContent).toContain(user.name);
   });
 
   test("キーボードで最初に当たるのは CTA で、フォーカスリングが付く", async () => {
@@ -351,7 +352,7 @@ describe("Sidebar の通常表示", () => {
 });
 
 describe("Sidebar の空と未使用", () => {
-  test("タグ未登録では件数も最近のタグも出ない", async () => {
+  test("タグ未登録では件数も行も出ず、最近のタグは空だと分かる", async () => {
     const screen = await renderSidebar({
       overrides: {
         me: mockImpl.me.handler(() => user),
@@ -366,12 +367,17 @@ describe("Sidebar の空と未使用", () => {
       .element(screen.getByRole("link", { name: "タグ" }))
       .toBeVisible();
     expect(screen.container.querySelector('a[href^="/tags/"]')).toBeNull();
+    // 空の節を黙って消さない（読み込み中や壊れたのと見分けが付かなくなる）。
     await expect
       .element(screen.getByRole("navigation", { name: "最近のタグ" }))
-      .not.toBeInTheDocument();
+      .toBeVisible();
+    await expect.element(screen.getByText("まだありません")).toBeVisible();
+    expect(
+      screen.container.querySelector('a[aria-label="すべてのタグ"]')
+    ).toBeNull();
   });
 
-  test("未使用タグだけでは件数は出るが最近のタグは出ない", async () => {
+  test("未使用タグだけでは件数は出て、最近のタグは「まだありません」", async () => {
     const screen = await renderSidebar({
       overrides: {
         me: mockImpl.me.handler(() => user),
@@ -385,7 +391,12 @@ describe("Sidebar の空と未使用", () => {
     expect(screen.container.querySelector('a[href^="/tags/"]')).toBeNull();
     await expect
       .element(screen.getByRole("navigation", { name: "最近のタグ" }))
-      .not.toBeInTheDocument();
+      .toBeVisible();
+    await expect.element(screen.getByText("まだありません")).toBeVisible();
+    // 未使用のタグはあるので、一覧への導線は出す。
+    expect(
+      screen.container.querySelector('a[aria-label="すべてのタグ"]')
+    ).not.toBeNull();
   });
 });
 
@@ -411,7 +422,6 @@ describe("Sidebar の長い名前", () => {
       )
       .toBeInTheDocument();
     await expect.element(screen.getByTitle(longUser.name)).toBeInTheDocument();
-    await expect.element(screen.getByTitle(longUser.email)).toBeInTheDocument();
   });
 
   test("アバターのアイコンが出て「すべて」は出ない", async () => {
@@ -422,7 +432,7 @@ describe("Sidebar の長い名前", () => {
       },
     });
 
-    await expect.element(screen.getByText(longUser.email)).toBeVisible();
+    await expect.element(screen.getByText(longUser.name)).toBeVisible();
     expect(avatarIconOf(screen.container)).not.toBeNull();
     expect(
       screen.container.querySelector('a[aria-label="すべてのタグ"]')
@@ -641,7 +651,7 @@ describe("Sidebar の取得中とユーザー失敗", () => {
 
     gate.resolve(undefined);
 
-    await expect.element(screen.getByText(user.email)).toBeVisible();
+    await expect.element(screen.getByText(user.name)).toBeVisible();
     expect(avatarIconOf(screen.container)).not.toBeNull();
   });
 
@@ -657,7 +667,7 @@ describe("Sidebar の取得中とユーザー失敗", () => {
 
     // 設定の導線も一緒に消える。この状態ではアプリ自体がエラー画面になる。
     expect(screen.container.querySelector('a[href="/settings"]')).toBeNull();
-    await expect.element(screen.getByText(user.email)).not.toBeInTheDocument();
+    await expect.element(screen.getByText(user.name)).not.toBeInTheDocument();
   });
 });
 

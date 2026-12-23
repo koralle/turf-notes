@@ -62,6 +62,15 @@ const tagsError = css({
 // 文言の下に置くので、行の高さは詰めたまま左端にそろえる。
 const retryButton = css({ alignSelf: "flex-start", mt: "xs" });
 
+// 一覧の代わりに置く一行。行が無いことを黙って隠さない。
+const sideEmpty = css({
+  color: "textTertiary",
+  fontSize: "0.75rem",
+  lineHeight: 1.5,
+  px: "md",
+  py: "xs",
+});
+
 const tagRow = css({
   alignItems: "center",
   borderRadius: "8px",
@@ -141,12 +150,13 @@ export const RecentTags = () => {
     );
   }
 
-  const allTags = tags.data ?? [];
-  const recentTags = selectSidebarTags(allTags);
-
-  if (recentTags.length === 0) {
+  // 取得前は空と区別が付かないので、見出しごと出さない（一瞬なので skeleton は置かない）。
+  if (tags.data === undefined) {
     return null;
   }
+
+  const allTags = tags.data;
+  const recentTags = selectSidebarTags(allTags);
 
   return (
     <nav aria-labelledby={recentTagsId}>
@@ -166,26 +176,30 @@ export const RecentTags = () => {
           </Link>
         ) : null}
       </div>
-      <ol className={navList({ currentAnchor: "tags" })}>
-        {recentTags.map((tag) => (
-          <li key={tag.id}>
-            <Link
-              className={tagRow}
-              params={{ tagId: String(tag.id) }}
-              to="/tags/$tagId"
-            >
-              <TagKindIcon kind={tag.kind} />
-              <span className={tagName} title={tag.name}>
-                {tag.name}
-              </span>
-              <CountBadge
-                count={tag.memoCount}
-                srLabel={`メモ${tag.memoCount}件`}
-              />
-            </Link>
-          </li>
-        ))}
-      </ol>
+      {recentTags.length === 0 ? (
+        <p className={sideEmpty}>まだありません</p>
+      ) : (
+        <ol className={navList({ currentAnchor: "tags" })}>
+          {recentTags.map((tag) => (
+            <li key={tag.id}>
+              <Link
+                className={tagRow}
+                params={{ tagId: String(tag.id) }}
+                to="/tags/$tagId"
+              >
+                <TagKindIcon kind={tag.kind} />
+                <span className={tagName} title={tag.name}>
+                  {tag.name}
+                </span>
+                <CountBadge
+                  count={tag.memoCount}
+                  srLabel={`メモ${tag.memoCount}件`}
+                />
+              </Link>
+            </li>
+          ))}
+        </ol>
+      )}
     </nav>
   );
 };

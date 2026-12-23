@@ -248,7 +248,7 @@ export const ManyTags = meta.story({
     // min-width: auto のままだと長いタグ名で列が押し広げられ、ここが 319px になる。
     await expect(cta.getBoundingClientRect().width).toBeLessThan(300);
 
-    await expect(canvas.getByText("koralle@example.com")).toBeInTheDocument();
+    await expect(canvas.getByText("koralle")).toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: /設定/u })).toHaveAttribute(
       "href",
       "/settings"
@@ -304,7 +304,7 @@ export const TagsIndex = meta.story({
   },
 });
 
-/** タグが未登録の初期状態。「最近のタグ」セクションは出ない。 */
+/** タグが未登録の初期状態。「最近のタグ」セクションは「まだありません」になる。 */
 export const EmptyTags = meta.story({
   args: {
     initialPath: "/",

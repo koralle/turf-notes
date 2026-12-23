@@ -56,20 +56,11 @@ const avatar = css({
   w: "32px",
 });
 
-const accountText = css({ minWidth: 0 });
-
 const accountName = css({
   color: "textPrimary",
   fontSize: "0.84375rem",
   fontWeight: 600,
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  whiteSpace: "nowrap",
-});
-
-const accountMail = css({
-  color: "textTertiary",
-  fontSize: "0.78125rem",
+  minWidth: 0,
   overflow: "hidden",
   textOverflow: "ellipsis",
   whiteSpace: "nowrap",
@@ -82,8 +73,8 @@ const accountGear = css({
   "a[aria-current=page] &": { color: "accentText" },
 });
 
-// 行き先を読み上げに渡す。読み上げ名は見えている文字（名前・メール）を
-// 含む必要があるので（label-content-name-mismatch）、aria-label では置き換えない。
+// 行き先を読み上げに渡す。読み上げ名は見えている文字（名前）を含む
+// 必要があるので（label-content-name-mismatch）、aria-label では置き換えない。
 const accountHint = visuallyHidden();
 
 /**
@@ -106,14 +97,9 @@ export const AccountRow = () => {
         <span aria-hidden="true" className={avatar}>
           <User nonScalingStroke size={16} />
         </span>
-        <div className={accountText}>
-          <div className={accountName} title={user.name}>
-            {user.name}
-          </div>
-          {/* 幅が足りないときは省略するので、見え切らない文字列は title で補う。 */}
-          <div className={accountMail} title={user.email}>
-            {user.email}
-          </div>
+        {/* 幅が足りないときは省略するので、見え切らない文字列は title で補う。 */}
+        <div className={accountName} title={user.name}>
+          {user.name}
         </div>
         <span className={accountHint}>設定</span>
         <Settings

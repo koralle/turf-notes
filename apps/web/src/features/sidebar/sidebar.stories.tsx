@@ -57,7 +57,7 @@ const tagsFixture: TagWithCount[] = [
   makeTag(16, "短期免許外国人", "horse", 0, null),
 ];
 
-/** タグはあるが、まだどのメモにも付けていない。最近のタグ節は出ない。 */
+/** タグはあるが、まだどのメモにも付けていない。最近のタグ節は「まだありません」になる。 */
 const unusedTags: TagWithCount[] = [
   makeTag(1, "キタサンブラック", "horse", 0, null),
   makeTag(2, "川田将雅", "person", 0, null),
@@ -66,7 +66,7 @@ const unusedTags: TagWithCount[] = [
   makeTag(5, "エリザベス女王杯", "theme", 0, null),
 ];
 
-/** 省略記号に潰れる名前。タグ名と、足元のアカウント名・メールで確かめる。 */
+/** 省略記号に潰れる名前。タグ名と、足元のアカウント名で確かめる。 */
 const longTags: TagWithCount[] = [
   makeTag(
     1,
@@ -123,7 +123,7 @@ export const Default = meta.story({
   ],
 });
 
-/** タグが未登録の初期状態。「最近のタグ」は消え、ナビと足元だけが残る。 */
+/** タグが未登録の初期状態。件数は出ず、「最近のタグ」は「まだありません」になる。 */
 export const EmptyTags = meta.story({
   loaders: [
     mswHandlers(
@@ -147,7 +147,7 @@ export const UnusedTags = meta.story({
   ],
 });
 
-/** 長いタグ名・アカウント名・メール。すべて省略記号に潰れる。 */
+/** 長いタグ名とアカウント名。どちらも省略記号に潰れる。 */
 export const LongNames = meta.story({
   loaders: [
     mswHandlers(
