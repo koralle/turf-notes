@@ -180,6 +180,15 @@ const pillBgOf = (row: Element): string | null => {
   return pill === null ? null : getComputedStyle(pill).backgroundColor;
 };
 
+/** 要素内のアイコンに実際に適用されている線幅を読む。 */
+const iconStrokeOf = (el: Element | null): string | null => {
+  const icon = el?.querySelector("svg");
+
+  return icon === null || icon === undefined
+    ? null
+    : getComputedStyle(icon).strokeWidth;
+};
+
 /** 要素上で走っているトランジションの完了を待つ。 */
 const waitForTransitions = async (el: Element): Promise<void> => {
   await Promise.all(
@@ -203,7 +212,7 @@ const sidebarDisplayOf = (container: HTMLElement): string | null => {
 };
 
 describe("Sidebar の通常表示", () => {
-  test("導線のリンク先とアイコンの太さが文字の太さに合う", async () => {
+  test("導線のリンク先と、アイコンの線幅が全体の指定どおりである", async () => {
     const screen = await renderSidebar();
 
     await expect
@@ -211,15 +220,13 @@ describe("Sidebar の通常表示", () => {
       .toBeVisible();
 
     const cta = screen.container.querySelector('a[href="/memos/new"]');
-    const home = screen.container.querySelector('a[href="/"]');
+    const home = screen.getByRole("link", { name: "ホーム" }).element();
 
-    // CTA のアイコンは 600 ウェイトの文字に合わせて太く描かれる。
-    expect(cta?.querySelector("svg")?.getAttribute("stroke-width")).toBe("2");
-    // 通常時のナビアイコンは 400 ウェイトの文字に合わせた細さで、拡大にも追従しない。
-    expect(home?.querySelector("svg")?.getAttribute("stroke-width")).toBe(
-      "1.5"
-    );
-    expect(home?.querySelector("path")?.getAttribute("vector-effect")).toBe(
+    // 線幅の正本は index.css の `.lucide`。呼び出し側で上書きしていないことを、
+    // 属性ではなく実際に描かれる値で見る。
+    expect(iconStrokeOf(cta)).toBe("1.7px");
+    expect(iconStrokeOf(home)).toBe("1.7px");
+    expect(home.querySelector("path")?.getAttribute("vector-effect")).toBe(
       "non-scaling-stroke"
     );
     expect(
@@ -236,9 +243,10 @@ describe("Sidebar の通常表示", () => {
       .element(screen.getByRole("link", { name: "タグ 16件" }))
       .toBeVisible();
     expect(
-      screen.container
-        .querySelector('a[href="/"]')
-        ?.getAttribute("aria-current")
+      screen
+        .getByRole("link", { name: "ホーム" })
+        .element()
+        .getAttribute("aria-current")
     ).toBe("page");
     expect(
       screen
@@ -258,7 +266,9 @@ describe("Sidebar の通常表示", () => {
     const screen = await renderSidebar();
 
     await expect
-      .element(screen.getByRole("link", { name: "馬 キタサンブラック 4件" }))
+      .element(
+        screen.getByRole("link", { name: "馬 キタサンブラック メモ4件" })
+      )
       .toBeVisible();
     expect(recentTagHrefs(screen.container)).toStrictEqual([
       "/tags/1",
@@ -295,6 +305,8 @@ describe("Sidebar の通常表示", () => {
 
     expect(scrollStyle?.overscrollBehavior).toBe("contain");
     expect(scrollStyle?.scrollbarWidth).toBe("thin");
+    // バーの出現で行の幅が詰まらないよう、溝は常に確保する。
+    expect(scrollStyle?.scrollbarGutter).toBe("stable");
     expect(
       rootEl === null || rootEl === undefined
         ? null
@@ -329,7 +341,7 @@ describe("Sidebar の通常表示", () => {
     const screen = await renderSidebar();
 
     const firstTag = screen.getByRole("link", {
-      name: "馬 キタサンブラック 4件",
+      name: "馬 キタサンブラック メモ4件",
     });
 
     await expect.element(firstTag).toBeVisible();
@@ -349,6 +361,31 @@ describe("Sidebar の通常表示", () => {
     expect(rowHoverBg).not.toBe("rgba(0, 0, 0, 0)");
     expect(settingsHoverBg).toBe(rowHoverBg);
     await userEvent.unhover(settings);
+  });
+
+  test("文字サイズを200%にしても CTA のラベルが列からはみ出さない", async () => {
+    await page.viewport(1280, 720);
+
+    const screen = await renderSidebar();
+
+    await expect
+      .element(screen.getByRole("link", { name: "新規メモを作成する" }))
+      .toBeVisible();
+
+    const cta = screen
+      .getByRole("link", { name: "新規メモを作成する" })
+      .element();
+
+    // root の文字サイズを 2 倍にすると、固定幅の列に対してラベルだけが大きくなる。
+    document.documentElement.style.fontSize = "32px";
+
+    try {
+      // 折り返して収まっていれば、横にはみ出した分が無い。
+      expect(cta.scrollWidth).toBeLessThanOrEqual(cta.clientWidth + 1);
+      expect(cta.getBoundingClientRect().width).toBeLessThanOrEqual(244);
+    } finally {
+      document.documentElement.style.removeProperty("font-size");
+    }
   });
 });
 
@@ -446,7 +483,7 @@ describe("Sidebar のエラーと再試行", () => {
     });
 
     await expect
-      .element(screen.getByText("タグを読み込めませんでした。"))
+      .element(screen.getByText(/タグを読み込めませんでした。/u))
       .toBeVisible();
 
     const tagsLink = screen.container.querySelector('a[href="/tags"]');
@@ -474,11 +511,11 @@ describe("Sidebar のエラーと再試行", () => {
     });
 
     await expect
-      .element(screen.getByText("タグを読み込めませんでした。"))
+      .element(screen.getByText(/タグを読み込めませんでした。/u))
       .toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "再試行" }));
     await expect
-      .element(screen.getByText("タグを読み込めませんでした。"))
+      .element(screen.getByText(/タグを読み込めませんでした。/u))
       .toBeVisible();
     await expect
       .element(screen.getByRole("link", { name: "ホーム" }))
@@ -505,14 +542,16 @@ describe("Sidebar のエラーと再試行", () => {
     });
 
     await expect
-      .element(screen.getByText("タグを読み込めませんでした。"))
+      .element(screen.getByText(/タグを読み込めませんでした。/u))
       .toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: "再試行" }));
     await expect
-      .element(screen.getByRole("link", { name: "馬 キタサンブラック 4件" }))
+      .element(
+        screen.getByRole("link", { name: "馬 キタサンブラック メモ4件" })
+      )
       .toBeVisible();
     await expect
-      .element(screen.getByText("タグを読み込めませんでした。"))
+      .element(screen.getByText(/タグを読み込めませんでした。/u))
       .not.toBeInTheDocument();
     await expect
       .element(screen.getByRole("link", { name: "タグ 16件" }))
@@ -574,7 +613,9 @@ describe("Sidebar の取得中とユーザー失敗", () => {
       .element(screen.getByRole("link", { name: "タグ 16件" }))
       .toBeVisible();
     await expect
-      .element(screen.getByRole("link", { name: "馬 キタサンブラック 4件" }))
+      .element(
+        screen.getByRole("link", { name: "馬 キタサンブラック メモ4件" })
+      )
       .toBeVisible();
   });
 
@@ -630,7 +671,9 @@ describe("Sidebar の現在地", () => {
       .element(screen.getByRole("link", { name: "タグ 16件" }))
       .toBeVisible();
     await expect
-      .element(screen.getByRole("link", { name: "馬 キタサンブラック 4件" }))
+      .element(
+        screen.getByRole("link", { name: "馬 キタサンブラック メモ4件" })
+      )
       .toBeVisible();
     expect(
       screen
@@ -646,7 +689,7 @@ describe("Sidebar の現在地", () => {
     ).toBe("page");
     expect(
       screen
-        .getByRole("link", { name: "馬 キタサンブラック 4件" })
+        .getByRole("link", { name: "馬 キタサンブラック メモ4件" })
         .element()
         .getAttribute("aria-current")
     ).toBeNull();
@@ -656,11 +699,11 @@ describe("Sidebar の現在地", () => {
     const screen = await renderSidebar({ path: "/tags/2" });
 
     await expect
-      .element(screen.getByRole("link", { name: "人 川田将雅 3件" }))
+      .element(screen.getByRole("link", { name: "人 川田将雅 メモ3件" }))
       .toBeVisible();
     expect(
       screen
-        .getByRole("link", { name: "人 川田将雅 3件" })
+        .getByRole("link", { name: "人 川田将雅 メモ3件" })
         .element()
         .getAttribute("aria-current")
     ).toBe("page");
@@ -688,18 +731,20 @@ describe("Sidebar の現在地", () => {
     const screen = await renderSidebar({ path: "/tags/2" });
 
     await expect
-      .element(screen.getByRole("link", { name: "人 川田将雅 3件" }))
+      .element(screen.getByRole("link", { name: "人 川田将雅 メモ3件" }))
       .toBeVisible();
     await expect
-      .element(screen.getByRole("link", { name: "馬 キタサンブラック 4件" }))
+      .element(
+        screen.getByRole("link", { name: "馬 キタサンブラック メモ4件" })
+      )
       .toBeVisible();
 
     const currentRow = screen
-      .getByRole("link", { name: "人 川田将雅 3件" })
+      .getByRole("link", { name: "人 川田将雅 メモ3件" })
       .element();
 
     const inactiveRow = screen
-      .getByRole("link", { name: "馬 キタサンブラック 4件" })
+      .getByRole("link", { name: "馬 キタサンブラック メモ4件" })
       .element();
 
     expect(inactiveRow.getAttribute("aria-current")).toBeNull();
@@ -711,11 +756,11 @@ describe("Sidebar の現在地", () => {
     const screen = await renderSidebar({ path: "/tags/2" });
 
     await expect
-      .element(screen.getByRole("link", { name: "人 川田将雅 3件" }))
+      .element(screen.getByRole("link", { name: "人 川田将雅 メモ3件" }))
       .toBeVisible();
 
     const current = screen
-      .getByRole("link", { name: "人 川田将雅 3件" })
+      .getByRole("link", { name: "人 川田将雅 メモ3件" })
       .element();
 
     const list = current.closest("ol");
@@ -762,15 +807,63 @@ describe("Sidebar の現在地", () => {
     ).toBeNull();
   });
 
+  test("現在地の行は hover しても文字色が現在地のままになる", async () => {
+    await page.viewport(1280, 720);
+
+    const screen = await renderSidebar({ path: "/tags/2" });
+    const current = screen.getByRole("link", { name: "人 川田将雅 メモ3件" });
+
+    await expect.element(current).toBeVisible();
+
+    const colorBefore = getComputedStyle(current.element()).color;
+
+    await userEvent.hover(current);
+    await waitForTransitions(current.element());
+
+    // hover の規則は currentPage より後ろに出るので、上書きされていないことを見る。
+    expect(getComputedStyle(current.element()).color).toBe(colorBefore);
+    await userEvent.unhover(current);
+  });
+
+  test("設定の現在地は hover してもアクセントの面のままになる", async () => {
+    await page.viewport(1280, 720);
+
+    const screen = await renderSidebar({ path: "/settings" });
+    const settings = screen.getByRole("link", { name: "設定" });
+
+    const tagRow = screen.getByRole("link", {
+      name: "馬 キタサンブラック メモ4件",
+    });
+
+    await expect.element(settings).toBeVisible();
+
+    const colorBefore = getComputedStyle(settings.element()).color;
+
+    // 現在地でない行の hover 面（無彩色）を基準にする。
+    await userEvent.hover(tagRow);
+    await waitForTransitions(tagRow.element());
+    const neutralHoverBg = getComputedStyle(tagRow.element()).backgroundColor;
+
+    await userEvent.hover(settings);
+    await waitForTransitions(settings.element());
+
+    const settingsStyle = getComputedStyle(settings.element());
+
+    expect(settingsStyle.backgroundColor).not.toBe(neutralHoverBg);
+    expect(settingsStyle.color).toBe(colorBefore);
+  });
+
   test("設定を開いてもタグ行は現在地にならない", async () => {
     const screen = await renderSidebar({ path: "/settings" });
 
     await expect
-      .element(screen.getByRole("link", { name: "馬 キタサンブラック 4件" }))
+      .element(
+        screen.getByRole("link", { name: "馬 キタサンブラック メモ4件" })
+      )
       .toBeVisible();
     expect(
       screen
-        .getByRole("link", { name: "馬 キタサンブラック 4件" })
+        .getByRole("link", { name: "馬 キタサンブラック メモ4件" })
         .element()
         .getAttribute("aria-current")
     ).toBeNull();
@@ -780,7 +873,9 @@ describe("Sidebar の現在地", () => {
     const screen = await renderSidebar({ path: "/tags/999" });
 
     await expect
-      .element(screen.getByRole("link", { name: "馬 キタサンブラック 4件" }))
+      .element(
+        screen.getByRole("link", { name: "馬 キタサンブラック メモ4件" })
+      )
       .toBeVisible();
     expect(screen.container.querySelector('[aria-current="page"]')).toBeNull();
   });
@@ -859,7 +954,9 @@ describe("Sidebar の件数の境界と並び順", () => {
     });
 
     await expect
-      .element(screen.getByRole("link", { name: "馬 キタサンブラック 4件" }))
+      .element(
+        screen.getByRole("link", { name: "馬 キタサンブラック メモ4件" })
+      )
       .toBeVisible();
     expect(recentTagHrefs(screen.container)).toStrictEqual([
       "/tags/1",

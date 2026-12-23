@@ -255,13 +255,15 @@ export const ManyTags = meta.story({
     await expect(currentLinks[0]).toHaveTextContent("ホーム");
 
     await expect(
-      within(recentNav).getByRole("link", { name: "馬 キタサンブラック 4件" })
+      within(recentNav).getByRole("link", {
+        name: "馬 キタサンブラック メモ4件",
+      })
     ).toBeInTheDocument();
     await expect(
-      within(recentNav).getByRole("link", { name: "人 川田将雅 3件" })
+      within(recentNav).getByRole("link", { name: "人 川田将雅 メモ3件" })
     ).toBeInTheDocument();
     await expect(
-      within(recentNav).getByRole("link", { name: "主題 東京芝2000 5件" })
+      within(recentNav).getByRole("link", { name: "主題 東京芝2000 メモ5件" })
     ).toBeInTheDocument();
   },
 });
@@ -284,7 +286,7 @@ export const ActiveTag = meta.story({
 
     await expect(currentLinks).toHaveLength(1);
     await expect(currentLinks[0]).toHaveAccessibleName(
-      "馬 キタサンブラック 4件"
+      "馬 キタサンブラック メモ4件"
     );
   },
 });

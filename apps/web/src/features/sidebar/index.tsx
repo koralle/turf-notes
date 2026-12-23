@@ -14,9 +14,9 @@ const srOnly = visuallyHidden();
 
 const sidebar = css({
   bg: "bgSurface",
-  borderRightColor: "borderSubtle",
-  borderRightStyle: "solid",
-  borderRightWidth: "1px",
+  borderInlineEndColor: "borderSubtle",
+  borderInlineEndStyle: "solid",
+  borderInlineEndWidth: "1px",
   display: { base: "none", md: "flex" },
   // 横向きスマホ（高さが足りないタッチ端末）はタブバー側に切り替える。
   // `&&` は md の display に勝つため（同じ詳細度だと条件の並び順で負ける）。
@@ -25,15 +25,16 @@ const sidebar = css({
   flexDirection: "column",
   px: "xl",
   py: "xl",
-  width: "244px",
 });
 
+// ブランド。ロゴをホームへのリンクにするのが一般的だが、ルータは現在地のリンクに
+// 必ず aria-current を付けるので、"/" を指す導線が2つになり「現在のページ」を
+// 2 回読み上げる。ホームは下のナビが持つので、ここは装飾に留める。
 const brand = css({
   alignItems: "center",
   color: "textPrimary",
   display: "flex",
   gap: "md",
-  pb: "xl",
   px: "md",
 });
 
@@ -51,12 +52,17 @@ const mark = css({
   w: "26px",
 });
 
-// 内側は nav の行と同じ 8px を足して、見出しマークと行の字面を左端でそろえる。
-// 先頭のアイコン側は光学的に 2px 詰める（文字側よりアイコンが外へ押し出して見えるため）。
+// 中身は `buttonClass` の `justify-content: safe center` で中央に置かれる（行のように左端へは
+// そろえない）。列の幅は固定なので、文字を大きくすると共有レシピの `nowrap` のままだと
+// ラベルが列の外へはみ出す。ラベル側で折り返しを許す（ボタン自身は 1 行のまま）。
+// 押下の縮みは RAC の `Button` にしか付かないので、リンクである CTA は `:active` で持つ。
 const newMemo = css({
-  ps: "14px",
+  mt: "xl",
+  _active: { transform: "scale(0.97)" },
   w: "100%",
 });
+
+const newMemoLabel = css({ whiteSpace: "normal" });
 
 // 見出しと新規ボタンは固定し、ナビとタグだけをスクロールさせる（足元のアカウント行は常に見える）。
 const sidebarScroll = css({
@@ -65,7 +71,8 @@ const sidebarScroll = css({
   minHeight: 0,
   overflow: "auto",
   overscrollBehavior: "contain",
-  // 細いスクロールバーで、現れたときに中身の幅が詰まらないようにする。
+  // 細いスクロールバー。バーの出現で行の幅が詰まらないよう、溝は常に確保する。
+  scrollbarGutter: "stable",
   scrollbarWidth: "thin",
 });
 
@@ -150,10 +157,17 @@ const navItem = css({
   py: "md",
   textDecoration: "none",
   transitionDuration: "fast",
-  transitionProperty: "background-color, color",
+  transitionProperty: "background-color, color, transform",
   transitionTimingFunction: "standard",
+  // 押下の手応え。ボタンと同じ 0.97（`buttonClass` の `[data-pressed]` と同値）。
+  _active: { transform: "scale(0.97)" },
   "& svg": { flexShrink: 0 },
-  _hover: { bg: "bgHover", color: "textPrimary" },
+  // hover の規則は currentPage より後ろに出力されるので、現在地の色はここで戻す。
+  _hover: {
+    bg: "bgHover",
+    color: "textPrimary",
+    "&[aria-current=page]": { color: "accentText" },
+  },
   _focusVisible: {
     outline: "2px solid",
     outlineColor: "focusRing",
@@ -177,16 +191,21 @@ const sideHead = css({
 
 const sideLabel = css({
   color: "textTertiary",
-  fontSize: "0.71875rem",
+  fontSize: "0.75rem",
   fontWeight: 600,
-  letterSpacing: "0.03em",
+  // 字間は見出し（textStyles.heading）と同じ値に寄せる。
+  letterSpacing: "0.05em",
 });
 
 // 10件で切った一覧の続きがあることだけを、切った位置に書く。
 const sideMore = css({
+  alignItems: "center",
   color: "textTertiary",
+  display: "inline-flex",
   flexShrink: 0,
-  fontSize: "0.71875rem",
+  fontSize: "0.75rem",
+  // 文字だけだと当たり判定が行の高さに負けるので、24px を下限にする（2.5.8）。
+  minH: "24px",
   textDecoration: "none",
   transitionDuration: "fast",
   transitionProperty: "color",
@@ -197,6 +216,7 @@ const sideMore = css({
     outlineOffset: "2px",
   },
   _hover: { color: "textPrimary", textDecoration: "underline" },
+  _pointerCoarse: { minH: "44px" },
 });
 
 const tagsError = css({
@@ -214,6 +234,7 @@ const tagsRetry = css({
   fontSize: "0.75rem",
   fontWeight: 600,
   gap: "xs",
+  minH: "24px",
   mt: "xs",
   textDecoration: "underline",
   textUnderlineOffset: "2px",
@@ -226,6 +247,7 @@ const tagsRetry = css({
     outlineOffset: "2px",
   },
   _hover: { color: "textPrimary" },
+  _pointerCoarse: { minH: "44px" },
 });
 
 const tagRow = css({
@@ -241,15 +263,19 @@ const tagRow = css({
   py: "xs",
   textDecoration: "none",
   transitionDuration: "fast",
-  transitionProperty: "background-color, color",
+  transitionProperty: "background-color, color, transform",
   transitionTimingFunction: "standard",
-  _hover: { bg: "bgHover" },
+  _active: { transform: "scale(0.97)" },
+  // 面は navList の ::before が持つ。文字色だけは hover で落とさない。
+  _hover: {
+    bg: "bgHover",
+    "&[aria-current=page]": { color: "accentText" },
+  },
   _focusVisible: {
     outline: "2px solid",
     outlineColor: "focusRing",
     outlineOffset: "-2px",
   },
-  // 現在地の面は navList の ::before が持つ。
   _currentPage: { color: "accentText", fontWeight: 600 },
   _pointerCoarse: { minH: "44px" },
 });
@@ -268,11 +294,11 @@ const countStyle = css({
   borderRadius: "999px",
   color: "textTertiary",
   flexShrink: 0,
-  fontSize: "0.6875rem",
+  fontSize: "0.75rem",
   fontVariantNumeric: "tabular-nums",
   fontWeight: 500,
   lineHeight: 1.25,
-  ml: "auto",
+  ms: "auto",
   px: "sm",
   py: "2px",
   transitionDuration: "fast",
@@ -332,11 +358,12 @@ const iconButton = css({
   flexShrink: 0,
   h: { base: "44px", md: "32px" },
   justifyContent: "center",
-  ml: "auto",
+  ms: "auto",
   transitionDuration: "fast",
-  transitionProperty: "background-color, color",
+  transitionProperty: "background-color, color, transform",
   transitionTimingFunction: "standard",
   w: { base: "44px", md: "32px" },
+  _active: { transform: "scale(0.97)" },
   // 設定は一覧に入っていないので、面は持たずに塗りと色で現在地を示す。
   _currentPage: { bg: "accentSubtle", color: "accentText" },
   _focusVisible: {
@@ -344,7 +371,12 @@ const iconButton = css({
     outlineColor: "focusRing",
     outlineOffset: "2px",
   },
-  _hover: { bg: "bgHover", color: "textPrimary" },
+  // hover の規則は currentPage より後ろに出るので、現在地では同じ面のまま一段深くする。
+  _hover: {
+    bg: "bgHover",
+    color: "textPrimary",
+    "&[aria-current=page]": { bg: "accentSubtleHover", color: "accentText" },
+  },
 });
 
 export const Sidebar = () => {
@@ -367,20 +399,15 @@ export const Sidebar = () => {
         </span>
       </div>
       <Link className={cx(buttonClass(), newMemo)} to="/memos/new">
-        <Plus aria-hidden="true" nonScalingStroke size={15} strokeWidth={2} />
-        新規メモを作成する
+        <Plus aria-hidden="true" nonScalingStroke size={15} />
+        <span className={newMemoLabel}>新規メモを作成する</span>
       </Link>
       <div className={sidebarScroll}>
         <nav aria-label="メイン">
           <ul className={navList({ currentAnchor: "main" })}>
             <li>
               <Link activeOptions={{ exact: true }} className={navItem} to="/">
-                <Home
-                  aria-hidden="true"
-                  nonScalingStroke
-                  size={15}
-                  strokeWidth={1.5}
-                />
+                <Home aria-hidden="true" nonScalingStroke size={15} />
                 ホーム
               </Link>
             </li>
@@ -390,12 +417,7 @@ export const Sidebar = () => {
                 className={navItem}
                 to="/tags"
               >
-                <Tag
-                  aria-hidden="true"
-                  nonScalingStroke
-                  size={15}
-                  strokeWidth={1.5}
-                />
+                <Tag aria-hidden="true" nonScalingStroke size={15} />
                 タグ
                 {allTags.length > 0 ? (
                   <span className={countStyle}>
@@ -409,7 +431,9 @@ export const Sidebar = () => {
         </nav>
         {tags.isError ? (
           <div className={tagsError}>
-            <p>タグを読み込めませんでした。</p>
+            <p>
+              タグを読み込めませんでした。通信状況を確認して、またお試しください。
+            </p>
             <button
               className={tagsRetry}
               onClick={() => {
@@ -417,12 +441,7 @@ export const Sidebar = () => {
               }}
               type="button"
             >
-              <RotateCw
-                aria-hidden="true"
-                nonScalingStroke
-                size={13}
-                strokeWidth={2}
-              />
+              <RotateCw aria-hidden="true" nonScalingStroke size={13} />
               再試行
             </button>
           </div>
@@ -459,7 +478,7 @@ export const Sidebar = () => {
                     </span>
                     <span className={countStyle}>
                       <span aria-hidden="true">{tag.memoCount}</span>
-                      <span className={srOnly}>{`${tag.memoCount}件`}</span>
+                      <span className={srOnly}>{`メモ${tag.memoCount}件`}</span>
                     </span>
                   </Link>
                 </li>
@@ -477,7 +496,7 @@ export const Sidebar = () => {
         {me.data === undefined ? null : (
           <>
             <span aria-hidden="true" className={avatar}>
-              <User nonScalingStroke size={16} strokeWidth={2} />
+              <User nonScalingStroke size={16} />
             </span>
             <div className={accountText}>
               <div className={accountName} title={me.data.name}>
@@ -491,12 +510,7 @@ export const Sidebar = () => {
           </>
         )}
         <Link aria-label="設定" className={iconButton} to="/settings">
-          <Settings
-            aria-hidden="true"
-            nonScalingStroke
-            size={17}
-            strokeWidth={2}
-          />
+          <Settings aria-hidden="true" nonScalingStroke size={17} />
         </Link>
       </div>
     </div>
