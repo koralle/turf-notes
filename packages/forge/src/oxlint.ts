@@ -52,6 +52,8 @@ const landminesPreset: OxlintConfig = {
  *   import すると、ルールがそのファイルの `test` 呼び出しをテストブロックと見なさない。
  *   名前で見るようにして、共有フィクスチャの形を許す（`test` 固定は上の `consistent-test-it`）。
  *   `test.prop` は `@fast-check/vitest` のプロパティベーステストで、`expect` はその中に書く。
+ * - `padding-around-expect-groups`: 前提を置く `expect` と、行為を挟んだ次の `expect` は
+ *   連続して書く（空行で区切ると、どこまでが 1 つの筋か読めなくなる）。
  */
 const vitestPreset: OxlintConfig = {
   overrides: (vitest.overrides ?? []).map((override) => ({
@@ -74,6 +76,7 @@ const vitestPreset: OxlintConfig = {
           ],
         },
       ],
+      "vitest/padding-around-expect-groups": "off",
       "vitest/prefer-import-in-mock": "off",
       "vitest/prefer-describe-function-title": "off",
       "vitest/prefer-to-be-falsy": "off",
