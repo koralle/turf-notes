@@ -792,15 +792,12 @@ describe("Sidebar の現在地", () => {
   test("設定では設定だけが現在地になる", async () => {
     const screen = await renderSidebar({ path: "/settings" });
 
-    await expect
-      .element(screen.getByRole("link", { name: "タグ 16件" }))
-      .toBeVisible();
-    expect(
-      screen
-        .getByRole("link", { name: /設定/u })
-        .element()
-        .getAttribute("aria-current")
-    ).toBe("page");
+    const settings = screen.getByRole("link", { name: /設定/u });
+
+    // 足元の行は me を待ってから描かれるので、先にこの行の出現を待つ
+    // （タグの到着だけを待って読むと、CI のように遅い環境で取れない）。
+    await expect.element(settings).toBeVisible();
+    expect(settings.element().getAttribute("aria-current")).toBe("page");
     expect(
       screen
         .getByRole("link", { name: "ホーム" })
