@@ -175,7 +175,7 @@ export const TagsError = meta.story({
   ],
 });
 
-/** ユーザーを取得できなかった。足元の行は「設定」の文字だけの導線になる。 */
+/** ユーザーを取得できなかった。足元の行ごと出ない（beforeLoad が守るので実際には起きない状態）。 */
 export const UserError = meta.story({
   loaders: [
     mswHandlers(

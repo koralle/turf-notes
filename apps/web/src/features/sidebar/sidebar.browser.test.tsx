@@ -211,11 +211,10 @@ describe("Sidebar の通常表示", () => {
     expect(home.querySelector("path")?.getAttribute("vector-effect")).toBe(
       "non-scaling-stroke"
     );
-    expect(
-      screen.container
-        .querySelector('a[href="/settings"]')
-        ?.getAttribute("href")
-    ).toBe("/settings");
+    // 足元の行はユーザーを待ってから描かれる。
+    await expect
+      .element(screen.getByRole("link", { name: /設定/u }))
+      .toHaveAttribute("href", "/settings");
   });
 
   test("ホームが現在地で、タグの件数と「すべて」への導線が出る", async () => {
@@ -519,6 +518,47 @@ describe("Sidebar のエラーと再試行", () => {
       .element(screen.getByRole("link", { name: "タグ 16件" }))
       .toBeVisible();
   });
+
+  test("再試行の間は読み込み中を出す", async () => {
+    const gate = Promise.withResolvers<undefined>();
+    let attempts = 0;
+
+    const screen = await renderSidebar({
+      overrides: {
+        me: mockImpl.me.handler(() => user),
+        tags: {
+          list: mockImpl.tags.list.handler(async () => {
+            attempts += 1;
+
+            if (attempts === 1) {
+              failRequest();
+            }
+
+            await gate.promise;
+
+            return tagsFixture;
+          }),
+        },
+      },
+    });
+
+    await expect
+      .element(screen.getByRole("button", { name: "再試行" }))
+      .toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "再試行" }));
+
+    // 再取得は transition なので、待っている間は Button が読み込み中を出す。
+    await expect.element(screen.getByRole("progressbar")).toBeInTheDocument();
+
+    gate.resolve(undefined);
+
+    await expect
+      .element(screen.getByRole("link", { name: "タグ 16件" }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("progressbar"))
+      .not.toBeInTheDocument();
+  });
 });
 
 describe("Sidebar の取得中とユーザー失敗", () => {
@@ -581,7 +621,7 @@ describe("Sidebar の取得中とユーザー失敗", () => {
       .toBeVisible();
   });
 
-  test("ユーザー取得中は名前とアバターが出ず、取得後に現れる", async () => {
+  test("ユーザーを取得するまでは足元の行ごと出ず、取得後に現れる", async () => {
     const gate = Promise.withResolvers<undefined>();
 
     const screen = await renderSidebar({
@@ -595,11 +635,9 @@ describe("Sidebar の取得中とユーザー失敗", () => {
       },
     });
 
-    await expect
-      .element(screen.getByRole("link", { name: /設定/u }))
-      .toBeVisible();
+    // ユーザーが無い行は描かない（`_app` の beforeLoad が待つので実際には起きない）。
+    expect(screen.container.querySelector('a[href="/settings"]')).toBeNull();
     expect(avatarIconOf(screen.container)).toBeNull();
-    await expect.element(screen.getByText(user.email)).not.toBeInTheDocument();
 
     gate.resolve(undefined);
 
@@ -607,7 +645,7 @@ describe("Sidebar の取得中とユーザー失敗", () => {
     expect(avatarIconOf(screen.container)).not.toBeNull();
   });
 
-  test("ユーザー取得に失敗しても設定は残り、アカウント表示は出ない", async () => {
+  test("ユーザー取得に失敗すると足元の行ごと出ない", async () => {
     const screen = await renderSidebar({
       overrides: {
         me: mockImpl.me.handler(() => {
@@ -617,11 +655,9 @@ describe("Sidebar の取得中とユーザー失敗", () => {
       },
     });
 
-    await expect
-      .element(screen.getByRole("link", { name: /設定/u }))
-      .toBeVisible();
+    // 設定の導線も一緒に消える。この状態ではアプリ自体がエラー画面になる。
+    expect(screen.container.querySelector('a[href="/settings"]')).toBeNull();
     await expect.element(screen.getByText(user.email)).not.toBeInTheDocument();
-    expect(avatarIconOf(screen.container)).toBeNull();
   });
 });
 
