@@ -18,7 +18,7 @@ export const trigger = css({
   flexBasis: "100%",
   flexShrink: 0,
   fontSize: "0.78125rem",
-  fontWeight: 600,
+  fontWeight: 700,
   gap: "sm",
   justifyContent: "center",
   minH: { base: "44px", md: "36px" },
@@ -105,7 +105,7 @@ export const dialogBody = css({
 /** 見出しは typography だけ。 flex を持たせない（Dialog の内側で縦に伸びてしまう）。 */
 export const title = css({
   fontSize: "0.8125rem",
-  fontWeight: 600,
+  fontWeight: 700,
   m: 0,
 });
 
@@ -182,7 +182,7 @@ export const inlineScroll = css({
 export const inlineLabel = css({
   color: "textTertiary",
   fontSize: "0.6875rem",
-  fontWeight: 600,
+  fontWeight: 700,
 });
 
 /** 候補チップ。付いているチップと同じ行に収まる大きさで、押したら即付く。 */
@@ -246,7 +246,7 @@ export const inlineCreateButton = css({
   display: "flex",
   flex: 1,
   fontSize: "0.78125rem",
-  fontWeight: 600,
+  fontWeight: 700,
   gap: "xs",
   minH: "44px",
   minWidth: 0,
@@ -283,7 +283,7 @@ export const doneButton = css({
   display: "flex",
   flexShrink: 0,
   fontSize: "0.9375rem",
-  fontWeight: "600",
+  fontWeight: "700",
   h: "48px",
   justifyContent: "center",
   w: "100%",

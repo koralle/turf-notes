@@ -59,7 +59,7 @@ const avatar = css({
 const accountName = css({
   color: "textPrimary",
   fontSize: "0.84375rem",
-  fontWeight: 600,
+  fontWeight: 700,
   minWidth: 0,
   overflow: "hidden",
   textOverflow: "ellipsis",

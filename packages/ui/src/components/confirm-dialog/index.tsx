@@ -83,7 +83,7 @@ const iconSlot = cva({
 
 const title = css({
   fontSize: "1rem",
-  fontWeight: 600,
+  fontWeight: 700,
   m: 0,
   textStyle: "heading",
 });

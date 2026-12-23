@@ -7,7 +7,7 @@ const base = {
   borderRadius: "999px",
   display: "inline-flex",
   fontSize: "0.71875rem",
-  fontWeight: 600,
+  fontWeight: 700,
   gap: "sm",
   px: "md",
   py: "xs",

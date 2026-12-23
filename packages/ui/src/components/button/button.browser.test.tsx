@@ -52,7 +52,7 @@ describe("Button", () => {
 
     // accentSolid。
     expectSameColor(getComputedStyle(button).backgroundColor, "accent-solid");
-    expect(getComputedStyle(button).fontWeight).toBe("600");
+    expect(getComputedStyle(button).fontWeight).toBe("700");
     // form の中に置いても、押したときに送信しない既定。
     expect(button.getAttribute("type")).toBe("button");
 

@@ -28,7 +28,7 @@ export const BrandRow = () => (
     >
       T
     </span>
-    <span className={css({ fontSize: "0.9375rem", fontWeight: 600 })}>
+    <span className={css({ fontSize: "0.9375rem", fontWeight: 700 })}>
       Turf Notes
     </span>
   </div>

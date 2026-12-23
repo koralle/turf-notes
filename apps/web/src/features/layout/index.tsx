@@ -37,7 +37,7 @@ const skipLink = css(visuallyHidden.raw(), {
     color: "textPrimary",
     display: "inline-flex",
     fontSize: "0.8125rem",
-    fontWeight: 600,
+    fontWeight: 700,
     h: "auto",
     m: 0,
     overflow: "visible",

@@ -51,7 +51,7 @@ const tab = css({
     outlineColor: "focusRing",
     outlineOffset: "-2px",
   },
-  _currentPage: { color: "accentText", fontWeight: 600 },
+  _currentPage: { color: "accentText", fontWeight: 700 },
 });
 
 export const MobileTabs = () => (

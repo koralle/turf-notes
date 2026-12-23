@@ -47,7 +47,7 @@ const mark = css({
   w: "26px",
 });
 
-const productName = css({ fontSize: "0.84375rem", fontWeight: 600 });
+const productName = css({ fontSize: "0.84375rem", fontWeight: 700 });
 
 // 見出しと新規ボタンは固定し、ナビとタグだけをスクロールさせる（足元のユーザー行は常に見える）。
 const sidebarScroll = css({

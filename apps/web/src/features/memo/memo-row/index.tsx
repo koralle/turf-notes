@@ -19,7 +19,7 @@ const groupLabel = css({
   color: "textPrimary",
   display: "flex",
   fontSize: "0.9375rem",
-  fontWeight: 600,
+  fontWeight: 700,
   justifyContent: "space-between",
   letterSpacing: "0.02em",
   mb: "lg",
