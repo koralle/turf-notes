@@ -239,12 +239,17 @@ export const ManyTags = meta.story({
       within(mainNav).getByRole("link", { name: "タグ 16件" })
     ).toHaveAttribute("href", "/tags");
 
-    // 新規作成の導線と、足元のアカウント行（名前・設定）。
-    await expect(
-      await canvas.findByRole("link", { name: "新規メモを作成する" })
-    ).toHaveAttribute("href", "/memos/new");
+    // 新規作成の導線。足元の行はユーザー情報と設定の導線を兼ねる。
+    const cta = canvas.getByRole("link", { name: "新規メモ" });
+
+    await expect(cta).toHaveAttribute("href", "/memos/new");
+
+    // 長いタグ名があっても列は 244px のままで、CTA はその内側に収まる。
+    // min-width: auto のままだと長いタグ名で列が押し広げられ、ここが 319px になる。
+    await expect(cta.getBoundingClientRect().width).toBeLessThan(300);
+
     await expect(canvas.getByText("koralle@example.com")).toBeInTheDocument();
-    await expect(canvas.getByRole("link", { name: "設定" })).toHaveAttribute(
+    await expect(canvas.getByRole("link", { name: /設定/u })).toHaveAttribute(
       "href",
       "/settings"
     );

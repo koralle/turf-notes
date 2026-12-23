@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Home, SlidersHorizontal, Tag } from "lucide-react";
+import { Home, Plus, Settings, Tag } from "lucide-react";
 import { css } from "styled-system/css";
 
 const tabBar = css({
@@ -81,9 +81,17 @@ export const MobileTabs = () => (
         </Link>
       </li>
       <li className={tabListItem}>
+        <Link className={tab} to="/memos/new">
+          <span className={tabIcon}>
+            <Plus aria-hidden="true" size={20} />
+          </span>
+          新規
+        </Link>
+      </li>
+      <li className={tabListItem}>
         <Link className={tab} to="/settings">
           <span className={tabIcon}>
-            <SlidersHorizontal aria-hidden="true" size={20} />
+            <Settings aria-hidden="true" size={20} />
           </span>
           設定
         </Link>

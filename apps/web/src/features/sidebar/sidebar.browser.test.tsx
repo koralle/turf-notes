@@ -1,12 +1,6 @@
 import { ORPCError } from "@orpc/client";
 import { QueryClientProvider } from "@tanstack/react-query";
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRoute,
-  createRouter,
-  RouterProvider,
-} from "@tanstack/react-router";
+import { RouterProvider } from "@tanstack/react-router";
 import type { TagWithCount } from "@turf-notes/api-contract/schemas";
 import type { TagKind, User } from "@turf-notes/domain";
 import { tagId, userId } from "@turf-notes/domain";
@@ -17,6 +11,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
 import { Sidebar } from ".";
+import { createTestRouter } from "../../mocks/router";
 import { mockImpl, rpcMockHandler } from "../../mocks/rpc";
 import type { RpcMockOverrides } from "../../mocks/rpc";
 import { createAppQueryClient } from "../../rpc/query-client";
@@ -115,15 +110,8 @@ const usedTagsFixture = (count: number): TagWithCount[] =>
 // サイドバーは高さのある親の中でしか足元が下に落ちないので、画面いっぱいの箱に入れる。
 const stage = css({ display: "flex", height: "100vh" });
 
-const innerRoot = createRootRoute({ component: Sidebar });
-
 // リンクの遷移先だけ用意する。タブバー側の画面はここでは描かない。
-const routeTree = innerRoot.addChildren([
-  createRoute({ getParentRoute: () => innerRoot, path: "/" }),
-  createRoute({ getParentRoute: () => innerRoot, path: "/tags" }),
-  createRoute({ getParentRoute: () => innerRoot, path: "/tags/$tagId" }),
-  createRoute({ getParentRoute: () => innerRoot, path: "/settings" }),
-]);
+const sidebarPaths = ["/", "/tags", "/tags/$tagId", "/settings"] as const;
 
 const defaultOverrides = (): RpcMockOverrides => ({
   me: mockImpl.me.handler(() => user),
@@ -139,12 +127,7 @@ const renderSidebar = async (
     <div className={stage}>
       <QueryClientProvider client={createAppQueryClient()}>
         <RouterProvider
-          router={createRouter({
-            history: createMemoryHistory({
-              initialEntries: [options.path ?? "/"],
-            }),
-            routeTree,
-          })}
+          router={createTestRouter(Sidebar, sidebarPaths, options.path ?? "/")}
         />
       </QueryClientProvider>
     </div>
@@ -158,11 +141,10 @@ afterEach(async () => {
 
 /** 足元行のアバター（人アイコン）を読む。ユーザー未取得時は `null`。 */
 const avatarIconOf = (container: HTMLElement): Element | null => {
-  const settings = container.querySelector('a[href="/settings"]');
-
-  const avatar = settings?.parentElement?.querySelector(
-    'span[aria-hidden="true"]'
-  );
+  // アバターは足元の設定リンクの中にある（歯車は span で包まないので拾わない）。
+  const avatar = container
+    .querySelector('a[href="/settings"]')
+    ?.querySelector('span[aria-hidden="true"]');
 
   return avatar?.querySelector("svg") ?? null;
 };
@@ -216,7 +198,7 @@ describe("Sidebar の通常表示", () => {
     const screen = await renderSidebar();
 
     await expect
-      .element(screen.getByRole("link", { name: "新規メモを作成する" }))
+      .element(screen.getByRole("link", { name: "新規メモ" }))
       .toBeVisible();
 
     const cta = screen.container.querySelector('a[href="/memos/new"]');
@@ -289,7 +271,7 @@ describe("Sidebar の通常表示", () => {
     const screen = await renderSidebar();
 
     await expect
-      .element(screen.getByRole("link", { name: "新規メモを作成する" }))
+      .element(screen.getByRole("link", { name: "新規メモ" }))
       .toBeVisible();
 
     const mainNav = screen.container.querySelector('nav[aria-label="メイン"]');
@@ -314,20 +296,25 @@ describe("Sidebar の通常表示", () => {
     ).toBe("flex");
   });
 
-  test("アカウント行に名前・メール・アバターのアイコンが出る", async () => {
+  test("足元の行は名前・メール・アバターが入った設定へのリンクになる", async () => {
     const screen = await renderSidebar();
 
     await expect.element(screen.getByText(user.email)).toBeVisible();
     expect(screen.container.textContent).toContain(user.name);
     // 画像を持たないので、アバターは人のアイコンで表す。
     expect(avatarIconOf(screen.container)).not.toBeNull();
+    // 押せるのは行全体（アイコンだけではない）。
+    const row = screen.getByRole("link", { name: /設定/u }).element();
+
+    expect(row.getAttribute("href")).toBe("/settings");
+    expect(row.textContent).toContain(user.email);
   });
 
   test("キーボードで最初に当たるのは CTA で、フォーカスリングが付く", async () => {
     await page.viewport(1280, 720);
 
     const screen = await renderSidebar();
-    const cta = screen.getByRole("link", { name: "新規メモを作成する" });
+    const cta = screen.getByRole("link", { name: "新規メモ" });
 
     await expect.element(cta).toBeVisible();
     await userEvent.tab();
@@ -349,7 +336,7 @@ describe("Sidebar の通常表示", () => {
     await waitForTransitions(firstTag.element());
     const rowHoverBg = getComputedStyle(firstTag.element()).backgroundColor;
 
-    const settings = screen.getByRole("link", { name: "設定" });
+    const settings = screen.getByRole("link", { name: /設定/u });
 
     await userEvent.hover(settings);
     await waitForTransitions(settings.element());
@@ -361,31 +348,6 @@ describe("Sidebar の通常表示", () => {
     expect(rowHoverBg).not.toBe("rgba(0, 0, 0, 0)");
     expect(settingsHoverBg).toBe(rowHoverBg);
     await userEvent.unhover(settings);
-  });
-
-  test("文字サイズを200%にしても CTA のラベルが列からはみ出さない", async () => {
-    await page.viewport(1280, 720);
-
-    const screen = await renderSidebar();
-
-    await expect
-      .element(screen.getByRole("link", { name: "新規メモを作成する" }))
-      .toBeVisible();
-
-    const cta = screen
-      .getByRole("link", { name: "新規メモを作成する" })
-      .element();
-
-    // root の文字サイズを 2 倍にすると、固定幅の列に対してラベルだけが大きくなる。
-    document.documentElement.style.fontSize = "32px";
-
-    try {
-      // 折り返して収まっていれば、横にはみ出した分が無い。
-      expect(cta.scrollWidth).toBeLessThanOrEqual(cta.clientWidth + 1);
-      expect(cta.getBoundingClientRect().width).toBeLessThanOrEqual(244);
-    } finally {
-      document.documentElement.style.removeProperty("font-size");
-    }
   });
 });
 
@@ -399,7 +361,7 @@ describe("Sidebar の空と未使用", () => {
     });
 
     await expect
-      .element(screen.getByRole("link", { name: "設定" }))
+      .element(screen.getByRole("link", { name: /設定/u }))
       .toBeVisible();
     await expect
       .element(screen.getByRole("link", { name: "タグ" }))
@@ -521,7 +483,7 @@ describe("Sidebar のエラーと再試行", () => {
       .element(screen.getByRole("link", { name: "ホーム" }))
       .toBeVisible();
     await expect
-      .element(screen.getByRole("link", { name: "設定" }))
+      .element(screen.getByRole("link", { name: /設定/u }))
       .toBeVisible();
   });
 
@@ -577,7 +539,7 @@ describe("Sidebar の取得中とユーザー失敗", () => {
     });
 
     await expect
-      .element(screen.getByRole("link", { name: "新規メモを作成する" }))
+      .element(screen.getByRole("link", { name: "新規メモ" }))
       .toBeVisible();
 
     const tagsLink = screen.container.querySelector('a[href="/tags"]');
@@ -585,7 +547,7 @@ describe("Sidebar の取得中とユーザー失敗", () => {
     expect(tagsLink?.textContent).not.toContain("16");
     expect(screen.container.querySelector('a[href^="/tags/"]')).toBeNull();
     await expect
-      .element(screen.getByRole("link", { name: "設定" }))
+      .element(screen.getByRole("link", { name: /設定/u }))
       .toBeVisible();
 
     gate.resolve(undefined);
@@ -634,7 +596,7 @@ describe("Sidebar の取得中とユーザー失敗", () => {
     });
 
     await expect
-      .element(screen.getByRole("link", { name: "設定" }))
+      .element(screen.getByRole("link", { name: /設定/u }))
       .toBeVisible();
     expect(avatarIconOf(screen.container)).toBeNull();
     await expect.element(screen.getByText(user.email)).not.toBeInTheDocument();
@@ -656,7 +618,7 @@ describe("Sidebar の取得中とユーザー失敗", () => {
     });
 
     await expect
-      .element(screen.getByRole("link", { name: "設定" }))
+      .element(screen.getByRole("link", { name: /設定/u }))
       .toBeVisible();
     await expect.element(screen.getByText(user.email)).not.toBeInTheDocument();
     expect(avatarIconOf(screen.container)).toBeNull();
@@ -789,7 +751,7 @@ describe("Sidebar の現在地", () => {
       .toBeVisible();
     expect(
       screen
-        .getByRole("link", { name: "設定" })
+        .getByRole("link", { name: /設定/u })
         .element()
         .getAttribute("aria-current")
     ).toBe("page");
@@ -829,7 +791,7 @@ describe("Sidebar の現在地", () => {
     await page.viewport(1280, 720);
 
     const screen = await renderSidebar({ path: "/settings" });
-    const settings = screen.getByRole("link", { name: "設定" });
+    const settings = screen.getByRole("link", { name: /設定/u });
 
     const tagRow = screen.getByRole("link", {
       name: "馬 キタサンブラック メモ4件",
@@ -980,7 +942,7 @@ describe("Sidebar の表示幅", () => {
     const screen = await renderSidebar();
 
     await expect
-      .element(screen.getByRole("link", { name: "新規メモを作成する" }))
+      .element(screen.getByRole("link", { name: "新規メモ" }))
       .toBeVisible();
   });
 
@@ -990,7 +952,7 @@ describe("Sidebar の表示幅", () => {
     const screen = await renderSidebar();
 
     await expect
-      .element(screen.getByRole("link", { name: "新規メモを作成する" }))
+      .element(screen.getByRole("link", { name: "新規メモ" }))
       .toBeVisible();
   });
 

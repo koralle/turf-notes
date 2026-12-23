@@ -1,11 +1,5 @@
 import { ORPCError } from "@orpc/client";
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRoute,
-  createRouter,
-  RouterProvider,
-} from "@tanstack/react-router";
+import { RouterProvider } from "@tanstack/react-router";
 import type { TagWithCount } from "@turf-notes/api-contract/schemas";
 import type { TagKind, User } from "@turf-notes/domain";
 import { tagId, userId } from "@turf-notes/domain";
@@ -14,6 +8,7 @@ import { css } from "styled-system/css";
 import { Sidebar } from ".";
 import preview from "../../../.storybook/preview";
 import { mswHandlers } from "../../mocks/browser";
+import { createTestRouter } from "../../mocks/router";
 import { mockImpl, rpcMockHandler } from "../../mocks/rpc";
 
 const makeTag = (
@@ -95,15 +90,8 @@ const longTags: TagWithCount[] = [
 // サイドバーは高さのある親の中でしか足元が下に落ちないので、画面いっぱいの箱に入れる。
 const stage = css({ display: "flex", height: "100vh" });
 
-const innerRoot = createRootRoute({ component: Sidebar });
-
 // リンクと現在地の判定にだけ経路が要る。中身は描かない。
-const routeTree = innerRoot.addChildren([
-  createRoute({ getParentRoute: () => innerRoot, path: "/" }),
-  createRoute({ getParentRoute: () => innerRoot, path: "/tags" }),
-  createRoute({ getParentRoute: () => innerRoot, path: "/tags/$tagId" }),
-  createRoute({ getParentRoute: () => innerRoot, path: "/settings" }),
-]);
+const sidebarPaths = ["/", "/tags", "/tags/$tagId", "/settings"] as const;
 
 interface SidebarStoryArgs {
   path: string;
@@ -111,12 +99,7 @@ interface SidebarStoryArgs {
 
 const renderSidebar = ({ path }: SidebarStoryArgs) => (
   <div className={stage}>
-    <RouterProvider
-      router={createRouter({
-        history: createMemoryHistory({ initialEntries: [path] }),
-        routeTree,
-      })}
-    />
+    <RouterProvider router={createTestRouter(Sidebar, sidebarPaths, path)} />
   </div>
 );
 
@@ -187,6 +170,20 @@ export const TagsError = meta.story({
             throw new ORPCError("INTERNAL_SERVER_ERROR");
           }),
         },
+      })
+    ),
+  ],
+});
+
+/** ユーザーを取得できなかった。足元の行は「設定」の文字だけの導線になる。 */
+export const UserError = meta.story({
+  loaders: [
+    mswHandlers(
+      rpcMockHandler({
+        me: mockImpl.me.handler(() => {
+          throw new ORPCError("INTERNAL_SERVER_ERROR");
+        }),
+        tags: { list: mockImpl.tags.list.handler(() => tagsFixture) },
       })
     ),
   ],

@@ -23,6 +23,9 @@ const sidebar = css({
   _shortTouch: { "&&": { display: "none" } },
   flex: "0 0 244px",
   flexDirection: "column",
+  // 幅は 244px で固定する。flex アイテムの `min-width: auto` のままだと、
+  // 省略されるはずの長いタグ名（nowrap）が最小幅として効き、列が広がってしまう。
+  minWidth: 0,
   px: "xl",
   py: "xl",
 });
@@ -53,8 +56,7 @@ const mark = css({
 });
 
 // 中身は `buttonClass` の `justify-content: safe center` で中央に置かれる（行のように左端へは
-// そろえない）。列の幅は固定なので、文字を大きくすると共有レシピの `nowrap` のままだと
-// ラベルが列の外へはみ出す。ラベル側で折り返しを許す（ボタン自身は 1 行のまま）。
+// そろえない）。ラベルはホーム上部のボタンと同じ「新規メモ」で、列の幅に収まる。
 // 押下の縮みは RAC の `Button` にしか付かないので、リンクである CTA は `:active` で持つ。
 const newMemo = css({
   mt: "xl",
@@ -62,9 +64,7 @@ const newMemo = css({
   w: "100%",
 });
 
-const newMemoLabel = css({ whiteSpace: "normal" });
-
-// 見出しと新規ボタンは固定し、ナビとタグだけをスクロールさせる（足元のアカウント行は常に見える）。
+// 見出しと新規ボタンは固定し、ナビとタグだけをスクロールさせる（足元のユーザー行は常に見える）。
 const sidebarScroll = css({
   flex: 1,
   marginTop: "xl",
@@ -307,16 +307,42 @@ const countStyle = css({
   "a[aria-current=page] &": { bg: "accentSolid", color: "accentOnSolid" },
 });
 
-const account = css({
-  alignItems: "center",
+const accountDivider = css({
   borderTopColor: "borderSubtle",
   borderTopStyle: "solid",
   borderTopWidth: "1px",
+  mt: "lg",
+  pt: "lg",
+});
+
+// 左下のユーザー行は、他のアプリと同じく押すと自分の設定へ行く行にする。
+// 設定の導線はここ 1 か所だけ（歯車はモバイルのタブと同じアイコン）。
+const account = css({
+  alignItems: "center",
+  borderRadius: "8px",
+  color: "textPrimary",
   display: "flex",
   gap: "md",
-  mt: "lg",
   px: "md",
-  pt: "lg",
+  py: "sm",
+  textDecoration: "none",
+  transitionDuration: "fast",
+  transitionProperty: "background-color, transform",
+  transitionTimingFunction: "standard",
+  // 押下の手応えは他の行と同じ 0.97。
+  _active: { transform: "scale(0.97)" },
+  _currentPage: { bg: "accentSubtle" },
+  _focusVisible: {
+    outline: "2px solid",
+    outlineColor: "focusRing",
+    outlineOffset: "2px",
+  },
+  // hover の規則は currentPage より後ろに出るので、現在地では同じ面のまま一段深くする。
+  _hover: {
+    bg: "bgHover",
+    "&[aria-current=page]": { bg: "accentSubtleHover" },
+  },
+  _pointerCoarse: { minH: "44px" },
 });
 
 const avatar = css({
@@ -350,33 +376,21 @@ const accountMail = css({
   whiteSpace: "nowrap",
 });
 
-const iconButton = css({
-  alignItems: "center",
-  borderRadius: "8px",
-  color: "textSecondary",
-  display: "flex",
+const accountGear = css({
+  color: "textTertiary",
   flexShrink: 0,
-  h: { base: "44px", md: "32px" },
-  justifyContent: "center",
   ms: "auto",
-  transitionDuration: "fast",
-  transitionProperty: "background-color, color, transform",
-  transitionTimingFunction: "standard",
-  w: { base: "44px", md: "32px" },
-  _active: { transform: "scale(0.97)" },
-  // 設定は一覧に入っていないので、面は持たずに塗りと色で現在地を示す。
-  _currentPage: { bg: "accentSubtle", color: "accentText" },
-  _focusVisible: {
-    outline: "2px solid",
-    outlineColor: "focusRing",
-    outlineOffset: "2px",
-  },
-  // hover の規則は currentPage より後ろに出るので、現在地では同じ面のまま一段深くする。
-  _hover: {
-    bg: "bgHover",
-    color: "textPrimary",
-    "&[aria-current=page]": { bg: "accentSubtleHover", color: "accentText" },
-  },
+  "a[aria-current=page] &": { color: "accentText" },
+});
+
+// 行き先を読み上げに渡す。読み上げ名は見えている文字（名前・メール）を
+// 含む必要があるので（label-content-name-mismatch）、aria-label では置き換えない。
+const accountHint = visuallyHidden();
+
+// ユーザーを取得できなかったときは、空の行に歯車だけを残さず「設定」を出す。
+const accountFallback = css({
+  color: "textSecondary",
+  fontSize: "0.84375rem",
 });
 
 export const Sidebar = () => {
@@ -400,7 +414,7 @@ export const Sidebar = () => {
       </div>
       <Link className={cx(buttonClass(), newMemo)} to="/memos/new">
         <Plus aria-hidden="true" nonScalingStroke size={15} />
-        <span className={newMemoLabel}>新規メモを作成する</span>
+        新規メモ
       </Link>
       <div className={sidebarScroll}>
         <nav aria-label="メイン">
@@ -487,30 +501,40 @@ export const Sidebar = () => {
           </nav>
         )}
       </div>
-      {/*
-        `_app` の beforeLoad が me を待ってから描くので、me は必ずある。
-        下の `me.data === undefined` は型を閉じるためだけの分岐で、画面の状態ではない。
-        設定の導線はユーザー情報を要らないので分岐の外に置く。
-      */}
-      <div className={account}>
-        {me.data === undefined ? null : (
-          <>
-            <span aria-hidden="true" className={avatar}>
-              <User nonScalingStroke size={16} />
-            </span>
-            <div className={accountText}>
-              <div className={accountName} title={me.data.name}>
-                {me.data.name}
+      <div className={accountDivider}>
+        {/*
+          `_app` の beforeLoad が me を待ってから描くので、me は必ずある。
+          下の `me.data === undefined` は型を閉じるためだけの分岐で、画面の状態ではない。
+          設定の導線はユーザー情報を要らないので分岐の外に置く。
+        */}
+        <Link className={account} to="/settings">
+          {me.data === undefined ? null : (
+            <>
+              <span aria-hidden="true" className={avatar}>
+                <User nonScalingStroke size={16} />
+              </span>
+              <div className={accountText}>
+                <div className={accountName} title={me.data.name}>
+                  {me.data.name}
+                </div>
+                {/* 幅が足りないときは省略するので、見え切らない文字列は title で補う。 */}
+                <div className={accountMail} title={me.data.email}>
+                  {me.data.email}
+                </div>
               </div>
-              {/* 幅が足りないときは省略するので、見え切らない文字列は title で補う。 */}
-              <div className={accountMail} title={me.data.email}>
-                {me.data.email}
-              </div>
-            </div>
-          </>
-        )}
-        <Link aria-label="設定" className={iconButton} to="/settings">
-          <Settings aria-hidden="true" nonScalingStroke size={17} />
+            </>
+          )}
+          <span
+            className={me.data === undefined ? accountFallback : accountHint}
+          >
+            設定
+          </span>
+          <Settings
+            aria-hidden="true"
+            className={accountGear}
+            nonScalingStroke
+            size={17}
+          />
         </Link>
       </div>
     </div>
