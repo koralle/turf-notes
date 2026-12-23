@@ -44,7 +44,7 @@ export const TagPickerDialog = ({
 }) => (
   <DialogTrigger isOpen={isOpen} onOpenChange={onOpenChange}>
     <Button className={trigger} id={triggerId}>
-      <Plus aria-hidden="true" size={12} strokeWidth={3} />
+      <Plus aria-hidden="true" size={12} />
       <span className={triggerLabel}>タグを追加</span>
     </Button>
     {/* 背景クリックで閉じるのは isDismissable（既定は閉じない）。 */}

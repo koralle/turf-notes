@@ -25,7 +25,6 @@ export const TagKindIcon = ({ kind }: { kind: TagKind }) => {
         className={`${iconStyle} ${tagColorOf[kind]}`}
         nonScalingStroke
         size={14}
-        strokeWidth={1.5}
       />
       <span className={visuallyHidden()}>{`${kindLabels[kind]} `}</span>
     </>
