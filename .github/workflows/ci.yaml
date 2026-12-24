@@ -73,11 +73,13 @@ jobs:
       - name: 既存マイグレーションの変更を禁止する
         env:
           # PR はターゲットブランチ、main への push（デプロイ）はその直前の main。
+          # PR にも `event.before` は入るが、dependabot が rebase で force-push すると
+          # 到達できない SHA になり差分が取れずに落ちる（#182 で落ちた）。PR では使わない。
           # push では `origin/main` が HEAD と同じになり差分が空で必ず通るため、
           # `event.before`（直前の tip）と比べる。ブランチ作成直後は before が
           # 全ゼロで解決できず、スクリプトがスキップする。
           # yamllint disable-line rule:line-length
-          BASE_REF: "${{ github.event.before || format('origin/{0}', github.base_ref || 'main') }}"
+          BASE_REF: "${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}"
         run: bash .github/scripts/forbid-existing-migration-changes.sh
 
   lockfile-policy:
