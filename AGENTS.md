@@ -31,7 +31,7 @@ Use the repository’s installed Intent. If it is unavailable, report the missin
 - `packages/api-contract` — oRPC contract と Valibot スキーマ。input / output / 型付きエラーはここだけ
 - `packages/db` — Drizzle スキーマとマイグレーション、開発用の DB スクリプト（compose / migrate / seed）とそのテスト。**適用済みのマイグレーションは手で編集しない** （変更は CI の `migrations` ジョブが落とす。スキーマ変更は新しいマイグレーションを足す）
 - `packages/panda-preset` — デザイントークンの正本。`tokens` / `semanticTokens` / `textStyles` / `keyframes` / `conditions` / `globalCss` を持ち、`uiPresets`（preset の並び）を返すだけ。CSS も UI 部品も出さないので `panda codegen` を持たない。色は `src/palette.ts` に分け、`src/palette.test.ts` が段の規則（色相の固定・明度の単調性・間隔・sRGB の内側・使われない段が無いこと）を検査する。`apps/web/panda.config.ts` と `packages/ui/panda.config.ts` は `uiPresets` を `presets` にそのまま渡す
-- `packages/ui` — データ取得もルーティングも持たない React の UI 部品。一覧・候補・文言・id は props で受ける（`useQuery` を持つ器はアプリ側）。Storybook はアプリの `.storybook` が `src/**/*.stories.tsx` を拾う
+- `packages/ui` — データ取得もルーティングも持たない React の UI 部品。`vite.config.ts` は `panda-codegen` / `test` のタスク宣言だけを持つ（`panda codegen` は web と ui の `panda-codegen` タスク 1 か所。package.json に同名の script は置けない）。一覧・候補・文言・id は props で受ける（`useQuery` を持つ器はアプリ側）。Storybook はアプリの `.storybook` が `src/**/*.stories.tsx` を拾う
 - `packages/forge` — tsconfig / oxlint / oxfmt の共通設定。全パッケージに効かせたい lint 設定はここ
 
 ## スキル
@@ -55,9 +55,10 @@ npm パッケージ同梱のスキルは Intent が読む（`package.json` の `
 | `pnpm dev:setup` | ローカル DB の作り直し（down → up → migrate → 開発ユーザー → seed） |
 | `pnpm db:up` / `pnpm db:down` | ローカル DB の起動（migrate 込み）／停止（worktree ごとに独立したコンテナ） |
 | `pnpm db:seed` | 開発用のサンプルデータ（メモ・タグ・参照）を投入 |
-| `pnpm check` / `pnpm fix` | Vite+ の `vp check`（Oxlint + Oxfmt + 型検査。先に `panda codegen` を回す） |
+| `pnpm check` / `pnpm fix` | Vite+ の `vp check`（Oxlint + Oxfmt + 型検査。先に `vp run -r panda-codegen` を回す） |
+| `pnpm check:ci` | CI 用の `pnpm check`。`--continue-on-error` で整形・lint・型の失敗を 1 回で出す |
 | `pnpm run doctor` | React Doctor（`doctor.config.ts`。apps/web の React 診断） |
-| `pnpm typecheck` | ルート + 全パッケージの型検査 |
+| `pnpm typecheck` | ルート + 全パッケージの型検査（`vp check --no-fmt --no-lint` 1 回） |
 | `pnpm test` | Vitest |
 | `pnpm test:e2e` | e2e（ブラウザ e2e。使い捨て DB を Testcontainers で立てるので `pnpm db:up` は不要。ポートは自動割り当て。テストは書き直し中で未整備） |
 | `pnpm knip` | 未使用依存・export の検出 |

@@ -9,7 +9,14 @@ import { runPnpm } from "./pnpm";
  */
 export const codegen = defineService({
   async *start() {
-    runPnpm(["--filter", "@turf-notes/web", "panda:codegen"]);
+    runPnpm([
+      "exec",
+      "vp",
+      "run",
+      "--fail-if-no-match",
+      "--filter=@turf-notes/web",
+      "panda-codegen",
+    ]);
 
     yield {};
   },

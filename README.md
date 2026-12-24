@@ -87,7 +87,7 @@ pnpm dev
 
 | ワークフロー | トリガー | 内容 |
 | --- | --- | --- |
-| `ci.yaml` | PR / デプロイからの呼び出し | lint+format / typecheck / knip / build / build-storybook / マイグレーションが追記のみか |
+| `ci.yaml` | PR / デプロイからの呼び出し | lint+format+型検査 / knip / build / build-storybook / マイグレーションが追記のみか |
 | `test.yaml` | PR / デプロイからの呼び出し | 単体テスト（domain / web / api）と PR へのカバレッジ投稿 |
 | `security.yaml` | PR / `main` への push | betterleaks によるコミット履歴の秘密スキャン（除外は `.betterleaks.toml`） |
 | `osv-scanner.yaml` | PR / `main` への push | 依存の既知脆弱性。PR は新規分だけで失敗、`main` は全件を Security タブに登録 |

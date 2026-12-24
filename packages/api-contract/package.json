@@ -6,9 +6,7 @@
     ".": "./src/contract.ts",
     "./schemas": "./src/schemas/index.ts"
   },
-  "scripts": {
-    "typecheck": "tsrs"
-  },
+  "scripts": {},
   "dependencies": {
     "@orpc/contract": "catalog:rpc",
     "@turf-notes/domain": "workspace:*",
@@ -16,7 +14,6 @@
   },
   "devDependencies": {
     "@turf-notes/forge": "workspace:*",
-    "@types/node": "catalog:typescript",
-    "tsrs": "catalog:typescript"
+    "@types/node": "catalog:typescript"
   }
 }

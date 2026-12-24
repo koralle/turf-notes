@@ -128,7 +128,6 @@ updates:
 
       typescript:
         patterns:
-          - "tsrs"
           - "@tsconfig/*"
           - "@types/node"
           - "type-fest"

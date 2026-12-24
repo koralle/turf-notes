@@ -37,8 +37,9 @@ export default defineConfig({
       "vite-plus/prefer-vite-plus-imports": "error",
     },
     settings: webLint.settings,
-    // 型検査は `pnpm typecheck`（tsrs）に一本化する。vp check 同梱のチェッカーと二重にしない。
-    options: { typeAware: true, typeCheck: false },
+    // 型検査も vp check に一本化する（tsrs-lint）。各パッケージの `typecheck` は
+    // `vp check --no-fmt --no-lint` で型検査だけを回す。
+    options: { typeAware: true, typeCheck: true },
     overrides: [
       ...(baseLint.overrides ?? []),
       {

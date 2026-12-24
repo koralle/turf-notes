@@ -8,7 +8,6 @@
   "scripts": {
     "test": "vp test run",
     "test:coverage": "vp test run --coverage",
-    "typecheck": "tsrs",
     "mutate": "mutator"
   },
   "dependencies": {
@@ -23,7 +22,6 @@
     "@types/node": "catalog:typescript",
     "@vitest/coverage-v8": "catalog:vite",
     "fast-check": "catalog:test",
-    "tsrs": "catalog:typescript",
     "vite-plus": "catalog:vite",
     "vitest": "catalog:test"
   }
