@@ -57,7 +57,7 @@ catalogs:
     better-auth: 1.7.31
 
   cloudflare:
-    "@cloudflare/vite-plugin": 2.2.0
+    "@cloudflare/vite-plugin": 2.2.1
     cf: 1.2.0
 
   date:
