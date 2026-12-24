@@ -1,3 +1,4 @@
+import { BrandMark } from "@turf-notes/ui";
 import { css } from "styled-system/css";
 
 import { AccountRow } from "./account-row";
@@ -33,20 +34,6 @@ const brand = css({
   gap: "md",
 });
 
-const mark = css({
-  alignItems: "center",
-  bg: "accentSolid",
-  borderRadius: "8px",
-  boxShadow: "card",
-  color: "accentOnSolid",
-  display: "flex",
-  fontSize: "meta",
-  fontWeight: "bold",
-  h: "26px",
-  justifyContent: "center",
-  w: "26px",
-});
-
 const productName = css({ fontSize: "ui", fontWeight: "bold" });
 
 // 見出しと新規ボタンは固定し、ナビとタグだけをスクロールさせる（足元のユーザー行は常に見える）。
@@ -68,9 +55,7 @@ const sidebarScroll = css({
 export const Sidebar = () => (
   <div className={sidebar}>
     <div className={brand}>
-      <span aria-hidden="true" className={mark}>
-        T
-      </span>
+      <BrandMark size={26} />
       <span className={productName}>Turf Notes</span>
     </div>
     <NewMemoLink />
