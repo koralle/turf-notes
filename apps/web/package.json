@@ -3,16 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "panda codegen && cf build",
-    "build-storybook": "panda codegen && storybook build",
     "deploy": "cf deploy",
-    "dev": "panda codegen && PORTLESS_PREFIX=$(node scripts/portless-prefix.ts) portless run vp dev",
-    "panda:codegen": "panda codegen --max-warnings=0",
+    "dev": "vp run panda-codegen && PORTLESS_PREFIX=$(node scripts/portless-prefix.ts) portless run vp dev",
+    "prepare": "panda codegen --max-warnings=0",
     "preview": "vp preview",
-    "storybook": "panda codegen && node scripts/storybook.ts",
-    "test": "panda codegen && vp test run",
-    "test:coverage": "panda codegen && vp test run --coverage",
-    "typecheck": "panda codegen && tsrs"
+    "storybook": "vp run panda-codegen && node scripts/storybook.ts"
   },
   "dependencies": {
     "@better-auth/passkey": "catalog:auth",
@@ -65,7 +60,6 @@
     "portless": "catalog:tooling",
     "postcss": "catalog:ui",
     "storybook": "catalog:storybook",
-    "tsrs": "catalog:typescript",
     "typescript": "catalog:typescript",
     "vite": "catalog:vite",
     "vite-plus": "catalog:vite",

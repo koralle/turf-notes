@@ -8,13 +8,11 @@
   },
   "scripts": {
     "test": "vp test run",
-    "test:coverage": "vp test run --coverage",
-    "typecheck": "tsrs"
+    "test:coverage": "vp test run --coverage"
   },
   "devDependencies": {
     "@types/node": "catalog:typescript",
     "@vitest/coverage-v8": "catalog:vite",
-    "tsrs": "catalog:typescript",
     "vite-plus": "catalog:vite",
     "vitest": "catalog:test"
   }

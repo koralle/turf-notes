@@ -13,8 +13,7 @@
     "generate": "drizzle-kit generate",
     "migrate": "vpx scripts/migrate.ts",
     "seed": "vpx scripts/seed.ts",
-    "test": "vp test run",
-    "typecheck": "tsrs"
+    "test": "vp test run"
   },
   "dependencies": {
     "@libsql/client": "catalog:db",
@@ -25,7 +24,6 @@
     "@turf-notes/forge": "workspace:*",
     "@types/node": "catalog:typescript",
     "drizzle-kit": "catalog:db",
-    "tsrs": "catalog:typescript",
     "vite-plus": "catalog:vite"
   }
 }

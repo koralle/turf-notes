@@ -8,10 +8,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "panda:codegen": "panda codegen --max-warnings=0",
-    "test": "panda codegen && vp test run",
-    "typecheck": "panda codegen && tsrs",
-    "test:coverage": "panda codegen && vp test run --coverage"
+    "prepare": "panda codegen --max-warnings=0"
   },
   "dependencies": {
     "@internationalized/date": "catalog:date",
@@ -40,7 +37,6 @@
     "react": "catalog:react",
     "react-dom": "catalog:react",
     "storybook": "catalog:storybook",
-    "tsrs": "catalog:typescript",
     "typescript": "catalog:typescript",
     "vite": "catalog:vite",
     "vite-plus": "catalog:vite",

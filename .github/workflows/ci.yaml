@@ -14,13 +14,15 @@ permissions:
 
 jobs:
   check:
-    name: Lint and format
+    name: Lint, format, and types
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/composite-actions/cache-and-install
-      - run: pnpm run check
+      # 型検査は vp check に含まれる（vite.config.ts の lint.options.typeCheck）。
+      # --continue-on-error で、整形の失敗が lint / 型の結果を隠さないようにする。
+      - run: pnpm run check:ci
 
   doctor:
     name: React Doctor
@@ -31,15 +33,6 @@ jobs:
       - uses: ./.github/composite-actions/cache-and-install
       # Socket への問い合わせは CI の外（手元とスコア API）でだけ行う。
       - run: pnpm run doctor --no-supply-chain
-
-  typecheck:
-    name: Typecheck
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/composite-actions/cache-and-install
-      - run: pnpm run typecheck
 
   knip:
     name: Unused dependencies and exports

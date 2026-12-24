@@ -166,7 +166,7 @@ pantry とほぼ同じ構成を踏襲する。
 | DB | Drizzle ORM + libSQL/Turso。スキーマとマイグレーションは `packages/db` |
 | 認証 | Better Auth（メール+パスワード、パスキー） |
 | ID | Memo は UUID v7。Tag は整数の自動採番 |
-| ツール | tsrs（TypeScript 7 互換のコンパイラ）、oxlint/oxfmt（Ultracite）、knip、lefthook |
+| ツール | Vite+（`vp check` = Oxfmt + Oxlint + tsrs による型検査）、knip、lefthook |
 
 pantry から**持ち込まない**もの: web 側の未使用な DB 依存、`DynamicLink` の過渡期コード、サインアップを UI でしか止めていない状態。
 
@@ -177,7 +177,7 @@ pantry から**持ち込まない**もの: web 側の未使用な DB 依存、`D
 | 単体テスト | タグの正規化・一意性、メモの並び順・検索条件、参照の整合性、認証の可否判定 |
 | DB 統合テスト | Testcontainers で実 libSQL を立て、本番マイグレーションを適用して検証する |
 | Storybook | 共有コンポーネント＋状態の多い2〜3画面（サインイン、一覧の空・エラー等）。全画面の Route stories は作らない |
-| CI | check / typecheck / test（単体＋DB統合）/ build / build-storybook |
+| CI | check（lint・format・型検査）/ test（単体＋DB統合）/ build / build-storybook |
 | 手動確認 | サインイン → 作成 → 検索 → タグ絞り込み → レースページ → 参照 → 編集 → 削除 → エクスポート |
 | 手動確認（SSR） | `/`・メモ詳細・タグページをフルリロードし、本文が HTML に入っている（ソース表示で見える）ことと、コンソールにエラーが無いことを見る。ブラウザからの `/rpc` は飛ばない（SSR がデータを載せている） |
 

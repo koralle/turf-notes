@@ -82,6 +82,33 @@ export default defineConfig(({ command }) => {
         "styled-system": path.resolve(import.meta.dirname, "styled-system"),
       },
     },
+    run: {
+      tasks: {
+        // 生成物は 127 ファイルになるので、タスク既定のキャッシュに載せて復元で済ませる。
+        "panda-codegen": { command: "panda codegen --max-warnings=0" },
+        // テストとビルドは副作用（実 DB・Docker・Cloudflare の出力）を持つのでキャッシュしない。
+        build: {
+          cache: false,
+          command: "cf build",
+          dependsOn: ["panda-codegen"],
+        },
+        "build-storybook": {
+          cache: false,
+          command: "storybook build",
+          dependsOn: ["panda-codegen"],
+        },
+        test: {
+          cache: false,
+          command: "vp test run",
+          dependsOn: ["panda-codegen"],
+        },
+        "test:coverage": {
+          cache: false,
+          command: "vp test run --coverage",
+          dependsOn: ["panda-codegen"],
+        },
+      },
+    },
     server: {
       // Portless 経由のときは portless が `--port` を渡すので、そちらが優先される。
       // `PORTLESS=0 pnpm dev` では 3000 で待ち受ける。
