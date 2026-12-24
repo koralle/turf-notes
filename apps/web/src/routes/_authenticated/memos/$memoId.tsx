@@ -136,7 +136,7 @@ const sectionLabel = css({
   color: "textSecondary",
   display: "flex",
   fontSize: "meta",
-  fontWeight: 700,
+  fontWeight: "bold",
   gap: "sm",
   letterSpacing: "0.02em",
   mb: "md",

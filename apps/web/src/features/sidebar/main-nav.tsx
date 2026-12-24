@@ -37,7 +37,7 @@ const navItem = css({
     outlineOffset: "-2px",
   },
   // 現在地の面は navList の ::before が持つ。
-  _currentPage: { color: "accentText", fontWeight: 700 },
+  _currentPage: { color: "accentText", fontWeight: "bold" },
   _pointerCoarse: { minH: "44px" },
 });
 

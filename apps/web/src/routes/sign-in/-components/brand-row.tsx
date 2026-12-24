@@ -20,7 +20,7 @@ export const BrandRow = () => (
         color: "accentOnSolid",
         display: "flex",
         fontSize: "ui",
-        fontWeight: 700,
+        fontWeight: "bold",
         h: "28px",
         justifyContent: "center",
         w: "28px",
@@ -28,7 +28,7 @@ export const BrandRow = () => (
     >
       T
     </span>
-    <span className={css({ fontSize: "prose", fontWeight: 700 })}>
+    <span className={css({ fontSize: "prose", fontWeight: "bold" })}>
       Turf Notes
     </span>
   </div>

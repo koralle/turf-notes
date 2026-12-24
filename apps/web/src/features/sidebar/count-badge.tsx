@@ -12,7 +12,7 @@ const countStyle = css({
   flexShrink: 0,
   fontSize: "meta",
   fontVariantNumeric: "tabular-nums",
-  fontWeight: 500,
+  fontWeight: "normal",
   lineHeight: 1.25,
   ms: "auto",
   px: "sm",

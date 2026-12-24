@@ -4,19 +4,11 @@ import presetPanda from "@pandacss/preset-panda";
 import { colorRamps, semanticColors } from "./palette";
 
 // 同じ理由で fonts も置き換える（preset の値は配列なので extend では上書きできない）。
-// preset の sans は日本語フォントを含まず、同梱している Noto Sans JP が効かなくなる。
-// 和文はヒラギノ→Noto Sans JP、欧文は Helvetica Neue / Arial の順で解決する。
+// 書体は環境の sans-serif だけに任せる（同梱書体を持たない）。
 const presetFonts = {
   ...presetPanda.theme.tokens.fonts,
   sans: {
-    value: [
-      '"Helvetica Neue"',
-      "Arial",
-      '"Hiragino Kaku Gothic ProN"',
-      '"Hiragino Sans"',
-      '"Noto Sans JP"',
-      "sans-serif",
-    ],
+    value: ["sans-serif"],
   },
 };
 

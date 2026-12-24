@@ -4,10 +4,6 @@
    Panda の utilities を上書きしてしまう。 */
 @import "kiso.css" layer(reset);
 
-@import "@fontsource/noto-sans-jp/400.css";
-@import "@fontsource/noto-sans-jp/500.css";
-@import "@fontsource/noto-sans-jp/700.css";
-
 /* このファイルのセレクタは全て :where() で詳細度0にする。base の中で詳細度の
    争いを起こさず、上書きを「後ろのレイヤー（utilities）」か「後ろに書いた規則」だけで
    決められるようにするため。
@@ -82,8 +78,9 @@
     margin-block-start: 0;
   }
 
+  /* 見出しは他の見出しと同じ太さ（`bold`）に寄せる。生の 600 は段に無い値だった。 */
   :where(.markdown h1, .markdown h2, .markdown h3) {
-    font-weight: 600;
+    font-weight: var(--font-weights-bold);
     line-height: 1.5;
   }
 

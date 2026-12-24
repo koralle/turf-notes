@@ -6,7 +6,7 @@ export const label = css({
   color: "textSecondary",
   display: "flex",
   fontSize: "meta",
-  fontWeight: 700,
+  fontWeight: "bold",
   gap: "sm",
   letterSpacing: "0.02em",
   mb: "md",
@@ -139,7 +139,7 @@ export const listItem = css({
     outlineColor: "focusRing",
     outlineOffset: "-2px",
   },
-  _selected: { color: "accentText", fontWeight: 700 },
+  _selected: { color: "accentText", fontWeight: "bold" },
 });
 
 export const dateGroup = css({
@@ -221,7 +221,7 @@ export const calendarHeader = css({
 export const calendarHeading = css({
   flex: 1,
   fontSize: "meta",
-  fontWeight: 700,
+  fontWeight: "bold",
   textAlign: "center",
 });
 

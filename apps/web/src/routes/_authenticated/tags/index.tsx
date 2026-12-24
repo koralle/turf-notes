@@ -41,7 +41,7 @@ const group = css({ mt: "xl" });
 const groupLabel = css({
   color: "textSecondary",
   fontSize: "meta",
-  fontWeight: 700,
+  fontWeight: "bold",
   mb: "md",
   pl: "hair",
 });
@@ -107,7 +107,7 @@ const count = css({
   color: "textSecondary",
   fontSize: "meta",
   fontVariantNumeric: "tabular-nums",
-  fontWeight: 700,
+  fontWeight: "bold",
   px: "md",
   py: "hair",
 });

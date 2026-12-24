@@ -41,13 +41,13 @@ const mark = css({
   color: "accentOnSolid",
   display: "flex",
   fontSize: "meta",
-  fontWeight: 700,
+  fontWeight: "bold",
   h: "26px",
   justifyContent: "center",
   w: "26px",
 });
 
-const productName = css({ fontSize: "ui", fontWeight: 700 });
+const productName = css({ fontSize: "ui", fontWeight: "bold" });
 
 // 見出しと新規ボタンは固定し、ナビとタグだけをスクロールさせる（足元のユーザー行は常に見える）。
 const sidebarScroll = css({
