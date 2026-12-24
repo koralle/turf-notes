@@ -68,6 +68,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         />
         {/* 初回描画の前に配色を決める。ハイドレート後では遅い。 */}
         <script>{applyColorScheme}</script>
+        <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+        <link href="/apple-touch-icon.png" rel="apple-touch-icon" />
         <title>Turf Notes</title>
         <meta
           content="競馬についてのメモを書き溜める個人用アプリ。"
