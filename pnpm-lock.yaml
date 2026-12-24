@@ -284,8 +284,8 @@ catalogs:
       specifier: 1.17.4
       version: 1.17.4
     hono:
-      specifier: 5.0.3
-      version: 5.0.3
+      specifier: 5.0.4
+      version: 5.0.4
   storybook:
     '@storybook/addon-a11y':
       specifier: 11.0.7
@@ -531,7 +531,7 @@ importers:
         version: 1.0.0-rc.6(@cloudflare/workers-types@5.20261216.1)(@libsql/client@0.18.0)(@opentelemetry/api@1.9.1)(valibot@1.6.0(typescript@5.9.3))(zod@4.6.7)
       hono:
         specifier: catalog:rpc
-        version: 5.0.3
+        version: 5.0.4
       uuidv7:
         specifier: catalog:db
         version: 1.2.1
@@ -2326,7 +2326,7 @@ packages:
     resolution: {integrity: sha512-pZ0kzyv+hPiLhlKeb62DvOa7XkQh+1GjlkS+Bupus4sl1kx5byutHPRzfRSyk3mlEDhyNkn9t7kHHWPUjXzu2Q==}
     peerDependencies:
       crossws: '>=0.3.4'
-      ws: 8.23.1
+      ws: '>=8.18.1'
     peerDependenciesMeta:
       crossws:
         optional: true
@@ -6008,8 +6008,8 @@ packages:
   hermes-parser@0.25.1:
     resolution: {integrity: sha512-6pEjquH3rqaI6cYAXYPcz9MS4rY6R4ngRgrgfDshRptUZIc3lw0MCIJIGDj9++mfySOuPTHB4nrSW99BCvOPIA==}
 
-  hono@5.0.3:
-    resolution: {integrity: sha512-2xMH6gh8+aX9cAOtx+IflNZIwEHP5tvs7ENACWW07kyAIAdSqKl3XkfcTvZLfIgmAuPvhOSVcCW6toMOMpHANw==}
+  hono@5.0.4:
+    resolution: {integrity: sha512-W/f29eDpgufXaNC7fciTRv5kWzK8clsJ5a6iK2qqqFA/z+t+Px7XkzV57TTwwOPLZEi2eCzYBEePyJ/vHQQ4nQ==}
     engines: {node: '>=22.12.0'}
 
   hookified@1.15.1:
@@ -8298,7 +8298,7 @@ snapshots:
       '@inquirer/select': 5.3.2(@types/node@26.6.12)
       commander: 14.0.3
       esbuild: 0.25.12
-      hono: 5.0.3
+      hono: 5.0.4
     transitivePeerDependencies:
       - '@types/node'
 
@@ -12511,7 +12511,7 @@ snapshots:
     dependencies:
       hermes-estree: 0.25.1
 
-  hono@5.0.3: {}
+  hono@5.0.4: {}
 
   hookified@1.15.1: {}
 
