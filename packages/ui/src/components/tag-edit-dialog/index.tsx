@@ -87,7 +87,7 @@ const iconSlot = css({
 
 const title = css({
   fontSize: "subhead",
-  fontWeight: 700,
+  fontWeight: "bold",
   m: 0,
   textStyle: "heading",
 });

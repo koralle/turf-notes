@@ -68,8 +68,7 @@ const config: KnipConfig = {
         "vitest.mutate.config.ts",
       ],
       ignoreDependencies: [
-        // src/index.css の @import で読み込むセルフホスト書体とリセット CSS
-        "@fontsource/noto-sans-jp",
+        // src/index.css の @import で読み込むリセット CSS
         "kiso.css",
         // エージェントが `pnpm --filter @turf-notes/web exec mutator` で回す CLI。
         // `vp run -r mutate` に載せると全パッケージで回って重くなるので script にしない。

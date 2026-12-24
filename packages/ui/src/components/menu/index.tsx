@@ -71,7 +71,7 @@ const itemClass = cva({
     cursor: "pointer",
     display: "flex",
     fontSize: "ui",
-    fontWeight: 500,
+    fontWeight: "normal",
     gap: "md",
     minH: { base: "44px", md: "36px" },
     outline: "none",

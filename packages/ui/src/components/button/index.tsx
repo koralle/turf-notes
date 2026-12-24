@@ -21,7 +21,7 @@ export const buttonClass = cva({
     alignItems: "safe center",
     cursor: "pointer",
     display: "inline-flex",
-    fontWeight: 700,
+    fontWeight: "bold",
     justifyContent: "safe center",
     // リンクに同じ見た目を付けたときに下線が出ないようにする（トップの「新規メモ」）。
     textDecoration: "none",

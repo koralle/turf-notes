@@ -30,7 +30,8 @@ const segment = css({
   display: "flex",
   flex: 1,
   fontSize: "ui",
-  fontWeight: 500,
+  // 未選択は 400。選択中（700）との太さの差で選択を示す。
+  fontWeight: "normal",
   justifyContent: "center",
   minH: { base: "44px", md: "36px" },
   px: { base: "md", md: "2xl" },
@@ -41,7 +42,7 @@ const segment = css({
   "&[data-selected]": {
     bg: "accentSubtle",
     color: "accentText",
-    fontWeight: 700,
+    fontWeight: "bold",
   },
   // _hover は実ポインタのときだけ当たる。選択中は hover でも塗りを保つ
   // （data-selected と _hover は詳細度が同じなので、この規則で上書きする）。

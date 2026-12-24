@@ -24,7 +24,7 @@ const sideHead = css({
 const sideLabel = css({
   color: "textTertiary",
   fontSize: "meta",
-  fontWeight: 700,
+  fontWeight: "bold",
   // 字間は見出し（textStyles.heading）と同じ値に寄せる。
   letterSpacing: "0.05em",
 });
@@ -97,7 +97,7 @@ const tagRow = css({
     outlineColor: "focusRing",
     outlineOffset: "-2px",
   },
-  _currentPage: { color: "accentText", fontWeight: 700 },
+  _currentPage: { color: "accentText", fontWeight: "bold" },
   _pointerCoarse: { minH: "44px" },
 });
 
