@@ -12,7 +12,24 @@ concurrency:
 permissions:
   contents: read
 
+# PR でしか意味がないジョブは `if: github.event_name == 'pull_request'` で main へのデプロイ
+# （deploy.yaml からの workflow_call）から外す。workflow_call には呼び出し元のイベント名が
+# 入るので、deploy.yaml 側は何も変えずに済む。main にも残すのは check（唯一の型検査。
+# `cf build` は型を見ない）と、デプロイ前のゲートとして意味を持つ migrations / lockfile-policy。
 jobs:
+  # workflows / composite action / dependabot.yml の lint。デプロイには関与しないので PR だけ。
+  arbitre:
+    name: Lint workflows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # jactionlint の後継。v3 から arbitre に改名されたため、v3.1.0 の action を使う。
+      - uses: jdx/arbitre@e96132ce6c8d7f0053b56b652f86d8b5ae3e8ef5 # v3.1.0
+
   check:
     name: Lint, format, and types
     runs-on: ubuntu-24.04
@@ -28,6 +45,7 @@ jobs:
     name: React Doctor
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/composite-actions/cache-and-install
@@ -38,6 +56,7 @@ jobs:
     name: Unused dependencies and exports
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/composite-actions/cache-and-install
@@ -53,8 +72,12 @@ jobs:
           fetch-depth: 0
       - name: 既存マイグレーションの変更を禁止する
         env:
-          # PR ならターゲットブランチ、workflow_call（main へのデプロイ）なら main
-          BASE_REF: origin/${{ github.base_ref || 'main' }}
+          # PR はターゲットブランチ、main への push（デプロイ）はその直前の main。
+          # push では `origin/main` が HEAD と同じになり差分が空で必ず通るため、
+          # `event.before`（直前の tip）と比べる。ブランチ作成直後は before が
+          # 全ゼロで解決できず、スクリプトがスキップする。
+          # yamllint disable-line rule:line-length
+          BASE_REF: "${{ github.event.before || format('origin/{0}', github.base_ref || 'main') }}"
         run: bash .github/scripts/forbid-existing-migration-changes.sh
 
   lockfile-policy:
@@ -65,13 +88,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      # `trustLockfile: true` で通常の install は検証を省いている。lockfile か
-      # その設定を触る PR でだけ検証を戻す（依存を変えない PR では払わない）。
-      - name: Check whether the lockfile or its config changed
+      # `trustLockfile: true` で通常の install は検証を省いている。差分で見るのは PR だけで、
+      # lockfile かその設定を触ったときだけ検証を戻す（依存を変えない PR では払わない）。
+      - name: Decide whether to verify the lockfile
         id: changed
         env:
           BASE_REF: origin/${{ github.base_ref || 'main' }}
         run: |
+          # PR 以外（main へのデプロイ）は差分に関係なく必ず検証する。デプロイ前の
+          # 供給網ゲートなので、ここで省くと main では検査が 1 度も走らない（push では
+          # `origin/main` が HEAD と同じになるため、必ず changed=false になる）。
+          if [ "${GITHUB_EVENT_NAME}" != "pull_request" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
           if ! git rev-parse --verify "$BASE_REF" >/dev/null 2>&1; then
             echo "base ref が見つからないのでスキップします: $BASE_REF"
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -102,6 +133,7 @@ jobs:
     name: Skills match skills-lock.json
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/composite-actions/cache-and-install
@@ -125,6 +157,8 @@ jobs:
     name: Build
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    # deploy.yaml の Deploy ジョブが同じ `pnpm run build` を実行する。
+    if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/composite-actions/cache-and-install
@@ -134,6 +168,7 @@ jobs:
     name: Build Storybook
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/composite-actions/cache-and-install

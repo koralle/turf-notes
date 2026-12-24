@@ -3,12 +3,14 @@ name: Security
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [main]
+  # main はデプロイ（deploy.yaml）から呼び、デプロイの前提にする。push でも回すと
+  # 同じ走査が 1 マージにつき 2 回流れる上に、デプロイを待たせられない。
+  workflow_call:
 
 concurrency:
   group: security-${{ github.ref }}
-  cancel-in-progress: true
+  # main のベースラインは途中で捨てない
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -20,6 +22,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 履歴に入った秘密を探すので、浅い clone にしない（既定は fetch-depth 1 で、
+          # 直前の 1 コミットしか走査されない）。
+          fetch-depth: 0
 
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
@@ -30,3 +36,35 @@ jobs:
       # .betterleaks.toml は自動では読まれないので -c で明示する。
       # --redact は公開ログに秘密の値を出さないため。
       - run: betterleaks git . --no-banner -v --redact -c .betterleaks.toml
+
+  # PR では base との差分だけを見る。既存の脆弱性では落とさないため。
+  scan-pr:
+    name: Scan dependencies (new only)
+    if: github.event_name == 'pull_request'
+    # SARIF を Security タブに上げるので security-events が要る（呼び出し元がこの上限を持つ）。
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    # yamllint disable-line rule:line-length
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+    with:
+      runs-on: ubuntu-24.04
+      # Dependabot の PR は GITHUB_TOKEN が読み取り専用で SARIF を上げられない（403）。
+      # 登録は main 側の scan-main に任せる。
+      upload-sarif: false
+
+  # main では差分が取れないので全件を見る。PR で見ていない既存の脆弱性もここで見て、
+  # あればデプロイを止める（`needs` に入っている）。
+  scan-main:
+    name: Scan dependencies (all)
+    if: github.event_name != 'pull_request'
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    # yamllint disable-line rule:line-length
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+    with:
+      runs-on: ubuntu-24.04
+      fail-on-vuln: true

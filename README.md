@@ -87,13 +87,12 @@ pnpm dev
 
 | ワークフロー | トリガー | 内容 |
 | --- | --- | --- |
-| `ci.yaml` | PR / デプロイからの呼び出し | lint+format+型検査 / knip / build / build-storybook / マイグレーションが追記のみか |
+| `ci.yaml` | PR / デプロイからの呼び出し | PR のみ: workflows の lint / lint+format+型検査 / knip / build / build-storybook / React Doctor / skills。デプロイでも: マイグレーションが追記のみか / lockfile の供給網ポリシー |
 | `test.yaml` | PR / デプロイからの呼び出し | 単体テスト（domain / web / api）と PR へのカバレッジ投稿 |
-| `security.yaml` | PR / `main` への push | betterleaks によるコミット履歴の秘密スキャン（除外は `.betterleaks.toml`） |
-| `osv-scanner.yaml` | PR / `main` への push | 依存の既知脆弱性。PR は新規分だけで失敗、`main` は全件を Security タブに登録 |
-| `deploy.yaml` | `main` への push・手動 | CI・テストを全部通してから、マイグレーション → API → Web の順でデプロイ |
+| `security.yaml` | PR / デプロイからの呼び出し | betterleaks によるコミット履歴の秘密スキャン（除外は `.betterleaks.toml`）と、依存の既知脆弱性。PR は新規分だけで失敗、`main` は全件を見て、脆弱性があればデプロイを止める |
+| `deploy.yaml` | `main` への push・手動 | デプロイの前提（型検査・マイグレーション・供給網・テスト・秘密スキャン）を通してから、マイグレーション → API → Web の順でデプロイ |
 
-`main` にマージすると CI が通り次第そのまま本番へ出ます。デプロイは concurrency（`production`）で直列化し、途中で失敗したらそこで止まります（マイグレーションが失敗したらデプロイしない）。
+`main` にマージすると、上の前提がすべて通った時点でそのまま本番へ出ます。デプロイは concurrency（`production`）で直列化し、途中で失敗したらそこで止まります（マイグレーションが失敗したらデプロイしない）。
 
 ### リポジトリに設定するもの
 
