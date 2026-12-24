@@ -12,13 +12,8 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  # テストの範囲は .github/scripts/affected-flag.sh が決める（PR は影響範囲だけ、main は全件）。
-  # その比較元を affected-flag.sh と共有する。PR のチェックアウトにローカルの main は無いので、
-  # fetch 済みのリモート追跡ブランチを渡す。比較には履歴が要るので、テストのジョブは
-  # checkout を `fetch-depth: 0` にしている（浅いと全件を対象にするだけで失敗はしない）。
-  AFFECTED_BASE: origin/${{ github.base_ref || 'main' }}
-
+# テストは PR でも main でも全件回す。`vp run` は git 差分でタスクを選べない。
+# 依存グラフを手で辿る絞り込みは、落としたテストに気づけず高くつく。
 jobs:
   domain:
     name: Domain
@@ -29,12 +24,8 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          filter: blob:none
       - uses: ./.github/composite-actions/cache-and-install
-      - run: |
-          pnpm exec vp run $(bash .github/scripts/affected-flag.sh @turf-notes/domain) test:coverage
+      - run: pnpm exec vp run --filter=@turf-notes/domain test:coverage
       - name: Report coverage
         if: >-
           (success() || failure()) && github.event_name == 'pull_request' && hashFiles('packages/domain/coverage/coverage-summary.json') != ''
@@ -51,12 +42,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          filter: blob:none
       - uses: ./.github/composite-actions/cache-and-install
-      - run: |
-          pnpm exec vp run $(bash .github/scripts/affected-flag.sh @turf-notes/db) test
+      - run: pnpm exec vp run --filter=@turf-notes/db test
 
   playwright-version:
     name: Playwright version
@@ -88,21 +75,15 @@ jobs:
     name: Web
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    # 影響なしでテストを回さなかった PR には blob が無い。web-report はそれを見て省く。
-    outputs:
-      blobs: ${{ steps.blobs.outputs.blobs }}
     permissions:
       contents: read
       pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          filter: blob:none
       - uses: ./.github/composite-actions/cache-and-install
       - name: Run unit tests
         run: |
-          pnpm exec vp run $(bash .github/scripts/affected-flag.sh @turf-notes/web) test:coverage --project=unit
+          pnpm exec vp run --filter=@turf-notes/web test:coverage --project=unit
       - name: Report unit coverage
         if: (success() || failure()) && github.event_name == 'pull_request' && hashFiles('apps/web/coverage/coverage-summary.json') != ''
         uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
@@ -123,16 +104,6 @@ jobs:
           name: vitest-blob-unit
           path: apps/web/.vitest/blob
           retention-days: 14
-      - name: Check the blob report
-        id: blobs
-        if: ${{ !cancelled() }}
-        run: |
-          if [ -d apps/web/.vitest/blob ]; then
-            blobs=true
-          else
-            blobs=false
-          fi
-          echo "blobs=$blobs" >> "$GITHUB_OUTPUT"
 
   web-browser:
     name: Web browser (shard ${{ matrix.shard }}/${{ strategy.job-total }})
@@ -151,15 +122,14 @@ jobs:
         shard: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          filter: blob:none
       - uses: ./.github/composite-actions/cache-and-install
       # ブラウザとその OS 依存はイメージに入っているので `playwright install` は要らない。
       # ブラウザを使うのは unit 以外（browser と Storybook のプロジェクト）。
       - name: Run browser tests
         run: |
-          pnpm exec vp run $(bash .github/scripts/affected-flag.sh @turf-notes/web) test:coverage --project='!unit' --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+          pnpm exec vp run --filter=@turf-notes/web test:coverage \
+            --project='!unit' \
+            --shard=${{ matrix.shard }}/${{ strategy.job-total }}
       - name: Upload the blob report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -171,8 +141,8 @@ jobs:
   web-report:
     name: Web report
     needs: [web, web-browser]
-    # shard が落ちてもレポートは残す。影響なしでテストを回さなかった PR は省く。
-    if: ${{ !cancelled() && needs.web.outputs.blobs == 'true' }}
+    # shard が落ちてもレポートは残す。
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -240,13 +210,9 @@ jobs:
       options: --user 1001 --ipc=host
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          filter: blob:none
       - uses: ./.github/composite-actions/cache-and-install
       # 部品のブラウザテストと lib の unit テストを 1 回で回す（18 ファイルなので shard しない）。
-      - run: |
-          pnpm exec vp run $(bash .github/scripts/affected-flag.sh @turf-notes/ui) test:coverage
+      - run: pnpm exec vp run --filter=@turf-notes/ui test:coverage
       - name: Report coverage
         if: >-
           (success() || failure()) && github.event_name == 'pull_request' && hashFiles('packages/ui/coverage/coverage-summary.json') != ''
@@ -264,12 +230,8 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          filter: blob:none
       - uses: ./.github/composite-actions/cache-and-install
-      - run: |
-          pnpm exec vp run $(bash .github/scripts/affected-flag.sh @turf-notes/api) test:coverage
+      - run: pnpm exec vp run --filter=@turf-notes/api test:coverage
       - name: Report coverage
         if: >-
           (success() || failure()) && github.event_name == 'pull_request' && hashFiles('apps/api/coverage/coverage-summary.json') != ''
@@ -287,12 +249,8 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          filter: blob:none
       - uses: ./.github/composite-actions/cache-and-install
-      - run: |
-          pnpm exec vp run $(bash .github/scripts/affected-flag.sh @turf-notes/oxlint-plugin) test:coverage
+      - run: pnpm exec vp run --filter=@turf-notes/oxlint-plugin test:coverage
       - name: Report coverage
         if: >-
           (success() || failure()) && github.event_name == 'pull_request' && hashFiles('packages/oxlint-plugin/coverage/coverage-summary.json') != ''
