@@ -10,6 +10,17 @@ if ! git rev-parse --verify "$base" >/dev/null 2>&1; then
   exit 0
 fi
 
+# 比較できたかをログから確かめられるようにする。解決に失敗して origin/main（＝HEAD）に
+# 落ちた場合と出力が同じだと、ゲートが効いているか分からない。
+echo "base: $base ($(git rev-parse --short "$base"))"
+
+# プロセス置換で流すと git の失敗が終了コードに乗らず、差分なしとして通ってしまう。
+# 履歴を書き換えた main では merge base が取れずにここで失敗する。
+if ! changed=$(git diff --name-only "$base...HEAD" -- packages/db/drizzle); then
+  echo "::error::比較元と差分を取れません: $base"
+  exit 1
+fi
+
 status=0
 
 while IFS= read -r file; do
@@ -25,6 +36,6 @@ while IFS= read -r file; do
     echo "::error file=$file::既存のマイグレーションは変更できません。新しいマイグレーションを追加してください。"
     status=1
   fi
-done < <(git diff --name-only "$base...HEAD" -- packages/db/drizzle)
+done <<< "$changed"
 
 exit "$status"

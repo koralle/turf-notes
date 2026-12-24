@@ -25,9 +25,19 @@ jobs:
       pull-requests: write
     uses: ./.github/workflows/test.yaml
 
+  # 漏洩した秘密を含んだままデプロイしないよう、デプロイの前提に置く。
+  # scan-main が SARIF を上げるので security-events を渡す（呼び出し元が上限になる）。
+  security:
+    name: Security
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: ./.github/workflows/security.yaml
+
   deploy:
     name: Deploy
-    needs: [ci, test]
+    needs: [ci, test, security]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: production
