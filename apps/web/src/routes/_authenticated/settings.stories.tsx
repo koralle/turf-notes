@@ -24,14 +24,16 @@ export const Default = meta.story({
     const canvas = within(canvasElement);
 
     // サイドバーの足元にも同じ名前が出るので、ページ側に絞って見る。
-    const main = within(canvas.getByRole("main"));
+    const main = within(await canvas.findByRole("main"));
 
     await expect(await main.findByText("Turf User")).toBeInTheDocument();
     await expect(await canvas.findByText("MacBook")).toBeInTheDocument();
     await expect(
-      canvas.getByText(/最後のパスキーは削除できません/u)
+      await canvas.findByText(/最後のパスキーは削除できません/u)
     ).toBeInTheDocument();
-    await expect(canvas.getByRole("button", { name: "削除" })).toBeDisabled();
+    await expect(
+      await canvas.findByRole("button", { name: "削除" })
+    ).toBeDisabled();
   },
 });
 
@@ -39,7 +41,7 @@ export const Default = meta.story({
 export const TwoPasskeys = meta.story({
   loaders: [
     mswHandlers(
-      passkeyListHandler([
+      passkeyListHandler(() => [
         {
           aaguid: "00000000-0000-0000-0000-000000000000",
           backedUp: true,
@@ -92,9 +94,11 @@ export const TwoPasskeys = meta.story({
       await screen.findByRole("heading", { name: /削除しますか/u })
     ).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: /キャンセル/u }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: /キャンセル/u })
+    );
 
-    await expect(canvas.getByText("MacBook")).toBeInTheDocument();
+    await expect(await canvas.findByText("MacBook")).toBeInTheDocument();
   },
 });
 
@@ -102,7 +106,7 @@ export const TwoPasskeys = meta.story({
 export const NoPasskey = meta.story({
   loaders: [
     mswHandlers(
-      passkeyListHandler([]),
+      passkeyListHandler(() => []),
       rpcMockHandler({
         auth: {
           methods: mockImpl.auth.methods.handler(() => ({
@@ -120,7 +124,7 @@ export const NoPasskey = meta.story({
       await canvas.findByText("まだ登録されていません。")
     ).toBeInTheDocument();
     await expect(
-      canvas.getByRole("button", { name: "無効にする" })
+      await canvas.findByRole("button", { name: "無効にする" })
     ).toBeDisabled();
   },
 });

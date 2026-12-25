@@ -85,7 +85,9 @@ export const New = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(canvas.getByRole("button", { name: "保存" })).toBeEnabled();
+    await expect(
+      await canvas.findByRole("button", { name: "保存" })
+    ).toBeEnabled();
   },
 });
 
@@ -100,10 +102,12 @@ export const BodyRequired = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.click(canvas.getByRole("button", { name: "保存" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "保存" }));
 
-    await expect(canvas.getByText("本文を入力してください")).toBeVisible();
-    await expect(canvas.getByLabelText("本文")).toHaveFocus();
+    await expect(
+      await canvas.findByText("本文を入力してください")
+    ).toBeVisible();
+    await expect(await canvas.findByLabelText("本文")).toHaveFocus();
   },
 });
 
@@ -112,14 +116,19 @@ export const RaceIncomplete = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.type(canvas.getByLabelText("本文"), "道中で力みが出た。");
-    await userEvent.click(canvas.getByRole("button", { name: /競馬場/u }));
+    await userEvent.type(
+      await canvas.findByLabelText("本文"),
+      "道中で力みが出た。"
+    );
+    await userEvent.click(
+      await canvas.findByRole("button", { name: /競馬場/u })
+    );
     // 一覧はポータルに出るので、canvas の外から引く。
-    await userEvent.click(screen.getByRole("option", { name: "東京" }));
-    await userEvent.click(canvas.getByRole("button", { name: "保存" }));
+    await userEvent.click(await screen.findByRole("option", { name: "東京" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "保存" }));
 
     await expect(
-      canvas.getByText("開催日・競馬場・レース番号は3つそろえてください")
+      await canvas.findByText("開催日・競馬場・レース番号は3つそろえてください")
     ).toBeVisible();
   },
 });
@@ -138,11 +147,9 @@ export const PendingTag = meta.story({
     );
     await userEvent.click(await screen.findByRole("button", { name: "完了" }));
 
-    await expect(
-      canvas
-        .getByRole("grid", { name: "タグ" })
-        .querySelectorAll('[role="row"]').length
-    ).toBe(1);
+    const grid = await canvas.findByRole("grid", { name: "タグ" });
+
+    await expect(grid.querySelectorAll('[role="row"]').length).toBe(1);
   },
 });
 
@@ -162,8 +169,8 @@ export const SaveFailed = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.type(canvas.getByLabelText("本文"), "メモ");
-    await userEvent.click(canvas.getByRole("button", { name: "保存" }));
+    await userEvent.type(await canvas.findByLabelText("本文"), "メモ");
+    await userEvent.click(await canvas.findByRole("button", { name: "保存" }));
 
     const errors = await canvas.findAllByText("保存に失敗しました");
 

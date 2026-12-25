@@ -33,7 +33,7 @@ export const Default = meta.story();
 export const InvalidInput = meta.story({
   play: async ({ canvasElement }) => {
     await userEvent.click(
-      within(canvasElement).getByRole("button", {
+      await within(canvasElement).findByRole("button", {
         name: "パスワードでサインイン",
       })
     );
@@ -50,15 +50,15 @@ export const WrongCredentials = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.type(
-      canvas.getByLabelText("メールアドレス"),
+      await canvas.findByLabelText("メールアドレス"),
       "turf@example.com"
     );
     await userEvent.type(
-      canvas.getByLabelText("パスワード"),
+      await canvas.findByLabelText("パスワード"),
       "correct-horse-battery"
     );
     await userEvent.click(
-      canvas.getByRole("button", { name: "パスワードでサインイン" })
+      await canvas.findByRole("button", { name: "パスワードでサインイン" })
     );
   },
 });
@@ -75,15 +75,15 @@ export const NetworkError = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.type(
-      canvas.getByLabelText("メールアドレス"),
+      await canvas.findByLabelText("メールアドレス"),
       "turf@example.com"
     );
     await userEvent.type(
-      canvas.getByLabelText("パスワード"),
+      await canvas.findByLabelText("パスワード"),
       "correct-horse-battery"
     );
     await userEvent.click(
-      canvas.getByRole("button", { name: "パスワードでサインイン" })
+      await canvas.findByRole("button", { name: "パスワードでサインイン" })
     );
   },
 });
@@ -100,15 +100,15 @@ export const NoResponse = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.type(
-      canvas.getByLabelText("メールアドレス"),
+      await canvas.findByLabelText("メールアドレス"),
       "turf@example.com"
     );
     await userEvent.type(
-      canvas.getByLabelText("パスワード"),
+      await canvas.findByLabelText("パスワード"),
       "correct-horse-battery"
     );
     await userEvent.click(
-      canvas.getByRole("button", { name: "パスワードでサインイン" })
+      await canvas.findByRole("button", { name: "パスワードでサインイン" })
     );
   },
 });
@@ -123,15 +123,15 @@ export const ServerError = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.type(
-      canvas.getByLabelText("メールアドレス"),
+      await canvas.findByLabelText("メールアドレス"),
       "turf@example.com"
     );
     await userEvent.type(
-      canvas.getByLabelText("パスワード"),
+      await canvas.findByLabelText("パスワード"),
       "correct-horse-battery"
     );
     await userEvent.click(
-      canvas.getByRole("button", { name: "パスワードでサインイン" })
+      await canvas.findByRole("button", { name: "パスワードでサインイン" })
     );
   },
 });

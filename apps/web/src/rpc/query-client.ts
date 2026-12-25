@@ -1,4 +1,5 @@
 import { QueryCache, QueryClient } from "@tanstack/react-query";
+import type { Query } from "@tanstack/react-query";
 
 import { errorCode } from "./client";
 
@@ -31,3 +32,16 @@ export const createAppQueryClient = (
       },
     }),
   });
+
+/** 失敗したクエリはクライアントへ渡さない（エラーは直列化で code を失い、404 と区別できなくなる）。 */
+export const shouldDehydrateSuccess = (query: Query): boolean =>
+  query.state.status === "success";
+
+/**
+ * ルーターが使う QueryClient。SSR 中は 401 を `_authenticated` の beforeLoad が
+ * リダイレクトで処理するので、クライアント側の退出処理を付けない。
+ */
+export const createRouterQueryClient = (
+  ssr: boolean,
+  onUnauthorized: () => void
+): QueryClient => createAppQueryClient(ssr ? undefined : { onUnauthorized });

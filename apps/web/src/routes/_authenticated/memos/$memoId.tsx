@@ -177,8 +177,6 @@ const MemoActions = ({
       onAction={(id) => {
         if (id === "edit") {
           void navigate({ params: { memoId }, to: "/memos/$memoId/edit" });
-
-          return;
         }
 
         if (id === "delete") {

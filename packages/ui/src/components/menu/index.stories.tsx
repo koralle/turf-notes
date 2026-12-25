@@ -29,7 +29,9 @@ export const Default = meta.story({
     ),
   },
   play: async ({ args, canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "その他の操作" }));
+    await userEvent.click(
+      await canvas.findByRole("button", { name: "その他の操作" })
+    );
 
     // メニューはポータルに出るので、画面全体から探す。
     const deleteItem = await screen.findByRole("menuitem", {

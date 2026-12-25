@@ -172,7 +172,9 @@ const TagGroups = () => {
                       onAction={(id) => {
                         if (id === "edit") {
                           setTarget({ action: "edit", tag });
-                        } else if (id === "delete") {
+                        }
+
+                        if (id === "delete") {
                           setTarget({ action: "delete", tag });
                         }
                       }}
@@ -198,11 +200,13 @@ const TagGroups = () => {
           deleteOpen={target.action === "delete"}
           editOpen={target.action === "edit"}
           onDeleteOpenChange={(open) => {
+            /* v8 ignore else -- @preserve 閉じるときだけ呼ばれ、開くのはメニューが持つ */
             if (!open) {
               closeTarget();
             }
           }}
           onEditOpenChange={(open) => {
+            /* v8 ignore else -- @preserve 閉じるときだけ呼ばれ、開くのはメニューが持つ */
             if (!open) {
               closeTarget();
             }

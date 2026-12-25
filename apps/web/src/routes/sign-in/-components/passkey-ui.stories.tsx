@@ -61,7 +61,7 @@ export const PasswordExpanded = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const toggle = canvas.getByRole("button", {
+    const toggle = await canvas.findByRole("button", {
       name: "その他の方法でログインする",
     });
 
@@ -97,7 +97,7 @@ export const EnvironmentUnsupported = meta.story({
   },
   play: async ({ canvasElement }) => {
     await userEvent.click(
-      within(canvasElement).getByRole("button", {
+      await within(canvasElement).findByRole("button", {
         name: "パスキーでサインイン",
       })
     );
@@ -115,7 +115,7 @@ export const PasskeyNotFound = meta.story({
   },
   play: async ({ canvasElement }) => {
     await userEvent.click(
-      within(canvasElement).getByRole("button", {
+      await within(canvasElement).findByRole("button", {
         name: "パスキーでサインイン",
       })
     );
@@ -133,7 +133,7 @@ export const ChallengeExpired = meta.story({
   },
   play: async ({ canvasElement }) => {
     await userEvent.click(
-      within(canvasElement).getByRole("button", {
+      await within(canvasElement).findByRole("button", {
         name: "パスキーでサインイン",
       })
     );
@@ -154,7 +154,7 @@ export const VerificationFailed = meta.story({
   },
   play: async ({ canvasElement }) => {
     await userEvent.click(
-      within(canvasElement).getByRole("button", {
+      await within(canvasElement).findByRole("button", {
         name: "パスキーでサインイン",
       })
     );
@@ -172,7 +172,7 @@ export const UnexpectedError = meta.story({
   },
   play: async ({ canvasElement }) => {
     await userEvent.click(
-      within(canvasElement).getByRole("button", {
+      await within(canvasElement).findByRole("button", {
         name: "パスキーでサインイン",
       })
     );
@@ -190,7 +190,7 @@ export const NetworkError = meta.story({
   },
   play: async ({ canvasElement }) => {
     await userEvent.click(
-      within(canvasElement).getByRole("button", {
+      await within(canvasElement).findByRole("button", {
         name: "パスキーでサインイン",
       })
     );
@@ -208,7 +208,7 @@ export const NoResponse = meta.story({
   },
   play: async ({ canvasElement }) => {
     await userEvent.click(
-      within(canvasElement).getByRole("button", {
+      await within(canvasElement).findByRole("button", {
         name: "パスキーでサインイン",
       })
     );

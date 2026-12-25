@@ -103,7 +103,7 @@ export const WithCalendar = meta.story({
     const canvas = within(canvasElement);
 
     await userEvent.click(
-      canvas.getByRole("button", { name: /カレンダーを開く/u })
+      await canvas.findByRole("button", { name: /カレンダーを開く/u })
     );
 
     // カレンダーはポータルに出るので、canvas の外から引く。

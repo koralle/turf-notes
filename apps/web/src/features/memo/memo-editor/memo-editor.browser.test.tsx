@@ -13,7 +13,7 @@ import type {
 import { memoId, tagId } from "@turf-notes/domain";
 import { delay } from "msw";
 import { network } from "virtual:msw";
-import { beforeEach, describe, expect, test } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
@@ -28,6 +28,10 @@ let createCalls = 0;
 
 beforeEach(() => {
   createCalls = 0;
+});
+
+afterEach(async () => {
+  await page.viewport(1280, 720);
 });
 
 /** 保存の遅延を差し込む。`delayMs` が 0 なら数えるだけ。 */
@@ -195,6 +199,11 @@ describe("MemoEditor のフォーム", () => {
     // 保留のあいだは RAC が押せなくするので、連打しても送信は増えない。
     await expect.element(pending).toHaveAttribute("aria-disabled", "true");
 
+    // ボタン経由でなくても、保存中の submit は弾く。
+    document
+      .querySelector('form[aria-label="新規メモ"]')
+      ?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+
     await expect.element(page.getByText("保存しました")).toBeVisible();
     expect(createCalls).toBe(1);
   });
@@ -301,6 +310,94 @@ describe("MemoEditor のフォーム", () => {
       tagIds: [createdTagId],
       title: null,
     });
+  });
+});
+
+describe("MemoEditor の要素の操作", () => {
+  test("既存のタグと参照を外し、新しい参照と保留タグを足せる", async () => {
+    const existing: MemoDetail = {
+      backlinks: [],
+      body: "元の本文",
+      createdAt: Date.parse("2026-11-02T18:24:00+09:00"),
+      excerpt: "元の本文",
+      heading: "元の本文",
+      id: savedMemoId,
+      linkCount: 1,
+      links: [
+        {
+          heading: "三連複の1点あたりの金額が多すぎる",
+          id: memoId("01a175cd-b66d-7d8c-ab56-99e9e46cfefc"),
+        },
+      ],
+      race: null,
+      tags: [
+        { id: tagId(1), kind: "horse", name: "ソダシ" },
+        { id: tagId(2), kind: "person", name: "武豊" },
+      ],
+      title: "元のタイトル",
+      version: 1,
+    };
+
+    await renderEditor(existing);
+
+    await userEvent.fill(page.getByLabelText("レース名"), "天皇賞(秋)");
+    expect(page.getByLabelText("レース名").element()).toHaveValue("天皇賞(秋)");
+
+    await userEvent.click(
+      page.getByRole("button", {
+        name: "三連複の1点あたりの金額が多すぎる を外す",
+      })
+    );
+    await expect
+      .element(
+        page.getByRole("button", {
+          name: "三連複の1点あたりの金額が多すぎる を外す",
+        })
+      )
+      .not.toBeInTheDocument();
+
+    await userEvent.type(page.getByLabelText("参照するメモを検索"), "三連複");
+    await userEvent.click(
+      page.getByRole("button", {
+        name: "三連複の1点あたりの金額が多すぎる",
+      })
+    );
+    await expect
+      .element(
+        page.getByRole("button", {
+          name: "三連複の1点あたりの金額が多すぎる を外す",
+        })
+      )
+      .toBeVisible();
+
+    document
+      .querySelector<HTMLButtonElement>('[aria-label="ソダシ を外す"]')
+      ?.click();
+    await expect
+      .poll(() => document.querySelector('[aria-label="ソダシ を外す"]'))
+      .toBeNull();
+
+    await userEvent.click(page.getByRole("button", { name: "タグを追加" }));
+    await userEvent.type(
+      page.getByLabelText("タグを検索・追加"),
+      "新タグ{Enter}"
+    );
+    await userEvent.click(page.getByRole("button", { name: "完了" }));
+    document
+      .querySelector<HTMLButtonElement>('[aria-label="新タグ を外す"]')
+      ?.click();
+    await expect
+      .poll(() => document.querySelector('[aria-label="新タグ を外す"]'))
+      .toBeNull();
+  });
+
+  test("スマートフォンではヘッダーの戻るでホームへ移動する", async () => {
+    await page.viewport(390, 844);
+    await renderEditor();
+
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect.element(page.getByText("ホーム")).toBeVisible();
   });
 });
 

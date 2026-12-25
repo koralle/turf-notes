@@ -26,13 +26,15 @@ export const Default = meta.story({
 
     await expect(await canvas.findByLabelText("本文")).toHaveValue("");
 
-    const save = canvas.getByRole("button", { name: "保存" });
+    const save = await canvas.findByRole("button", { name: "保存" });
 
     await expect(save).toBeEnabled();
 
     await userEvent.click(save);
 
-    await expect(canvas.getByText("本文を入力してください")).toBeVisible();
+    await expect(
+      await canvas.findByText("本文を入力してください")
+    ).toBeVisible();
   },
 });
 
@@ -53,7 +55,7 @@ export const SaveError = meta.story({
     const canvas = within(canvasElement);
 
     await userEvent.type(await canvas.findByLabelText("本文"), "メモ");
-    await userEvent.click(canvas.getByRole("button", { name: "保存" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "保存" }));
 
     const errors = await canvas.findAllByText("保存に失敗しました");
 

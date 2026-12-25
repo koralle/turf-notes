@@ -2,7 +2,7 @@ import { HttpResponse, http } from "msw/http";
 
 import { defaultUser, rpcMockHandler } from "./rpc";
 
-const defaultPasskey = {
+export const defaultPasskey = {
   aaguid: "00000000-0000-0000-0000-000000000000",
   backedUp: true,
   counter: 0,
@@ -17,9 +17,11 @@ const defaultPasskey = {
 };
 
 /** Better Auth のパスキー一覧（`passkeysQuery`）をモックする。 */
-export const passkeyListHandler = (passkeys: unknown[] = [defaultPasskey]) =>
+export const passkeyListHandler = (
+  getPasskeys: () => unknown[] = () => [defaultPasskey]
+) =>
   http.get("/api/auth/passkey/list-user-passkeys", () =>
-    HttpResponse.json(passkeys)
+    HttpResponse.json(getPasskeys())
   );
 
 const authHandlers = [

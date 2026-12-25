@@ -60,6 +60,7 @@ const readPreference = (): ThemePreference => {
   try {
     return parseThemePreference(localStorage.getItem(themeStorageKey));
   } catch {
+    /* v8 ignore next -- @preserve 保存が使えない環境を再現するには Storage を差し替える必要があり、ブラウザテストでは禁じられている */
     return "system";
   }
 };
@@ -67,6 +68,7 @@ const readPreference = (): ThemePreference => {
 // 「システム」を選んでいる間は、開いたまま OS の外観が変わっても追う。
 // shortcut: この追従だけはテストで駆動できない（matchMedia の差し替えは lint で禁止、
 // ビューアに colorScheme を変える API も無い）。OS の外観を切り替えて手で確かめる。
+/* v8 ignore start -- @preserve shortcut のとおり、matchMedia の change を起こす手段がテストに無い */
 const onSystemChange = () => {
   if (readPreference() === "system") {
     withoutTransitions(() => {
@@ -74,6 +76,7 @@ const onSystemChange = () => {
     });
   }
 };
+/* v8 ignore stop */
 
 const subscribe = (onChange: () => void) => {
   const query = window.matchMedia(darkQuery);
@@ -122,6 +125,7 @@ export const useTheme = () => {
       localStorage.setItem(themeStorageKey, next);
     } catch {
       // 覚えられない環境では選び直せない。落ちるよりは無反応のほうがまし。
+      /* v8 ignore next -- @preserve 保存が使えない環境を再現するには Storage を差し替える必要があり、ブラウザテストでは禁じられている */
       return;
     }
 

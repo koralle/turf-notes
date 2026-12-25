@@ -114,7 +114,7 @@ const passkeyAdd = css({
   mt: "xl",
 });
 
-const formatDate = (value: Date | number | string): string => {
+const formatDate = (value: Date | string): string => {
   const ms =
     value instanceof Date ? value.getTime() : new Date(value).getTime();
 
@@ -234,6 +234,7 @@ const PasskeySection = () => {
 
   // Transition 内で reject させない。理由は mutation.error から下で出す。
   const deletePasskeyAction = async () => {
+    /* v8 ignore if -- @preserve 確認ダイアログが開いているときだけ呼ばれ、対象は必ずある */
     if (deleteTarget === null) {
       return;
     }
@@ -431,6 +432,7 @@ const PasskeySection = () => {
         icon={<Trash2 aria-hidden="true" size={18} />}
         isOpen={deleteTarget !== null}
         onOpenChange={(open) => {
+          /* v8 ignore else -- @preserve 閉じるときだけ呼ばれ、開くのは行のボタンが持つ */
           if (!open) {
             setDeleteTarget(null);
           }

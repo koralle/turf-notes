@@ -41,9 +41,9 @@ export const Default = meta.story({
     await expect(
       await canvas.findByRole("heading", { name: /東京 11R/u })
     ).toBeInTheDocument();
-    await expect(canvas.getByText("天皇賞(秋)")).toBeInTheDocument();
+    await expect(await canvas.findByText("天皇賞(秋)")).toBeInTheDocument();
     await expect(
-      canvas.getByText("ソダシは道中で力みが出た")
+      await canvas.findByText("ソダシは道中で力みが出た")
     ).toBeInTheDocument();
   },
 });

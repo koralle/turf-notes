@@ -1,6 +1,14 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, test } from "vite-plus/test";
 
-import { parseThemePreference } from "./use-theme";
+import { parseThemePreference, useTheme } from "./use-theme";
+
+const Probe = () => {
+  const { preference } = useTheme();
+
+  return createElement("span", null, preference);
+};
 
 describe("parseThemePreference", () => {
   test("保存された選択はそのまま返す", () => {
@@ -13,5 +21,11 @@ describe("parseThemePreference", () => {
     expect(parseThemePreference("")).toBe("system");
     expect(parseThemePreference("Dark")).toBe("system");
     expect(parseThemePreference("auto")).toBe("system");
+  });
+});
+
+describe("useTheme のサーバー描画", () => {
+  test("サーバーは system を返す", () => {
+    expect(renderToStaticMarkup(createElement(Probe))).toContain("system");
   });
 });

@@ -20,15 +20,15 @@ const submitPasswordSignIn = async (canvasElement: HTMLElement) => {
   const canvas = within(canvasElement);
 
   await userEvent.type(
-    canvas.getByLabelText("メールアドレス"),
+    await canvas.findByLabelText("メールアドレス"),
     "turf@example.com"
   );
   await userEvent.type(
-    canvas.getByLabelText("パスワード"),
+    await canvas.findByLabelText("パスワード"),
     "correct-horse-battery"
   );
   await userEvent.click(
-    canvas.getByRole("button", { name: "パスワードでサインイン" })
+    await canvas.findByRole("button", { name: "パスワードでサインイン" })
   );
 
   return canvas;
@@ -89,7 +89,7 @@ export const PasswordExpanded = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const toggle = canvas.getByRole("button", {
+    const toggle = await canvas.findByRole("button", {
       name: "その他の方法でログインする",
     });
 
@@ -102,7 +102,9 @@ export const PasswordExpanded = meta.story({
     await waitFor(async () => {
       await expect(toggle).toHaveAttribute("aria-expanded", "true");
     });
-    await expect(canvas.getByLabelText("メールアドレス")).toBeInTheDocument();
+    await expect(
+      await canvas.findByLabelText("メールアドレス")
+    ).toBeInTheDocument();
   },
 });
 

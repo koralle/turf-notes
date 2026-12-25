@@ -27,7 +27,7 @@ export const Default = meta.story({
       await canvas.findByText("ソダシは道中で力みが出た")
     ).toBeInTheDocument();
     await expect(
-      canvas.getByText("三連複の1点あたりの金額が多すぎる")
+      await canvas.findByText("三連複の1点あたりの金額が多すぎる")
     ).toBeInTheDocument();
   },
 });
@@ -68,7 +68,7 @@ export const EditFlow = meta.story({
     await expect(nameField).toHaveValue("展開");
     await userEvent.clear(nameField);
     await userEvent.type(nameField, "レース展開");
-    await userEvent.click(screen.getByRole("button", { name: "保存" }));
+    await userEvent.click(await screen.findByRole("button", { name: "保存" }));
 
     await expect(
       await canvas.findByRole("heading", { name: "レース展開" })
@@ -89,12 +89,16 @@ export const DeleteFlow = meta.story({
     await expect(
       await screen.findByRole("heading", { name: "「展開」を削除しますか？" })
     ).toBeInTheDocument();
-    await expect(screen.getByText(/タグ付けは外れます/u)).toBeInTheDocument();
     await expect(
-      screen.getByRole("button", { name: /キャンセル/u })
+      await screen.findByText(/タグ付けは外れます/u)
+    ).toBeInTheDocument();
+    await expect(
+      await screen.findByRole("button", { name: /キャンセル/u })
     ).toHaveFocus();
 
-    await userEvent.click(screen.getByRole("button", { name: /キャンセル/u }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: /キャンセル/u })
+    );
 
     await waitFor(() => {
       if (

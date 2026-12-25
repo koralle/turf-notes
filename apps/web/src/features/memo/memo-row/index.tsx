@@ -115,29 +115,14 @@ const refStyle = css({
 });
 
 const timeFormatter = new Intl.DateTimeFormat("ja-JP", {
-  day: "2-digit",
-  hour: "2-digit",
+  hour: "numeric",
+  hourCycle: "h23",
   minute: "2-digit",
-  month: "2-digit",
   timeZone: "Asia/Tokyo",
-  weekday: "short",
 });
 
-const partsOf = (ms: number) =>
-  Object.fromEntries(
-    timeFormatter
-      .formatToParts(new Date(ms))
-      .filter((part) => part.type !== "literal")
-      .map((part) => [part.type, part.value])
-  );
-
 /** 午前9:04 / 午後6:24 ではなく 9:04 形式で短く。 */
-const timeLabel = (ms: number) => {
-  const p = partsOf(ms);
-  const hour = Number(p["hour"] ?? 0);
-
-  return `${hour}:${p["minute"] ?? ""}`;
-};
+const timeLabel = (ms: number) => timeFormatter.format(new Date(ms));
 
 const dayKey = (ms: number) => {
   const s = dateStamp(ms);

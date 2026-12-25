@@ -27,8 +27,12 @@ export const Default = meta.story({
     await expect(
       await main.findByRole("link", { name: /ソダシ/u })
     ).toBeInTheDocument();
-    await expect(main.getByRole("link", { name: /武豊/u })).toBeInTheDocument();
-    await expect(main.getByRole("link", { name: /展開/u })).toBeInTheDocument();
+    await expect(
+      await main.findByRole("link", { name: /武豊/u })
+    ).toBeInTheDocument();
+    await expect(
+      await main.findByRole("link", { name: /展開/u })
+    ).toBeInTheDocument();
   },
 });
 
@@ -75,7 +79,7 @@ export const EditFlow = meta.story({
 
     await userEvent.clear(nameField);
     await userEvent.type(nameField, "白毛のソダシ");
-    await userEvent.click(screen.getByRole("button", { name: "保存" }));
+    await userEvent.click(await screen.findByRole("button", { name: "保存" }));
 
     // サイドバーにも同じタグへのリンクがあるので、main の中の一覧で見る。
     const main = within(await within(canvasElement).findByRole("main"));
@@ -101,9 +105,11 @@ export const DeleteFlow = meta.story({
     await expect(
       await screen.findByRole("heading", { name: "「展開」を削除しますか？" })
     ).toBeInTheDocument();
-    await expect(screen.getByText(/タグ付けは外れます/u)).toBeInTheDocument();
+    await expect(
+      await screen.findByText(/タグ付けは外れます/u)
+    ).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "削除" }));
+    await userEvent.click(await screen.findByRole("button", { name: "削除" }));
 
     const main = within(canvasElement);
 

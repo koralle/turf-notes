@@ -90,11 +90,12 @@ export const Empty = meta.story({
     // 本文側にだけ新規作成の導線を出す（サイドバーにも同じ名前のリンクがある）。
     const main = within(await canvas.findByRole("main"));
 
-    await expect(main.getByText("まだメモがありません。")).toBeInTheDocument();
-    await expect(main.getByRole("link", { name: "新規メモ" })).toHaveAttribute(
-      "href",
-      "/memos/new"
-    );
+    await expect(
+      await main.findByText("まだメモがありません。")
+    ).toBeInTheDocument();
+    await expect(
+      await main.findByRole("link", { name: "新規メモ" })
+    ).toHaveAttribute("href", "/memos/new");
   },
 });
 

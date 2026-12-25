@@ -49,7 +49,7 @@ const ThemeSync = () => {
   return null;
 };
 
-function RootDocument({ children }: { children: React.ReactNode }) {
+export function RootDocument({ children }: { children: React.ReactNode }) {
   return (
     // 配色は下のスクリプトがハイドレート前に html と theme-color へ書く。
     // サーバーの値と食い違うのは意図どおりなので、属性の差分だけ黙らせる。

@@ -10,7 +10,10 @@ import { css } from "styled-system/css";
 
 import { actionLink } from "./lib/action-link";
 import { routeTree } from "./routeTree.gen";
-import { createAppQueryClient } from "./rpc/query-client";
+import {
+  createRouterQueryClient,
+  shouldDehydrateSuccess,
+} from "./rpc/query-client";
 
 const notFound = css({
   color: "textSecondary",
@@ -35,25 +38,17 @@ const NotFound = () => (
  * この画面は API の障害で出るので、日本語で何が起きたかと再試行を出す。
  * 再試行はページを開き直す（`reset` は beforeLoad の失敗をやり直さず、無反応になる）。
  */
-const RouteLoadFailed = () => (
-  <LoadFailed
-    onRetry={() => {
-      window.location.reload();
-    }}
-  />
-);
+/* v8 ignore next -- @preserve 再読み込みはブラウザのページ遷移そのもので、テストの iframe では押せない */
+const reloadPage = () => {
+  window.location.reload();
+};
+
+const RouteLoadFailed = () => <LoadFailed onRetry={reloadPage} />;
 
 export const getRouter = () => {
-  const queryClient = createAppQueryClient(
-    // SSR 中の 401 は `/_authenticated` の beforeLoad がリダイレクトで処理する。
-    import.meta.env.SSR
-      ? undefined
-      : {
-          onUnauthorized: () => {
-            void leaveForSignIn();
-          },
-        }
-  );
+  const queryClient = createRouterQueryClient(import.meta.env.SSR, () => {
+    void leaveForSignIn();
+  });
 
   const router = createTanStackRouter({
     context: { queryClient },
@@ -76,7 +71,7 @@ export const getRouter = () => {
   // 取り直す（一時的な障害ならここで戻る）。
   setupRouterSsrQueryIntegration({
     dehydrateOptions: {
-      shouldDehydrateQuery: (query) => query.state.status === "success",
+      shouldDehydrateQuery: shouldDehydrateSuccess,
     },
     queryClient,
     router,

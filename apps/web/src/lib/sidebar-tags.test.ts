@@ -70,6 +70,18 @@ describe("selectSidebarTags", () => {
     ]);
   });
 
+  test("名前が同じでなければ名前の昇順で並ぶ", () => {
+    const input = [
+      makeTag(1, "ん", "theme", 1, 1000),
+      makeTag(2, "あ", "theme", 1, 1000),
+    ];
+
+    expect(selectSidebarTags(input).map((tag) => tag.id)).toStrictEqual([
+      tagId(2),
+      tagId(1),
+    ]);
+  });
+
   test("lastUsedAt が同じときは memoCount 降順・名前昇順・id 昇順で決まる", () => {
     const input = [
       makeTag(4, "展開", "theme", 2, 5000),

@@ -50,7 +50,7 @@ export const Conflict = meta.story({
     const canvas = within(canvasElement);
 
     await userEvent.type(await canvas.findByLabelText("本文"), " 追記");
-    await userEvent.click(canvas.getByRole("button", { name: "保存" }));
+    await userEvent.click(await canvas.findByRole("button", { name: "保存" }));
 
     const errors = await canvas.findAllByText(
       "他の画面で更新されています。読み込み直してください"

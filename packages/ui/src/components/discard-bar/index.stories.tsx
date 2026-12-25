@@ -21,10 +21,10 @@ export const Default = meta.story({
     const canvas = within(canvasElement);
 
     await expect(
-      canvas.getByText("保存していない変更があります。")
+      await canvas.findByText("保存していない変更があります。")
     ).toBeVisible();
     await expect(
-      canvas.getByRole("button", { name: "編集を続ける" })
+      await canvas.findByRole("button", { name: "編集を続ける" })
     ).toHaveFocus();
   },
 });

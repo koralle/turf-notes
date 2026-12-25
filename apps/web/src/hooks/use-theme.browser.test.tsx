@@ -31,6 +31,14 @@ const Harness = () => {
       >
         ライト
       </button>
+      <button
+        onClick={() => {
+          setPreference("system");
+        }}
+        type="button"
+      >
+        システム
+      </button>
     </div>
   );
 };
@@ -79,5 +87,40 @@ describe("useTheme", () => {
     expect(localStorage.getItem(themeStorageKey)).toBe("light");
     expect(document.documentElement.classList.contains("dark")).toBe(false);
     expect(metaContent()).toBe(themeColorLight);
+  });
+
+  test("システムを選ぶと端末の設定を当て直す", async () => {
+    document.documentElement.classList.add("dark");
+
+    const screen = await render(<Harness />);
+
+    await userEvent.click(screen.getByRole("button", { name: "システム" }));
+
+    expect(localStorage.getItem(themeStorageKey)).toBe("system");
+    expect(document.documentElement.classList.contains("dark")).toBe(
+      window.matchMedia("(prefers-color-scheme: dark)").matches
+    );
+  });
+
+  test("別タブの変更は storage イベントで反映される", async () => {
+    const screen = await render(<Harness />);
+
+    localStorage.setItem(themeStorageKey, "dark");
+    window.dispatchEvent(new StorageEvent("storage", { key: themeStorageKey }));
+
+    await expect.element(screen.getByText("dark")).toBeVisible();
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+
+    localStorage.setItem(themeStorageKey, "light");
+    window.dispatchEvent(new StorageEvent("storage", { key: null }));
+
+    await expect.element(screen.getByText("light")).toBeVisible();
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+
+    // 別のキーのイベントでは変わらない。
+    localStorage.setItem(themeStorageKey, "dark");
+    window.dispatchEvent(new StorageEvent("storage", { key: "other" }));
+
+    await expect.element(screen.getByText("light")).toBeVisible();
   });
 });

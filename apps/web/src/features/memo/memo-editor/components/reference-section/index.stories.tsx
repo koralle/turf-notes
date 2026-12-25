@@ -66,7 +66,10 @@ export const Searching = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.type(canvas.getByLabelText("参照するメモを検索"), "秋");
+    await userEvent.type(
+      await canvas.findByLabelText("参照するメモを検索"),
+      "秋"
+    );
 
     const candidate = await canvas.findByRole(
       "button",
@@ -77,7 +80,7 @@ export const Searching = meta.story({
     await userEvent.click(candidate);
 
     await expect(
-      canvas.getByRole("button", {
+      await canvas.findByRole("button", {
         name: /ソダシは道中で力みが出た を外す/u,
       })
     ).toBeVisible();
@@ -89,7 +92,7 @@ export const AtLimit = meta.story({
   args: { errors: { links: linkLimitMessage } },
   play: async ({ canvasElement }) => {
     await expect(
-      within(canvasElement).getByText(linkLimitMessage)
+      await within(canvasElement).findByText(linkLimitMessage)
     ).toBeVisible();
   },
 });

@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import { cloudflareTest } from "@cloudflare/vitest-plugin";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import viteReact from "@vitejs/plugin-react";
 import { msw } from "msw/vite";
@@ -27,6 +28,68 @@ const chromiumBrowser = (name: string) =>
 
 const storybookConfigDir = path.join(import.meta.dirname, ".storybook");
 
+/** Worker テストでは TanStack Start のルートを読み込まないため、仮想モジュールは空で足りる。 */
+const tanstackVirtualModules = new Map([
+  ["#tanstack-router-entry", ""],
+  ["#tanstack-start-entry", ""],
+  ["#tanstack-start-plugin-adapters", ""],
+  [
+    "#tanstack-start-server-fn-resolver",
+    "export const getServerFnById = () => undefined;",
+  ],
+  [
+    "tanstack-start-manifest:v",
+    "export const tsrStartManifest = () => ({ routes: {} });",
+  ],
+]);
+
+const tanstackVirtualStub = {
+  enforce: "pre" as const,
+  load(id: string) {
+    return tanstackVirtualModules.get(id.slice(1));
+  },
+  name: "turf-notes:worker-test-virtual-stub",
+  resolveId(id: string) {
+    if (tanstackVirtualModules.has(id)) {
+      return `\0${id}`;
+    }
+
+    return null;
+  },
+};
+
+/** Worker テストから Service Binding（env.API）で呼ばれる API の偽物。 */
+const apiWorker = {
+  compatibilityDate: "2025-09-02",
+  compatibilityFlags: ["nodejs_compat"],
+  modules: [
+    {
+      contents: `export default {
+  async fetch(request) {
+    const path = new URL(request.url).pathname;
+
+    if (path === "/rpc/health") {
+      return Response.json({ json: { ok: true } });
+    }
+
+    return Response.json({
+      cookie: request.headers.get("cookie"),
+      path,
+    });
+  },
+};`,
+      path: "index.js",
+      type: "ESModule",
+    },
+  ],
+  name: "turf-notes-api",
+} satisfies {
+  compatibilityDate: string;
+  compatibilityFlags: string[];
+  modules: { contents: string; path: string; type: "ESModule" }[];
+  name: string;
+};
+
 export default defineConfig({
   test: {
     // CI では shard を blob に溜め、失敗は GitHub の注釈で出す。既定の
@@ -48,6 +111,8 @@ export default defineConfig({
         "**/*.test.{ts,tsx}",
         "**/*.stories.tsx",
       ],
+      // 100% を「報告」で終わらせず、下回ったらテストを落とす。
+      thresholds: { 100: true },
     },
     projects: [
       {
@@ -55,7 +120,31 @@ export default defineConfig({
           name: "unit",
           environment: "node",
           include: ["src/**/*.test.ts", "*.test.ts"],
-          exclude: ["src/**/*.browser.test.ts"],
+          exclude: ["src/**/*.browser.test.ts", "src/**/*.worker.test.ts"],
+        },
+      },
+      {
+        plugins: [
+          tanstackVirtualStub,
+          cloudflareTest({
+            main: "./src/server.ts",
+            miniflare: {
+              // Vite+ の Vitest は inspector を読み込むため、テスト実行時だけ有効にする。
+              compatibilityDate: "2025-09-02",
+              compatibilityFlags: [
+                "nodejs_compat",
+                "enable_nodejs_inspector_module",
+                "enable_nodejs_inspector_local_dev",
+              ],
+              serviceBindings: { API: "turf-notes-api" },
+              workers: [apiWorker],
+            },
+            remoteBindings: false,
+          }),
+        ],
+        test: {
+          name: "worker",
+          include: ["src/**/*.worker.test.ts"],
         },
       },
       {

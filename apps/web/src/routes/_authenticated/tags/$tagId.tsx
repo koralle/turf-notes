@@ -125,8 +125,6 @@ const TagActions = ({
     onAction={(id) => {
       if (id === "edit") {
         onEditRequest();
-
-        return;
       }
 
       if (id === "delete") {

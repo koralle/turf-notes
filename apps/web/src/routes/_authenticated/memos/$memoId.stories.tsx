@@ -33,13 +33,19 @@ export const Default = meta.story({
     await expect(
       await canvas.findByRole("heading", { name: defaultMemoDetail.heading })
     ).toBeInTheDocument();
-    const backLink = canvas.getByRole("link", { name: "メモ一覧に戻る" });
+
+    const backLink = await canvas.findByRole("link", {
+      name: "メモ一覧に戻る",
+    });
+
     await expect(backLink).toHaveAttribute("href", "/");
     backLink.focus();
     await expect(backLink).toHaveFocus();
-    await expect(canvas.getByText("参照しているメモ")).toBeInTheDocument();
     await expect(
-      canvas.getByText("三連複の1点あたりの金額が多すぎる")
+      await canvas.findByText("参照しているメモ")
+    ).toBeInTheDocument();
+    await expect(
+      await canvas.findByText("三連複の1点あたりの金額が多すぎる")
     ).toBeInTheDocument();
   },
 });
@@ -61,10 +67,12 @@ export const DeleteFlow = meta.story({
       })
     ).toBeInTheDocument();
     await expect(
-      screen.getByRole("button", { name: /キャンセル/u })
+      await screen.findByRole("button", { name: /キャンセル/u })
     ).toHaveFocus();
 
-    await userEvent.click(screen.getByRole("button", { name: /キャンセル/u }));
+    await userEvent.click(
+      await screen.findByRole("button", { name: /キャンセル/u })
+    );
 
     // 閉じるアニメーションの間も要素は残るので、消えるまで待つ。
     await waitFor(() => {
