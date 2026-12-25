@@ -178,10 +178,26 @@ const waitForTransitions = async (el: Element): Promise<void> => {
   );
 };
 
-/** hover が当たってトランジションが終わるまで待ち、background-color を返す。 */
-const settledBackgroundOf = async (el: Element): Promise<string> => {
-  await expect.poll(() => el.matches(":hover")).toBe(true);
-  await waitForTransitions(el);
+/** `bgHover` の計算済み background-color を返す。 */
+const hoverBackground = (): string => {
+  const probe = document.createElement("div");
+
+  probe.style.backgroundColor = "var(--colors-bg-hover)";
+  document.body.append(probe);
+
+  const color = getComputedStyle(probe).backgroundColor;
+
+  probe.remove();
+
+  return color;
+};
+
+/** hover の色が当たってトランジションが終わるまで待ち、background-color を返す。 */
+const settledBackgroundOf = async (
+  el: Element,
+  expected: string
+): Promise<string> => {
+  await expect.poll(() => getComputedStyle(el).backgroundColor).toBe(expected);
 
   return getComputedStyle(el).backgroundColor;
 };
@@ -341,18 +357,25 @@ describe("Sidebar の通常表示", () => {
 
     await expect.element(firstTag).toBeVisible();
 
-    const firstTagElement = firstTag.element();
-    const rowBg = getComputedStyle(firstTagElement).backgroundColor;
+    const expectedHoverBg = hoverBackground();
 
     await userEvent.hover(firstTag);
-    const rowHoverBg = await settledBackgroundOf(firstTagElement);
+
+    const rowHoverBg = await settledBackgroundOf(
+      firstTag.element(),
+      expectedHoverBg
+    );
 
     const settings = screen.getByRole("link", { name: /設定/u });
 
     await userEvent.hover(settings);
-    const settingsHoverBg = await settledBackgroundOf(settings.element());
 
-    expect(rowHoverBg).not.toBe(rowBg);
+    const settingsHoverBg = await settledBackgroundOf(
+      settings.element(),
+      expectedHoverBg
+    );
+
+    expect(rowHoverBg).toBe(expectedHoverBg);
     expect(settingsHoverBg).toBe(rowHoverBg);
     await userEvent.unhover(settings);
   });
