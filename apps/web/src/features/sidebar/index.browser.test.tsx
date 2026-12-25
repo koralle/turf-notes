@@ -178,6 +178,14 @@ const waitForTransitions = async (el: Element): Promise<void> => {
   );
 };
 
+/** hover が当たってトランジションが終わるまで待ち、background-color を返す。 */
+const settledBackgroundOf = async (el: Element): Promise<string> => {
+  await expect.poll(() => el.matches(":hover")).toBe(true);
+  await waitForTransitions(el);
+
+  return getComputedStyle(el).backgroundColor;
+};
+
 /** 常に失敗するモック用。 */
 const failRequest = (): never => {
   throw new ORPCError("INTERNAL_SERVER_ERROR");
@@ -332,20 +340,19 @@ describe("Sidebar の通常表示", () => {
     });
 
     await expect.element(firstTag).toBeVisible();
+
+    const firstTagElement = firstTag.element();
+    const rowBg = getComputedStyle(firstTagElement).backgroundColor;
+
     await userEvent.hover(firstTag);
-    await waitForTransitions(firstTag.element());
-    const rowHoverBg = getComputedStyle(firstTag.element()).backgroundColor;
+    const rowHoverBg = await settledBackgroundOf(firstTagElement);
 
     const settings = screen.getByRole("link", { name: /設定/u });
 
     await userEvent.hover(settings);
-    await waitForTransitions(settings.element());
+    const settingsHoverBg = await settledBackgroundOf(settings.element());
 
-    const settingsHoverBg = getComputedStyle(
-      settings.element()
-    ).backgroundColor;
-
-    expect(rowHoverBg).not.toBe("rgba(0, 0, 0, 0)");
+    expect(rowHoverBg).not.toBe(rowBg);
     expect(settingsHoverBg).toBe(rowHoverBg);
     await userEvent.unhover(settings);
   });

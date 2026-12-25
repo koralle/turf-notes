@@ -4,7 +4,6 @@ import type {
   MemoDetail,
 } from "@turf-notes/api-contract/schemas";
 import { tagId } from "@turf-notes/domain";
-import { delay } from "msw";
 import { network } from "virtual:msw";
 import { beforeEach, describe, expect, test } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
@@ -19,14 +18,14 @@ beforeEach(() => {
   createCalls = 0;
 });
 
-/** 保存の遅延を差し込む。`delayMs` が 0 なら数えるだけ。 */
-const useCountingCreate = (delayMs = 0) => {
+/** 保存の応答をテストから止めたいときは gate を渡す。省略時はすぐ返す。 */
+const useCountingCreate = (gate?: Promise<undefined>) => {
   network.use(
     rpcMockHandler({
       memos: {
         create: mockImpl.memos.create.handler(async () => {
           createCalls += 1;
-          await delay(delayMs);
+          await gate;
 
           return { id: savedMemoId };
         }),
@@ -138,7 +137,9 @@ describe("MemoEditor のフォーム", () => {
   });
 
   test("保存中は保留として読み上げ、連打しても1回しか送らない", async () => {
-    useCountingCreate(200);
+    const gate = Promise.withResolvers<undefined>();
+
+    useCountingCreate(gate.promise);
     await renderEditor();
 
     await userEvent.fill(page.getByLabelText("本文"), "道中で力みが出た。");
@@ -160,6 +161,8 @@ describe("MemoEditor のフォーム", () => {
     }
 
     form.requestSubmit();
+
+    gate.resolve(undefined);
 
     await expect.element(page.getByText("保存しました")).toBeVisible();
     expect(createCalls).toBe(1);
