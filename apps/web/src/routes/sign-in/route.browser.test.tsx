@@ -1,62 +1,24 @@
 import { ORPCError } from "@orpc/client";
-import { QueryClientProvider } from "@tanstack/react-query";
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRoute,
-  createRouter,
-  RouterProvider,
-} from "@tanstack/react-router";
 import { HttpResponse, http } from "msw";
 import { network } from "virtual:msw";
 import { describe, expect, test } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
-import { render } from "vitest-browser-react";
 
+import { renderApp } from "../../mocks/route.test-utils";
 import { mockImpl, rpcMockHandler } from "../../mocks/rpc";
-import { createAppQueryClient } from "../../rpc/query-client";
-import { Route as SignInRoute } from "./route";
+import "./route";
 
-const passwordEnabledMethods = () =>
+const authMethods = (hasPasskey: boolean, passwordSignInEnabled: boolean) =>
   rpcMockHandler({
     auth: {
       methods: mockImpl.auth.methods.handler(() => ({
-        hasPasskey: false,
-        passwordSignInEnabled: true,
+        hasPasskey,
+        passwordSignInEnabled,
       })),
     },
   });
 
-const SignInPage = SignInRoute.options.component ?? (() => null);
-
-const renderSignIn = async () => {
-  const rootRoute = createRootRoute();
-
-  const signInRoute = createRoute({
-    component: SignInPage,
-    getParentRoute: () => rootRoute,
-    path: "/sign-in",
-  });
-
-  const homeRoute = createRoute({
-    component: () => <div>ホーム</div>,
-    getParentRoute: () => rootRoute,
-    path: "/",
-  });
-
-  const router = createRouter({
-    history: createMemoryHistory({ initialEntries: ["/sign-in"] }),
-    routeTree: rootRoute.addChildren([signInRoute, homeRoute]),
-  });
-
-  await render(
-    <QueryClientProvider client={createAppQueryClient()}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
-  );
-
-  return router;
-};
+const passwordEnabledMethods = () => authMethods(false, true);
 
 const submitPassword = async () => {
   await userEvent.type(page.getByLabelText("メールアドレス"), "me@example.com");
@@ -78,7 +40,7 @@ describe("サインイン画面", () => {
       })
     );
 
-    await renderSignIn();
+    await renderApp("/sign-in");
 
     await expect.element(page.getByText(/パスキーが未登録です/u)).toBeVisible();
     await expect
@@ -89,12 +51,14 @@ describe("サインイン画面", () => {
   test("パスワードでサインインできたらホームへ移動する", async () => {
     network.use(passwordEnabledMethods());
 
-    const router = await renderSignIn();
+    const router = await renderApp("/sign-in");
 
     await submitPassword();
 
-    await expect.element(page.getByText("ホーム")).toBeVisible();
-    expect(router.state.location.pathname).toBe("/");
+    await expect.poll(() => router.state.location.pathname).toBe("/");
+    await expect
+      .element(page.getByText("ソダシは道中で力みが出た"))
+      .toBeVisible();
   });
 
   test("401 のときはメールアドレスかパスワードの誤りとして出す", async () => {
@@ -108,7 +72,7 @@ describe("サインイン画面", () => {
       )
     );
 
-    const router = await renderSignIn();
+    const router = await renderApp("/sign-in");
 
     await submitPassword();
 
@@ -124,7 +88,7 @@ describe("サインイン画面", () => {
       http.post("/api/auth/sign-in/email", () => HttpResponse.error())
     );
 
-    await renderSignIn();
+    await renderApp("/sign-in");
 
     await submitPassword();
 
@@ -135,5 +99,86 @@ describe("サインイン画面", () => {
         )
       )
       .toBeVisible();
+  });
+
+  test("サーバーエラーならサインインに失敗したと出す", async () => {
+    network.use(
+      passwordEnabledMethods(),
+      http.post("/api/auth/sign-in/email", () =>
+        HttpResponse.json({ message: "Internal Server Error" }, { status: 500 })
+      )
+    );
+
+    await renderApp("/sign-in");
+
+    await submitPassword();
+
+    await expect
+      .element(
+        page.getByText("サインインに失敗しました。もう一度お試しください。")
+      )
+      .toBeVisible();
+  });
+
+  test("登録済みのパスキーから、その他の方法でパスワード欄を開閉できる", async () => {
+    network.use(authMethods(true, true));
+
+    await renderApp("/sign-in");
+
+    const toggle = page.getByRole("button", {
+      name: "その他の方法でログインする",
+    });
+
+    await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect
+      .element(page.getByLabelText("メールアドレス"))
+      .not.toBeInTheDocument();
+
+    await userEvent.click(toggle);
+
+    await expect.element(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect.element(page.getByLabelText("メールアドレス")).toBeVisible();
+    await expect
+      .element(
+        page.getByText("パスワードでサインイン", { exact: true }).first()
+      )
+      .toBeVisible();
+
+    await userEvent.click(toggle);
+
+    await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect
+      .element(page.getByLabelText("メールアドレス"))
+      .not.toBeInTheDocument();
+  });
+
+  test("パスキーはあるがパスワードが無効なら、復旧手順を出す", async () => {
+    network.use(authMethods(true, false));
+
+    await renderApp("/sign-in");
+
+    await expect
+      .element(page.getByRole("button", { name: "パスキーでサインイン" }))
+      .toBeVisible();
+    await expect.element(page.getByText(/サーバー上で/u)).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "その他の方法でログインする" }))
+      .not.toBeInTheDocument();
+  });
+
+  test("パスキーもパスワードも無ければ、復旧手順だけ出す", async () => {
+    network.use(authMethods(false, false));
+
+    await renderApp("/sign-in");
+
+    await expect
+      .element(
+        page.getByText("パスキーが未登録で、パスワードサインインも無効です。")
+      )
+      .toBeVisible();
+    await expect.element(page.getByText(/サーバー上で/u)).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "パスワードでサインイン" }))
+      .not.toBeInTheDocument();
   });
 });

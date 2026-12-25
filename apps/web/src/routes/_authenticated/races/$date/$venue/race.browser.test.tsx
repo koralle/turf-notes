@@ -1,39 +1,17 @@
-import { createRoute } from "@tanstack/react-router";
+import { ORPCError } from "@orpc/client";
 import { network } from "virtual:msw";
 import { afterEach, describe, expect, test } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import {
-  attachFileRoute,
-  renderAuthenticatedRoutes,
-} from "../../../../../mocks/route.test-utils";
+import { renderApp } from "../../../../../mocks/route.test-utils";
 import {
   mockImpl,
   rpcMockHandler,
   sodashiMemo,
 } from "../../../../../mocks/rpc";
-import { Route as RaceRoute } from "./$raceNumber";
+import "./$raceNumber";
 
 const validPath = "/races/2026-11-02/%E6%9D%B1%E4%BA%AC/11";
-
-const renderRace = async (
-  initialEntries: string[] = [validPath],
-  initialIndex?: number
-) =>
-  await renderAuthenticatedRoutes(
-    (parent) => [
-      attachFileRoute(RaceRoute, parent, {
-        id: "/races/$date/$venue/$raceNumber",
-        path: "/races/$date/$venue/$raceNumber",
-      }),
-      createRoute({
-        component: () => <div>ホーム</div>,
-        getParentRoute: () => parent,
-        path: "/",
-      }),
-    ],
-    { initialEntries, initialIndex }
-  );
 
 describe("レースページ", () => {
   afterEach(async () => {
@@ -41,10 +19,28 @@ describe("レースページ", () => {
   });
 
   test("3つ組が不正な URL では問い合わせず空の一覧を出す", async () => {
-    await renderRace(["/races/2026-02-30/%E6%9D%B1%E4%BA%AC/11"]);
+    await renderApp("/races/2026-02-30/%E6%9D%B1%E4%BA%AC/11");
 
     await expect
       .element(page.getByText("このレースのメモはまだありません。"))
+      .toBeVisible();
+  });
+
+  test("取得が失敗したら読み込み失敗を出す", async () => {
+    network.use(
+      rpcMockHandler({
+        memos: {
+          forRace: mockImpl.memos.forRace.handler(() => {
+            throw new ORPCError("INTERNAL_SERVER_ERROR");
+          }),
+        },
+      })
+    );
+
+    await renderApp(validPath);
+
+    await expect
+      .element(page.getByText(/読み込みに失敗しました。/u))
       .toBeVisible();
   });
 
@@ -59,7 +55,7 @@ describe("レースページ", () => {
       })
     );
 
-    await renderRace();
+    await renderApp(validPath);
 
     await expect
       .element(page.getByRole("heading", { name: /東京 11R/u }))
@@ -71,7 +67,7 @@ describe("レースページ", () => {
   test("モバイルの戻るは、履歴が無ければホームへ移動する", async () => {
     await page.viewport(390, 844);
 
-    const { router } = await renderRace();
+    const router = await renderApp(validPath);
 
     await expect
       .element(page.getByRole("heading", { name: /東京 11R/u }))
@@ -84,8 +80,11 @@ describe("レースページ", () => {
   test("モバイルの戻るは、履歴があれば前の画面へ戻る", async () => {
     await page.viewport(390, 844);
 
-    const { router } = await renderRace(["/", validPath], 1);
-
+    const router = await renderApp("/");
+    await router.navigate({
+      params: { date: "2026-11-02", raceNumber: "11", venue: "東京" },
+      to: "/races/$date/$venue/$raceNumber",
+    });
     await expect
       .element(page.getByRole("heading", { name: /東京 11R/u }))
       .toBeVisible();

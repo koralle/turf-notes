@@ -75,6 +75,22 @@ const sanrenpukuMemo: MemoSummary = {
   title: null,
 };
 
+export const page2Memo: MemoSummary = {
+  createdAt: Date.parse("2026-10-18T15:40:00+09:00"),
+  excerpt: "良馬場の高速決着で先行馬が残った。",
+  heading: "秋華賞は前残りだった",
+  id: memoId("01a175cd-b700-7000-8000-000000000003"),
+  linkCount: 0,
+  race: raceOf({
+    date: "2026-10-18",
+    name: "秋華賞",
+    number: 11,
+    venue: "京都",
+  }),
+  tags: [{ id: tagId(3), kind: "theme", name: "展開" }],
+  title: "秋華賞は前残りだった",
+};
+
 export const defaultMemos: MemoSummary[] = [sodashiMemo, sanrenpukuMemo];
 
 export const defaultMemoDetail: MemoDetail = {

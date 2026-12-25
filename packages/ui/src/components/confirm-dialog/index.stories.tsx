@@ -44,7 +44,7 @@ export const Default = meta.story({
   render: (args) => <Opener {...args} />,
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(
-      await canvas.findByRole("button", { name: "ダイアログを開く" })
+      canvas.getByRole("button", { name: "ダイアログを開く" })
     );
 
     // ダイアログはポータルに出るので、画面全体から探す。
@@ -54,7 +54,7 @@ export const Default = meta.story({
       })
     ).toBeInTheDocument();
 
-    const cancel = await screen.findByRole("button", { name: /キャンセル/u });
+    const cancel = screen.getByRole("button", { name: /キャンセル/u });
 
     await expect(cancel).toHaveFocus();
 
@@ -73,9 +73,9 @@ export const Default = meta.story({
     await expect(args.action).not.toHaveBeenCalled();
 
     await userEvent.click(
-      await canvas.findByRole("button", { name: "ダイアログを開く" })
+      canvas.getByRole("button", { name: "ダイアログを開く" })
     );
-    await userEvent.click(await screen.findByRole("button", { name: /削除/u }));
+    await userEvent.click(screen.getByRole("button", { name: /削除/u }));
 
     await expect(args.action).toHaveBeenCalledOnce();
   },
@@ -89,7 +89,7 @@ export const WithError = meta.story({
   render: (args) => <Opener {...args} />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(
-      await canvas.findByRole("button", { name: "ダイアログを開く" })
+      canvas.getByRole("button", { name: "ダイアログを開く" })
     );
 
     await expect(

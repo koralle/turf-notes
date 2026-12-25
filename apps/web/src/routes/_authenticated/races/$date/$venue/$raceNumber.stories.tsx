@@ -1,5 +1,4 @@
 import { ORPCError } from "@orpc/client";
-import { expect, within } from "storybook/test";
 
 import preview from "../../../../../../.storybook/preview";
 import { mswHandlers } from "../../../../../mocks/browser";
@@ -35,29 +34,10 @@ export const Default = meta.story({
       })
     ),
   ],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await expect(
-      await canvas.findByRole("heading", { name: /東京 11R/u })
-    ).toBeInTheDocument();
-    await expect(await canvas.findByText("天皇賞(秋)")).toBeInTheDocument();
-    await expect(
-      await canvas.findByText("ソダシは道中で力みが出た")
-    ).toBeInTheDocument();
-  },
 });
 
 /** そのレースのメモがまだ無い状態。 */
-export const Empty = meta.story({
-  play: async ({ canvasElement }) => {
-    await expect(
-      await within(canvasElement).findByText(
-        "このレースのメモはまだありません。"
-      )
-    ).toBeInTheDocument();
-  },
-});
+export const Empty = meta.story({});
 
 /** 取得がサーバーエラーになった状態（`ReadError`）。 */
 export const LoadError = meta.story({
@@ -72,9 +52,4 @@ export const LoadError = meta.story({
       })
     ),
   ],
-  play: async ({ canvasElement }) => {
-    await expect(
-      await within(canvasElement).findByText(/読み込みに失敗しました。/u)
-    ).toBeInTheDocument();
-  },
 });

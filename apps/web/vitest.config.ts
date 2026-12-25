@@ -5,7 +5,10 @@ import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import viteReact from "@vitejs/plugin-react";
 import { msw } from "msw/vite";
 import { defineConfig } from "vite-plus";
-import { playwright } from "vite-plus/test/browser-playwright";
+import {
+  defineBrowserCommand,
+  playwright,
+} from "vite-plus/test/browser-playwright";
 import type { BrowserConfigOptions } from "vite-plus/test/node";
 
 /**
@@ -27,6 +30,44 @@ const chromiumBrowser = (name: string) =>
   }) as const satisfies BrowserConfigOptions;
 
 const storybookConfigDir = path.join(import.meta.dirname, ".storybook");
+
+const enableVirtualAuthenticator = defineBrowserCommand(async (context) => {
+  const cdp = await context.provider.getCDPSession?.(context.sessionId);
+
+  if (cdp === undefined) {
+    throw new Error("CDP セッションを取得できません");
+  }
+
+  await cdp.send("WebAuthn.enable");
+
+  const { authenticatorId } = await cdp.send(
+    "WebAuthn.addVirtualAuthenticator",
+    {
+      options: {
+        automaticPresenceSimulation: true,
+        hasResidentKey: true,
+        hasUserVerification: true,
+        isUserVerified: true,
+        protocol: "ctap2",
+        transport: "internal",
+      },
+    }
+  );
+
+  return authenticatorId;
+});
+
+const removeVirtualAuthenticator = defineBrowserCommand(
+  async (context, authenticatorId: string) => {
+    const cdp = await context.provider.getCDPSession?.(context.sessionId);
+
+    if (cdp === undefined) {
+      throw new Error("CDP セッションを取得できません");
+    }
+
+    await cdp.send("WebAuthn.removeVirtualAuthenticator", { authenticatorId });
+  }
+);
 
 /** Worker テストでは TanStack Start のルートを読み込まないため、仮想モジュールは空で足りる。 */
 const tanstackVirtualModules = new Map([
@@ -180,6 +221,10 @@ export default defineConfig({
           // デスクトップを既定として書かれている（モバイルは個別に page.viewport で切り替える）。
           browser: {
             ...chromiumBrowser("browser-chromium"),
+            commands: {
+              enableVirtualAuthenticator,
+              removeVirtualAuthenticator,
+            },
             viewport: { height: 720, width: 1280 },
           },
         },

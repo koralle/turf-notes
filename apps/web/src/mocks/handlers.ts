@@ -17,11 +17,9 @@ export const defaultPasskey = {
 };
 
 /** Better Auth のパスキー一覧（`passkeysQuery`）をモックする。 */
-export const passkeyListHandler = (
-  getPasskeys: () => unknown[] = () => [defaultPasskey]
-) =>
+export const passkeyListHandler = (passkeys: unknown[] = [defaultPasskey]) =>
   http.get("/api/auth/passkey/list-user-passkeys", () =>
-    HttpResponse.json(getPasskeys())
+    HttpResponse.json(passkeys)
   );
 
 const authHandlers = [

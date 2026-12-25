@@ -1,3 +1,4 @@
+import { ORPCError } from "@orpc/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
   createMemoryHistory,
@@ -104,7 +105,10 @@ describe("MemoEditor のフォーム", () => {
   test("本文が空のまま保存を押すと、本文のすぐ上にエラーが出て本文にフォーカスが移る", async () => {
     await renderEditor();
 
-    await userEvent.click(page.getByRole("button", { name: "保存" }));
+    const save = page.getByRole("button", { name: "保存" });
+
+    await expect.element(save).toBeEnabled();
+    await userEvent.click(save);
 
     await expect
       .element(page.getByText("本文を入力してください"))
@@ -200,9 +204,13 @@ describe("MemoEditor のフォーム", () => {
     await expect.element(pending).toHaveAttribute("aria-disabled", "true");
 
     // ボタン経由でなくても、保存中の submit は弾く。
-    document
-      .querySelector('form[aria-label="新規メモ"]')
-      ?.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    const form = page.getByRole("form", { name: "新規メモ" }).element();
+
+    if (!(form instanceof HTMLFormElement)) {
+      throw new TypeError("新規メモの form がありません");
+    }
+
+    form.requestSubmit();
 
     await expect.element(page.getByText("保存しました")).toBeVisible();
     expect(createCalls).toBe(1);
@@ -263,6 +271,27 @@ describe("MemoEditor のフォーム", () => {
     expect(updateCalls).toBe(2);
   });
 
+  test("保存がサーバーエラーになったら理由を出す", async () => {
+    network.use(
+      rpcMockHandler({
+        memos: {
+          create: mockImpl.memos.create.handler(() => {
+            throw new ORPCError("INTERNAL_SERVER_ERROR");
+          }),
+        },
+      })
+    );
+
+    await renderEditor();
+
+    await userEvent.fill(page.getByLabelText("本文"), "道中で力みが出た。");
+    await userEvent.click(page.getByRole("button", { name: "保存" }));
+
+    await expect
+      .element(page.getByText("保存に失敗しました").first())
+      .toBeVisible();
+  });
+
   test("保存には、打ち込んだタグを作って id を足した中身を送る", async () => {
     // Arrange
     const createdTagId = tagId(100);
@@ -313,48 +342,46 @@ describe("MemoEditor のフォーム", () => {
   });
 });
 
-describe("MemoEditor の要素の操作", () => {
-  test("既存のタグと参照を外し、新しい参照と保留タグを足せる", async () => {
-    const existing: MemoDetail = {
-      backlinks: [],
-      body: "元の本文",
-      createdAt: Date.parse("2026-11-02T18:24:00+09:00"),
-      excerpt: "元の本文",
-      heading: "元の本文",
-      id: savedMemoId,
-      linkCount: 1,
-      links: [
-        {
-          heading: "三連複の1点あたりの金額が多すぎる",
-          id: memoId("01a175cd-b66d-7d8c-ab56-99e9e46cfefc"),
-        },
-      ],
-      race: null,
-      tags: [
-        { id: tagId(1), kind: "horse", name: "ソダシ" },
-        { id: tagId(2), kind: "person", name: "武豊" },
-      ],
-      title: "元のタイトル",
-      version: 1,
-    };
+const existingMemo = (): MemoDetail => ({
+  backlinks: [],
+  body: "元の本文",
+  createdAt: Date.parse("2026-11-02T18:24:00+09:00"),
+  excerpt: "元の本文",
+  heading: "元の本文",
+  id: savedMemoId,
+  linkCount: 1,
+  links: [
+    {
+      heading: "三連複の1点あたりの金額が多すぎる",
+      id: memoId("01a175cd-b66d-7d8c-ab56-99e9e46cfefc"),
+    },
+  ],
+  race: null,
+  tags: [
+    { id: tagId(1), kind: "horse", name: "ソダシ" },
+    { id: tagId(2), kind: "person", name: "武豊" },
+  ],
+  title: "元のタイトル",
+  version: 1,
+});
 
-    await renderEditor(existing);
+describe("MemoEditor の要素の操作", () => {
+  test("レース名を入力できる", async () => {
+    await renderEditor(existingMemo());
 
     await userEvent.fill(page.getByLabelText("レース名"), "天皇賞(秋)");
     expect(page.getByLabelText("レース名").element()).toHaveValue("天皇賞(秋)");
+  });
 
-    await userEvent.click(
-      page.getByRole("button", {
-        name: "三連複の1点あたりの金額が多すぎる を外す",
-      })
-    );
-    await expect
-      .element(
-        page.getByRole("button", {
-          name: "三連複の1点あたりの金額が多すぎる を外す",
-        })
-      )
-      .not.toBeInTheDocument();
+  test("既存の参照を外して選び直せる", async () => {
+    await renderEditor(existingMemo());
+
+    const removeButton = page.getByRole("button", {
+      name: "三連複の1点あたりの金額が多すぎる を外す",
+    });
+
+    await userEvent.click(removeButton);
+    await expect.element(removeButton).not.toBeInTheDocument();
 
     await userEvent.type(page.getByLabelText("参照するメモを検索"), "三連複");
     await userEvent.click(
@@ -362,20 +389,34 @@ describe("MemoEditor の要素の操作", () => {
         name: "三連複の1点あたりの金額が多すぎる",
       })
     );
-    await expect
-      .element(
-        page.getByRole("button", {
-          name: "三連複の1点あたりの金額が多すぎる を外す",
-        })
-      )
-      .toBeVisible();
+    await expect.element(removeButton).toBeVisible();
+  });
 
-    document
-      .querySelector<HTMLButtonElement>('[aria-label="ソダシ を外す"]')
-      ?.click();
+  test("既存のタグと保留タグを外せる", async () => {
+    const screen = await renderEditor(existingMemo());
+
+    // タグのチップは display: contents のセルの中に居るので、ロールのクエリでは引けない。
+    const removeButton = (name: string): HTMLElement => {
+      const button = screen.container.querySelector<HTMLElement>(
+        `[aria-label="${name} を外す"]`
+      );
+
+      if (button === null) {
+        throw new Error(`${name} を外すボタンがありません`);
+      }
+
+      return button;
+    };
+
+    await userEvent.click(removeButton("ソダシ"));
     await expect
-      .poll(() => document.querySelector('[aria-label="ソダシ を外す"]'))
+      .poll(() =>
+        screen.container.querySelector('[aria-label="ソダシ を外す"]')
+      )
       .toBeNull();
+    expect(
+      screen.container.querySelector('[aria-label="武豊 を外す"]')
+    ).not.toBeNull();
 
     await userEvent.click(page.getByRole("button", { name: "タグを追加" }));
     await userEvent.type(
@@ -383,11 +424,11 @@ describe("MemoEditor の要素の操作", () => {
       "新タグ{Enter}"
     );
     await userEvent.click(page.getByRole("button", { name: "完了" }));
-    document
-      .querySelector<HTMLButtonElement>('[aria-label="新タグ を外す"]')
-      ?.click();
+    await userEvent.click(removeButton("新タグ"));
     await expect
-      .poll(() => document.querySelector('[aria-label="新タグ を外す"]'))
+      .poll(() =>
+        screen.container.querySelector('[aria-label="新タグ を外す"]')
+      )
       .toBeNull();
   });
 

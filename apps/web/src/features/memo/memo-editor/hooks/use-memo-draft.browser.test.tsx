@@ -1,13 +1,15 @@
 import {
+  createBrowserHistory,
   createMemoryHistory,
   createRootRoute,
   createRouter,
   RouterContextProvider,
 } from "@tanstack/react-router";
+import type { RouterHistory } from "@tanstack/react-router";
 import type { MemoDetail, MemoRef } from "@turf-notes/api-contract/schemas";
 import { memoId, tagId } from "@turf-notes/domain";
 import type { ReactNode } from "react";
-import { describe, expect, test } from "vite-plus/test";
+import { describe, expect, onTestFinished, test } from "vite-plus/test";
 import { renderHook } from "vitest-browser-react";
 
 import { useMemoDraft } from "./use-memo-draft";
@@ -30,14 +32,21 @@ const makeMemo = (linkCount: number): MemoDetail => ({
   version: 1,
 });
 
+const beforeUnloadPrevented = () => {
+  const event = new Event("beforeunload", { cancelable: true });
+  window.dispatchEvent(event);
+
+  return event.defaultPrevented;
+};
+
 const link = (id: number): MemoRef => ({
   heading: `追加${id}`,
   id: memoId(`01a175cd-b61e-7992-8d03-${String(id).padStart(12, "0")}`),
 });
 
-const renderDraft = async (memo?: MemoDetail) => {
+const renderDraft = async (memo?: MemoDetail, history?: RouterHistory) => {
   const router = createRouter({
-    history: createMemoryHistory({ initialEntries: ["/"] }),
+    history: history ?? createMemoryHistory({ initialEntries: ["/"] }),
     routeTree: createRootRoute(),
   });
 
@@ -132,29 +141,26 @@ describe("useMemoDraft", () => {
   });
 
   test("beforeunload は未保存のときだけ止める", async () => {
-    const { result, act, router } = await renderDraft();
-    const [blocker] = router.history._getBlockers();
-    const enableBeforeUnload = blocker?.enableBeforeUnload;
+    const history = createBrowserHistory();
 
-    if (
-      enableBeforeUnload === true ||
-      enableBeforeUnload === false ||
-      enableBeforeUnload === undefined
-    ) {
-      throw new TypeError("beforeunload の判定がありません");
-    }
+    onTestFinished(() => {
+      history.destroy();
+    });
 
-    expect(enableBeforeUnload()).toBe(false);
+    const { result, act } = await renderDraft(undefined, history);
+
+    await act(() => {});
+    expect(beforeUnloadPrevented()).toBe(false);
 
     await act(() => {
       result.current.setBody("変更した本文");
     });
     expect(result.current.isDirty).toBe(true);
-    expect(enableBeforeUnload()).toBe(true);
+    expect(beforeUnloadPrevented()).toBe(true);
 
     await act(() => {
       result.current.markSaved();
     });
-    expect(enableBeforeUnload()).toBe(false);
+    expect(beforeUnloadPrevented()).toBe(false);
   });
 });

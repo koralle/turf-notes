@@ -632,7 +632,7 @@ const DataSection = () => {
   );
 };
 
-function SettingsPage() {
+export function SettingsPage() {
   return (
     <div className={wrap}>
       <h1

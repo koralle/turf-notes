@@ -1,77 +1,70 @@
-import { QueryClientProvider } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
-import {
-  createMemoryHistory,
-  createRootRouteWithContext,
-  createRoute,
-  createRouter,
-  Outlet,
-  RouterProvider,
-} from "@tanstack/react-router";
-import type { AnyRoute } from "@tanstack/react-router";
+import { RouterProvider } from "@tanstack/react-router";
+import { Fragment, createElement } from "react";
+import type { ReactNode } from "react";
+import { onTestFinished } from "vite-plus/test";
 import { render } from "vitest-browser-react";
 
-import { createAppQueryClient } from "../rpc/query-client";
+import { getRouter } from "../router";
+import { routeTree } from "../routeTree.gen";
 
-/** ファイルルートを、実際の routeTree と同じ id / path で最小ルーターの子にする。 */
-export const attachFileRoute = <T extends AnyRoute>(
-  route: T,
-  parent: AnyRoute,
-  options: { id: string; path: string }
-): T => {
-  // 生成された routeTree と同じく、ルートファイルの id / path / 親を実行時に差し替える。
-  Object.assign(route.options, {
-    getParentRoute: () => parent,
-    id: options.id,
-    path: options.path,
-  });
+/** テストの器に `<html>` は入れられないので、`__root` の shell だけ外して中身を描く。 */
+const TestShell = ({ children }: { children: ReactNode }) =>
+  createElement(Fragment, null, children);
 
-  return route;
+const queryClientOf = (router: ReturnType<typeof getRouter>): QueryClient => {
+  const queryClient = router.options.context?.queryClient;
+
+  if (queryClient === undefined) {
+    throw new Error("ルーターに QueryClient がありません");
+  }
+
+  return queryClient;
 };
 
-/** `_authenticated` の下だけを載せた最小ルーターで画面を描く。 */
-export const renderAuthenticatedRoutes = async (
-  buildRoutes: (parent: AnyRoute) => AnyRoute[],
-  options: {
-    initialEntries?: string[] | undefined;
-    initialIndex?: number | undefined;
-    queryClient?: QueryClient | undefined;
-  } = {}
+/**
+ * 実際の routeTree と同じ router で画面を描く。
+ * URL・route の組み立てをテスト側で真似ないため、path だけ変えて getRouter を使う。
+ */
+export const renderApp = async (
+  initialPath = "/",
+  beforeRender?: (queryClient: QueryClient) => void
 ) => {
-  const queryClient = options.queryClient ?? createAppQueryClient();
-  const initialEntries = options.initialEntries ?? ["/"];
+  window.history.replaceState(null, "", initialPath);
 
-  const history =
-    options.initialIndex === undefined
-      ? createMemoryHistory({ initialEntries })
-      : createMemoryHistory({
-          initialEntries,
-          initialIndex: options.initialIndex,
-        });
-
-  const rootRoute = createRootRouteWithContext<{
-    queryClient: QueryClient;
-  }>()();
-
-  const authenticatedRoute = createRoute({
-    component: () => <Outlet />,
-    getParentRoute: () => rootRoute,
-    id: "/_authenticated",
-  });
-
-  const router = createRouter({
-    context: { queryClient },
-    history,
-    routeTree: rootRoute.addChildren([
-      authenticatedRoute.addChildren(buildRoutes(authenticatedRoute)),
-    ]),
-  });
-
-  const screen = await render(
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
+  const shellDescriptor = Object.getOwnPropertyDescriptor(
+    routeTree.options,
+    "shellComponent"
   );
 
-  return { ...screen, queryClient, router };
+  Object.defineProperty(routeTree.options, "shellComponent", {
+    configurable: true,
+    value: TestShell,
+  });
+
+  onTestFinished(() => {
+    if (shellDescriptor === undefined) {
+      Reflect.deleteProperty(routeTree.options, "shellComponent");
+    } else {
+      Object.defineProperty(
+        routeTree.options,
+        "shellComponent",
+        shellDescriptor
+      );
+    }
+
+    window.history.replaceState(null, "", "/");
+  });
+
+  const router = getRouter();
+
+  onTestFinished(() => {
+    router.history.destroy();
+  });
+
+  beforeRender?.(queryClientOf(router));
+
+  await render(<RouterProvider router={router} />);
+
+  return router;
 };

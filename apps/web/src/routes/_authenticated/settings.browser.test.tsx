@@ -1,14 +1,7 @@
 import { ORPCError } from "@orpc/client";
 import { QueryClientProvider } from "@tanstack/react-query";
-import type { QueryClient } from "@tanstack/react-query";
-import {
-  createMemoryHistory,
-  createRootRouteWithContext,
-  createRoute,
-  createRouter,
-  RouterProvider,
-} from "@tanstack/react-router";
-import { HttpResponse, http } from "msw";
+import { RouterProvider } from "@tanstack/react-router";
+import { delay, HttpResponse, http } from "msw";
 import * as v from "valibot";
 import { network } from "virtual:msw";
 import { afterEach, describe, expect, test } from "vite-plus/test";
@@ -16,9 +9,11 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
 import { defaultPasskey, passkeyListHandler } from "../../mocks/handlers";
+import { renderApp } from "../../mocks/route.test-utils";
+import { createTestRouter } from "../../mocks/router";
 import { defaultUser, mockImpl, rpcMockHandler } from "../../mocks/rpc";
 import { createAppQueryClient } from "../../rpc/query-client";
-import { Route as SettingsRoute } from "./settings";
+import { SettingsPage } from "./settings";
 
 const updatePasskeySchema = v.object({
   id: v.string(),
@@ -43,50 +38,36 @@ const passkeyDeleteButton = () =>
 const confirmDeleteButton = () =>
   page.getByRole("alertdialog").getByRole("button", { name: "削除" });
 
-const SettingsPage = SettingsRoute.options.component ?? (() => null);
+const renderPendingSettings = async () => {
+  network.use(
+    rpcMockHandler({
+      auth: {
+        methods: mockImpl.auth.methods.handler(async () => {
+          await delay("infinite");
 
-const renderSettingsPage = async (options: { withLoader?: boolean } = {}) => {
-  const queryClient = createAppQueryClient();
+          return { hasPasskey: true, passwordSignInEnabled: false };
+        }),
+      },
+      me: mockImpl.me.handler(async () => {
+        await delay("infinite");
 
-  const rootRoute = createRootRouteWithContext<{
-    queryClient: QueryClient;
-  }>()();
+        return defaultUser;
+      }),
+    }),
+    http.get("/api/auth/passkey/list-user-passkeys", async () => {
+      await delay("infinite");
 
-  const settingsRoute = createRoute({
-    component: () => (
-      <main>
-        <SettingsPage />
-      </main>
-    ),
-    getParentRoute: () => rootRoute,
-    path: "/",
-  });
+      return HttpResponse.json([]);
+    })
+  );
 
-  if (options.withLoader === true) {
-    Object.assign(settingsRoute.options, {
-      loader: SettingsRoute.options.loader,
-    });
-  }
-
-  const signInRoute = createRoute({
-    component: () => <div>サインイン</div>,
-    getParentRoute: () => rootRoute,
-    path: "/sign-in",
-  });
-
-  const router = createRouter({
-    context: { queryClient },
-    history: createMemoryHistory({ initialEntries: ["/"] }),
-    routeTree: rootRoute.addChildren([settingsRoute, signInRoute]),
-  });
+  const router = createTestRouter(SettingsPage, ["/"], "/");
 
   await render(
-    <QueryClientProvider client={queryClient}>
+    <QueryClientProvider client={createAppQueryClient()}>
       <RouterProvider router={router} />
     </QueryClientProvider>
   );
-
-  return router;
 };
 
 afterEach(() => {
@@ -96,11 +77,45 @@ afterEach(() => {
 
 describe("設定画面", () => {
   test("取得前の既定値でも設定画面を描ける", async () => {
-    await renderSettingsPage();
+    await renderPendingSettings();
 
     await expect
       .element(page.getByRole("heading", { name: "設定" }))
       .toBeVisible();
+    await expect.element(page.getByText("…", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("有効")).toBeVisible();
+    await expect
+      .element(page.getByText("まだ登録されていません。"))
+      .toBeVisible();
+  });
+
+  test("最後のパスキーはパスワードが無効なら削除できない理由を出す", async () => {
+    await renderApp("/settings");
+
+    await expect
+      .element(page.getByText(/最後のパスキーは削除できません/u))
+      .toBeVisible();
+    await expect.element(passkeyDeleteButton()).toBeDisabled();
+  });
+
+  test("パスキーが無ければパスワードサインインを無効化できない", async () => {
+    network.use(
+      passkeyListHandler([]),
+      rpcMockHandler({
+        auth: {
+          methods: mockImpl.auth.methods.handler(() => ({
+            hasPasskey: false,
+            passwordSignInEnabled: true,
+          })),
+        },
+      })
+    );
+
+    await renderApp("/settings");
+
+    await expect
+      .element(page.getByRole("button", { name: "無効にする" }))
+      .toBeDisabled();
   });
 
   test("サインアウトするとサインイン画面へ移動する", async () => {
@@ -114,7 +129,7 @@ describe("設定画面", () => {
       })
     );
 
-    const router = await renderSettingsPage();
+    const router = await renderApp("/settings");
 
     await userEvent.click(page.getByRole("button", { name: "サインアウト" }));
 
@@ -124,7 +139,7 @@ describe("設定画面", () => {
 
   test("パスキーの日付は不正値なら空にして、正常値は日本時間で出す", async () => {
     network.use(
-      passkeyListHandler(() => [
+      passkeyListHandler([
         {
           ...defaultPasskey,
           backedUp: false,
@@ -141,19 +156,19 @@ describe("設定画面", () => {
       ])
     );
 
-    await renderSettingsPage();
+    await renderApp("/settings");
 
     await expect.element(page.getByText("古い端末")).toBeVisible();
     await expect.element(page.getByText(/2026\/10\/1/u)).toBeVisible();
   });
 
   test("名前を変更し、失敗したら入力し直すとエラーを消す", async () => {
-    let currentName = "MacBook";
+    const passkeys = [{ ...defaultPasskey, name: "MacBook" }];
     let calls = 0;
     const gate = Promise.withResolvers<undefined>();
 
     network.use(
-      passkeyListHandler(() => [{ ...defaultPasskey, name: currentName }]),
+      passkeyListHandler(passkeys),
       http.post("/api/auth/passkey/update-passkey", async ({ request }) => {
         const body = v.parse(updatePasskeySchema, await request.json());
 
@@ -167,7 +182,7 @@ describe("設定画面", () => {
           await gate.promise;
         }
 
-        currentName = body.name;
+        passkeys.splice(0, 1, { ...defaultPasskey, name: body.name });
 
         return HttpResponse.json({
           passkey: { ...defaultPasskey, name: body.name },
@@ -175,7 +190,7 @@ describe("設定画面", () => {
       })
     );
 
-    await renderSettingsPage();
+    await renderApp("/settings");
     await expect.element(page.getByText("MacBook")).toBeVisible();
 
     await userEvent.click(page.getByRole("button", { name: "名前を変更" }));
@@ -209,10 +224,10 @@ describe("設定画面", () => {
     expect(calls).toBe(2);
   });
 
-  test("名前を変更するのをやめられ、名前が無いパスキーは既定名で出す", async () => {
-    network.use(passkeyListHandler(() => [{ ...defaultPasskey, name: null }]));
+  test("名前を変更するのをやめられる", async () => {
+    network.use(passkeyListHandler([{ ...defaultPasskey, name: null }]));
 
-    await renderSettingsPage();
+    await renderApp("/settings");
     await expect.element(page.getByText("MacBook")).not.toBeInTheDocument();
 
     await userEvent.click(page.getByRole("button", { name: "名前を変更" }));
@@ -228,7 +243,7 @@ describe("設定画面", () => {
 
     network.use(
       passwordMethods(true),
-      passkeyListHandler(() => [{ ...defaultPasskey, name: null }]),
+      passkeyListHandler([{ ...defaultPasskey, name: null }]),
       http.post("/api/auth/passkey/delete-passkey", async ({ request }) => {
         const body = v.parse(deletePasskeySchema, await request.json());
 
@@ -238,7 +253,7 @@ describe("設定画面", () => {
       })
     );
 
-    await renderSettingsPage();
+    await renderApp("/settings");
     await expect.element(passkeyDeleteButton()).toBeVisible();
 
     await userEvent.click(passkeyDeleteButton());
@@ -272,7 +287,7 @@ describe("設定画面", () => {
       http.post("/api/auth/passkey/delete-passkey", () => HttpResponse.error())
     );
 
-    await renderSettingsPage();
+    await renderApp("/settings");
 
     await userEvent.click(passkeyDeleteButton());
     await userEvent.click(confirmDeleteButton());
@@ -299,7 +314,7 @@ describe("設定画面", () => {
       )
     );
 
-    await renderSettingsPage();
+    await renderApp("/settings");
 
     await userEvent.click(page.getByRole("button", { name: "パスキーを追加" }));
 
@@ -331,7 +346,7 @@ describe("設定画面", () => {
       })
     );
 
-    await renderSettingsPage();
+    await renderApp("/settings");
 
     await userEvent.click(page.getByRole("button", { name: "有効にする" }));
 
@@ -352,7 +367,7 @@ describe("設定画面", () => {
       })
     );
 
-    await renderSettingsPage();
+    await renderApp("/settings");
 
     await userEvent.click(page.getByRole("button", { name: "有効にする" }));
 
@@ -363,7 +378,7 @@ describe("設定画面", () => {
 
   test("パスキーが無いときはパスワードを無効化できない理由を出す", async () => {
     network.use(
-      passkeyListHandler(() => []),
+      passkeyListHandler([]),
       rpcMockHandler({
         auth: {
           methods: mockImpl.auth.methods.handler(() => ({
@@ -381,7 +396,7 @@ describe("設定画面", () => {
       })
     );
 
-    await renderSettingsPage();
+    await renderApp("/settings");
 
     await expect
       .element(page.getByText(/先にパスキーを登録してください。/u))
@@ -397,7 +412,7 @@ describe("設定画面", () => {
       .toBeVisible();
   });
 
-  test("パスキーを登録し直したあとは、パスキーが無い理由のエラーを出さない", async () => {
+  test("パスキーがある状態で no-passkey エラーが返っても理由を出さない", async () => {
     const gate = Promise.withResolvers<undefined>();
 
     network.use(
@@ -414,7 +429,7 @@ describe("設定画面", () => {
       })
     );
 
-    await renderSettingsPage();
+    await renderApp("/settings");
     const toggle = page.getByRole("button", { name: "有効にする" });
 
     await userEvent.click(toggle);
@@ -447,7 +462,7 @@ describe("設定画面", () => {
       })
     );
 
-    await renderSettingsPage({ withLoader: true });
+    await renderApp("/settings");
 
     await expect
       .element(page.getByRole("heading", { name: "設定" }))
@@ -458,7 +473,7 @@ describe("設定画面", () => {
     await expect.element(page.getByText("有効")).toBeVisible();
   });
 
-  test("外観を切り替え、エクスポートできる", async () => {
+  test("外観を切り替え、エクスポート中はボタンを押せなくする", async () => {
     const gate = Promise.withResolvers<undefined>();
     let exportCalls = 0;
 
@@ -478,10 +493,12 @@ describe("設定画面", () => {
       })
     );
 
-    await renderSettingsPage();
+    await renderApp("/settings");
 
     await userEvent.click(page.getByText("ダーク", { exact: true }));
-    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    await expect
+      .poll(() => document.documentElement.classList.contains("dark"))
+      .toBe(true);
 
     const button = page.getByRole("button", { name: "エクスポート" });
 
@@ -504,7 +521,7 @@ describe("設定画面", () => {
       })
     );
 
-    await renderSettingsPage();
+    await renderApp("/settings");
 
     await userEvent.click(page.getByRole("button", { name: "エクスポート" }));
 

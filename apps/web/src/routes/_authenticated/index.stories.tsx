@@ -1,7 +1,6 @@
 import { ORPCError } from "@orpc/client";
 import type { MemoSummary } from "@turf-notes/api-contract/schemas";
 import { memoId, tagId } from "@turf-notes/domain";
-import { expect, userEvent, within } from "storybook/test";
 
 import preview from "../../../.storybook/preview";
 import { mswHandlers } from "../../mocks/browser";
@@ -31,18 +30,7 @@ const meta = preview.meta({
 });
 
 /** 通常のタイムライン表示（メモ一覧とサイドバーのタグ）。 */
-export const Default = meta.story({
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await expect(
-      await canvas.findByRole("heading", { name: "メモ" })
-    ).toBeInTheDocument();
-    await expect(
-      await canvas.findByText("ソダシは道中で力みが出た")
-    ).toBeInTheDocument();
-  },
-});
+export const Default = meta.story({});
 
 /** 次ページがある状態。「もっと見る」で2ページ目を HTTP 経由で読み込む。 */
 export const WithLoadMore = meta.story({
@@ -59,16 +47,6 @@ export const WithLoadMore = meta.story({
       })
     ),
   ],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    const loadMore = await canvas.findByRole("button", { name: "もっと見る" });
-    await userEvent.click(loadMore);
-
-    await expect(
-      await canvas.findByText(page2Memo.heading)
-    ).toBeInTheDocument();
-  },
 });
 
 /** メモが1件も無い初期状態。 */
@@ -85,18 +63,6 @@ export const Empty = meta.story({
       })
     ),
   ],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    // 本文側にだけ新規作成の導線を出す（サイドバーにも同じ名前のリンクがある）。
-    const main = within(await canvas.findByRole("main"));
-
-    await expect(
-      await main.findByText("まだメモがありません。")
-    ).toBeInTheDocument();
-    await expect(
-      await main.findByRole("link", { name: "新規メモ" })
-    ).toHaveAttribute("href", "/memos/new");
-  },
 });
 
 /** 検索して一致するメモが無い状態（デバウンス後に再取得する）。 */
@@ -114,18 +80,6 @@ export const SearchNoResults = meta.story({
       })
     ),
   ],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await userEvent.type(
-      await canvas.findByLabelText("メモを検索"),
-      "ドウデュース"
-    );
-
-    await expect(
-      await canvas.findByText("見つかりませんでした。")
-    ).toBeInTheDocument();
-  },
 });
 
 /** 一覧取得がサーバーエラーになった状態（`ReadError`）。 */
@@ -141,13 +95,6 @@ export const LoadError = meta.story({
       })
     ),
   ],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await expect(
-      await canvas.findByText(/読み込みに失敗しました。/u)
-    ).toBeInTheDocument();
-  },
 });
 
 /** 未認証（401）のとき、親ルート `_authenticated` の `beforeLoad` で `/sign-in` へ遷移する。 */
@@ -161,11 +108,4 @@ export const Unauthorized = meta.story({
       })
     ),
   ],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await expect(
-      await canvas.findByRole("heading", { name: "サインイン" })
-    ).toBeInTheDocument();
-  },
 });

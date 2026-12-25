@@ -89,9 +89,11 @@ describe("AppShell", () => {
     const main = page.getByRole("main").element();
     expect(document.activeElement).not.toBe(main);
 
-    document
-      .querySelector<HTMLAnchorElement>('a[href="#main-content"]')
-      ?.click();
+    await userEvent.tab();
+    await expect
+      .element(page.getByRole("link", { name: "メインコンテンツへスキップ" }))
+      .toHaveFocus();
+    await userEvent.keyboard("{Enter}");
     expect(document.activeElement).toBe(main);
 
     await userEvent.click(page.getByRole("link", { name: "設定へ" }));

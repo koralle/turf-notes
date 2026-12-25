@@ -49,7 +49,7 @@ export const Default = meta.story({
   render: (args) => <Opener {...args} />,
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(
-      await canvas.findByRole("button", { name: "ダイアログを開く" })
+      canvas.getByRole("button", { name: "ダイアログを開く" })
     );
 
     const nameField = await screen.findByLabelText("名前");
@@ -57,7 +57,7 @@ export const Default = meta.story({
     await expect(nameField).toHaveValue("ソダシ");
     await userEvent.clear(nameField);
     await userEvent.type(nameField, "白毛のソダシ");
-    await userEvent.click(await screen.findByRole("button", { name: "保存" }));
+    await userEvent.click(screen.getByRole("button", { name: "保存" }));
 
     await expect(args.action).toHaveBeenCalledWith({
       kind: "horse",
@@ -74,7 +74,7 @@ export const WithNameError = meta.story({
   render: (args) => <Opener {...args} />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(
-      await canvas.findByRole("button", { name: "ダイアログを開く" })
+      canvas.getByRole("button", { name: "ダイアログを開く" })
     );
 
     await expect(
@@ -82,7 +82,7 @@ export const WithNameError = meta.story({
         "同じ名前のタグがすでにあります。別の名前に変えてください。"
       )
     ).toBeInTheDocument();
-    await expect(await screen.findByLabelText("名前")).toHaveAttribute(
+    await expect(screen.getByLabelText("名前")).toHaveAttribute(
       "aria-invalid",
       "true"
     );
@@ -97,7 +97,7 @@ export const WithError = meta.story({
   render: (args) => <Opener {...args} />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(
-      await canvas.findByRole("button", { name: "ダイアログを開く" })
+      canvas.getByRole("button", { name: "ダイアログを開く" })
     );
 
     await expect(

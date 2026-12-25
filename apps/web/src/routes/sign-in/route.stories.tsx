@@ -1,5 +1,4 @@
 import { HttpResponse, http } from "msw/http";
-import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import preview from "../../../.storybook/preview";
 import { mswHandlers } from "../../mocks/browser";
@@ -15,24 +14,6 @@ const noPasskeyRpcHandler = () =>
       })),
     },
   });
-
-const submitPasswordSignIn = async (canvasElement: HTMLElement) => {
-  const canvas = within(canvasElement);
-
-  await userEvent.type(
-    await canvas.findByLabelText("メールアドレス"),
-    "turf@example.com"
-  );
-  await userEvent.type(
-    await canvas.findByLabelText("パスワード"),
-    "correct-horse-battery"
-  );
-  await userEvent.click(
-    await canvas.findByRole("button", { name: "パスワードでサインイン" })
-  );
-
-  return canvas;
-};
 
 const meta = preview.meta({
   parameters: {
@@ -69,11 +50,8 @@ export const LockedOut = meta.story({
   ],
 });
 
-/**
- * 「その他の方法」でパスワード欄を開いた状態。
- * route の `showPassword` が `aria-expanded` と欄の表示に届いていることまで確かめる。
- */
-export const PasswordExpanded = meta.story({
+/** パスキーとパスワードの両方が使える状態。「その他の方法」からパスワード欄を開ける。 */
+export const PasswordEnabled = meta.story({
   loaders: [
     mswHandlers(
       rpcMockHandler({
@@ -86,26 +64,6 @@ export const PasswordExpanded = meta.story({
       })
     ),
   ],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    const toggle = await canvas.findByRole("button", {
-      name: "その他の方法でログインする",
-    });
-
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await expect(canvas.queryByLabelText("メールアドレス")).toBeNull();
-
-    await userEvent.click(toggle);
-
-    // 押下後の再描画は次のフレームなので、状態が届くまで待ってから見る。
-    await waitFor(async () => {
-      await expect(toggle).toHaveAttribute("aria-expanded", "true");
-    });
-    await expect(
-      await canvas.findByLabelText("メールアドレス")
-    ).toBeInTheDocument();
-  },
 });
 
 /** パスワード認証が 401 を返したとき、共通の認証失敗文言を出す。 */
@@ -121,13 +79,6 @@ export const WrongPassword = meta.story({
       )
     ),
   ],
-  play: async ({ canvasElement }) => {
-    const canvas = await submitPasswordSignIn(canvasElement);
-
-    await expect(
-      await canvas.findByText("メールアドレスかパスワードが違います")
-    ).toBeInTheDocument();
-  },
 });
 
 /** 認証 API が 500 を返したとき、再試行を促す文言を出す。 */
@@ -140,13 +91,4 @@ export const ServerError = meta.story({
       )
     ),
   ],
-  play: async ({ canvasElement }) => {
-    const canvas = await submitPasswordSignIn(canvasElement);
-
-    await expect(
-      await canvas.findByText(
-        "サインインに失敗しました。もう一度お試しください。"
-      )
-    ).toBeInTheDocument();
-  },
 });

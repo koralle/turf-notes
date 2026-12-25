@@ -48,13 +48,11 @@ export const SelectDark = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.click(await canvas.findByRole("radio", { name: "ダーク" }));
+    await userEvent.click(canvas.getByRole("radio", { name: "ダーク" }));
 
+    await expect(canvas.getByRole("radio", { name: "ダーク" })).toBeChecked();
     await expect(
-      await canvas.findByRole("radio", { name: "ダーク" })
-    ).toBeChecked();
-    await expect(
-      await canvas.findByRole("radio", { name: "システム" })
+      canvas.getByRole("radio", { name: "システム" })
     ).not.toBeChecked();
   },
 });

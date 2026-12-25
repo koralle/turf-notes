@@ -140,11 +140,7 @@ const overrides: OxlintOverride[] = [
   {
     // better-auth のパスキーは WebAuthn（ブラウザ API）を要り、実物をテストで動かせないので
     // authClient を差し替えている。MSW で HTTP を置き換える形へ寄せるのは別作業。
-    files: [
-      "apps/web/src/routes/sign-in/-lib/passkey-sign-in.test.ts",
-      "apps/web/src/routes/sign-in/passkey.browser.test.tsx",
-      "apps/web/src/routes/_authenticated/settings-passkey.browser.test.tsx",
-    ],
+    files: ["apps/web/src/routes/sign-in/-lib/passkey-sign-in.test.ts"],
     rules: {
       "anti-slop/no-module-mocking": "off",
       "landmines/no-test-doubles": "off",

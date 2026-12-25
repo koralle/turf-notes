@@ -1,26 +1,18 @@
 import { ORPCError } from "@orpc/client";
-import type { QueryClient } from "@tanstack/react-query";
-import { createRoute } from "@tanstack/react-router";
 import type { MemoDetail } from "@turf-notes/api-contract/schemas";
 import { memoId } from "@turf-notes/domain";
 import { network } from "virtual:msw";
 import { afterEach, describe, expect, test } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import {
-  attachFileRoute,
-  renderAuthenticatedRoutes,
-} from "../../../mocks/route.test-utils";
+import { renderApp } from "../../../mocks/route.test-utils";
 import {
   defaultMemoDetail,
-  defaultTags,
   mockImpl,
   rpcMockHandler,
 } from "../../../mocks/rpc";
-import { tagsQuery } from "../../../rpc/queries";
-import { createAppQueryClient } from "../../../rpc/query-client";
-import { Route as MemoDetailRoute } from "./$memoId";
-import { Route as EditRoute } from "./$memoId_/edit";
+import "./$memoId";
+import "./$memoId_/edit";
 
 const validMemoId = defaultMemoDetail.id;
 const otherMemoId = memoId("01a175cd-b61e-7992-8d03-54303f56c659");
@@ -32,46 +24,26 @@ const openMenuAndChoose = async (item: "編集" | "削除") => {
   );
 };
 
-const renderMemoRoutes = async (
-  initialEntries: string[],
-  options: {
-    initialIndex?: number | undefined;
-    queryClient?: QueryClient | undefined;
-  } = {}
-) =>
-  await renderAuthenticatedRoutes(
-    (parent) => [
-      attachFileRoute(MemoDetailRoute, parent, {
-        id: "/memos/$memoId",
-        path: "/memos/$memoId",
-      }),
-      attachFileRoute(EditRoute, parent, {
-        id: "/memos/$memoId_/edit",
-        path: "/memos/$memoId/edit",
-      }),
-      createRoute({
-        component: () => <div>ホーム</div>,
-        getParentRoute: () => parent,
-        path: "/",
-      }),
-    ],
-    {
-      initialEntries,
-      initialIndex: options.initialIndex,
-      queryClient: options.queryClient,
-    }
-  );
-
 describe("メモ詳細", () => {
   afterEach(async () => {
     await page.viewport(1280, 720);
   });
 
   test("編集メニューから編集画面へ移動できる", async () => {
-    const { router } = await renderMemoRoutes([`/memos/${validMemoId}`]);
+    const router = await renderApp(`/memos/${validMemoId}`);
 
     await expect
       .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
+      .toBeVisible();
+
+    const backLink = page.getByRole("link", { name: "メモ一覧に戻る" });
+
+    await expect.element(backLink).toHaveAttribute("href", "/");
+    backLink.element().focus();
+    await expect.element(backLink).toHaveFocus();
+    await expect.element(page.getByText("参照しているメモ")).toBeVisible();
+    await expect
+      .element(page.getByText("三連複の1点あたりの金額が多すぎる"))
       .toBeVisible();
 
     await openMenuAndChoose("編集");
@@ -79,17 +51,37 @@ describe("メモ詳細", () => {
     await expect
       .element(page.getByRole("form", { name: "メモを編集" }))
       .toBeVisible();
+    await expect
+      .element(page.getByLabelText("本文"))
+      .toHaveValue(defaultMemoDetail.body);
     expect(router.state.location.pathname).toBe(`/memos/${validMemoId}/edit`);
   });
 
-  test("削除を確定するとホームへ移動し、タグを無効化する", async () => {
-    const queryClient = createAppQueryClient();
+  test("削除を確定するとホームへ移動し、タグを取り直す", async () => {
+    const refetched = Promise.withResolvers<undefined>();
+    let listCalls = 0;
 
-    queryClient.setQueryData(tagsQuery.queryKey, defaultTags);
+    network.use(
+      rpcMockHandler({
+        tags: {
+          list: mockImpl.tags.list.handler(() => {
+            listCalls += 1;
 
-    const { router } = await renderMemoRoutes([`/memos/${validMemoId}`], {
-      queryClient,
-    });
+            if (listCalls > 1) {
+              refetched.resolve(undefined);
+            }
+
+            return [];
+          }),
+        },
+      })
+    );
+
+    const router = await renderApp(`/memos/${validMemoId}`);
+
+    await expect
+      .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
+      .toBeVisible();
 
     await openMenuAndChoose("削除");
     await expect
@@ -99,13 +91,26 @@ describe("メモ詳細", () => {
     await userEvent.click(page.getByRole("button", { name: "削除" }));
 
     await expect.poll(() => router.state.location.pathname).toBe("/");
+    await refetched.promise;
+    expect(listCalls).toBeGreaterThan(1);
+  });
+
+  test("削除の確認はキャンセルにフォーカスし、キャンセルで閉じる", async () => {
+    await renderApp(`/memos/${validMemoId}`);
+
     await expect
-      .poll(
-        () =>
-          queryClient.getQueryCache().find({ queryKey: tagsQuery.queryKey })
-            ?.state.isInvalidated
-      )
-      .toBe(true);
+      .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
+      .toBeVisible();
+
+    await openMenuAndChoose("削除");
+
+    const cancel = page.getByRole("button", { name: /キャンセル/u });
+
+    await expect.element(cancel).toHaveFocus();
+    await userEvent.click(cancel);
+    await expect
+      .element(page.getByRole("heading", { name: "このメモを削除しますか？" }))
+      .not.toBeInTheDocument();
   });
 
   test("削除がサーバーで失敗したら、ダイアログに理由を出す", async () => {
@@ -119,7 +124,7 @@ describe("メモ詳細", () => {
       })
     );
 
-    const { router } = await renderMemoRoutes([`/memos/${validMemoId}`]);
+    const router = await renderApp(`/memos/${validMemoId}`);
 
     await openMenuAndChoose("削除");
     await userEvent.click(page.getByRole("button", { name: "削除" }));
@@ -153,7 +158,7 @@ describe("メモ詳細", () => {
       })
     );
 
-    await renderMemoRoutes([`/memos/${otherMemoId}`]);
+    await renderApp(`/memos/${otherMemoId}`);
 
     await expect
       .element(page.getByRole("heading", { name: "見出し" }))
@@ -169,7 +174,7 @@ describe("メモ詳細", () => {
   test("モバイルの戻るは、履歴が無ければホームへ移動する", async () => {
     await page.viewport(390, 844);
 
-    const { router } = await renderMemoRoutes([`/memos/${validMemoId}`]);
+    const router = await renderApp(`/memos/${validMemoId}`);
 
     await userEvent.click(page.getByRole("button", { name: "戻る" }));
 
@@ -179,10 +184,15 @@ describe("メモ詳細", () => {
   test("モバイルの戻るは、履歴があれば前の画面へ戻る", async () => {
     await page.viewport(390, 844);
 
-    const { router } = await renderMemoRoutes(["/", `/memos/${validMemoId}`], {
-      initialIndex: 1,
-    });
+    const router = await renderApp("/");
+    await expect
+      .element(page.getByText("ソダシは道中で力みが出た"))
+      .toBeVisible();
 
+    await router.navigate({
+      to: "/memos/$memoId",
+      params: { memoId: validMemoId },
+    });
     await expect
       .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
       .toBeVisible();
@@ -193,17 +203,15 @@ describe("メモ詳細", () => {
   });
 
   test("存在しないメモは「見つかりません」を出す", async () => {
-    await renderMemoRoutes([`/memos/${otherMemoId}`]);
+    await renderApp(`/memos/${otherMemoId}`);
 
     await expect
       .element(page.getByText(/メモが見つかりません。/u))
       .toBeVisible();
   });
-});
 
-describe("メモ編集ルート", () => {
   test("uuid でない id は問い合わせず「見つかりません」を出す", async () => {
-    await renderMemoRoutes(["/memos/not-a-uuid/edit"]);
+    await renderApp("/memos/not-a-uuid");
 
     await expect
       .element(page.getByText(/メモが見つかりません。/u))
@@ -229,7 +237,58 @@ describe("メモ編集ルート", () => {
       })
     );
 
-    await renderMemoRoutes([`/memos/${validMemoId}/edit`]);
+    await renderApp(`/memos/${validMemoId}`);
+
+    await expect
+      .element(page.getByText(/読み込みに失敗しました。/u))
+      .toBeVisible();
+    await userEvent.click(
+      page.getByRole("button", { name: "もう一度読み込む" })
+    );
+
+    await expect
+      .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
+      .toBeVisible();
+  });
+});
+
+describe("メモ編集ルート", () => {
+  test("uuid でない id は問い合わせず「見つかりません」を出す", async () => {
+    await renderApp("/memos/not-a-uuid/edit");
+
+    await expect
+      .element(page.getByText(/メモが見つかりません。/u))
+      .toBeVisible();
+  });
+
+  test("存在しないメモは「見つかりません」を出す", async () => {
+    await renderApp(`/memos/${otherMemoId}/edit`);
+
+    await expect
+      .element(page.getByText(/メモが見つかりません。/u))
+      .toBeVisible();
+  });
+
+  test("取得が未認証・不存在以外で失敗したら読み込み失敗を出し、再試行できる", async () => {
+    let calls = 0;
+
+    network.use(
+      rpcMockHandler({
+        memos: {
+          detail: mockImpl.memos.detail.handler(() => {
+            calls += 1;
+
+            if (calls === 1) {
+              throw new ORPCError("INTERNAL_SERVER_ERROR");
+            }
+
+            return defaultMemoDetail;
+          }),
+        },
+      })
+    );
+
+    await renderApp(`/memos/${validMemoId}/edit`);
 
     await expect
       .element(page.getByText(/読み込みに失敗しました。/u))
@@ -241,5 +300,16 @@ describe("メモ編集ルート", () => {
     await expect
       .element(page.getByRole("form", { name: "メモを編集" }))
       .toBeVisible();
+  });
+});
+
+describe("新規メモルート", () => {
+  test("新規メモの画面を描く", async () => {
+    await renderApp("/memos/new");
+
+    await expect
+      .element(page.getByRole("form", { name: "新規メモ" }))
+      .toBeVisible();
+    await expect.element(page.getByLabelText("本文")).toBeVisible();
   });
 });

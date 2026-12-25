@@ -1,6 +1,4 @@
-import type { ComponentProps } from "react";
-import { useState } from "react";
-import { expect, userEvent, within } from "storybook/test";
+import { userEvent, within } from "storybook/test";
 
 import {
   resolvePasskeyErrorMessage,
@@ -31,44 +29,18 @@ const meta = preview.meta({
 });
 
 /**
- * 開閉の状態は本番では `route.tsx` が持つ（`showPassword` を `passwordExpanded` と
- * `onTogglePassword` の両方に配る）。story でも同じ形で持たせないと、開いた状態を描けない。
- */
-const PasswordToggle = (args: ComponentProps<typeof PasskeyUI>) => {
-  const [expanded, setExpanded] = useState(false);
-
-  return (
-    <>
-      <PasskeyUI
-        {...args}
-        onTogglePassword={() => {
-          setExpanded((prev) => !prev);
-        }}
-        passwordExpanded={expanded}
-      />
-      {/* 本番では route が開いたときに同idの領域を出す（aria-controls の参照先）。 */}
-      {expanded ? <div id="sign-in-password-form" /> : null}
-    </>
-  );
-};
-
-/**
- * パスワード欄を開いた状態。押すと `aria-expanded` が切り替わることまで確かめる。
- * この状態は他の story では描けない（`passwordExpanded` を固定しているため）。
+ * パスワード欄を開いた状態。開閉の状態は本番では `route.tsx` が持つ
+ * （`passwordExpanded` と `onTogglePassword` の両方に配る）。
  */
 export const PasswordExpanded = meta.story({
-  render: (args) => <PasswordToggle {...args} />,
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    const toggle = await canvas.findByRole("button", {
-      name: "その他の方法でログインする",
-    });
-
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await userEvent.click(toggle);
-    await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  },
+  args: { passwordExpanded: true },
+  render: (args) => (
+    <>
+      <PasskeyUI {...args} />
+      {/* 本番では route が開いたときに同idの領域を出す（aria-controls の参照先）。 */}
+      <div id="sign-in-password-form" />
+    </>
+  ),
 });
 
 export const Default = meta.story();
@@ -97,7 +69,7 @@ export const EnvironmentUnsupported = meta.story({
   },
   play: async ({ canvasElement }) => {
     await userEvent.click(
-      await within(canvasElement).findByRole("button", {
+      within(canvasElement).getByRole("button", {
         name: "パスキーでサインイン",
       })
     );
@@ -115,7 +87,7 @@ export const PasskeyNotFound = meta.story({
   },
   play: async ({ canvasElement }) => {
     await userEvent.click(
-      await within(canvasElement).findByRole("button", {
+      within(canvasElement).getByRole("button", {
         name: "パスキーでサインイン",
       })
     );
@@ -133,7 +105,7 @@ export const ChallengeExpired = meta.story({
   },
   play: async ({ canvasElement }) => {
     await userEvent.click(
-      await within(canvasElement).findByRole("button", {
+      within(canvasElement).getByRole("button", {
         name: "パスキーでサインイン",
       })
     );
@@ -154,7 +126,7 @@ export const VerificationFailed = meta.story({
   },
   play: async ({ canvasElement }) => {
     await userEvent.click(
-      await within(canvasElement).findByRole("button", {
+      within(canvasElement).getByRole("button", {
         name: "パスキーでサインイン",
       })
     );
@@ -172,7 +144,7 @@ export const UnexpectedError = meta.story({
   },
   play: async ({ canvasElement }) => {
     await userEvent.click(
-      await within(canvasElement).findByRole("button", {
+      within(canvasElement).getByRole("button", {
         name: "パスキーでサインイン",
       })
     );
@@ -190,7 +162,7 @@ export const NetworkError = meta.story({
   },
   play: async ({ canvasElement }) => {
     await userEvent.click(
-      await within(canvasElement).findByRole("button", {
+      within(canvasElement).getByRole("button", {
         name: "パスキーでサインイン",
       })
     );
@@ -208,7 +180,7 @@ export const NoResponse = meta.story({
   },
   play: async ({ canvasElement }) => {
     await userEvent.click(
-      await within(canvasElement).findByRole("button", {
+      within(canvasElement).getByRole("button", {
         name: "パスキーでサインイン",
       })
     );

@@ -7,7 +7,6 @@ import {
 } from "@tanstack/react-router";
 import type { MemoDetail } from "@turf-notes/api-contract/schemas";
 import { memoId, raceOf, tagId } from "@turf-notes/domain";
-import { expect, screen, userEvent, within } from "storybook/test";
 
 import { MemoEditor } from ".";
 import preview from "../../../../.storybook/preview";
@@ -81,15 +80,7 @@ const meta = preview.meta({
  * 新規。右の列にレース・タグ・参照を並べる。
  * 本文が空でも「保存」は押せて、送信してから理由を出す。
  */
-export const New = meta.story({
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await expect(
-      await canvas.findByRole("button", { name: "保存" })
-    ).toBeEnabled();
-  },
-});
+export const New = meta.story({});
 
 /** 編集。読み込んだ内容が入り、下に投稿日時が出る。 */
 export const Edit = meta.story({ args: { memo: existing } });
@@ -98,60 +89,13 @@ export const Edit = meta.story({ args: { memo: existing } });
 export const Minimal = meta.story({ args: { memo: minimal } });
 
 /** 本文が空のまま保存した状態。本文の見出しのすぐ下に理由が出て、本文にフォーカスが移る。 */
-export const BodyRequired = meta.story({
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await userEvent.click(await canvas.findByRole("button", { name: "保存" }));
-
-    await expect(
-      await canvas.findByText("本文を入力してください")
-    ).toBeVisible();
-    await expect(await canvas.findByLabelText("本文")).toHaveFocus();
-  },
-});
+export const BodyRequired = meta.story({});
 
 /** 3つ組がそろっていない状態で保存したとき。黙って捨てず、最初に空の欄へフォーカスが移る。 */
-export const RaceIncomplete = meta.story({
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await userEvent.type(
-      await canvas.findByLabelText("本文"),
-      "道中で力みが出た。"
-    );
-    await userEvent.click(
-      await canvas.findByRole("button", { name: /競馬場/u })
-    );
-    // 一覧はポータルに出るので、canvas の外から引く。
-    await userEvent.click(await screen.findByRole("option", { name: "東京" }));
-    await userEvent.click(await canvas.findByRole("button", { name: "保存" }));
-
-    await expect(
-      await canvas.findByText("開催日・競馬場・レース番号は3つそろえてください")
-    ).toBeVisible();
-  },
-});
+export const RaceIncomplete = meta.story({});
 
 /** ＋ タグから作ったタグは下書きとして積む。保存するまでサーバーには作らない。 */
-export const PendingTag = meta.story({
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await userEvent.click(
-      await canvas.findByRole("button", { name: "タグを追加" })
-    );
-    await userEvent.type(
-      await screen.findByLabelText("タグを検索・追加"),
-      "イクイノックス{Enter}"
-    );
-    await userEvent.click(await screen.findByRole("button", { name: "完了" }));
-
-    const grid = await canvas.findByRole("grid", { name: "タグ" });
-
-    await expect(grid.querySelectorAll('[role="row"]').length).toBe(1);
-  },
-});
+export const PendingTag = meta.story({});
 
 /** 保存がサーバーで失敗した状態。項目エラーとは分けて、保存バーの側に出す。 */
 export const SaveFailed = meta.story({
@@ -166,16 +110,6 @@ export const SaveFailed = meta.story({
       })
     ),
   ],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await userEvent.type(await canvas.findByLabelText("本文"), "メモ");
-    await userEvent.click(await canvas.findByRole("button", { name: "保存" }));
-
-    const errors = await canvas.findAllByText("保存に失敗しました");
-
-    await expect(errors.length).toBeGreaterThan(0);
-  },
 });
 
 /** スマホ幅。保存は画面下のバーに移る。 */

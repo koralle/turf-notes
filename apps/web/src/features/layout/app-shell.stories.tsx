@@ -197,7 +197,7 @@ export const ManyTags = meta.story({
     const canvas = within(canvasElement);
 
     await expect(canvas.queryByRole("complementary")).toBeNull();
-    await expect(await canvas.findByRole("main")).toHaveAttribute(
+    await expect(canvas.getByRole("main")).toHaveAttribute(
       "id",
       "main-content"
     );
@@ -234,13 +234,13 @@ export const ManyTags = meta.story({
     await expect(within(recentNav).queryByText("エリザベス女王杯")).toBeNull();
     await expect(within(recentNav).queryByText("短期免許外国人")).toBeNull();
 
-    const mainNav = await canvas.findByRole("navigation", { name: "メイン" });
+    const mainNav = canvas.getByRole("navigation", { name: "メイン" });
     await expect(
-      await within(mainNav).findByRole("link", { name: "タグ 16件" })
+      within(mainNav).getByRole("link", { name: "タグ 16件" })
     ).toHaveAttribute("href", "/tags");
 
     // 新規作成の導線。足元の行はユーザー情報と設定の導線を兼ねる。
-    const cta = await canvas.findByRole("link", { name: "新規メモ" });
+    const cta = canvas.getByRole("link", { name: "新規メモ" });
 
     await expect(cta).toHaveAttribute("href", "/memos/new");
 
@@ -248,10 +248,11 @@ export const ManyTags = meta.story({
     // min-width: auto のままだと長いタグ名で列が押し広げられ、ここが 319px になる。
     await expect(cta.getBoundingClientRect().width).toBeLessThan(300);
 
-    await expect(await canvas.findByText("koralle")).toBeInTheDocument();
-    await expect(
-      await canvas.findByRole("link", { name: /設定/u })
-    ).toHaveAttribute("href", "/settings");
+    await expect(canvas.getByText("koralle")).toBeInTheDocument();
+    await expect(canvas.getByRole("link", { name: /設定/u })).toHaveAttribute(
+      "href",
+      "/settings"
+    );
 
     const currentLinks = canvas.getAllByRole("link", { current: "page" });
 
@@ -259,19 +260,15 @@ export const ManyTags = meta.story({
     await expect(currentLinks[0]).toHaveTextContent("ホーム");
 
     await expect(
-      await within(recentNav).findByRole("link", {
+      within(recentNav).getByRole("link", {
         name: "馬 キタサンブラック メモ4件",
       })
     ).toBeInTheDocument();
     await expect(
-      await within(recentNav).findByRole("link", {
-        name: "人 川田将雅 メモ3件",
-      })
+      within(recentNav).getByRole("link", { name: "人 川田将雅 メモ3件" })
     ).toBeInTheDocument();
     await expect(
-      await within(recentNav).findByRole("link", {
-        name: "主題 東京芝2000 メモ5件",
-      })
+      within(recentNav).getByRole("link", { name: "主題 東京芝2000 メモ5件" })
     ).toBeInTheDocument();
   },
 });

@@ -85,7 +85,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/composite-actions/cache-and-install
-      # unit・browser・Storybook・worker を 1 回の実行で測り、100% のしきい値を 1 か所で強制する。
+      # カバレッジは unit・worker・Vitest Browser Mode だけで測り、100% のしきい値を
+      # 1 か所で強制する。Storybook はカバレッジに数えず、同じタスクの後段で別に回す。
       # blob の結合はプロジェクトごとに変換結果がずれるため、同じ実行で集計する。
       - name: Run tests with coverage
         run: pnpm exec vp run --filter=@turf-notes/web test:coverage

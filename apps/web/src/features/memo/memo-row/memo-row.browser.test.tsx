@@ -32,9 +32,11 @@ describe("MemoList", () => {
     vi.useRealTimers();
   });
 
-  test("同じ日のメモをまとめ、今日・昨日・日付で見出しを付ける", async () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(at("2026-11-02T12:00:00+09:00"));
+  test("同じ日のメモをまとめ、今日・昨日・日付で見出しを付け、日をまたぐと更新する", async () => {
+    vi.useFakeTimers({
+      now: at("2026-11-02T12:00:00+09:00"),
+      toFake: ["Date", "setInterval", "clearInterval"],
+    });
 
     const memos = [
       memoOf(
@@ -99,15 +101,15 @@ describe("MemoList", () => {
     await expect.element(page.getByText(/参照 1/u)).toBeVisible();
     await expect.element(page.getByText(/菊花賞/u)).toBeVisible();
 
-    // 同じ日の間は再描画しない。
-    vi.advanceTimersByTime(60_000);
+    // 日が変わっていない tick では見出しは「今日」のまま。
+    await vi.advanceTimersToNextTimerAsync();
     await expect
       .element(page.getByRole("heading", { name: /今日/u }))
       .toBeVisible();
 
-    // 日をまたぐと区切りが「昨日」に変わる。
+    // 日をまたぐと「今日」「昨日」ではなく日付になる。
     vi.setSystemTime(at("2026-11-03T12:00:00+09:00"));
-    vi.advanceTimersByTime(60_000);
+    await vi.advanceTimersToNextTimerAsync();
     await expect
       .element(page.getByRole("heading", { name: /2026年11月1日（日）/u }))
       .toBeVisible();

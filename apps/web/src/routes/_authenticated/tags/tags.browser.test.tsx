@@ -1,73 +1,22 @@
-import type { QueryClient } from "@tanstack/react-query";
-import { createRoute } from "@tanstack/react-router";
-import type { MemoSummary } from "@turf-notes/api-contract/schemas";
-import { memoId, raceOf, tagId } from "@turf-notes/domain";
+import { ORPCError } from "@orpc/client";
 import { network } from "virtual:msw";
 import { afterEach, describe, expect, test } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import {
-  attachFileRoute,
-  renderAuthenticatedRoutes,
-} from "../../../mocks/route.test-utils";
+import { renderApp } from "../../../mocks/route.test-utils";
 import {
   defaultMemos,
   defaultTags,
   mockImpl,
+  page2Memo,
   rpcMockHandler,
 } from "../../../mocks/rpc";
-import { tagsQuery } from "../../../rpc/queries";
-import { createAppQueryClient } from "../../../rpc/query-client";
-import { Route as TagDetailRoute } from "./$tagId";
-import { Route as TagsIndexRoute } from "./index";
-
-const page2Memo: MemoSummary = {
-  createdAt: Date.parse("2026-10-18T15:40:00+09:00"),
-  excerpt: "良馬場の高速決着で先行馬が残った。",
-  heading: "秋華賞は前残りだった",
-  id: memoId("01a175cd-b700-7000-8000-000000000003"),
-  linkCount: 0,
-  race: raceOf({
-    date: "2026-10-18",
-    name: "秋華賞",
-    number: 11,
-    venue: "京都",
-  }),
-  tags: [{ id: tagId(3), kind: "theme", name: "展開" }],
-  title: "秋華賞は前残りだった",
-};
-
-const renderTags = async (
-  initialEntries: string[] = ["/tags"],
-  options: { queryClient?: QueryClient } = {}
-) => {
-  const queryClient = options.queryClient ?? createAppQueryClient();
-
-  queryClient.setQueryData(tagsQuery.queryKey, defaultTags);
-
-  return await renderAuthenticatedRoutes(
-    (parent) => [
-      attachFileRoute(TagsIndexRoute, parent, {
-        id: "/tags/",
-        path: "/tags/",
-      }),
-      attachFileRoute(TagDetailRoute, parent, {
-        id: "/tags/$tagId",
-        path: "/tags/$tagId",
-      }),
-      createRoute({
-        component: () => <div>ホーム</div>,
-        getParentRoute: () => parent,
-        path: "/",
-      }),
-    ],
-    { initialEntries, queryClient }
-  );
-};
+import "./$tagId";
+import "./index";
 
 describe("タグ一覧", () => {
   test("編集・削除のダイアログを開いて閉じられる", async () => {
-    await renderTags();
+    await renderApp("/tags");
 
     await userEvent.click(
       page.getByRole("button", { name: "ソダシのその他の操作" })
@@ -93,6 +42,126 @@ describe("タグ一覧", () => {
       .element(page.getByRole("heading", { name: "「展開」を削除しますか？" }))
       .not.toBeInTheDocument();
   });
+
+  test("編集すると一覧の表示も変わる", async () => {
+    let current = [...defaultTags];
+
+    network.use(
+      rpcMockHandler({
+        tags: {
+          list: mockImpl.tags.list.handler(() => current),
+          update: mockImpl.tags.update.handler(({ input }) => {
+            current = current.map((tag) =>
+              tag.id === input.id
+                ? { ...tag, kind: input.kind, name: input.name }
+                : tag
+            );
+
+            return { id: input.id, kind: input.kind, name: input.name };
+          }),
+        },
+      })
+    );
+
+    await renderApp("/tags");
+
+    await userEvent.click(
+      page.getByRole("button", { name: "ソダシのその他の操作" })
+    );
+    await userEvent.click(page.getByRole("menuitem", { name: /編集/u }));
+
+    const nameField = page.getByLabelText("名前");
+
+    await userEvent.clear(nameField);
+    await userEvent.type(nameField, "白毛のソダシ");
+    await userEvent.click(page.getByRole("button", { name: "保存" }));
+
+    const main = page.getByRole("main");
+
+    await expect
+      .element(main.getByRole("link", { name: /白毛のソダシ/u }))
+      .toBeVisible();
+  });
+
+  test("削除すると一覧から消える", async () => {
+    let current = [...defaultTags];
+
+    network.use(
+      rpcMockHandler({
+        tags: {
+          delete: mockImpl.tags.delete.handler(({ input }) => {
+            current = current.filter((tag) => tag.id !== input.id);
+
+            return { ok: true };
+          }),
+          list: mockImpl.tags.list.handler(() => current),
+        },
+      })
+    );
+
+    await renderApp("/tags");
+
+    await userEvent.click(
+      page.getByRole("button", { name: "展開のその他の操作" })
+    );
+    await userEvent.click(page.getByRole("menuitem", { name: /削除/u }));
+    await expect
+      .element(page.getByRole("heading", { name: "「展開」を削除しますか？" }))
+      .toBeVisible();
+    await expect.element(page.getByText(/タグ付けは外れます/u)).toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: "削除" }));
+
+    const main = page.getByRole("main");
+
+    await expect
+      .element(main.getByRole("link", { name: /展開/u }))
+      .not.toBeInTheDocument();
+  });
+
+  test("タグが無いときは空の状態を出す", async () => {
+    network.use(
+      rpcMockHandler({
+        tags: {
+          list: mockImpl.tags.list.handler(() => []),
+        },
+      })
+    );
+
+    await renderApp("/tags");
+
+    await expect
+      .element(
+        page.getByText(
+          "タグはまだありません。メモを作るときにタグを付けられます。"
+        )
+      )
+      .toBeVisible();
+  });
+
+  test("タグが付いている種類だけを見出しにする", async () => {
+    network.use(
+      rpcMockHandler({
+        tags: {
+          list: mockImpl.tags.list.handler(() => defaultTags.slice(0, 1)),
+        },
+      })
+    );
+
+    await renderApp("/tags");
+
+    const main = page.getByRole("main");
+
+    await expect
+      .element(main.getByRole("link", { name: /ソダシ/u }))
+      .toBeVisible();
+    await expect
+      .element(main.getByRole("heading", { name: "馬" }))
+      .toBeVisible();
+    await expect
+      .element(main.getByRole("heading", { name: "人" }))
+      .not.toBeInTheDocument();
+  });
 });
 
 describe("タグ詳細", () => {
@@ -113,7 +182,7 @@ describe("タグ詳細", () => {
       })
     );
 
-    await renderTags(["/tags/3"]);
+    await renderApp("/tags/3");
 
     await expect
       .element(page.getByRole("heading", { name: "展開" }))
@@ -125,7 +194,7 @@ describe("タグ詳細", () => {
 
   test("モバイルのメニューから編集・削除のダイアログを開ける", async () => {
     await page.viewport(390, 844);
-    await renderTags(["/tags/3"]);
+    await renderApp("/tags/3");
 
     await expect
       .element(page.getByRole("heading", { name: "展開" }))
@@ -143,11 +212,86 @@ describe("タグ詳細", () => {
     await expect
       .element(page.getByRole("heading", { name: "「展開」を削除しますか？" }))
       .toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: /キャンセル/u }))
+      .toHaveFocus();
     await userEvent.click(page.getByRole("button", { name: /キャンセル/u }));
   });
 
+  test("編集で名前を変えると見出しも変わる", async () => {
+    let current = [...defaultTags];
+
+    network.use(
+      rpcMockHandler({
+        tags: {
+          list: mockImpl.tags.list.handler(() => current),
+          update: mockImpl.tags.update.handler(({ input }) => {
+            current = current.map((tag) =>
+              tag.id === input.id
+                ? { ...tag, kind: input.kind, name: input.name }
+                : tag
+            );
+
+            return { id: input.id, kind: input.kind, name: input.name };
+          }),
+        },
+      })
+    );
+
+    await renderApp("/tags/3");
+
+    await expect
+      .element(page.getByRole("heading", { name: "展開" }))
+      .toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "その他の操作" }));
+    await userEvent.click(page.getByRole("menuitem", { name: /編集/u }));
+
+    const nameField = page.getByLabelText("名前");
+
+    await expect.element(nameField).toHaveValue("展開");
+    await userEvent.clear(nameField);
+    await userEvent.type(nameField, "レース展開");
+    await userEvent.click(page.getByRole("button", { name: "保存" }));
+
+    await expect
+      .element(page.getByRole("heading", { name: "レース展開" }))
+      .toBeVisible();
+  });
+
+  test("取得が失敗したら読み込み失敗を出す", async () => {
+    network.use(
+      rpcMockHandler({
+        memos: {
+          list: mockImpl.memos.list.handler(() => {
+            throw new ORPCError("INTERNAL_SERVER_ERROR");
+          }),
+        },
+      })
+    );
+
+    await renderApp("/tags/3");
+
+    await expect
+      .element(page.getByText(/読み込みに失敗しました。/u))
+      .toBeVisible();
+  });
+
+  test("デスクトップのメニューから編集ダイアログを開ける", async () => {
+    await renderApp("/tags/3");
+
+    await expect
+      .element(page.getByRole("heading", { name: "展開" }))
+      .toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: "その他の操作" }));
+    await userEvent.click(page.getByRole("menuitem", { name: /編集/u }));
+    await expect
+      .element(page.getByRole("heading", { name: "タグを編集" }))
+      .toBeVisible();
+  });
+
   test("削除するとタグ一覧へ移動する", async () => {
-    const { router } = await renderTags(["/tags/3"]);
+    const router = await renderApp("/tags/3");
 
     await expect
       .element(page.getByRole("heading", { name: "展開" }))
@@ -162,7 +306,7 @@ describe("タグ詳細", () => {
 
   test("モバイルの戻るでタグ一覧へ移動する", async () => {
     await page.viewport(390, 844);
-    const { router } = await renderTags(["/tags/3"]);
+    const router = await renderApp("/tags/3");
 
     await expect
       .element(page.getByRole("heading", { name: "展開" }))
@@ -174,7 +318,7 @@ describe("タグ詳細", () => {
 
   test("数字でないタグ ID ではモバイルの戻るが一覧へ戻る", async () => {
     await page.viewport(390, 844);
-    const { router } = await renderTags(["/tags/not-a-number"]);
+    const router = await renderApp("/tags/not-a-number");
 
     await expect
       .element(page.getByText(/タグが見つかりません。/u))
@@ -197,7 +341,7 @@ describe("タグ詳細", () => {
       })
     );
 
-    await renderTags(["/tags/2"]);
+    await renderApp("/tags/2");
 
     await expect
       .element(page.getByText("このタグのメモはまだありません。"))
@@ -205,7 +349,7 @@ describe("タグ詳細", () => {
   });
 
   test("タグが存在しないときは「見つかりません」を出す", async () => {
-    await renderTags(["/tags/999"]);
+    await renderApp("/tags/999");
 
     await expect
       .element(page.getByText(/タグが見つかりません。/u))

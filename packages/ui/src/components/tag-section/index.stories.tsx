@@ -143,9 +143,11 @@ export const AddFromList = meta.story({
     );
     await userEvent.click(await screen.findByRole("button", { name: "完了" }));
 
-    const grid = await canvas.findByRole("grid", { name: "タグ" });
-
-    await expect(grid.querySelectorAll('[role="row"]').length).toBe(1);
+    await expect(
+      canvas
+        .getByRole("grid", { name: "タグ" })
+        .querySelectorAll('[role="row"]').length
+    ).toBe(1);
   },
 });
 
@@ -163,9 +165,11 @@ export const CreateNew = meta.story({
     );
     await userEvent.click(await screen.findByRole("button", { name: "完了" }));
 
-    const grid = await canvas.findByRole("grid", { name: "タグ" });
-
-    await expect(grid.querySelectorAll('[role="row"]').length).toBe(1);
+    await expect(
+      canvas
+        .getByRole("grid", { name: "タグ" })
+        .querySelectorAll('[role="row"]').length
+    ).toBe(1);
   },
 });
 

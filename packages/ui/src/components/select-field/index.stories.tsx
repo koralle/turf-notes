@@ -60,14 +60,10 @@ export const Open = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.click(
-      await canvas.findByRole("button", { name: /競馬場/u })
-    );
+    await userEvent.click(canvas.getByRole("button", { name: /競馬場/u }));
 
     // 一覧はポータルに出るので、canvas の外から引く。
-    await expect(await screen.findByRole("listbox")).toBeVisible();
-    await expect(
-      await screen.findByRole("option", { name: "東京" })
-    ).toBeVisible();
+    await expect(screen.getByRole("listbox")).toBeVisible();
+    await expect(screen.getByRole("option", { name: "東京" })).toBeVisible();
   },
 });
