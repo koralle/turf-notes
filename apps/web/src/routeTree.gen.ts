@@ -12,13 +12,13 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as SignInRouteRouteImport } from './routes/sign-in/route'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
-import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
-import { Route as AuthenticatedMemosMemoIdRouteImport } from './routes/_authenticated/memos/$memoId'
-import { Route as AuthenticatedMemosNewRouteImport } from './routes/_authenticated/memos/new'
+import { Route as AuthenticatedSettingsIndexRouteImport } from './routes/_authenticated/settings/index'
 import { Route as AuthenticatedTagsIndexRouteImport } from './routes/_authenticated/tags/index'
-import { Route as AuthenticatedTagsTagIdRouteImport } from './routes/_authenticated/tags/$tagId'
-import { Route as AuthenticatedMemosMemoIdEditRouteImport } from './routes/_authenticated/memos/$memoId_/edit'
-import { Route as AuthenticatedRacesDateVenueRaceNumberRouteImport } from './routes/_authenticated/races/$date/$venue/$raceNumber'
+import { Route as AuthenticatedMemosMemoIdIndexRouteImport } from './routes/_authenticated/memos/$memoId/index'
+import { Route as AuthenticatedMemosNewIndexRouteImport } from './routes/_authenticated/memos/new/index'
+import { Route as AuthenticatedTagsTagIdIndexRouteImport } from './routes/_authenticated/tags/$tagId/index'
+import { Route as AuthenticatedMemosMemoIdEditIndexRouteImport } from './routes/_authenticated/memos/$memoId/edit/index'
+import { Route as AuthenticatedRacesDateVenueRaceNumberIndexRouteImport } from './routes/_authenticated/races/$date/$venue/$raceNumber/index'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -34,115 +34,118 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedMemosMemoIdRoute =
-  AuthenticatedMemosMemoIdRouteImport.update({
-    id: '/memos/$memoId',
-    path: '/memos/$memoId',
+const AuthenticatedSettingsIndexRoute =
+  AuthenticatedSettingsIndexRouteImport.update({
+    id: '/settings/',
+    path: '/settings/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedMemosNewRoute = AuthenticatedMemosNewRouteImport.update({
-  id: '/memos/new',
-  path: '/memos/new',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedTagsIndexRoute = AuthenticatedTagsIndexRouteImport.update({
   id: '/tags/',
   path: '/tags/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedTagsTagIdRoute = AuthenticatedTagsTagIdRouteImport.update({
-  id: '/tags/$tagId',
-  path: '/tags/$tagId',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedMemosMemoIdEditRoute =
-  AuthenticatedMemosMemoIdEditRouteImport.update({
-    id: '/memos/$memoId_/edit',
-    path: '/memos/$memoId/edit',
+const AuthenticatedMemosMemoIdIndexRoute =
+  AuthenticatedMemosMemoIdIndexRouteImport.update({
+    id: '/memos/$memoId/',
+    path: '/memos/$memoId/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedRacesDateVenueRaceNumberRoute =
-  AuthenticatedRacesDateVenueRaceNumberRouteImport.update({
-    id: '/races/$date/$venue/$raceNumber',
-    path: '/races/$date/$venue/$raceNumber',
+const AuthenticatedMemosNewIndexRoute =
+  AuthenticatedMemosNewIndexRouteImport.update({
+    id: '/memos/new/',
+    path: '/memos/new/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedTagsTagIdIndexRoute =
+  AuthenticatedTagsTagIdIndexRouteImport.update({
+    id: '/tags/$tagId/',
+    path: '/tags/$tagId/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMemosMemoIdEditIndexRoute =
+  AuthenticatedMemosMemoIdEditIndexRouteImport.update({
+    id: '/memos/$memoId/edit/',
+    path: '/memos/$memoId/edit/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedRacesDateVenueRaceNumberIndexRoute =
+  AuthenticatedRacesDateVenueRaceNumberIndexRouteImport.update({
+    id: '/races/$date/$venue/$raceNumber/',
+    path: '/races/$date/$venue/$raceNumber/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/sign-in': typeof SignInRouteRoute
-  '/settings': typeof AuthenticatedSettingsRoute
-  '/memos/$memoId': typeof AuthenticatedMemosMemoIdRoute
-  '/memos/new': typeof AuthenticatedMemosNewRoute
-  '/tags/$tagId': typeof AuthenticatedTagsTagIdRoute
+  '/settings/': typeof AuthenticatedSettingsIndexRoute
   '/tags/': typeof AuthenticatedTagsIndexRoute
-  '/memos/$memoId/edit': typeof AuthenticatedMemosMemoIdEditRoute
-  '/races/$date/$venue/$raceNumber': typeof AuthenticatedRacesDateVenueRaceNumberRoute
+  '/memos/$memoId/': typeof AuthenticatedMemosMemoIdIndexRoute
+  '/memos/new/': typeof AuthenticatedMemosNewIndexRoute
+  '/tags/$tagId/': typeof AuthenticatedTagsTagIdIndexRoute
+  '/memos/$memoId/edit/': typeof AuthenticatedMemosMemoIdEditIndexRoute
+  '/races/$date/$venue/$raceNumber/': typeof AuthenticatedRacesDateVenueRaceNumberIndexRoute
 }
 export interface FileRoutesByTo {
   '/sign-in': typeof SignInRouteRoute
-  '/settings': typeof AuthenticatedSettingsRoute
   '/': typeof AuthenticatedIndexRoute
-  '/memos/$memoId': typeof AuthenticatedMemosMemoIdRoute
-  '/memos/new': typeof AuthenticatedMemosNewRoute
-  '/tags/$tagId': typeof AuthenticatedTagsTagIdRoute
+  '/settings': typeof AuthenticatedSettingsIndexRoute
   '/tags': typeof AuthenticatedTagsIndexRoute
-  '/memos/$memoId/edit': typeof AuthenticatedMemosMemoIdEditRoute
-  '/races/$date/$venue/$raceNumber': typeof AuthenticatedRacesDateVenueRaceNumberRoute
+  '/memos/$memoId': typeof AuthenticatedMemosMemoIdIndexRoute
+  '/memos/new': typeof AuthenticatedMemosNewIndexRoute
+  '/tags/$tagId': typeof AuthenticatedTagsTagIdIndexRoute
+  '/memos/$memoId/edit': typeof AuthenticatedMemosMemoIdEditIndexRoute
+  '/races/$date/$venue/$raceNumber': typeof AuthenticatedRacesDateVenueRaceNumberIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/sign-in': typeof SignInRouteRoute
-  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
-  '/_authenticated/memos/$memoId': typeof AuthenticatedMemosMemoIdRoute
-  '/_authenticated/memos/new': typeof AuthenticatedMemosNewRoute
-  '/_authenticated/tags/$tagId': typeof AuthenticatedTagsTagIdRoute
+  '/_authenticated/settings/': typeof AuthenticatedSettingsIndexRoute
   '/_authenticated/tags/': typeof AuthenticatedTagsIndexRoute
-  '/_authenticated/memos/$memoId_/edit': typeof AuthenticatedMemosMemoIdEditRoute
-  '/_authenticated/races/$date/$venue/$raceNumber': typeof AuthenticatedRacesDateVenueRaceNumberRoute
+  '/_authenticated/memos/$memoId/': typeof AuthenticatedMemosMemoIdIndexRoute
+  '/_authenticated/memos/new/': typeof AuthenticatedMemosNewIndexRoute
+  '/_authenticated/tags/$tagId/': typeof AuthenticatedTagsTagIdIndexRoute
+  '/_authenticated/memos/$memoId/edit/': typeof AuthenticatedMemosMemoIdEditIndexRoute
+  '/_authenticated/races/$date/$venue/$raceNumber/': typeof AuthenticatedRacesDateVenueRaceNumberIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/sign-in'
-    | '/settings'
-    | '/memos/$memoId'
-    | '/memos/new'
-    | '/tags/$tagId'
+    | '/settings/'
     | '/tags/'
-    | '/memos/$memoId/edit'
-    | '/races/$date/$venue/$raceNumber'
+    | '/memos/$memoId/'
+    | '/memos/new/'
+    | '/tags/$tagId/'
+    | '/memos/$memoId/edit/'
+    | '/races/$date/$venue/$raceNumber/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/sign-in'
-    | '/settings'
     | '/'
+    | '/settings'
+    | '/tags'
     | '/memos/$memoId'
     | '/memos/new'
     | '/tags/$tagId'
-    | '/tags'
     | '/memos/$memoId/edit'
     | '/races/$date/$venue/$raceNumber'
   id:
     | '__root__'
     | '/_authenticated'
     | '/sign-in'
-    | '/_authenticated/settings'
     | '/_authenticated/'
-    | '/_authenticated/memos/$memoId'
-    | '/_authenticated/memos/new'
-    | '/_authenticated/tags/$tagId'
+    | '/_authenticated/settings/'
     | '/_authenticated/tags/'
-    | '/_authenticated/memos/$memoId_/edit'
-    | '/_authenticated/races/$date/$venue/$raceNumber'
+    | '/_authenticated/memos/$memoId/'
+    | '/_authenticated/memos/new/'
+    | '/_authenticated/tags/$tagId/'
+    | '/_authenticated/memos/$memoId/edit/'
+    | '/_authenticated/races/$date/$venue/$raceNumber/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -173,25 +176,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/settings': {
-      id: '/_authenticated/settings'
+    '/_authenticated/settings/': {
+      id: '/_authenticated/settings/'
       path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/memos/$memoId': {
-      id: '/_authenticated/memos/$memoId'
-      path: '/memos/$memoId'
-      fullPath: '/memos/$memoId'
-      preLoaderRoute: typeof AuthenticatedMemosMemoIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/memos/new': {
-      id: '/_authenticated/memos/new'
-      path: '/memos/new'
-      fullPath: '/memos/new'
-      preLoaderRoute: typeof AuthenticatedMemosNewRouteImport
+      fullPath: '/settings/'
+      preLoaderRoute: typeof AuthenticatedSettingsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/tags/': {
@@ -201,51 +190,66 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTagsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/tags/$tagId': {
-      id: '/_authenticated/tags/$tagId'
+    '/_authenticated/memos/$memoId/': {
+      id: '/_authenticated/memos/$memoId/'
+      path: '/memos/$memoId'
+      fullPath: '/memos/$memoId/'
+      preLoaderRoute: typeof AuthenticatedMemosMemoIdIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/memos/new/': {
+      id: '/_authenticated/memos/new/'
+      path: '/memos/new'
+      fullPath: '/memos/new/'
+      preLoaderRoute: typeof AuthenticatedMemosNewIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/tags/$tagId/': {
+      id: '/_authenticated/tags/$tagId/'
       path: '/tags/$tagId'
-      fullPath: '/tags/$tagId'
-      preLoaderRoute: typeof AuthenticatedTagsTagIdRouteImport
+      fullPath: '/tags/$tagId/'
+      preLoaderRoute: typeof AuthenticatedTagsTagIdIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/memos/$memoId_/edit': {
-      id: '/_authenticated/memos/$memoId_/edit'
+    '/_authenticated/memos/$memoId/edit/': {
+      id: '/_authenticated/memos/$memoId/edit/'
       path: '/memos/$memoId/edit'
-      fullPath: '/memos/$memoId/edit'
-      preLoaderRoute: typeof AuthenticatedMemosMemoIdEditRouteImport
+      fullPath: '/memos/$memoId/edit/'
+      preLoaderRoute: typeof AuthenticatedMemosMemoIdEditIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/races/$date/$venue/$raceNumber': {
-      id: '/_authenticated/races/$date/$venue/$raceNumber'
+    '/_authenticated/races/$date/$venue/$raceNumber/': {
+      id: '/_authenticated/races/$date/$venue/$raceNumber/'
       path: '/races/$date/$venue/$raceNumber'
-      fullPath: '/races/$date/$venue/$raceNumber'
-      preLoaderRoute: typeof AuthenticatedRacesDateVenueRaceNumberRouteImport
+      fullPath: '/races/$date/$venue/$raceNumber/'
+      preLoaderRoute: typeof AuthenticatedRacesDateVenueRaceNumberIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
-  AuthenticatedMemosMemoIdRoute: typeof AuthenticatedMemosMemoIdRoute
-  AuthenticatedMemosNewRoute: typeof AuthenticatedMemosNewRoute
-  AuthenticatedTagsTagIdRoute: typeof AuthenticatedTagsTagIdRoute
+  AuthenticatedSettingsIndexRoute: typeof AuthenticatedSettingsIndexRoute
   AuthenticatedTagsIndexRoute: typeof AuthenticatedTagsIndexRoute
-  AuthenticatedMemosMemoIdEditRoute: typeof AuthenticatedMemosMemoIdEditRoute
-  AuthenticatedRacesDateVenueRaceNumberRoute: typeof AuthenticatedRacesDateVenueRaceNumberRoute
+  AuthenticatedMemosMemoIdIndexRoute: typeof AuthenticatedMemosMemoIdIndexRoute
+  AuthenticatedMemosNewIndexRoute: typeof AuthenticatedMemosNewIndexRoute
+  AuthenticatedTagsTagIdIndexRoute: typeof AuthenticatedTagsTagIdIndexRoute
+  AuthenticatedMemosMemoIdEditIndexRoute: typeof AuthenticatedMemosMemoIdEditIndexRoute
+  AuthenticatedRacesDateVenueRaceNumberIndexRoute: typeof AuthenticatedRacesDateVenueRaceNumberIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
-  AuthenticatedMemosMemoIdRoute: AuthenticatedMemosMemoIdRoute,
-  AuthenticatedMemosNewRoute: AuthenticatedMemosNewRoute,
-  AuthenticatedTagsTagIdRoute: AuthenticatedTagsTagIdRoute,
+  AuthenticatedSettingsIndexRoute: AuthenticatedSettingsIndexRoute,
   AuthenticatedTagsIndexRoute: AuthenticatedTagsIndexRoute,
-  AuthenticatedMemosMemoIdEditRoute: AuthenticatedMemosMemoIdEditRoute,
-  AuthenticatedRacesDateVenueRaceNumberRoute:
-    AuthenticatedRacesDateVenueRaceNumberRoute,
+  AuthenticatedMemosMemoIdIndexRoute: AuthenticatedMemosMemoIdIndexRoute,
+  AuthenticatedMemosNewIndexRoute: AuthenticatedMemosNewIndexRoute,
+  AuthenticatedTagsTagIdIndexRoute: AuthenticatedTagsTagIdIndexRoute,
+  AuthenticatedMemosMemoIdEditIndexRoute:
+    AuthenticatedMemosMemoIdEditIndexRoute,
+  AuthenticatedRacesDateVenueRaceNumberIndexRoute:
+    AuthenticatedRacesDateVenueRaceNumberIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

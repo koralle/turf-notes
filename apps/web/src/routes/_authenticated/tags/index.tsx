@@ -14,7 +14,7 @@ import { useState } from "react";
 import { css } from "styled-system/css";
 
 import { QueryBoundary } from "../../../components/query-boundary";
-import { TagDialogs } from "../../../features/tag/tag-dialogs";
+import { TagDialogs } from "../../../features/tag";
 import { tagsQuery } from "../../../rpc/queries";
 
 export const Route = createFileRoute("/_authenticated/tags/")({
