@@ -785,6 +785,7 @@ describe("Sidebar の現在地", () => {
     );
     expect(face.getPropertyValue("position-anchor")).not.toBe("");
     // 面はインセットの差分で移動する。移動をアニメーションできないブラウザでは即座に切り替わる。
+    // テストは reducedMotion: reduce で走るので、時間は globalCss の 0.01ms に潰れる。
     expect(face.getPropertyValue("transition-property")).toContain("inset");
     expect(face.getPropertyValue("transition-duration")).not.toBe("0s");
   });

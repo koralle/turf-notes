@@ -1,0 +1,163 @@
+import type { MemoDetail } from "@turf-notes/api-contract/schemas";
+import { memoId, tagId } from "@turf-notes/domain";
+import { afterEach, describe, expect, test } from "vite-plus/test";
+import { page, userEvent } from "vite-plus/test/browser";
+
+import { renderEditor, savedMemoId } from "./test-utils";
+
+afterEach(async () => {
+  await page.viewport(1280, 720);
+});
+
+const existingMemo = (): MemoDetail => ({
+  backlinks: [],
+  body: "元の本文",
+  createdAt: Date.parse("2026-11-02T18:24:00+09:00"),
+  excerpt: "元の本文",
+  heading: "元の本文",
+  id: savedMemoId,
+  linkCount: 1,
+  links: [
+    {
+      heading: "三連複の1点あたりの金額が多すぎる",
+      id: memoId("01a175cd-b66d-7d8c-ab56-99e9e46cfefc"),
+    },
+  ],
+  race: null,
+  tags: [
+    { id: tagId(1), kind: "horse", name: "ソダシ" },
+    { id: tagId(2), kind: "person", name: "武豊" },
+  ],
+  title: "元のタイトル",
+  version: 1,
+});
+
+describe("MemoEditor の要素の操作", () => {
+  test("レース名を入力できる", async () => {
+    await renderEditor(existingMemo());
+
+    await userEvent.fill(page.getByLabelText("レース名"), "天皇賞(秋)");
+    expect(page.getByLabelText("レース名").element()).toHaveValue("天皇賞(秋)");
+  });
+
+  test("既存の参照を外して選び直せる", async () => {
+    await renderEditor(existingMemo());
+
+    const removeButton = page.getByRole("button", {
+      name: "三連複の1点あたりの金額が多すぎる を外す",
+    });
+
+    await userEvent.click(removeButton);
+    await expect.element(removeButton).not.toBeInTheDocument();
+
+    await userEvent.type(page.getByLabelText("参照するメモを検索"), "三連複");
+    await userEvent.click(
+      page.getByRole("button", {
+        name: "三連複の1点あたりの金額が多すぎる",
+      })
+    );
+    await expect.element(removeButton).toBeVisible();
+  });
+
+  test("既存のタグと保留タグを外せる", async () => {
+    const screen = await renderEditor(existingMemo());
+
+    // タグのチップは display: contents のセルの中に居るので、ロールのクエリでは引けない。
+    const removeButton = (name: string): HTMLElement => {
+      const button = screen.container.querySelector<HTMLElement>(
+        `[aria-label="${name} を外す"]`
+      );
+
+      if (button === null) {
+        throw new Error(`${name} を外すボタンがありません`);
+      }
+
+      return button;
+    };
+
+    await userEvent.click(removeButton("ソダシ"));
+    await expect
+      .poll(() =>
+        screen.container.querySelector('[aria-label="ソダシ を外す"]')
+      )
+      .toBeNull();
+    expect(
+      screen.container.querySelector('[aria-label="武豊 を外す"]')
+    ).not.toBeNull();
+
+    await userEvent.click(page.getByRole("button", { name: "タグを追加" }));
+    await userEvent.type(
+      page.getByLabelText("タグを検索・追加"),
+      "新タグ{Enter}"
+    );
+    await userEvent.click(page.getByRole("button", { name: "完了" }));
+    await userEvent.click(removeButton("新タグ"));
+    await expect
+      .poll(() =>
+        screen.container.querySelector('[aria-label="新タグ を外す"]')
+      )
+      .toBeNull();
+  });
+
+  test("スマートフォンではヘッダーの戻るでホームへ移動する", async () => {
+    await page.viewport(390, 844);
+    await renderEditor();
+
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect.element(page.getByText("ホーム")).toBeVisible();
+  });
+});
+
+describe("保存していない変更があるときの離脱", () => {
+  test("戻ろうとすると確認バーが出て、破棄を選ぶまで移動しない", async () => {
+    await renderEditor();
+
+    await userEvent.fill(page.getByLabelText("本文"), "道中で力みが出た。");
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect
+      .element(page.getByText("保存していない変更があります。"))
+      .toBeVisible();
+    await expect.element(page.getByLabelText("本文")).toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: "破棄して移動" }));
+
+    await expect.element(page.getByText("ホーム")).toBeVisible();
+  });
+
+  test("確認バーは戻るボタンを隠さず、編集を続けると先頭の欄にフォーカスが戻る", async () => {
+    await renderEditor();
+
+    await userEvent.fill(page.getByLabelText("本文"), "道中で力みが出た。");
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    const back = page.getByRole("button", { name: "戻る" }).element();
+    const rect = back.getBoundingClientRect();
+
+    // 中心がバーに覆われていないこと。重なっていると、見えない戻るボタンに
+    // キーボードで入ってしまう（2.4.11）。
+    expect(
+      back.contains(
+        document.elementFromPoint(
+          rect.left + rect.width / 2,
+          rect.top + rect.height / 2
+        )
+      )
+    ).toBe(true);
+
+    await userEvent.click(page.getByRole("button", { name: "編集を続ける" }));
+
+    // バーの削除でフォーカスが body に落ちない（2.4.3）。
+    await expect.element(page.getByLabelText("タイトル")).toHaveFocus();
+  });
+
+  test("何も変えていなければ、戻るでそのまま移動する", async () => {
+    await renderEditor();
+
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect.element(page.getByText("ホーム")).toBeVisible();
+    expect(document.body.textContent).not.toContain("保存していない変更");
+  });
+});

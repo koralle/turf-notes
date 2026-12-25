@@ -107,7 +107,7 @@ export default defineConfig(({ command }) => {
           // カバレッジは unit・worker・Vitest Browser Mode の実行だけで測る。
           // Storybook は見た目と操作の確認として別に回し、100% の対象に数えない。
           command: [
-            "vp test run --coverage --project=unit --project=worker --project=browser --project=browser-reduced-motion",
+            "vp test run --coverage --project=unit --project=worker --project=browser",
             "vp test run --project=storybook:*",
           ],
           dependsOn: ["panda-codegen"],

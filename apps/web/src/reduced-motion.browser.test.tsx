@@ -2,8 +2,8 @@ import { Button } from "@turf-notes/ui";
 import { describe, expect, test } from "vite-plus/test";
 import { render } from "vitest-browser-react";
 
-// このテストは vitest.config.ts の browser-reduced-motion プロジェクトで
-// Playwright の contextOptions.reducedMotion="reduce" を付けて実行する。
+// browser プロジェクトは Playwright の contextOptions.reducedMotion="reduce" 付きで
+// 実行する（テスト中のアニメーションを止めるため）。
 describe("prefers-reduced-motion", () => {
   test("エミュレーション下では移行時間が実質0になり、最終状態が表示される", async () => {
     expect(matchMedia("(prefers-reduced-motion: reduce)").matches).toBe(true);
