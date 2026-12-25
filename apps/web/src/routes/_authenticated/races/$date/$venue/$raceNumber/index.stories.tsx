@@ -1,0 +1,55 @@
+import { ORPCError } from "@orpc/client";
+
+import preview from "../../../../../../../.storybook/preview";
+import { mswHandlers } from "../../../../../../mocks/browser";
+import {
+  sodashiMemo,
+  mockImpl,
+  rpcMockHandler,
+} from "../../../../../../mocks/rpc";
+import { Route } from "./";
+
+const meta = preview.meta({
+  parameters: {
+    tanstack: {
+      router: {
+        params: { date: "2026-11-02", raceNumber: "11", venue: "東京" },
+        route: Route,
+      },
+    },
+  },
+  title: "Routes/RacePage",
+});
+
+/** そのレースに紐づくメモが並ぶ。 */
+export const Default = meta.story({
+  loaders: [
+    mswHandlers(
+      rpcMockHandler({
+        memos: {
+          forRace: mockImpl.memos.forRace.handler(() => ({
+            items: [sodashiMemo],
+          })),
+        },
+      })
+    ),
+  ],
+});
+
+/** そのレースのメモがまだ無い状態。 */
+export const Empty = meta.story({});
+
+/** 取得がサーバーエラーになった状態（`ReadError`）。 */
+export const LoadError = meta.story({
+  loaders: [
+    mswHandlers(
+      rpcMockHandler({
+        memos: {
+          forRace: mockImpl.memos.forRace.handler(() => {
+            throw new ORPCError("INTERNAL_SERVER_ERROR");
+          }),
+        },
+      })
+    ),
+  ],
+});

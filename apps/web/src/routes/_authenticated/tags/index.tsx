@@ -14,7 +14,7 @@ import { useState } from "react";
 import { css } from "styled-system/css";
 
 import { QueryBoundary } from "../../../components/query-boundary";
-import { TagDialogs } from "../../../features/tag/tag-dialogs";
+import { TagDialogs } from "../../../features/tag";
 import { tagsQuery } from "../../../rpc/queries";
 
 export const Route = createFileRoute("/_authenticated/tags/")({
@@ -172,7 +172,9 @@ const TagGroups = () => {
                       onAction={(id) => {
                         if (id === "edit") {
                           setTarget({ action: "edit", tag });
-                        } else if (id === "delete") {
+                        }
+
+                        if (id === "delete") {
                           setTarget({ action: "delete", tag });
                         }
                       }}
@@ -198,11 +200,13 @@ const TagGroups = () => {
           deleteOpen={target.action === "delete"}
           editOpen={target.action === "edit"}
           onDeleteOpenChange={(open) => {
+            /* v8 ignore else -- @preserve 閉じるときだけ呼ばれ、開くのはメニューが持つ */
             if (!open) {
               closeTarget();
             }
           }}
           onEditOpenChange={(open) => {
+            /* v8 ignore else -- @preserve 閉じるときだけ呼ばれ、開くのはメニューが持つ */
             if (!open) {
               closeTarget();
             }

@@ -140,7 +140,7 @@ const overrides: OxlintOverride[] = [
   {
     // better-auth のパスキーは WebAuthn（ブラウザ API）を要り、実物をテストで動かせないので
     // authClient を差し替えている。MSW で HTTP を置き換える形へ寄せるのは別作業。
-    files: ["apps/web/src/routes/sign-in/-lib/passkey-sign-in.test.ts"],
+    files: ["apps/web/src/routes/sign-in/-lib/passkey-sign-in/index.test.ts"],
     rules: {
       "anti-slop/no-module-mocking": "off",
       "landmines/no-test-doubles": "off",
@@ -149,12 +149,12 @@ const overrides: OxlintOverride[] = [
   {
     // サインインの失敗は fetch / WebAuthn の throw として `unknown` で飛んでくる。
     // この 3 ファイルがその境界で、`instanceof` で絞って文言に落とす相手（スキーマ）は無い。
-    files: ["apps/web/src/routes/sign-in/-lib/*.ts"],
+    files: ["apps/web/src/routes/sign-in/-lib/**/*.ts"],
     rules: { "anti-slop/no-unknown-parameters": "off" },
   },
   {
     // oRPC のエラーは throw を経由すると型を失う。ここで未知の値からコードだけを取り出す。
-    files: ["apps/web/src/rpc/client.ts"],
+    files: ["apps/web/src/rpc/client/index.ts"],
     rules: {
       "anti-slop/no-runtime-typeof": "off",
       "anti-slop/no-unknown-parameters": "off",

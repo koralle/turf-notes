@@ -60,8 +60,8 @@
     {
       "file": ".github/workflows/test.yaml",
       "rule": "unpinned-images",
-      "fingerprint": "d877ed6b7a4527d1",
-      "context": "9d61a75a20d0604a",
+      "fingerprint": "eec63e0d57cc2fcd",
+      "context": "7c4cf20c06962d62",
       "occurrence": 0,
       "message": "container image \"mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble\" is not pinned by a digest: it ends with \"-noble\" after the expression, so no value of the expression can add the digest. pin it to a digest like \"image:tag@sha256:{digest}\""
     },

@@ -2,7 +2,7 @@ import { HttpResponse, http } from "msw/http";
 
 import { defaultUser, rpcMockHandler } from "./rpc";
 
-const defaultPasskey = {
+export const defaultPasskey = {
   aaguid: "00000000-0000-0000-0000-000000000000",
   backedUp: true,
   counter: 0,

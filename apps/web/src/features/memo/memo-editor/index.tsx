@@ -133,8 +133,7 @@ const focusableSelector =
 const firstFocusableInside = (node: HTMLElement) =>
   node.matches(focusableSelector)
     ? node
-    : (node.querySelector<HTMLElement>(focusableSelector) ??
-      node.querySelector<HTMLElement>('[role="spinbutton"]'));
+    : node.querySelector<HTMLElement>(focusableSelector);
 
 /**
  * 本文の入力で右レールまで再描画しないよう、子へ渡す関数は参照を安定させる。
@@ -306,6 +305,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
     // useId の値は CSS の識別子に使えないので、属性セレクタで引く。
     const node = document.querySelector<HTMLElement>(`[id="${ids[target]}"]`);
 
+    /* v8 ignore else -- @preserve 検証で指した欄の id は必ず文書内にある */
     if (node !== null) {
       firstFocusableInside(node)?.focus();
     }
@@ -329,6 +329,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
 
       const target = resolveFocusTarget(result.errors, editor.draft);
 
+      /* v8 ignore else -- @preserve 検証エラーは必ずどこかの欄に対応する（それ以外の理由では出ない） */
       if (target !== null) {
         focusField(target);
       }
