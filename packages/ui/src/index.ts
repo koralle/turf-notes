@@ -16,6 +16,10 @@ export { ErrorBanner } from "./components/error-banner";
 
 export { InlineError } from "./components/inline-error";
 
+export { Kbd } from "./components/kbd";
+
+export type { KbdProps } from "./components/kbd";
+
 export { LoadMore } from "./components/load-more";
 
 export { LoadFailed } from "./components/query-fallbacks/load-failed";
@@ -33,6 +37,10 @@ export { MobileHeader } from "./components/mobile-header";
 export { RaceBadge, raceBadgeClass, raceLabel } from "./components/race-badge";
 
 export { RaceFields } from "./components/race-fields";
+
+export type { ReferenceCandidateListProps } from "./components/reference-section/core";
+
+export { ReferenceCandidateList } from "./components/reference-section/core";
 
 export type { ReferenceSectionCoreProps } from "./components/reference-section/core";
 

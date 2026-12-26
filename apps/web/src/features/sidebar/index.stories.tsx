@@ -10,6 +10,7 @@ import preview from "../../../.storybook/preview";
 import { mswHandlers } from "../../mocks/browser";
 import { createTestRouter } from "../../mocks/router";
 import { mockImpl, rpcMockHandler } from "../../mocks/rpc";
+import { SearchProvider } from "../search";
 
 const makeTag = (
   id: number,
@@ -98,9 +99,11 @@ interface SidebarStoryArgs {
 }
 
 const renderSidebar = ({ path }: SidebarStoryArgs) => (
-  <div className={stage}>
-    <RouterProvider router={createTestRouter(Sidebar, sidebarPaths, path)} />
-  </div>
+  <SearchProvider>
+    <div className={stage}>
+      <RouterProvider router={createTestRouter(Sidebar, sidebarPaths, path)} />
+    </div>
+  </SearchProvider>
 );
 
 const meta = preview.type<{ args: SidebarStoryArgs }>().meta({

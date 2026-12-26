@@ -5,6 +5,7 @@ import { css } from "styled-system/css";
 import { visuallyHidden } from "styled-system/patterns";
 
 import { MobileTabs } from "../mobile-tabs";
+import { SearchProvider } from "../search";
 import { Sidebar } from "../sidebar";
 
 const shell = css({
@@ -83,31 +84,33 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
     pathname === "/" || pathname === "/tags" || pathname === "/settings";
 
   return (
-    <div
-      className={shell}
-      style={{
-        paddingTop: "env(safe-area-inset-top)",
-        paddingLeft: "env(safe-area-inset-left)",
-        paddingRight: "env(safe-area-inset-right)",
-      }}
-    >
-      <a
-        className={skipLink}
-        href="#main-content"
-        onClick={(event) => {
-          event.preventDefault();
-          mainRef.current?.focus();
+    <SearchProvider>
+      <div
+        className={shell}
+        style={{
+          paddingTop: "env(safe-area-inset-top)",
+          paddingLeft: "env(safe-area-inset-left)",
+          paddingRight: "env(safe-area-inset-right)",
         }}
       >
-        メインコンテンツへスキップ
-      </a>
-      <Sidebar />
-      <main className={mainCol} id="main-content" ref={mainRef} tabIndex={-1}>
-        <ViewTransition default="none" enter="auto" exit="auto">
-          {children}
-        </ViewTransition>
-      </main>
-      {isTopLevel ? <MobileTabs /> : null}
-    </div>
+        <a
+          className={skipLink}
+          href="#main-content"
+          onClick={(event) => {
+            event.preventDefault();
+            mainRef.current?.focus();
+          }}
+        >
+          メインコンテンツへスキップ
+        </a>
+        <Sidebar />
+        <main className={mainCol} id="main-content" ref={mainRef} tabIndex={-1}>
+          <ViewTransition default="none" enter="auto" exit="auto">
+            {children}
+          </ViewTransition>
+        </main>
+        {isTopLevel ? <MobileTabs /> : null}
+      </div>
+    </SearchProvider>
   );
 };

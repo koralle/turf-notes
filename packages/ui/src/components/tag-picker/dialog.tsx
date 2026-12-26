@@ -1,5 +1,6 @@
 import { Check, Plus, X } from "lucide-react";
-import type { ReactNode } from "react";
+import { startTransition } from "react";
+import type { ReactNode, TransitionFunction } from "react";
 import {
   Button,
   Dialog,
@@ -37,7 +38,7 @@ export const TagPickerDialog = ({
   /** 開閉は外から持つ（下書きの確定と破棄を呼び出し側が決める）。 */
   isOpen: boolean;
   /** 「完了」押下時に、閉じる前に呼ばれる（確定処理用）。 */
-  onDone: () => void;
+  onDone: TransitionFunction;
   /** 開閉が変わるとき呼ばれる。 */
   onOpenChange: (open: boolean) => void;
   triggerId: string;
@@ -70,7 +71,7 @@ export const TagPickerDialog = ({
               <Button
                 className={doneButton}
                 onPress={() => {
-                  onDone();
+                  startTransition(onDone);
                   close();
                 }}
               >

@@ -15,6 +15,7 @@ import { createTestRouter } from "../../mocks/router";
 import { mockImpl, rpcMockHandler } from "../../mocks/rpc";
 import type { RpcMockOverrides } from "../../mocks/rpc";
 import { createAppQueryClient } from "../../rpc/query-client";
+import { SearchProvider } from "../search";
 
 const makeTag = (
   id: number,
@@ -124,13 +125,19 @@ const renderSidebar = async (
   network.use(rpcMockHandler(options.overrides ?? defaultOverrides()));
 
   return await render(
-    <div className={stage}>
-      <QueryClientProvider client={createAppQueryClient()}>
-        <RouterProvider
-          router={createTestRouter(Sidebar, sidebarPaths, options.path ?? "/")}
-        />
-      </QueryClientProvider>
-    </div>
+    <QueryClientProvider client={createAppQueryClient()}>
+      <SearchProvider>
+        <div className={stage}>
+          <RouterProvider
+            router={createTestRouter(
+              Sidebar,
+              sidebarPaths,
+              options.path ?? "/"
+            )}
+          />
+        </div>
+      </SearchProvider>
+    </QueryClientProvider>
   );
 };
 

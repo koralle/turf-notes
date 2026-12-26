@@ -31,3 +31,10 @@ export const WithAction = meta.story({
 
 /** 操作の代わりに状態を一行で出す。 */
 export const WithNote = meta.story({ args: { note: "未保存" } });
+
+/** サブ画面からも検索を開ける入口を置く。 */
+export const WithSearch = meta.story({
+  args: {
+    search: <button type="button">検索</button>,
+  },
+});

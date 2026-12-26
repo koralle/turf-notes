@@ -9,9 +9,12 @@ export const useDebouncedValue = (value: string): string => {
   const [debounced, setDebounced] = useState(value);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebounced(value);
-    }, 250);
+    const timer = setTimeout(
+      () => {
+        setDebounced(value);
+      },
+      value === "" ? 0 : 250
+    );
 
     return () => {
       clearTimeout(timer);
