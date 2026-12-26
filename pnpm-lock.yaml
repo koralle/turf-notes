@@ -375,6 +375,9 @@ catalogs:
     '@types/node':
       specifier: 26.6.12
       version: 26.6.12
+    tsrs:
+      specifier: 7.1.0
+      version: 7.1.0
     type-fest:
       specifier: 6.0.3
       version: 6.0.3
@@ -496,6 +499,9 @@ importers:
       testcontainers:
         specifier: catalog:test
         version: 12.2.3(bare-buffer@3.7.1)(supports-color@10.2.2)
+      tsrs:
+        specifier: catalog:typescript
+        version: 7.1.0
       ultracite:
         specifier: catalog:lint
         version: 8.4.0(99c2fa6400a0f625e08293e949f5c1ca)
