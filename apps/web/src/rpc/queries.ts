@@ -25,19 +25,15 @@ export const authMethodsQuery = orpc.auth.methods.queryOptions({
   staleTime: FRESH_FOR,
 });
 
-/** タイムライン。検索語ごとに 1 本の無限クエリになる。
- * 検索語の切替は画面側の deferred が担う（前の結果を残したまま待つ。ADR-0006）。 */
-export const memoListQuery = (q: string) =>
+/** タイムライン。 */
+export const memoListQuery = () =>
   orpc.memos.list.infiniteOptions({
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     // SAFETY: 最初のページはカーソル無しから始まる。ここだけ `undefined` を
     // `string | undefined` として渡す（次のページからはサーバーの値が入る）。
     initialPageParam: undefined as string | undefined,
-    input: (cursor: string | undefined) => {
-      const base = q === "" ? {} : { q };
-
-      return cursor === undefined ? base : { ...base, cursor };
-    },
+    input: (cursor: string | undefined) =>
+      cursor === undefined ? {} : { cursor },
     staleTime: FRESH_FOR,
   });
 
@@ -63,9 +59,21 @@ export const raceMemosQuery = (race: RaceKey) =>
 export const memoQuery = (id: string) =>
   orpc.memos.detail.queryOptions({ input: { id }, staleTime: FRESH_FOR });
 
-/** 編集画面の参照検索。1ページ目だけを候補に使う。空文字では問い合わせない。
- * 入力のたびに候補が空へ潰れないよう、前の結果を出し続ける（ADR-0006 の例外）。 */
-export const memoRefSearchQuery = (q: string) =>
+/** 検索結果ページ。検索語で絞った一覧を無限スクロールで読む。 */
+export const memoSearchListQuery = (q: string) =>
+  orpc.memos.list.infiniteOptions({
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    // SAFETY: 最初のページはカーソル無しから始まる（`memoListQuery` と同じ）。
+    initialPageParam: undefined as string | undefined,
+    input: (cursor: string | undefined) =>
+      cursor === undefined ? { q } : { q, cursor },
+    staleTime: FRESH_FOR,
+  });
+
+/** メモ検索（編集画面の参照と検索モーダルの候補）。1ページ目だけを候補に使う。
+ * 空文字では問い合わせない。入力のたびに候補が空へ潰れないよう、
+ * 前の結果を出し続ける（ADR-0006 の例外）。 */
+export const memoSearchQuery = (q: string) =>
   orpc.memos.list.queryOptions({
     input: q === "" ? skipToken : { q },
     placeholderData: keepPreviousData,

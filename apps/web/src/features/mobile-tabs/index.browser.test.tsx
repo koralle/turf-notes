@@ -1,3 +1,4 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 import { afterEach, describe, expect, test } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
@@ -5,6 +6,7 @@ import { render } from "vitest-browser-react";
 
 import { MobileTabs } from ".";
 import { createTestRouter } from "../../mocks/router";
+import { createAppQueryClient } from "../../rpc/query-client";
 
 const tabPaths = ["/", "/tags", "/memos/new", "/settings"] as const;
 
@@ -12,7 +14,9 @@ const renderTabs = async (path = "/") => {
   await page.viewport(390, 844);
 
   return await render(
-    <RouterProvider router={createTestRouter(MobileTabs, tabPaths, path)} />
+    <QueryClientProvider client={createAppQueryClient()}>
+      <RouterProvider router={createTestRouter(MobileTabs, tabPaths, path)} />
+    </QueryClientProvider>
   );
 };
 
@@ -21,8 +25,14 @@ afterEach(async () => {
 });
 
 describe("MobileTabs", () => {
-  test("タブは ホーム・タグ・新規・設定 の順に並び、それぞれの画面へ行く", async () => {
+  test("タブは ホーム・タグ・検索・新規・設定 の順に並び、リンクは各画面へ行く", async () => {
     const screen = await renderTabs();
+
+    const items = [...screen.container.querySelectorAll("li")].map(
+      (item) => item.textContent
+    );
+
+    expect(items).toStrictEqual(["ホーム", "タグ", "検索", "新規", "設定"]);
 
     const hrefs = [...screen.container.querySelectorAll("a")].map((a) => [
       a.textContent,

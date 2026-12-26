@@ -4,7 +4,7 @@ import type { ReferenceSectionCoreProps } from "@turf-notes/ui";
 import { memo, useState } from "react";
 
 import { useDebouncedValue } from "../../../../../hooks/use-debounced-value";
-import { memoRefSearchQuery } from "../../../../../rpc/queries";
+import { memoSearchQuery } from "../../../../../rpc/queries";
 
 type ReferenceSectionProps = Omit<
   ReferenceSectionCoreProps,
@@ -18,7 +18,7 @@ type ReferenceSectionProps = Omit<
 const ReferenceSectionBase = (props: ReferenceSectionProps) => {
   const [refQuery, setRefQuery] = useState("");
   const refSearch = useDebouncedValue(refQuery);
-  const candidates = useQuery(memoRefSearchQuery(refSearch.trim()));
+  const candidates = useQuery(memoSearchQuery(refSearch.trim()));
 
   return (
     <ReferenceSectionCore

@@ -36,17 +36,22 @@ const backStyle = css({
 
 const titleStyle = css({ fontSize: "subhead", textStyle: "heading" });
 
+const trailingSlot = css({
+  alignItems: "center",
+  display: "flex",
+  gap: "xs",
+  ml: "auto",
+  pr: "sm",
+});
+
 const actionSlot = css({
   alignItems: "center",
   display: "flex",
-  ml: "auto",
-  pr: "sm",
 });
 
 const noteStyle = css({
   color: "textTertiary",
   fontSize: "meta",
-  ml: "auto",
   pr: "lg",
 });
 
@@ -59,18 +64,20 @@ export const MobileHeader = ({
   onBack,
   action,
   note,
+  search,
 }: {
   title: string;
   onBack: () => void;
   action?: ReactNode | undefined;
   note?: string | undefined;
+  search?: ReactNode | undefined;
 }) => {
-  let trailing: ReactNode = null;
+  let trailingContent: ReactNode = null;
 
   if (action !== undefined) {
-    trailing = <div className={actionSlot}>{action}</div>;
+    trailingContent = <div className={actionSlot}>{action}</div>;
   } else if (note !== undefined) {
-    trailing = <span className={noteStyle}>{note}</span>;
+    trailingContent = <span className={noteStyle}>{note}</span>;
   }
 
   return (
@@ -84,7 +91,12 @@ export const MobileHeader = ({
         <ChevronLeft aria-hidden="true" size={21} />
       </button>
       <span className={titleStyle}>{title}</span>
-      {trailing}
+      {search === undefined && trailingContent === null ? null : (
+        <div className={trailingSlot}>
+          {search}
+          {trailingContent}
+        </div>
+      )}
     </div>
   );
 };

@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { Home, Plus, Settings, Tag } from "lucide-react";
+import { Home, Plus, Search, Settings, Tag } from "lucide-react";
 import { css } from "styled-system/css";
+
+import { SearchLauncher } from "../search";
 
 const tabBar = css({
   alignItems: "stretch",
@@ -41,6 +43,7 @@ const tab = css({
   display: "flex",
   flex: 1,
   flexDirection: "column",
+  fontFamily: "inherit",
   fontSize: "meta",
   gap: "xs",
   justifyContent: "center",
@@ -79,6 +82,19 @@ export const MobileTabs = () => (
           </span>
           タグ
         </Link>
+      </li>
+      <li className={tabListItem}>
+        <SearchLauncher
+          hotkey={false}
+          renderTrigger={(open) => (
+            <button className={tab} onClick={open} type="button">
+              <span className={tabIcon}>
+                <Search aria-hidden="true" nonScalingStroke size={20} />
+              </span>
+              検索
+            </button>
+          )}
+        />
       </li>
       <li className={tabListItem}>
         <Link className={tab} to="/memos/new">

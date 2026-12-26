@@ -39,6 +39,17 @@ const groupCount = css({
   fontVariantNumeric: "tabular-nums",
 });
 
+const rowLink = css({
+  borderRadius: "14px",
+  display: "block",
+  textDecoration: "none",
+  _focusVisible: {
+    outline: "2px solid",
+    outlineColor: "focusRing",
+    outlineOffset: "2px",
+  },
+});
+
 const row = css({
   bg: "bgSurface",
   borderColor: "borderSubtle",
@@ -50,18 +61,12 @@ const row = css({
   display: "block",
   py: "xl",
   px: { base: "xl", md: "2xl" },
-  textDecoration: "none",
   transitionDuration: "faster",
   transitionProperty: "box-shadow, border-color",
   transitionTimingFunction: "standard",
   _hover: {
     borderColor: "accentBorder",
     boxShadow: "lift",
-  },
-  _focusVisible: {
-    outline: "2px solid",
-    outlineColor: "focusRing",
-    outlineOffset: "2px",
   },
 });
 
@@ -215,7 +220,14 @@ export const MemoList = memo(({ memos }: { memos: MemoSummary[] }) => {
 
 MemoList.displayName = "MemoList";
 
-export const MemoRow = memo(({ memo: item }: { memo: MemoSummary }) => {
+/** 一覧の行の中身。カード自体の見た目は `MemoRowCard` が持つ。 */
+const MemoRowBody = ({
+  memo: item,
+  shareTitle,
+}: {
+  memo: MemoSummary;
+  shareTitle: boolean;
+}) => {
   const stamp = dateStamp(item.createdAt);
 
   const hasMeta =
@@ -223,20 +235,22 @@ export const MemoRow = memo(({ memo: item }: { memo: MemoSummary }) => {
 
   const excerpt = excerptAfterHeading(item.heading, item.excerpt);
 
+  const title = <div className={titleStyle}>{item.heading}</div>;
+
   return (
-    <Link
-      className={`${row} memo-row`}
-      params={{ memoId: item.id }}
-      to="/memos/$memoId"
-    >
+    <>
       <div className={headRow}>
-        <ViewTransition
-          default="none"
-          name={`memo-title-${item.id}`}
-          share="auto"
-        >
-          <div className={titleStyle}>{item.heading}</div>
-        </ViewTransition>
+        {shareTitle ? (
+          <ViewTransition
+            default="none"
+            name={`memo-title-${item.id}`}
+            share="auto"
+          >
+            {title}
+          </ViewTransition>
+        ) : (
+          title
+        )}
         <span className={timeStyle}>
           {stamp.month}/{stamp.day} {timeLabel(item.createdAt)}
         </span>
@@ -256,8 +270,38 @@ export const MemoRow = memo(({ memo: item }: { memo: MemoSummary }) => {
           ) : null}
         </div>
       ) : null}
-    </Link>
+    </>
   );
-});
+};
+
+/**
+ * 一覧の行の見た目。一覧ではリンク、検索モーダルでは選択肢の中に置く。
+ * 共有要素の ViewTransition 名は一覧の行だけが持つ（同じ画面に2つ置けない）。
+ */
+export const MemoRowCard = memo(
+  ({
+    memo: item,
+    shareTitle = false,
+  }: {
+    memo: MemoSummary;
+    shareTitle?: boolean;
+  }) => (
+    <div className={row}>
+      <MemoRowBody memo={item} shareTitle={shareTitle} />
+    </div>
+  )
+);
+
+MemoRowCard.displayName = "MemoRowCard";
+
+export const MemoRow = memo(({ memo: item }: { memo: MemoSummary }) => (
+  <Link
+    className={`${rowLink} memo-row`}
+    params={{ memoId: item.id }}
+    to="/memos/$memoId"
+  >
+    <MemoRowCard memo={item} shareTitle />
+  </Link>
+));
 
 MemoRow.displayName = "MemoRow";

@@ -38,6 +38,10 @@ export type { ReferenceSectionCoreProps } from "./components/reference-section/c
 
 export { ReferenceSectionCore } from "./components/reference-section/core";
 
+export { SearchPaletteCore } from "./components/search-palette";
+
+export type { SearchPaletteStatus } from "./components/search-palette";
+
 export { SegmentedControl } from "./components/segmented-control";
 
 export type { SegmentedControlProps } from "./components/segmented-control";

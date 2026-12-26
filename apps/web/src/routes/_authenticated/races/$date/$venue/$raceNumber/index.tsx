@@ -14,6 +14,7 @@ import { css } from "styled-system/css";
 
 import { ReadError } from "../../../../../../components/query-fallbacks";
 import { MemoList } from "../../../../../../features/memo/memo-row";
+import { MobileSearchButton } from "../../../../../../features/search";
 import { raceMemosQuery } from "../../../../../../rpc/queries";
 
 export const Route = createFileRoute(
@@ -124,6 +125,7 @@ const RaceView = ({
             void navigate({ to: "/" });
           }
         }}
+        search={<MobileSearchButton />}
         title="レース"
       />
       <div className={head}>

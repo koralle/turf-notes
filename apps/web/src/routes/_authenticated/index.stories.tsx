@@ -65,23 +65,6 @@ export const Empty = meta.story({
   ],
 });
 
-/** 検索して一致するメモが無い状態（デバウンス後に再取得する）。 */
-export const SearchNoResults = meta.story({
-  loaders: [
-    mswHandlers(
-      rpcMockHandler({
-        memos: {
-          list: mockImpl.memos.list.handler(({ input }) =>
-            input.q === undefined || input.q === ""
-              ? { items: defaultMemos, nextCursor: null }
-              : { items: [], nextCursor: null }
-          ),
-        },
-      })
-    ),
-  ],
-});
-
 /** 一覧取得がサーバーエラーになった状態（`ReadError`）。 */
 export const LoadError = meta.story({
   loaders: [

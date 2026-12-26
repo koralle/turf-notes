@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@internationalized/date": "catalog:date",
+    "@tanstack/react-virtual": "catalog:tanstack",
     "@turf-notes/api-contract": "workspace:*",
     "@turf-notes/domain": "workspace:*",
     "lucide-react": "catalog:ui",

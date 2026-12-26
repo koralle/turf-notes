@@ -16,6 +16,7 @@
     "@orpc/contract": "catalog:rpc",
     "@orpc/react-query": "catalog:rpc",
     "@suspensive/react": "catalog:react",
+    "@tanstack/react-hotkeys": "catalog:tanstack",
     "@tanstack/react-query": "catalog:tanstack",
     "@tanstack/react-router": "catalog:tanstack",
     "@tanstack/react-router-ssr-query": "catalog:tanstack",

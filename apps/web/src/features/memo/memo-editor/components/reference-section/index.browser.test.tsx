@@ -10,7 +10,7 @@ import { createAppQueryClient } from "../../../../../rpc/query-client";
 const candidateHeading = "ソダシは道中で力みが出た";
 
 /**
- * ここだけが器（useDebouncedValue + memoRefSearchQuery）の担当。
+ * ここだけが器（useDebouncedValue + memoSearchQuery）の担当。
  * 殻の振る舞い（一覧・外す・上限・エラー）はパッケージ側のテストが見る。
  */
 describe("ReferenceSection（器）", () => {

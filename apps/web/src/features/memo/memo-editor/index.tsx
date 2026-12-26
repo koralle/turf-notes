@@ -28,6 +28,7 @@ import {
 import { css } from "styled-system/css";
 import { visuallyHidden } from "styled-system/patterns";
 
+import { MobileSearchButton } from "../../search";
 import { ReferenceSection } from "./components/reference-section";
 import { TagPicker } from "./components/tag-picker";
 import { useMemoDraft } from "./hooks/use-memo-draft";
@@ -370,6 +371,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
         onBack={() => {
           void navigate({ to: "/" });
         }}
+        search={<MobileSearchButton />}
         title={memo === undefined ? "新規メモ" : "メモを編集"}
       />
       <form

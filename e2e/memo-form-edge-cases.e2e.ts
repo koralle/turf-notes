@@ -7,7 +7,7 @@ const discardAndGoHome = async (screen: Screen) => {
   await screen.getByRole("button", "戻る", { visible: true }).tap();
   await screen.getByText("保存していない変更があります。").waitFor();
   await screen.getByRole("button", "破棄して移動").tap();
-  await screen.getByLabel("メモを検索").waitFor();
+  await screen.getByRole("button", "検索", { visible: true }).waitFor();
 };
 
 /**
