@@ -51,6 +51,7 @@ const Harness = ({
   onOpenChange,
   onRetry = noopRetry,
   onSelect,
+  stateAction,
   status = "ready",
 }: {
   candidates?: MemoSummary[];
@@ -60,6 +61,7 @@ const Harness = ({
   onOpenChange: (isOpen: boolean) => void;
   onRetry?: () => void;
   onSelect: (id: MemoSummary["id"]) => void;
+  stateAction?: ReactNode;
   status?: SearchPaletteCoreProps["status"];
 }) => {
   const [query, setQuery] = useState(initialQuery);
@@ -75,6 +77,7 @@ const Harness = ({
       onSelect={onSelect}
       query={query}
       renderCandidate={renderCandidate}
+      stateAction={stateAction}
       status={status}
     />
   );
@@ -122,21 +125,72 @@ describe("SearchPaletteCore の表示状態", () => {
     );
     await expect
       .element(
-        page.getByText(
-          "「ドウデュース」に一致するメモはありませんでした。検索語を変えるかクリアしてください。"
-        )
+        page.getByText("「ドウデュース」に一致するメモはありませんでした。")
+      )
+      .toBeVisible();
+    await expect
+      .element(
+        page.getByText("検索語を変えるか、別のキーワードで試してください。")
       )
       .toBeVisible();
 
     await rerender(
       <Harness onOpenChange={onOpenChange} onSelect={onSelect} status="error" />
     );
+    await expect.element(page.getByText("検索に失敗しました。")).toBeVisible();
     await expect
-      .element(
-        page.getByText(
-          "検索に失敗しました。通信状況を確認して、もう一度お試しください。"
-        )
-      )
+      .element(page.getByText("通信状況を確認して、もう一度お試しください。"))
+      .toBeVisible();
+  });
+
+  test("非 ready は結果領域の中央に置き、次に取る操作を出し、移動・開くのヒントを隠す", async () => {
+    const { onOpenChange, onSelect } = makeHandlers();
+
+    const { rerender } = await render(
+      <Harness
+        onOpenChange={onOpenChange}
+        onSelect={onSelect}
+        stateAction={<button type="button">次の操作</button>}
+        status="idle"
+      />
+    );
+
+    await expect
+      .element(page.getByRole("button", { name: "次の操作" }))
+      .toBeVisible();
+    await expect.element(page.getByText("移動")).not.toBeInTheDocument();
+    await expect.element(page.getByText(/閉じる/u)).toBeVisible();
+
+    const box = page
+      .getByText("タイトル・本文・タグからメモを検索できます。")
+      .element().parentElement?.parentElement;
+
+    const results = input().element().closest('[role="dialog"]');
+
+    if (box === null || box === undefined || results === null) {
+      throw new Error("状態表示の構造が見つからない");
+    }
+
+    const boxRect = box.getBoundingClientRect();
+    const dialogRect = results.getBoundingClientRect();
+
+    const centerOffset = Math.abs(
+      boxRect.top +
+        boxRect.height / 2 -
+        (dialogRect.top + dialogRect.height / 2)
+    );
+
+    expect(centerOffset).toBeLessThan(80);
+
+    await rerender(
+      <Harness
+        onOpenChange={onOpenChange}
+        onSelect={onSelect}
+        status="loading"
+      />
+    );
+    await expect
+      .element(page.getByRole("button", { name: "検索をやめる" }))
       .toBeVisible();
   });
 
@@ -155,7 +209,7 @@ describe("SearchPaletteCore の表示状態", () => {
 });
 
 describe("SearchPaletteCore のフォールバック", () => {
-  test("エラーで再試行を押すと onRetry を呼ぶ", async () => {
+  test("エラーで再試行を押すと onRetry を呼び、入力欄へフォーカスを戻す", async () => {
     const { onOpenChange, onSelect } = makeHandlers();
     const onRetry = vi.fn<() => void>();
 
@@ -168,9 +222,30 @@ describe("SearchPaletteCore のフォールバック", () => {
       />
     );
 
+    await expect.element(page.getByRole("alert")).toBeVisible();
     await userEvent.click(page.getByRole("button", { name: "再試行" }));
 
     expect(onRetry).toHaveBeenCalledExactlyOnceWith();
+    await expect.element(input()).toHaveFocus();
+  });
+
+  test("検索中をやめると入力を空にしてフォーカスを戻す", async () => {
+    const { onOpenChange, onSelect } = makeHandlers();
+
+    await render(
+      <Harness
+        initialQuery="ソダシ"
+        onOpenChange={onOpenChange}
+        onSelect={onSelect}
+        status="loading"
+      />
+    );
+
+    await expect.element(page.getByRole("status")).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "検索をやめる" }));
+
+    await expect.element(input()).toHaveValue("");
+    await expect.element(input()).toHaveFocus();
   });
 
   test("キーヒントとフッターの操作を表示する", async () => {

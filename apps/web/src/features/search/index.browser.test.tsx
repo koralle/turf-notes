@@ -75,6 +75,9 @@ describe("検索モーダル", () => {
     await expect
       .element(page.getByText("タイトル・本文・タグからメモを検索できます。"))
       .toBeVisible();
+    await expect
+      .element(dialog().getByRole("link", { name: "新規メモ" }))
+      .toBeVisible();
 
     await userEvent.type(input(), "ソダシ");
 
@@ -171,10 +174,16 @@ describe("検索モーダル", () => {
 
     await expect
       .element(
-        page.getByText(
-          "「ドウデュース」に一致するメモはありませんでした。検索語を変えるかクリアしてください。"
-        )
+        page.getByText("「ドウデュース」に一致するメモはありませんでした。")
       )
+      .toBeVisible();
+    await expect
+      .element(
+        page.getByText("検索語を変えるか、別のキーワードで試してください。")
+      )
+      .toBeVisible();
+    await expect
+      .element(dialog().getByRole("link", { name: "すべてのメモを見る" }))
       .toBeVisible();
   });
 
@@ -197,12 +206,9 @@ describe("検索モーダル", () => {
     await userEvent.click(trigger());
     await userEvent.type(input(), "ソダシ");
 
+    await expect.element(page.getByText("検索に失敗しました。")).toBeVisible();
     await expect
-      .element(
-        page.getByText(
-          "検索に失敗しました。通信状況を確認して、もう一度お試しください。"
-        )
-      )
+      .element(page.getByText("通信状況を確認して、もう一度お試しください。"))
       .toBeVisible();
   });
 
@@ -446,6 +452,81 @@ describe("検索モーダル", () => {
     await userEvent.click(page.getByRole("button", { name: "再試行" }));
 
     await expect.element(resultOf(/ソダシは道中で力みが出た/u)).toBeVisible();
+  });
+
+  test("idle の新規メモから新規メモ画面へ移動し、モーダルを閉じる", async () => {
+    const router = await renderApp("/");
+    await userEvent.click(trigger());
+
+    const link = dialog().getByRole("link", { name: "新規メモ" });
+
+    await expect.element(link).toBeVisible();
+    await userEvent.click(link);
+
+    await expect.element(dialog()).not.toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/memos/new");
+  });
+
+  test("空状態のすべてのメモを見るで一覧へ移動し、モーダルを閉じる", async () => {
+    network.use(
+      rpcMockHandler({
+        memos: {
+          list: mockImpl.memos.list.handler(({ input: listInput }) =>
+            listInput.q === undefined
+              ? { items: defaultMemos, nextCursor: null }
+              : { items: [], nextCursor: null }
+          ),
+        },
+      })
+    );
+
+    const router = await renderApp("/memos/new");
+    await userEvent.click(trigger());
+    await userEvent.type(input(), "ドウデュース");
+
+    const link = dialog().getByRole("link", { name: "すべてのメモを見る" });
+
+    await expect.element(link).toBeVisible();
+    await userEvent.click(link);
+
+    await expect.element(dialog()).not.toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/");
+  });
+
+  test("検索中をやめると入力を空にして idle に戻し、フォーカスを入力欄へ戻す", async () => {
+    const gate = Promise.withResolvers<undefined>();
+
+    network.use(
+      rpcMockHandler({
+        memos: {
+          list: mockImpl.memos.list.handler(async ({ input: listInput }) => {
+            if (listInput.q === undefined) {
+              return { items: defaultMemos, nextCursor: null };
+            }
+
+            await gate.promise;
+
+            return { items: [sodashiMemo], nextCursor: null };
+          }),
+        },
+      })
+    );
+
+    await renderApp("/");
+    await userEvent.click(trigger());
+    await userEvent.type(input(), "ソダシ");
+
+    await expect.element(page.getByText("検索中…")).toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: "検索をやめる" }));
+
+    await expect.element(input()).toHaveValue("");
+    await expect.element(input()).toHaveFocus();
+    await expect
+      .element(page.getByText("タイトル・本文・タグからメモを検索できます。"))
+      .toBeVisible();
+
+    gate.resolve(undefined);
   });
 
   test("モバイルではタブバーの検索から開く", async () => {

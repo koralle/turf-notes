@@ -1,6 +1,6 @@
 import type { MemoSummary } from "@turf-notes/api-contract/schemas";
 import { memoId } from "@turf-notes/domain";
-import { useState } from "react";
+import { startTransition, useState } from "react";
 import { expect, fn, screen } from "storybook/test";
 
 import { SearchPaletteCore } from ".";
@@ -63,7 +63,9 @@ const Opener = (props: SearchPaletteCoreProps) => {
     <>
       <Button
         onPress={() => {
-          setIsOpen(true);
+          startTransition(() => {
+            setIsOpen(true);
+          });
         }}
       >
         検索を開く
@@ -110,7 +112,7 @@ export const NoResults = meta.story({
 
     await expect(
       await screen.findByText(
-        "「ドウデュース」に一致するメモはありませんでした。検索語を変えるかクリアしてください。"
+        "「ドウデュース」に一致するメモはありませんでした。"
       )
     ).toBeInTheDocument();
   },
