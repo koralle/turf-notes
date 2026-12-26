@@ -17,13 +17,18 @@ export const SearchLauncher = ({
 }) => {
   const { isOpen, open, setIsOpen } = useSearchLauncher({ hotkey });
 
+  if (renderTrigger === undefined) {
+    return (
+      <>
+        <SearchTrigger onOpen={open} />
+        <SearchPalette isOpen={isOpen} onOpenChange={setIsOpen} />
+      </>
+    );
+  }
+
   return (
     <>
-      {renderTrigger === undefined ? (
-        <SearchTrigger onOpen={open} />
-      ) : (
-        renderTrigger(open)
-      )}
+      {renderTrigger(open)}
       <SearchPalette isOpen={isOpen} onOpenChange={setIsOpen} />
     </>
   );
