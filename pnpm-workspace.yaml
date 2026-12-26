@@ -81,7 +81,7 @@ catalogs:
 
   lint:
     "@interfere/landmines": 0.4.0
-    eslint-plugin-storybook: 11.0.7
+    eslint-plugin-storybook: 11.1.0
     oxfmt: 0.84.0
     oxlint: 1.99.0
     oxlint-plugin-react-doctor: 0.9.23
@@ -102,12 +102,12 @@ catalogs:
     hono: 5.0.4
 
   storybook:
-    "@storybook/addon-a11y": 11.0.7
-    "@storybook/addon-docs": 11.0.7
-    "@storybook/addon-vitest": 11.0.7
-    "@storybook/builder-vite": 11.0.7
-    "@storybook/tanstack-react": 11.0.7
-    storybook: 11.0.7
+    "@storybook/addon-a11y": 11.1.0
+    "@storybook/addon-docs": 11.1.0
+    "@storybook/addon-vitest": 11.1.0
+    "@storybook/builder-vite": 11.1.0
+    "@storybook/tanstack-react": 11.1.0
+    storybook: 11.1.0
 
   tanstack:
     "@tanstack/react-query": 5.108.9
