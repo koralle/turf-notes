@@ -10,6 +10,9 @@ updates:
     cooldown:
       default-days: 3
     open-pull-requests-limit: 15
+    ignore:
+      # エディタ（Zed）の LSP 用。vite-plus が固定する版に追随するだけにする。
+      - dependency-name: "tsrs"
     groups:
       # React 本体と型はバージョン同期が必須のため major もまとめて揃える
       react:

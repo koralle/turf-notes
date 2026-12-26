@@ -43,6 +43,7 @@
     "react-doctor": "catalog:tooling",
     "skills": "catalog:tooling",
     "testcontainers": "catalog:test",
+    "tsrs": "catalog:typescript",
     "ultracite": "catalog:lint",
     "vite-plus": "catalog:vite",
     "zod": "catalog:e2e"

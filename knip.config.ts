@@ -29,6 +29,8 @@ const config: KnipConfig = {
         "lefthook",
         "@tanstack/intent",
         "chrome-devtools-mcp",
+        // エディタ（Zed）が LSP として起動するだけで、コードからは import しない。
+        "tsrs",
         // Oxlint の jsPlugin は specifier 文字列で読む。"specifier: string" が
         // forge のソースにあるため、knip はルート（vite.config.ts 経由で読む）の
         // 宣言として見る。実際に依存しているのは packages/forge。

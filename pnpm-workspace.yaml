@@ -139,6 +139,10 @@ catalogs:
     "@tsconfig/strictest": 2.0.9
     "@types/node": 26.6.12
     type-fest: 6.0.3
+    # Rust 版 tsc / LSP。型検査は Vite+ が同梱したものを使い、こちらはエディタ
+    # （Zed の LSP）が node_modules 経由で起動するために置く。
+    # vite-plus が `=7.1.0` を固定しているので版を揃える。
+    tsrs: 7.1.0
     # Storybook の docgen は TypeScript 7 の compiler API が使えないので 6 系を渡す。
     typescript: 7.1.2
 
