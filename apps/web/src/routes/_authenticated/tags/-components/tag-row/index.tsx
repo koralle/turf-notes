@@ -76,8 +76,12 @@ export const TagRow = ({
     <Menu
       label={`${tag.name}のその他の操作`}
       onAction={(id) => {
-        if (id === "edit" || id === "delete") {
-          onAction(id, tag);
+        if (id === "edit") {
+          onAction("edit", tag);
+        }
+
+        if (id === "delete") {
+          onAction("delete", tag);
         }
       }}
     >
