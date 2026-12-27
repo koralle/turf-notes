@@ -24,33 +24,35 @@ export const TagGroups = () => {
     setTarget(null);
   };
 
+  if (all.length === 0) {
+    return (
+      <EmptyState icon={<Tag size={28} />}>
+        タグはまだありません。メモを作るときにタグを付けられます。
+      </EmptyState>
+    );
+  }
+
   return (
     <>
-      {all.length === 0 ? (
-        <EmptyState icon={<Tag size={28} />}>
-          タグはまだありません。メモを作るときにタグを付けられます。
-        </EmptyState>
-      ) : (
-        tagKinds.map((kind) => {
-          const groupTags = all.filter((tag) => tag.kind === kind);
+      {tagKinds.map((kind) => {
+        const groupTags = all.filter((tag) => tag.kind === kind);
 
-          if (groupTags.length === 0) {
-            return null;
-          }
+        if (groupTags.length === 0) {
+          return null;
+        }
 
-          return (
-            <TagGroup
-              key={kind}
-              kind={kind}
-              onAction={(action, tag) => {
-                setTarget({ action, tag });
-              }}
-              tags={groupTags}
-            />
-          );
-        })
-      )}
-      {target === null ? null : (
+        return (
+          <TagGroup
+            key={kind}
+            kind={kind}
+            onAction={(action, tag) => {
+              setTarget({ action, tag });
+            }}
+            tags={groupTags}
+          />
+        );
+      })}
+      {target !== null && (
         <TagDialogs
           deleteOpen={target.action === "delete"}
           editOpen={target.action === "edit"}

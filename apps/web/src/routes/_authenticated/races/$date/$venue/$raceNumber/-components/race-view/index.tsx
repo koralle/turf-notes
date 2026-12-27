@@ -74,27 +74,37 @@ export const RaceView = ({ date, venue, raceNumber, items }: RaceViewProps) => {
         >
           {fullDate(date)} {venue} {raceNumber}R
         </h1>
-        {raceName === undefined || raceName === null ? null : (
-          <div
-            className={css({
-              color: "textSecondary",
-              fontSize: "meta",
-              mt: "xs",
-            })}
-          >
-            {raceName}
-          </div>
-        )}
+        <RaceName name={raceName} />
       </div>
       <div className={timeline}>
-        {items.length === 0 ? (
-          <EmptyState icon={<Flag size={28} />}>
-            このレースのメモはまだありません。
-          </EmptyState>
-        ) : (
-          <MemoList memos={items} />
-        )}
+        <RaceMemoList items={items} />
       </div>
     </>
   );
+};
+
+const RaceName = ({ name }: { name: string | null | undefined }) => {
+  if (name === null || name === undefined) {
+    return null;
+  }
+
+  return (
+    <div
+      className={css({ color: "textSecondary", fontSize: "meta", mt: "xs" })}
+    >
+      {name}
+    </div>
+  );
+};
+
+const RaceMemoList = ({ items }: { items: MemoSummary[] }) => {
+  if (items.length === 0) {
+    return (
+      <EmptyState icon={<Flag size={28} />}>
+        このレースのメモはまだありません。
+      </EmptyState>
+    );
+  }
+
+  return <MemoList memos={items} />;
 };

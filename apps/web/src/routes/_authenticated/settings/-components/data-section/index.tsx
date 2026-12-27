@@ -38,11 +38,11 @@ export const DataSection = () => {
           エクスポート
         </Button>
       </div>
-      {exportFailed ? (
+      {exportFailed && (
         <ErrorBanner className={errorSpacing}>
           エクスポートに失敗しました
         </ErrorBanner>
-      ) : null}
+      )}
     </div>
   );
 };

@@ -3,6 +3,7 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import type { MemoSummary } from "@turf-notes/api-contract/schemas";
 import type { TagId } from "@turf-notes/domain";
 import { EmptyState, LoadMore, MobileHeader } from "@turf-notes/ui";
 import { Tag } from "lucide-react";
@@ -71,13 +72,7 @@ export const TagBody = ({ id }: { id: TagId }) => {
         tag={tag}
       />
       <div className={timeline}>
-        {items.length === 0 ? (
-          <EmptyState icon={<Tag size={28} />}>
-            このタグのメモはまだありません。
-          </EmptyState>
-        ) : (
-          <MemoList memos={items} />
-        )}
+        <TagMemoList items={items} />
         {memoList.hasNextPage ? (
           <LoadMore
             action={async () => {
@@ -86,7 +81,7 @@ export const TagBody = ({ id }: { id: TagId }) => {
           />
         ) : null}
       </div>
-      {editOpen || deleteOpen ? (
+      {(editOpen || deleteOpen) && (
         <TagDialogs
           deleteOpen={deleteOpen}
           editOpen={editOpen}
@@ -97,7 +92,19 @@ export const TagBody = ({ id }: { id: TagId }) => {
           onEditOpenChange={setEditOpen}
           tag={tag}
         />
-      ) : null}
+      )}
     </>
   );
+};
+
+const TagMemoList = ({ items }: { items: MemoSummary[] }) => {
+  if (items.length === 0) {
+    return (
+      <EmptyState icon={<Tag size={28} />}>
+        このタグのメモはまだありません。
+      </EmptyState>
+    );
+  }
+
+  return <MemoList memos={items} />;
 };

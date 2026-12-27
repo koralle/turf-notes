@@ -1,5 +1,6 @@
 import { Button, ConfirmDialog, ErrorBanner, TextField } from "@turf-notes/ui";
 import { Fingerprint, Plus, Trash2 } from "lucide-react";
+import type { ReactNode } from "react";
 import { css } from "styled-system/css";
 
 import { errorSpacing, section, sectionTitle } from "../../-lib/styles";
@@ -14,6 +15,16 @@ const passkeyAdd = css({
   gap: "sm",
   mt: "xl",
 });
+
+const note = css({
+  color: "textTertiary",
+  fontSize: "meta",
+  mt: "lg",
+});
+
+const Note = ({ children }: { children: ReactNode }) => (
+  <div className={note}>{children}</div>
+);
 
 export const PasskeySection = () => {
   const {
@@ -56,48 +67,20 @@ export const PasskeySection = () => {
         パスキーは端末の生体認証やセキュリティキーでサインインする手段です。
       </div>
 
-      {passkeyList.length === 0 ? (
-        <div
-          className={css({
-            color: "textTertiary",
-            fontSize: "meta",
-            mt: "lg",
-          })}
-        >
-          まだ登録されていません。
-        </div>
-      ) : (
-        passkeyList.map((passkey) => (
-          <PasskeyRow
-            isRenaming={renamingId === passkey.id}
-            key={passkey.id}
-            locked={lastPasskeyLocked}
-            onRenameDone={clearRename}
-            onRequestDelete={() => {
-              requestDelete({
-                id: passkey.id,
-                name: passkey.name ?? "パスキー",
-              });
-            }}
-            onStartRename={() => {
-              startRename(passkey.id);
-            }}
-            passkey={passkey}
-          />
-        ))
-      )}
+      <PasskeyRows
+        lastPasskeyLocked={lastPasskeyLocked}
+        onRenameDone={clearRename}
+        onRequestDelete={requestDelete}
+        onStartRename={startRename}
+        passkeys={passkeyList}
+        renamingId={renamingId}
+      />
 
-      {lastPasskeyLocked ? (
-        <div
-          className={css({
-            color: "textTertiary",
-            fontSize: "meta",
-            mt: "lg",
-          })}
-        >
+      {lastPasskeyLocked && (
+        <Note>
           パスワードサインインが無効なので、最後のパスキーは削除できません。先にパスキーを追加するか、パスワードサインインを有効にしてください。
-        </div>
-      ) : null}
+        </Note>
+      )}
 
       <div className={passkeyAdd}>
         <TextField
@@ -119,11 +102,11 @@ export const PasskeySection = () => {
         </Button>
       </div>
 
-      {addPasskeyFailed ? (
+      {addPasskeyFailed && (
         <ErrorBanner className={errorSpacing}>
           パスキーを登録できませんでした
         </ErrorBanner>
-      ) : null}
+      )}
       <ConfirmDialog
         action={deleteAction}
         confirmLabel="削除"
@@ -148,4 +131,40 @@ export const PasskeySection = () => {
       />
     </div>
   );
+};
+
+const PasskeyRows = ({
+  lastPasskeyLocked,
+  onRenameDone,
+  onRequestDelete,
+  onStartRename,
+  passkeys,
+  renamingId,
+}: {
+  lastPasskeyLocked: boolean;
+  onRenameDone: () => void;
+  onRequestDelete: (target: { id: string; name: string }) => void;
+  onStartRename: (id: string) => void;
+  passkeys: ReturnType<typeof usePasskeys>["passkeyList"];
+  renamingId: string | null;
+}) => {
+  if (passkeys.length === 0) {
+    return <Note>まだ登録されていません。</Note>;
+  }
+
+  return passkeys.map((passkey) => (
+    <PasskeyRow
+      isRenaming={renamingId === passkey.id}
+      key={passkey.id}
+      locked={lastPasskeyLocked}
+      onRenameDone={onRenameDone}
+      onRequestDelete={() => {
+        onRequestDelete({ id: passkey.id, name: passkey.name ?? "パスキー" });
+      }}
+      onStartRename={() => {
+        onStartRename(passkey.id);
+      }}
+      passkey={passkey}
+    />
+  ));
 };
