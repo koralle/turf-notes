@@ -4,6 +4,7 @@ import { Button, TagKindIcon } from "@turf-notes/ui";
 import { RotateCw } from "lucide-react";
 import { useId, useTransition } from "react";
 import { css } from "styled-system/css";
+import { visuallyHidden } from "styled-system/patterns";
 
 import { selectSidebarTags } from "../../lib/sidebar-tags";
 import { tagsQuery } from "../../rpc/queries";
@@ -71,6 +72,22 @@ const sideEmpty = css({
   py: "xs",
 });
 
+// 初回取得の間は、行が後から入っても高さが跳ねないよう箱だけ先に置く。
+const loadingList = css({
+  display: "flex",
+  flexDirection: "column",
+  gap: "hair",
+});
+
+const loadingRow = css({
+  bg: "bgSunken",
+  borderRadius: "8px",
+  minH: "28px",
+  _pointerCoarse: { minH: "44px" },
+});
+
+const srLoading = visuallyHidden();
+
 const tagRow = css({
   alignItems: "center",
   borderRadius: "8px",
@@ -113,10 +130,15 @@ const tagName = css({
  * 最近使ったタグ。取得に失敗したときは一覧の代わりに再試行を出す
  * （空の一覧と見分けが付くように）。
  */
-export const RecentTags = () => {
+export const RecentTags = ({
+  onNavigate,
+}: {
+  onNavigate?: (() => void) | undefined;
+} = {}) => {
   // `/_authenticated` の beforeLoad が温めている。ここは読むだけ。
   const tags = useQuery(tagsQuery);
   const recentTagsId = useId();
+
   // 再取得を transition にすると、待っている間も一覧の描画を止めない。
   // React 19 は async の完了まで isPending を立てるので、ボタンの読み込み中も自前の state 無しで出せる。
   const [isPending, startTransition] = useTransition();
@@ -150,9 +172,23 @@ export const RecentTags = () => {
     );
   }
 
-  // 取得前は空と区別が付かないので、見出しごと出さない（一瞬なので skeleton は置かない）。
+  // 取得前は空と区別が付かないので、見出しと読み込み中の箱を出す。
   if (tags.data === undefined) {
-    return null;
+    return (
+      <nav aria-busy="true" aria-labelledby={recentTagsId}>
+        <div className={sideHead}>
+          <span className={sideLabel} id={recentTagsId}>
+            最近のタグ
+          </span>
+        </div>
+        <output className={loadingList}>
+          <span className={srLoading}>タグを読み込み中…</span>
+          <span aria-hidden="true" className={loadingRow} />
+          <span aria-hidden="true" className={loadingRow} />
+          <span aria-hidden="true" className={loadingRow} />
+        </output>
+      </nav>
+    );
   }
 
   const allTags = tags.data;
@@ -170,6 +206,7 @@ export const RecentTags = () => {
             activeOptions={{ exact: true }}
             aria-label="すべてのタグ"
             className={sideMore}
+            onClick={onNavigate}
             to="/tags"
           >
             すべて
@@ -184,6 +221,7 @@ export const RecentTags = () => {
             <li key={tag.id}>
               <Link
                 className={tagRow}
+                onClick={onNavigate}
                 params={{ tagId: String(tag.id) }}
                 to="/tags/$tagId"
               >

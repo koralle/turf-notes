@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { css } from "styled-system/css";
 import { visuallyHidden } from "styled-system/patterns";
 
-import { MobileTabs } from "../mobile-tabs";
+import { MobileNav } from "../mobile-nav";
 import { SearchProvider } from "../search";
 import { Sidebar } from "../sidebar";
 
@@ -104,12 +104,12 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
           メインコンテンツへスキップ
         </a>
         <Sidebar />
+        {isTopLevel ? <MobileNav /> : null}
         <main className={mainCol} id="main-content" ref={mainRef} tabIndex={-1}>
           <ViewTransition default="none" enter="auto" exit="auto">
             {children}
           </ViewTransition>
         </main>
-        {isTopLevel ? <MobileTabs /> : null}
       </div>
     </SearchProvider>
   );

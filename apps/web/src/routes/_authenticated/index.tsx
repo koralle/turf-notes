@@ -4,7 +4,6 @@ import { EmptyState, LoadMore, buttonClass } from "@turf-notes/ui";
 import { NotebookText, Plus } from "lucide-react";
 import { memo } from "react";
 import { css } from "styled-system/css";
-import { visuallyHidden } from "styled-system/patterns";
 
 import { QueryBoundary } from "../../components/query-boundary";
 import { ReadError } from "../../components/query-fallbacks";
@@ -19,8 +18,12 @@ export const Route = createFileRoute("/_authenticated/")({
   component: HomePage,
 });
 
-// 読み上げにだけ渡す文字列用。
-const srOnly = visuallyHidden();
+const pageTitle = css({
+  fontSize: "display",
+  m: 0,
+  mb: "sm",
+  textStyle: "heading",
+});
 
 const timeline = css({
   flex: 1,
@@ -33,14 +36,12 @@ const timeline = css({
 
 function HomePage() {
   return (
-    <>
-      <h1 className={srOnly}>メモ</h1>
-      <div className={timeline}>
-        <QueryBoundary>
-          <Timeline />
-        </QueryBoundary>
-      </div>
-    </>
+    <div className={timeline}>
+      <h1 className={pageTitle}>メモ</h1>
+      <QueryBoundary>
+        <Timeline />
+      </QueryBoundary>
+    </div>
   );
 }
 

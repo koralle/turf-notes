@@ -49,7 +49,7 @@ export const Route = createFileRoute("/_authenticated/settings/")({
 });
 
 const wrap = css({
-  // サイドバーが出る幅（= PC 並みに広い）のときだけ列を絞る。タブバー側では横幅いっぱいに使う。
+  // サイドバーが出る幅（= PC 並みに広い）のときだけ列を絞る。上部バー側では横幅いっぱいに使う。
   _sidebar: { maxWidth: "640px" },
   px: "page",
   py: { base: "2xl", md: "4xl" },

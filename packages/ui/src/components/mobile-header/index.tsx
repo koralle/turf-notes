@@ -57,7 +57,7 @@ const noteStyle = css({
 });
 
 /**
- * スマートフォン用のサブ画面ヘッダー。タブバーを隠す画面で使う。
+ * スマートフォン用のサブ画面ヘッダー。上部バーを置くトップレベル画面の外で使う。
  * PC では表示しない（`md` で `display: none`）。
  */
 export const MobileHeader = ({

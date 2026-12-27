@@ -42,7 +42,11 @@ const navItem = css({
 });
 
 /** ホームとタグ一覧。タグには全体の件数だけを添える。 */
-export const MainNav = () => {
+export const MainNav = ({
+  onNavigate,
+}: {
+  onNavigate?: (() => void) | undefined;
+} = {}) => {
   // `/_authenticated` の beforeLoad が温めている。ここは読むだけ。
   const tags = useQuery(tagsQuery);
   const tagCount = tags.data?.length ?? 0;
@@ -51,13 +55,23 @@ export const MainNav = () => {
     <nav aria-label="メイン">
       <ul className={navList({ currentAnchor: "main" })}>
         <li>
-          <Link activeOptions={{ exact: true }} className={navItem} to="/">
+          <Link
+            activeOptions={{ exact: true }}
+            className={navItem}
+            onClick={onNavigate}
+            to="/"
+          >
             <Home aria-hidden="true" nonScalingStroke size={15} />
             ホーム
           </Link>
         </li>
         <li>
-          <Link activeOptions={{ exact: true }} className={navItem} to="/tags">
+          <Link
+            activeOptions={{ exact: true }}
+            className={navItem}
+            onClick={onNavigate}
+            to="/tags"
+          >
             <Tag aria-hidden="true" nonScalingStroke size={15} />
             タグ
             {tagCount > 0 ? (
