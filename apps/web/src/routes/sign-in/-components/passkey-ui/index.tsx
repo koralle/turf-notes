@@ -108,11 +108,7 @@ export const PasskeyUI = ({
           onPress={onTogglePassword}
           variant="subtle"
         >
-          {passwordExpanded ? (
-            <ChevronUp aria-hidden="true" size={14} />
-          ) : (
-            <ChevronDown aria-hidden="true" size={14} />
-          )}
+          <Chevron expanded={passwordExpanded} />
           その他の方法でログインする
         </Button>
       ) : (
@@ -120,4 +116,12 @@ export const PasskeyUI = ({
       )}
     </>
   );
+};
+
+const Chevron = ({ expanded }: { expanded: boolean }) => {
+  if (expanded) {
+    return <ChevronUp aria-hidden="true" size={14} />;
+  }
+
+  return <ChevronDown aria-hidden="true" size={14} />;
 };
