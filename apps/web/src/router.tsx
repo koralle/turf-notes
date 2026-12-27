@@ -1,3 +1,4 @@
+import { HotkeysProvider, detectPlatform } from "@tanstack/react-hotkeys";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
   Link,
@@ -50,6 +51,11 @@ export const getRouter = () => {
     void leaveForSignIn();
   });
 
+  // 検索のショートカット表記は `useShortcutLabel` が SSR では空にしてハイドレート後に
+  // 実機の表記へ切り替えるので、サーバー側で linux になっても食い違わない。
+  // provider に platform を渡さないとライブラリがサーバー描画で warning を出す。
+  const hotkeysDefaultOptions = { platform: detectPlatform() };
+
   const router = createTanStackRouter({
     context: { queryClient },
     defaultErrorComponent: RouteLoadFailed,
@@ -61,7 +67,11 @@ export const getRouter = () => {
     scrollRestoration: true,
     scrollToTopSelectors: ["#main-content"],
     Wrap: ({ children }) => (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+      <QueryClientProvider client={queryClient}>
+        <HotkeysProvider defaultOptions={hotkeysDefaultOptions}>
+          {children}
+        </HotkeysProvider>
+      </QueryClientProvider>
     ),
     routeTree,
   });

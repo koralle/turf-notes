@@ -64,16 +64,22 @@ export default defineConfig(({ command }) => {
     command === "serve"
       ? cloudflare({
           auxiliaryWorkers: [apiAuxiliaryWorker(apiDevVars())],
+          // 既定は 9229 固定なので、複数の worktree を同時に起動すると衝突する。
+          // 0 にすると空いているポートを選ぶ（warning も出ない）。
+          inspectorPort: 0,
           viteEnvironment: { name: "ssr" },
         })
-      : cloudflare({ viteEnvironment: { name: "ssr" } });
+      : cloudflare({ inspectorPort: 0, viteEnvironment: { name: "ssr" } });
 
   return {
     plugins: lazyPlugins(() => [
       devDbUrlPlugin(),
       cloudflarePlugin,
       tanstackStart({
-        router: { routeFileIgnorePattern: String.raw`\.stories\.(ts|tsx)$` },
+        // ルート直下のテストとストーリーはルートとして読ませない。
+        router: {
+          routeFileIgnorePattern: String.raw`\.(stories|test)\.(ts|tsx)$`,
+        },
       }),
       viteReact(),
     ]),
@@ -85,7 +91,28 @@ export default defineConfig(({ command }) => {
     run: {
       tasks: {
         // 生成物は 127 ファイルになるので、タスク既定のキャッシュに載せて復元で済ませる。
-        "panda-codegen": { command: "panda codegen --max-warnings=0" },
+        "panda-codegen": {
+          cache: {
+            // .cloudflare / .tanstack / .vitest / dist / storybook-static / styled-system は
+            // ビルドや実行の出力で、codegen の入力ではない。置いてあるだけでキャッシュが落ちるのを防ぐ。
+            input: [
+              { auto: true },
+              "!.cloudflare",
+              "!.cloudflare/**",
+              "!.tanstack",
+              "!.tanstack/**",
+              "!.vitest",
+              "!.vitest/**",
+              "!dist",
+              "!dist/**",
+              "!storybook-static",
+              "!storybook-static/**",
+              "!styled-system",
+              "!styled-system/**",
+            ],
+          },
+          command: "panda codegen --max-warnings=0",
+        },
         // テストとビルドは副作用（実 DB・Docker・Cloudflare の出力）を持つのでキャッシュしない。
         build: {
           cache: false,
@@ -119,6 +146,10 @@ export default defineConfig(({ command }) => {
       // `PORTLESS=0 pnpm dev` では 3000 で待ち受ける。
       port: devServerPort,
       strictPort: true,
+      watch: {
+        // build-storybook の出力まで監視すると、ページのリロードが走る。
+        ignored: ["**/storybook-static/**"],
+      },
     },
   };
 });

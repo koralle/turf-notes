@@ -1,19 +1,13 @@
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { Button, Kbd } from "@turf-notes/ui";
 import { Search } from "lucide-react";
-import type { ReactNode, TransitionFunction } from "react";
-import {
-  createContext,
-  startTransition,
-  use,
-  useCallback,
-  useRef,
-  useState,
-} from "react";
+import type { ReactNode } from "react";
+import { startTransition, useCallback, useRef, useState } from "react";
 import { Dialog, Modal, ModalOverlay } from "react-aria-components";
 import { css } from "styled-system/css";
 
 import { SearchModalContent } from "./modal";
+import { OpenSearchContext, useOpenSearch } from "./use-open-search";
 import { useShortcutLabel } from "./use-shortcut-label";
 
 // コマンドパレットの配置。画面の上寄りに置く。
@@ -127,12 +121,6 @@ const headerSearchButton = css({
   p: 0,
   w: "44px",
 });
-
-/* v8 ignore next -- @preserve provider の外では検索を開かない（単体の Story 用） */
-const noopOpen = (): void => undefined;
-const OpenSearchContext = createContext<TransitionFunction>(noopOpen);
-
-export const useOpenSearch = () => use(OpenSearchContext);
 
 /** 検索モーダルの開閉を1か所で持ち、認証済みレイアウトに1つだけ置く。 */
 export const SearchProvider = ({ children }: { children: ReactNode }) => {

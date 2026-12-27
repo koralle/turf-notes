@@ -13,7 +13,7 @@ import { renderApp } from "../../../mocks/route.test-utils";
 import { createTestRouter } from "../../../mocks/router";
 import { defaultUser, mockImpl, rpcMockHandler } from "../../../mocks/rpc";
 import { createAppQueryClient } from "../../../rpc/query-client";
-import { SettingsPage } from "./";
+import { Route } from "./";
 
 const updatePasskeySchema = v.object({
   id: v.string(),
@@ -61,7 +61,11 @@ const renderPendingSettings = async () => {
     })
   );
 
-  const router = createTestRouter(SettingsPage, ["/"], "/");
+  if (Route.options.component === undefined) {
+    throw new Error("設定画面の component がありません");
+  }
+
+  const router = createTestRouter(Route.options.component, ["/"], "/");
 
   await render(
     <QueryClientProvider client={createAppQueryClient()}>

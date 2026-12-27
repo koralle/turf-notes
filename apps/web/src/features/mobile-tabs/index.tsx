@@ -3,7 +3,7 @@ import { Home, Plus, Search, Settings, Tag } from "lucide-react";
 import { startTransition } from "react";
 import { css } from "styled-system/css";
 
-import { useOpenSearch } from "../search";
+import { useOpenSearch } from "../search/use-open-search";
 
 const tabBar = css({
   alignItems: "stretch",
