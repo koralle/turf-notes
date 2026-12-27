@@ -93,6 +93,8 @@ const uiPreset = definePreset({
           // fast と moderate の間。行の面が次の行へ移るような、短いが目で追いたい移動。
           brisk: { value: "190ms" },
           moderate: { value: "240ms" },
+          // moderate と slow の間。ドロワーの開く動作のように、減速を目で追える長さ。
+          relaxed: { value: "350ms" },
           slow: { value: "400ms" },
         },
         easings: {
@@ -101,7 +103,8 @@ const uiPreset = definePreset({
           // 旧 exit は減速で始まる曲線で、閉じる瞬間がもっさり感じられた。
           enter: { value: "cubic-bezier(0.2, 0, 0, 1)" },
           exit: { value: "cubic-bezier(0.2, 0, 0, 1)" },
-          drawer: { value: "cubic-bezier(0.32, 0.72, 0, 1)" },
+          // ドロワーの開閉用。即座に動き出して滑らかに減速する（easeOutQuad）。
+          drawer: { value: "cubic-bezier(0.25, 0.46, 0.45, 0.94)" },
           linear: { value: "linear" },
         },
       },
@@ -200,7 +203,7 @@ const uiPreset = definePreset({
       },
     },
     // サイドバー（PC 用の2カラム）を出す条件。横向きスマホは幅が広くても高さが足りないので
-    // タブバー側に切り替える。サイドバー・タブバー・上部バー・ページ幅が同じ判断をするので、
+    // 上部バー側に切り替える。サイドバー・上部バー・ページ幅が同じ判断をするので、
     // 「2カラムかどうか」はここ1か所だけに書く。
     // 否定を MQ4 の `not` ではなくカンマ区切り（= または）で書いているのは、
     // カンマがどのブラウザでも効くため。

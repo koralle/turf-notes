@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Settings, User } from "lucide-react";
+import { startTransition } from "react";
+import type { TransitionFunction } from "react";
 import { css } from "styled-system/css";
 import { visuallyHidden } from "styled-system/patterns";
 
@@ -15,7 +17,7 @@ const accountDivider = css({
 });
 
 // 左下のユーザー行は、他のアプリと同じく押すと自分の設定へ行く行にする。
-// 設定の導線はここ 1 か所だけ（歯車はモバイルのタブと同じアイコン）。
+// 設定の導線はここ 1 か所だけ（歯車はモバイルの設定と同じアイコン）。
 const account = css({
   alignItems: "center",
   borderRadius: "8px",
@@ -84,8 +86,19 @@ const accountHint = visuallyHidden();
  * （`routes/_authenticated/route.tsx`）。この行が描かれるときユーザーは必ずいるので、
  * `undefined` はその約束を外したときだけ。行ごと出さない。
  */
-export const AccountRow = () => {
+export const AccountRow = ({
+  onNavigate,
+}: {
+  onNavigate?: TransitionFunction | undefined;
+} = {}) => {
   const user = useQuery(meQuery).data;
+
+  const handleNavigate =
+    onNavigate === undefined
+      ? undefined
+      : () => {
+          startTransition(onNavigate);
+        };
 
   if (user === undefined) {
     return null;
@@ -93,7 +106,7 @@ export const AccountRow = () => {
 
   return (
     <div className={accountDivider}>
-      <Link className={account} to="/settings">
+      <Link className={account} onClick={handleNavigate} to="/settings">
         <span aria-hidden="true" className={avatar}>
           <User nonScalingStroke size={16} />
         </span>

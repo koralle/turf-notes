@@ -484,6 +484,7 @@ describe("検索モーダル", () => {
     await page.viewport(390, 844);
     await renderApp("/");
     await userEvent.click(trigger());
+    await expect.element(dialog()).toBeVisible();
     await userEvent.type(input(), "ソダシ");
 
     await expect.element(resultOf(/ソダシは道中で力みが出た/u)).toBeVisible();
@@ -499,6 +500,7 @@ describe("検索モーダル", () => {
     await page.viewport(320, 568);
     await renderApp("/");
     await userEvent.click(trigger());
+    await expect.element(dialog()).toBeVisible();
 
     const close = page.getByRole("button", { name: "閉じる" });
 
@@ -684,15 +686,19 @@ describe("検索モーダル", () => {
     gate.resolve(undefined);
   });
 
-  test("モバイルではタブバーの検索から開く", async () => {
+  test("モバイルではヘッダーの検索から開き、閉じると検索ボタンへフォーカスを戻す", async () => {
     await page.viewport(390, 844);
     await renderApp("/");
-    await expect.element(trigger()).toBeVisible();
 
+    await expect.element(trigger()).toBeVisible();
     expect(trigger().element().getAttribute("aria-haspopup")).toBe("dialog");
     await userEvent.click(trigger());
 
     await expect.element(dialog()).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+
+    await expect.element(dialog()).not.toBeInTheDocument();
+    await expect.element(trigger()).toHaveFocus();
   });
 
   test("モバイルのサブ画面ではヘッダーの検索から開く", async () => {

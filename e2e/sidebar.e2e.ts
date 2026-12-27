@@ -48,20 +48,20 @@ describe("サイドバー", { session: "me" }, () => {
     expect(html.recentTags).toBe(true);
   });
 
-  test("幅が 768px 未満ではサイドバーが畳まれ、タブバーに替わる", async ({
+  test("幅が 768px 未満ではサイドバーが畳まれ、上部バーに替わる", async ({
     app,
     browser,
     screen,
   }) => {
     await browser.setViewport({ width: 767, height: 1024 });
     await app.open("/");
-    await screen.getByRole("link", "新規").waitFor();
+    await screen.getByRole("button", "メニュー").waitFor();
 
     // サイドバーの中身は描かれない（ホームの空表示にも「新規メモ」があるので、
     // サイドバー固有の「最近のタグ」で見る）。
     await expect(screen.getByText("最近のタグ", { visible: true })).toHaveCount(
       0
     );
-    await expect(screen.getByRole("link", "新規")).toBeVisible();
+    await expect(screen.getByRole("link", "新規メモ")).toBeVisible();
   });
 });
