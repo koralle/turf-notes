@@ -26,6 +26,7 @@ import { css, cx } from "styled-system/css";
 
 import { MissingMemo, ReadError } from "../../../../components/query-fallbacks";
 import { RaceBadgeLink } from "../../../../features/race/race-badge";
+import { MobileSearchButton } from "../../../../features/search";
 import { client, isMissing, orpc } from "../../../../rpc/client";
 import { memoQuery } from "../../../../rpc/queries";
 
@@ -250,6 +251,7 @@ function MemoDetailPage() {
             void navigate({ to: "/" });
           }
         }}
+        search={<MobileSearchButton />}
         title="メモ"
       />
       <MemoDetail memoId={memoId} onDeleteRequest={requestDelete} />

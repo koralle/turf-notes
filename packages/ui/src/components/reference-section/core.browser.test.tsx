@@ -5,7 +5,7 @@ import { describe, expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { ReferenceSectionCore } from "./core";
+import { ReferenceCandidateList, ReferenceSectionCore } from "./core";
 
 const inputId = "ref-query";
 
@@ -45,12 +45,18 @@ const Harness = ({
 
   return (
     <ReferenceSectionCore
-      candidates={candidates}
+      candidateList={
+        <ReferenceCandidateList
+          candidates={candidates}
+          links={links}
+          memoId={selfId}
+          onAdd={onAdd ?? (() => {})}
+          onQueryChange={setQuery}
+        />
+      }
       errors={errors}
       inputId={inputId}
       links={links}
-      memoId={selfId}
-      onAdd={onAdd ?? (() => {})}
       onQueryChange={setQuery}
       onRemove={onRemove ?? (() => {})}
       query={query}

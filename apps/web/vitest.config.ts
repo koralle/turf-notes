@@ -211,6 +211,7 @@ export default defineConfig({
             "@orpc/react-query",
             "@orpc/server",
             "@orpc/server/fetch",
+            "react-aria-components",
             "valibot",
           ],
         },

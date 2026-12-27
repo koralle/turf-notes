@@ -1,4 +1,5 @@
 import { ChevronDown } from "lucide-react";
+import type { TransitionFunction } from "react";
 import { useTransition } from "react";
 import { css } from "styled-system/css";
 
@@ -11,11 +12,7 @@ const layout = css({ mt: "xl", w: "100%" });
  * 取得中は保留状態にして、連打と「何も起きていない」感を防ぐ。
  * 保留状態はこの部品の transition が持ち、`action` の完了まで続く。
  */
-export const LoadMore = ({
-  action,
-}: {
-  action: () => void | Promise<void>;
-}) => {
+export const LoadMore = ({ action }: { action: TransitionFunction }) => {
   const [isPending, startTransition] = useTransition();
 
   return (

@@ -48,6 +48,20 @@ describe("MobileHeader", () => {
     expect(screen.getByText("未保存").elements()).toHaveLength(0);
   });
 
+  test("検索の入口を右側に置ける", async () => {
+    const screen = await render(
+      <MobileHeader
+        onBack={() => {}}
+        search={<button type="button">検索</button>}
+        title="メモ"
+      />
+    );
+
+    await expect
+      .element(screen.getByRole("button", { name: "検索" }))
+      .toBeVisible();
+  });
+
   test("action も note も渡さないとき、右側には何も置かない", async () => {
     const screen = await render(
       <MobileHeader onBack={() => {}} title="メモを編集" />

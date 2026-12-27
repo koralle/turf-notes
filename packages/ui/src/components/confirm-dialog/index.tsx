@@ -1,5 +1,5 @@
 import { Trash2, X } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ReactNode, TransitionFunction } from "react";
 import { useTransition } from "react";
 import {
   Dialog,
@@ -123,7 +123,7 @@ export const ConfirmDialog = ({
   variant = "primary",
 }: {
   /** 確定の操作。reject しても ErrorBoundary には届かない。 */
-  action?: () => void | Promise<void>;
+  action?: TransitionFunction;
   cancelLabel?: string;
   confirmLabel: string;
   /** 結果の説明（例: 元に戻せない旨）。 */

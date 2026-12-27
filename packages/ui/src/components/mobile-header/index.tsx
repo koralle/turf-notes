@@ -1,5 +1,6 @@
 import { ChevronLeft } from "lucide-react";
-import type { ReactNode } from "react";
+import { startTransition } from "react";
+import type { ReactNode, TransitionFunction } from "react";
 import { css } from "styled-system/css";
 
 const headerStyle = css({
@@ -36,17 +37,22 @@ const backStyle = css({
 
 const titleStyle = css({ fontSize: "subhead", textStyle: "heading" });
 
+const trailingSlot = css({
+  alignItems: "center",
+  display: "flex",
+  gap: "xs",
+  ml: "auto",
+  pr: "sm",
+});
+
 const actionSlot = css({
   alignItems: "center",
   display: "flex",
-  ml: "auto",
-  pr: "sm",
 });
 
 const noteStyle = css({
   color: "textTertiary",
   fontSize: "meta",
-  ml: "auto",
   pr: "lg",
 });
 
@@ -59,18 +65,20 @@ export const MobileHeader = ({
   onBack,
   action,
   note,
+  search,
 }: {
   title: string;
-  onBack: () => void;
+  onBack: TransitionFunction;
   action?: ReactNode | undefined;
   note?: string | undefined;
+  search?: ReactNode | undefined;
 }) => {
-  let trailing: ReactNode = null;
+  let trailingContent: ReactNode = null;
 
   if (action !== undefined) {
-    trailing = <div className={actionSlot}>{action}</div>;
+    trailingContent = <div className={actionSlot}>{action}</div>;
   } else if (note !== undefined) {
-    trailing = <span className={noteStyle}>{note}</span>;
+    trailingContent = <span className={noteStyle}>{note}</span>;
   }
 
   return (
@@ -78,13 +86,20 @@ export const MobileHeader = ({
       <button
         aria-label="戻る"
         className={backStyle}
-        onClick={onBack}
+        onClick={() => {
+          startTransition(onBack);
+        }}
         type="button"
       >
         <ChevronLeft aria-hidden="true" size={21} />
       </button>
       <span className={titleStyle}>{title}</span>
-      {trailing}
+      {search === undefined && trailingContent === null ? null : (
+        <div className={trailingSlot}>
+          {search}
+          {trailingContent}
+        </div>
+      )}
     </div>
   );
 };

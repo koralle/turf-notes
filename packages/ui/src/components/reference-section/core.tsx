@@ -1,5 +1,6 @@
 import type { MemoRef, MemoSummary } from "@turf-notes/api-contract/schemas";
 import { ArrowRight, Link2, Plus, X } from "lucide-react";
+import type { ReactNode } from "react";
 import { memo } from "react";
 import { Button, Input, Label, SearchField } from "react-aria-components";
 import { css } from "styled-system/css";
@@ -59,28 +60,24 @@ const actionLink = css({
 });
 
 export interface ReferenceSectionCoreProps {
-  /** 参照の候補。検索は器が持つので、殻は props だけで描ける。 */
-  candidates: Pick<MemoSummary, "id" | "heading">[];
+  /** 参照の候補一覧。取得と待ちは器が持ち、殻は受け取った要素を並べるだけ。 */
+  candidateList: ReactNode;
   errors: MemoDraftErrors;
   inputId: string;
   links: MemoRef[];
-  memoId: string | undefined;
-  onAdd: (link: MemoRef) => void;
   onQueryChange: (value: string) => void;
   onRemove: (id: MemoRef["id"]) => void;
   query: string;
 }
 
 /**
- * 参照の一覧と検索欄。候補は props で受け取り、取得と debounce は器が持つ。
+ * 参照の一覧と検索欄。候補は要素で受け取り、取得と debounce は器が持つ。
  */
 const ReferenceSectionCoreBase = ({
-  candidates,
+  candidateList,
   errors,
   inputId,
   links,
-  memoId,
-  onAdd,
   onQueryChange,
   onRemove,
   query,
@@ -129,6 +126,31 @@ const ReferenceSectionCoreBase = ({
         placeholder="メモを検索して参照を追加"
       />
     </SearchField>
+    {candidateList}
+  </section>
+);
+
+export const ReferenceSectionCore = memo(ReferenceSectionCoreBase);
+
+ReferenceSectionCore.displayName = "ReferenceSectionCore";
+
+export interface ReferenceCandidateListProps {
+  candidates: Pick<MemoSummary, "id" | "heading">[];
+  links: MemoRef[];
+  memoId: string | undefined;
+  onAdd: (link: MemoRef) => void;
+  onQueryChange: (value: string) => void;
+}
+
+/** 参照の候補。自分自身と参照済みを除き、5 件まで出す。 */
+export const ReferenceCandidateList = ({
+  candidates,
+  links,
+  memoId,
+  onAdd,
+  onQueryChange,
+}: ReferenceCandidateListProps) => (
+  <>
     {candidates
       .filter(
         (item) =>
@@ -148,9 +170,7 @@ const ReferenceSectionCoreBase = ({
           {item.heading}
         </Button>
       ))}
-  </section>
+  </>
 );
 
-export const ReferenceSectionCore = memo(ReferenceSectionCoreBase);
-
-ReferenceSectionCore.displayName = "ReferenceSectionCore";
+ReferenceCandidateList.displayName = "ReferenceCandidateList";

@@ -1,5 +1,6 @@
 import { Pencil, Trash2 } from "lucide-react";
-import { useId } from "react";
+import { startTransition, useId } from "react";
+import type { TransitionFunction } from "react";
 import { css } from "styled-system/css";
 
 import { Button } from "../button";
@@ -32,8 +33,8 @@ export const DiscardBar = ({
   onContinue,
   onDiscard,
 }: {
-  onContinue: () => void;
-  onDiscard: () => void;
+  onContinue: TransitionFunction;
+  onDiscard: TransitionFunction;
 }) => {
   const messageId = useId();
 
@@ -46,12 +47,19 @@ export const DiscardBar = ({
         // 破壊的な側ではなく、安全側の選択肢にフォーカスを置く。
         aria-describedby={messageId}
         autoFocus
-        onPress={onContinue}
+        onPress={() => {
+          startTransition(onContinue);
+        }}
       >
         <Pencil aria-hidden="true" size={12} />
         編集を続ける
       </Button>
-      <Button onPress={onDiscard} variant="danger">
+      <Button
+        onPress={() => {
+          startTransition(onDiscard);
+        }}
+        variant="danger"
+      >
         <Trash2 aria-hidden="true" size={12} />
         破棄して移動
       </Button>

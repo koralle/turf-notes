@@ -22,6 +22,7 @@ import { css } from "styled-system/css";
 import { QueryBoundary } from "../../../../components/query-boundary";
 import { ReadError } from "../../../../components/query-fallbacks";
 import { MemoList } from "../../../../features/memo/memo-row";
+import { MobileSearchButton } from "../../../../features/search";
 import { TagDialogs } from "../../../../features/tag";
 import { tagMemosQuery, tagsQuery } from "../../../../rpc/queries";
 
@@ -153,6 +154,7 @@ const MissingTag = () => {
         onBack={() => {
           void navigate({ to: "/tags" });
         }}
+        search={<MobileSearchButton />}
         title="タグ"
       />
       <div className={missing}>
@@ -199,6 +201,7 @@ const TagBody = ({ id }: { id: TagId }) => {
   return (
     <>
       <MobileHeader
+        search={<MobileSearchButton />}
         action={
           <TagActions
             onDeleteRequest={() => {
