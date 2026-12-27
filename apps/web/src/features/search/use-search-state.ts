@@ -43,7 +43,7 @@ const parseSnapshot = (snapshot: string): SearchState => {
   const hasMore = kind === "more";
 
   return {
-    count: Number(rawCount ?? 0),
+    count: Number(rawCount),
     hasMore,
     status: hasMore ? "more" : "ready",
   };
@@ -82,7 +82,14 @@ export const useSearchState = (search: string): SearchState => {
       return "pending";
     }
 
-    const pages = state.data?.pages ?? [];
+    const { data } = state;
+
+    /* v8 ignore next -- @preserve status が success なら data は必ずある（型を満たすためだけの分岐） */
+    if (data === undefined) {
+      return "pending";
+    }
+
+    const { pages } = data;
     const last = pages.at(-1);
     const count = pages.reduce((sum, page) => sum + page.items.length, 0);
 

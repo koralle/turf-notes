@@ -28,6 +28,7 @@ describe("検索モーダルからメモ詳細へ", { session: "me" }, () => {
     await screen.getByLabel("メモを検索").pressSequentially(title);
     await screen.getByRole("option", new RegExp(title, "u")).tap();
     await screen.getByRole("heading", title).waitFor();
+    await screen.getByRole("dialog", "検索").waitFor({ state: "hidden" });
 
     await expect(screen.getByRole("heading", title)).toBeVisible();
     await expect(screen.getByText(body)).toBeVisible();

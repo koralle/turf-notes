@@ -246,6 +246,7 @@ export const SearchResults = ({
 
             const memo = items.find((item) => item.id === key);
 
+            /* v8 ignore next -- @preserve ListBox の key は items の id のみ */
             if (memo === undefined) {
               return;
             }

@@ -74,6 +74,28 @@ describe("検索結果ページ", () => {
     expect(router.state.location.search).toMatchObject({ q: "秋華賞" });
   });
 
+  test("検索語を空にして送信するとホームへ戻る", async () => {
+    const router = await renderApp("/search?q=ソダシ");
+    const field = page.getByLabelText("メモを検索");
+
+    await userEvent.clear(field);
+    await userEvent.click(page.getByRole("button", { name: "検索を実行" }));
+
+    await expect.poll(() => router.state.location.pathname).toBe("/");
+  });
+
+  test("同じ検索語のまま送信しても結果ページに留まる", async () => {
+    const router = await renderApp("/search?q=ソダシ");
+
+    await userEvent.click(page.getByRole("button", { name: "検索を実行" }));
+
+    await expect
+      .element(page.getByRole("heading", { name: "「ソダシ」の検索結果" }))
+      .toBeVisible();
+    expect(router.state.location.pathname).toBe("/search");
+    expect(router.state.location.search).toMatchObject({ q: "ソダシ" });
+  });
+
   test("検索ボタンで検索語を書き換えて再検索できる", async () => {
     network.use(
       rpcMockHandler({
