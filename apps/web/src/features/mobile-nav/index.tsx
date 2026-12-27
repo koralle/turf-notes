@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { sidebarMedia } from "@turf-notes/panda-preset/sidebar";
 import { BrandMark, Button } from "@turf-notes/ui";
 import { Menu, Plus, X } from "lucide-react";
 import { startTransition, useEffect, useRef, useState } from "react";
@@ -184,10 +185,6 @@ const drawerScroll = css({
 
 const DRAWER_ID = "mobile-menu-drawer";
 
-// panda-preset の `sidebar` condition と同じ条件。全画面で唯一の 2 カラム判定。
-const sidebarQuery =
-  "(min-width: 48rem) and (min-height: 521px), (min-width: 48rem) and (pointer: fine)";
-
 /**
  * モバイルのトップレベル画面（ホーム・タグ・設定）の上部バーとドロワー。
  * PC サイドバーと同じ中身を再利用し、検索はヘッダーに置く。
@@ -203,7 +200,7 @@ export const MobileNav = () => {
 
   // 回転などで 2 カラムに切り替わったら、ドロワーを残さず閉じる。
   useEffect(() => {
-    const media = window.matchMedia(sidebarQuery);
+    const media = window.matchMedia(sidebarMedia);
 
     const onChange = () => {
       if (media.matches) {
@@ -272,7 +269,7 @@ export const MobileNav = () => {
         restoreFocus={({ defaultTarget }) => {
           if (
             pathname !== openedPathname.current ||
-            window.matchMedia(sidebarQuery).matches
+            window.matchMedia(sidebarMedia).matches
           ) {
             return document.querySelector("#main-content");
           }
