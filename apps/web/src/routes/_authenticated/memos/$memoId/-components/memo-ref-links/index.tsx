@@ -34,12 +34,13 @@ const refLink = css({
   py: { base: "lg", md: "xs" },
 });
 
-const DirectionIcon = ({ direction }: { direction: "out" | "in" }) =>
-  direction === "out" ? (
-    <ArrowRight aria-hidden="true" className={refIcon} size={13} />
-  ) : (
-    <ArrowLeft aria-hidden="true" className={refIcon} size={13} />
-  );
+const DirectionIcon = ({ direction }: { direction: "out" | "in" }) => {
+  if (direction === "in") {
+    return <ArrowLeft aria-hidden="true" className={refIcon} size={13} />;
+  }
+
+  return <ArrowRight aria-hidden="true" className={refIcon} size={13} />;
+};
 
 export const MemoRefLinks = ({
   direction,

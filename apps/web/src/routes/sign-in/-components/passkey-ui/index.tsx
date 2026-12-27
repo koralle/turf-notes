@@ -118,9 +118,10 @@ export const PasskeyUI = ({
   );
 };
 
-const Chevron = ({ expanded }: { expanded: boolean }) =>
-  expanded ? (
-    <ChevronUp aria-hidden="true" size={14} />
-  ) : (
-    <ChevronDown aria-hidden="true" size={14} />
-  );
+const Chevron = ({ expanded }: { expanded: boolean }) => {
+  if (expanded) {
+    return <ChevronUp aria-hidden="true" size={14} />;
+  }
+
+  return <ChevronDown aria-hidden="true" size={14} />;
+};
