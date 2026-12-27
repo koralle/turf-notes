@@ -1,14 +1,10 @@
-import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { EmptyState, LoadMore, buttonClass } from "@turf-notes/ui";
-import { NotebookText, Plus } from "lucide-react";
-import { memo } from "react";
+import { createFileRoute } from "@tanstack/react-router";
 import { css } from "styled-system/css";
 
 import { QueryBoundary } from "../../components/query-boundary";
 import { ReadError } from "../../components/query-fallbacks";
-import { MemoList } from "../../features/memo/memo-row";
 import { memoListQuery } from "../../rpc/queries";
+import { Timeline } from "./-components/memo-timeline";
 
 export const Route = createFileRoute("/_authenticated/")({
   loader: async ({ context }) =>
@@ -44,40 +40,3 @@ function HomePage() {
     </div>
   );
 }
-
-/** タイムライン本体。 */
-const Timeline = memo(() => {
-  const list = useSuspenseInfiniteQuery(memoListQuery());
-  const items = list.data.pages.flatMap((page) => page.items);
-
-  if (items.length === 0) {
-    return (
-      <EmptyState
-        action={
-          <Link className={buttonClass()} to="/memos/new">
-            <Plus aria-hidden="true" size={14} />
-            新規メモ
-          </Link>
-        }
-        icon={<NotebookText size={28} />}
-      >
-        まだメモがありません。
-      </EmptyState>
-    );
-  }
-
-  return (
-    <>
-      <MemoList memos={items} />
-      {list.hasNextPage ? (
-        <LoadMore
-          action={async () => {
-            await list.fetchNextPage();
-          }}
-        />
-      ) : null}
-    </>
-  );
-});
-
-Timeline.displayName = "Timeline";

@@ -1,0 +1,103 @@
+import {
+  useSuspenseInfiniteQuery,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import type { TagId } from "@turf-notes/domain";
+import { EmptyState, LoadMore, MobileHeader } from "@turf-notes/ui";
+import { Tag } from "lucide-react";
+import { useState } from "react";
+import { css } from "styled-system/css";
+
+import { MemoList } from "../../../../../../features/memo/memo-row";
+import { MobileSearchButton } from "../../../../../../features/search";
+import { TagDialogs } from "../../../../../../features/tag";
+import { tagMemosQuery, tagsQuery } from "../../../../../../rpc/queries";
+import { MissingTag } from "../missing-tag";
+import { TagActions } from "../tag-actions";
+import { TagHead } from "../tag-head";
+
+const timeline = css({
+  pb: {
+    base: "calc(var(--spacing-3xl) + env(safe-area-inset-bottom))",
+    md: "lg",
+  },
+  pt: { base: "xs", md: "lg" },
+  px: "page",
+});
+
+export const TagBody = ({ id }: { id: TagId }) => {
+  const navigate = useNavigate();
+  const [editOpen, setEditOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+
+  // `/_authenticated` の loader が温めている。ここは読むだけ。
+  const tags = useSuspenseQuery(tagsQuery);
+  const memoList = useSuspenseInfiniteQuery(tagMemosQuery(id));
+
+  const items = memoList.data.pages.flatMap((page) => page.items);
+  const tag = tags.data.find((item) => item.id === id);
+
+  if (tag === undefined) {
+    return <MissingTag />;
+  }
+
+  const onDeleteRequest = () => {
+    setDeleteOpen(true);
+  };
+
+  const onEditRequest = () => {
+    setEditOpen(true);
+  };
+
+  return (
+    <>
+      <MobileHeader
+        search={<MobileSearchButton />}
+        action={
+          <TagActions
+            onDeleteRequest={onDeleteRequest}
+            onEditRequest={onEditRequest}
+          />
+        }
+        onBack={() => {
+          void navigate({ to: "/tags" });
+        }}
+        title="タグ"
+      />
+      <TagHead
+        onDeleteRequest={onDeleteRequest}
+        onEditRequest={onEditRequest}
+        tag={tag}
+      />
+      <div className={timeline}>
+        {items.length === 0 ? (
+          <EmptyState icon={<Tag size={28} />}>
+            このタグのメモはまだありません。
+          </EmptyState>
+        ) : (
+          <MemoList memos={items} />
+        )}
+        {memoList.hasNextPage ? (
+          <LoadMore
+            action={async () => {
+              await memoList.fetchNextPage();
+            }}
+          />
+        ) : null}
+      </div>
+      {editOpen || deleteOpen ? (
+        <TagDialogs
+          deleteOpen={deleteOpen}
+          editOpen={editOpen}
+          onDeleteOpenChange={setDeleteOpen}
+          onDeleted={() => {
+            void navigate({ to: "/tags" });
+          }}
+          onEditOpenChange={setEditOpen}
+          tag={tag}
+        />
+      ) : null}
+    </>
+  );
+};
