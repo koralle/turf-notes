@@ -198,14 +198,12 @@ export const MobileNav = () => {
 
   const openedPathname = useRef(pathname);
 
-  // 回転などで 2 カラムに切り替わったら、ドロワーを残さず閉じる。
+  // 回転などで 2 カラムとの境界をまたいだら、ドロワーを残さず閉じる。
   useEffect(() => {
     const media = window.matchMedia(sidebarMedia);
 
     const onChange = () => {
-      if (media.matches) {
-        setIsOpen(false);
-      }
+      setIsOpen(false);
     };
 
     media.addEventListener("change", onChange);
@@ -261,11 +259,7 @@ export const MobileNav = () => {
         className={overlay}
         isDismissable
         isOpen={isOpen}
-        onOpenChange={(open) => {
-          if (!open) {
-            closeMenu();
-          }
-        }}
+        onOpenChange={closeMenu}
         restoreFocus={({ defaultTarget }) => {
           if (
             pathname !== openedPathname.current ||
