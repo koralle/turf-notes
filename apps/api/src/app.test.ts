@@ -1,6 +1,7 @@
 import { describe, expect } from "vite-plus/test";
 
 import { baseURL, owner, test } from "./api.fixture";
+import type { createApp } from "./app";
 
 describe("HTTP 面", () => {
   test("サインアップは 404 で塞がっている（FR-A1）", async ({ app }) => {
@@ -67,6 +68,84 @@ describe("HTTP 面", () => {
     expect(response.status).toBe(401);
     await expect(response.json()).resolves.toMatchObject({
       json: { code: "UNAUTHORIZED", status: 401 },
+    });
+  });
+});
+
+const post = async (
+  app: ReturnType<typeof createApp>,
+  path: string,
+  size: number,
+  withContentLength: boolean
+) => {
+  const headers = new Headers();
+
+  if (withContentLength) {
+    headers.set("content-length", String(size));
+  }
+
+  return await app.request(`${baseURL}${path}`, {
+    body: "a".repeat(size),
+    headers,
+    method: "POST",
+  });
+};
+
+describe("Body Limit", () => {
+  const rpcLimit = 2 * 1024 * 1024;
+  const authLimit = 256 * 1024;
+
+  test("上限ちょうどは通し、超えたら 413 を返す（Content-Length あり）", async ({
+    app,
+  }) => {
+    await expect(
+      post(app, "/rpc/does-not-exist", rpcLimit, true)
+    ).resolves.toMatchObject({ status: 404 });
+    await expect(
+      post(app, "/rpc/does-not-exist", rpcLimit + 1, true)
+    ).resolves.toMatchObject({ status: 413 });
+    await expect(
+      post(app, "/api/auth/sign-up/email", authLimit, true)
+    ).resolves.toMatchObject({ status: 404 });
+    await expect(
+      post(app, "/api/auth/sign-in/email", authLimit + 1, true)
+    ).resolves.toMatchObject({ status: 413 });
+  });
+
+  test("上限ちょうどは通し、超えたら 413 を返す（Content-Length なしのストリーム）", async ({
+    app,
+  }) => {
+    await expect(
+      post(app, "/rpc/does-not-exist", rpcLimit, false)
+    ).resolves.toMatchObject({ status: 404 });
+    await expect(
+      post(app, "/rpc/does-not-exist", rpcLimit + 1, false)
+    ).resolves.toMatchObject({ status: 413 });
+    await expect(
+      post(app, "/api/auth/sign-up/email", authLimit, false)
+    ).resolves.toMatchObject({ status: 404 });
+    await expect(
+      post(app, "/api/auth/sign-in/email", authLimit + 1, false)
+    ).resolves.toMatchObject({ status: 413 });
+  });
+
+  test("ストリームの本文は実ハンドラまで届く", async ({
+    app,
+    ownerHeaders,
+  }) => {
+    const headers = new Headers(ownerHeaders);
+
+    headers.set("content-type", "application/json");
+
+    const response = await app.request(`${baseURL}/rpc/memos/list`, {
+      body: JSON.stringify({ json: {} }),
+      headers,
+      method: "POST",
+    });
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toStrictEqual({
+      json: { items: [], nextCursor: null },
     });
   });
 });
