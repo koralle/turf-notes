@@ -1,8 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Home, Tag } from "lucide-react";
-import { startTransition } from "react";
-import type { TransitionFunction } from "react";
 import { css } from "styled-system/css";
 
 import { tagsQuery } from "../../rpc/queries";
@@ -47,18 +45,11 @@ const navItem = css({
 export const MainNav = ({
   onNavigate,
 }: {
-  onNavigate?: TransitionFunction | undefined;
+  onNavigate?: (() => void) | undefined;
 } = {}) => {
   // `/_authenticated` の beforeLoad が温めている。ここは読むだけ。
   const tags = useQuery(tagsQuery);
   const tagCount = tags.data?.length ?? 0;
-
-  const handleNavigate =
-    onNavigate === undefined
-      ? undefined
-      : () => {
-          startTransition(onNavigate);
-        };
 
   return (
     <nav aria-label="メイン">
@@ -67,7 +58,7 @@ export const MainNav = ({
           <Link
             activeOptions={{ exact: true }}
             className={navItem}
-            onClick={handleNavigate}
+            onClick={onNavigate}
             to="/"
           >
             <Home aria-hidden="true" nonScalingStroke size={15} />
@@ -78,7 +69,7 @@ export const MainNav = ({
           <Link
             activeOptions={{ exact: true }}
             className={navItem}
-            onClick={handleNavigate}
+            onClick={onNavigate}
             to="/tags"
           >
             <Tag aria-hidden="true" nonScalingStroke size={15} />

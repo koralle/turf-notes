@@ -609,7 +609,7 @@ describe("Sidebar のエラーと再試行", () => {
 });
 
 describe("Sidebar の取得中とユーザー失敗", () => {
-  test("タグ取得中は件数と最近のタグが出ない", async () => {
+  test("タグ取得中は件数とタグ行を出さず、見出しと読み込み中の箱を出す", async () => {
     const gate = Promise.withResolvers<undefined>();
 
     const screen = await renderSidebar({
@@ -636,6 +636,10 @@ describe("Sidebar の取得中とユーザー失敗", () => {
     await expect
       .element(screen.getByRole("link", { name: /設定/u }))
       .toBeVisible();
+    await expect.element(screen.getByText("最近のタグ")).toBeVisible();
+    await expect
+      .element(screen.getByRole("status"))
+      .toHaveTextContent("タグを読み込み中…");
 
     gate.resolve(undefined);
   });

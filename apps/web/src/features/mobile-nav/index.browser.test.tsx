@@ -52,6 +52,9 @@ const navPaths = [
 const Stage = () => (
   <SearchProvider>
     <MobileNav />
+    <main id="main-content" tabIndex={-1}>
+      本文
+    </main>
   </SearchProvider>
 );
 
@@ -180,6 +183,41 @@ describe("MobileNav", () => {
       .element(page.getByRole("dialog", { name: "メニュー" }))
       .not.toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/tags");
+    await expect.element(page.getByRole("main")).toHaveFocus();
+  });
+
+  test("現在地のリンクで閉じたときはメニューボタンへフォーカスを戻す", async () => {
+    await renderNav({ path: "/tags" });
+
+    const menu = page.getByRole("button", { name: "メニュー" });
+
+    await userEvent.click(menu);
+    await expect
+      .element(page.getByRole("dialog", { name: "メニュー" }))
+      .toBeVisible();
+
+    await userEvent.click(page.getByRole("link", { name: "タグ 3件" }));
+
+    await expect
+      .element(page.getByRole("dialog", { name: "メニュー" }))
+      .not.toBeInTheDocument();
+    await expect.element(menu).toHaveFocus();
+  });
+
+  test("ドロワーを開いたままサイドバー幅になると閉じて本文へフォーカスする", async () => {
+    await renderNav();
+
+    await userEvent.click(page.getByRole("button", { name: "メニュー" }));
+    await expect
+      .element(page.getByRole("dialog", { name: "メニュー" }))
+      .toBeVisible();
+
+    await page.viewport(768, 900);
+
+    await expect
+      .element(page.getByRole("dialog", { name: "メニュー" }))
+      .not.toBeInTheDocument();
+    await expect.element(page.getByRole("main")).toHaveFocus();
   });
 
   test("ヘッダーの検索から開き、閉じると検索ボタンへフォーカスを戻す", async () => {

@@ -1,8 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Settings, User } from "lucide-react";
-import { startTransition } from "react";
-import type { TransitionFunction } from "react";
 import { css } from "styled-system/css";
 import { visuallyHidden } from "styled-system/patterns";
 
@@ -89,16 +87,9 @@ const accountHint = visuallyHidden();
 export const AccountRow = ({
   onNavigate,
 }: {
-  onNavigate?: TransitionFunction | undefined;
+  onNavigate?: (() => void) | undefined;
 } = {}) => {
   const user = useQuery(meQuery).data;
-
-  const handleNavigate =
-    onNavigate === undefined
-      ? undefined
-      : () => {
-          startTransition(onNavigate);
-        };
 
   if (user === undefined) {
     return null;
@@ -106,7 +97,7 @@ export const AccountRow = ({
 
   return (
     <div className={accountDivider}>
-      <Link className={account} onClick={handleNavigate} to="/settings">
+      <Link className={account} onClick={onNavigate} to="/settings">
         <span aria-hidden="true" className={avatar}>
           <User nonScalingStroke size={16} />
         </span>

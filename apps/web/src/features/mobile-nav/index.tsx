@@ -1,7 +1,7 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { BrandMark, Button } from "@turf-notes/ui";
 import { Menu, Plus, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 import { Dialog, Modal, ModalOverlay } from "react-aria-components";
 import { css } from "styled-system/css";
 
@@ -77,6 +77,7 @@ const overlay = css({
   display: "flex",
   inset: 0,
   justifyContent: "flex-start",
+  _sidebar: { display: "none" },
   // 幕もスクロールコンテナにして、背後のページへスクロールを伝えない。
   overscrollBehavior: "contain",
   overflow: "hidden",
@@ -183,17 +184,42 @@ const drawerScroll = css({
 
 const DRAWER_ID = "mobile-menu-drawer";
 
+// panda-preset の `sidebar` condition と同じ条件。全画面で唯一の 2 カラム判定。
+const sidebarQuery =
+  "(min-width: 48rem) and (min-height: 521px), (min-width: 48rem) and (pointer: fine)";
+
 /**
  * モバイルのトップレベル画面（ホーム・タグ・設定）の上部バーとドロワー。
  * PC サイドバーと同じ中身を再利用し、検索はヘッダーに置く。
  */
 export const MobileNav = () => {
   const [isOpen, setIsOpen] = useState(false);
-  // ページ移動で閉じたときは、AppShell が本文へフォーカスを移すのに任せる。
-  const suppressRestore = useRef(false);
+
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+
+  const openedPathname = useRef(pathname);
+
+  // 回転などで 2 カラムに切り替わったら、ドロワーを残さず閉じる。
+  useEffect(() => {
+    const media = window.matchMedia(sidebarQuery);
+
+    const onChange = () => {
+      if (media.matches) {
+        setIsOpen(false);
+      }
+    };
+
+    media.addEventListener("change", onChange);
+
+    return () => {
+      media.removeEventListener("change", onChange);
+    };
+  }, []);
 
   const openMenu = () => {
-    suppressRestore.current = false;
+    openedPathname.current = pathname;
     setIsOpen(true);
   };
 
@@ -202,8 +228,9 @@ export const MobileNav = () => {
   };
 
   const handleNavigate = () => {
-    suppressRestore.current = true;
-    setIsOpen(false);
+    startTransition(() => {
+      setIsOpen(false);
+    });
   };
 
   return (
@@ -243,10 +270,11 @@ export const MobileNav = () => {
           }
         }}
         restoreFocus={({ defaultTarget }) => {
-          if (suppressRestore.current) {
-            suppressRestore.current = false;
-
-            return null;
+          if (
+            pathname !== openedPathname.current ||
+            window.matchMedia(sidebarQuery).matches
+          ) {
+            return document.querySelector("#main-content");
           }
 
           return defaultTarget;

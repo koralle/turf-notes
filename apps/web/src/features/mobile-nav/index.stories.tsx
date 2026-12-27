@@ -156,10 +156,10 @@ export const Open = meta.story({
       "page"
     );
     await expect(
-      screen.getByRole("link", { name: "タグ 16件" })
+      await screen.findByRole("link", { name: "タグ 16件" })
     ).toHaveAttribute("href", "/tags");
-    await expect(screen.getByText("キタサンブラック")).toBeVisible();
-    await expect(screen.getByText("koralle")).toBeVisible();
+    await expect(await screen.findByText("キタサンブラック")).toBeVisible();
+    await expect(await screen.findByText("koralle")).toBeVisible();
   },
 });
 

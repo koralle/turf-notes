@@ -2,8 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Button, TagKindIcon } from "@turf-notes/ui";
 import { RotateCw } from "lucide-react";
-import { startTransition, useId, useTransition } from "react";
-import type { TransitionFunction } from "react";
+import { useId, useTransition } from "react";
 import { css } from "styled-system/css";
 import { visuallyHidden } from "styled-system/patterns";
 
@@ -78,13 +77,13 @@ const loadingList = css({
   display: "flex",
   flexDirection: "column",
   gap: "hair",
-  px: "md",
 });
 
 const loadingRow = css({
   bg: "bgSunken",
   borderRadius: "8px",
-  minH: "44px",
+  minH: "28px",
+  _pointerCoarse: { minH: "44px" },
 });
 
 const srLoading = visuallyHidden();
@@ -134,22 +133,15 @@ const tagName = css({
 export const RecentTags = ({
   onNavigate,
 }: {
-  onNavigate?: TransitionFunction | undefined;
+  onNavigate?: (() => void) | undefined;
 } = {}) => {
   // `/_authenticated` の beforeLoad が温めている。ここは読むだけ。
   const tags = useQuery(tagsQuery);
   const recentTagsId = useId();
 
-  const handleNavigate =
-    onNavigate === undefined
-      ? undefined
-      : () => {
-          startTransition(onNavigate);
-        };
-
   // 再取得を transition にすると、待っている間も一覧の描画を止めない。
   // React 19 は async の完了まで isPending を立てるので、ボタンの読み込み中も自前の state 無しで出せる。
-  const [isPending, startRetry] = useTransition();
+  const [isPending, startTransition] = useTransition();
 
   // 再取得の間も出したままにする。`isError` は refetch の開始で false に戻るので、
   // それだけだと「再試行を押すとエラーが消えて空欄になる」ちらつきが出る。
@@ -163,7 +155,7 @@ export const RecentTags = ({
           className={retryButton}
           isPending={isPending}
           onPress={() => {
-            startRetry(async () => {
+            startTransition(async () => {
               await tags.refetch();
             });
           }}
@@ -214,7 +206,7 @@ export const RecentTags = ({
             activeOptions={{ exact: true }}
             aria-label="すべてのタグ"
             className={sideMore}
-            onClick={handleNavigate}
+            onClick={onNavigate}
             to="/tags"
           >
             すべて
@@ -229,7 +221,7 @@ export const RecentTags = ({
             <li key={tag.id}>
               <Link
                 className={tagRow}
-                onClick={handleNavigate}
+                onClick={onNavigate}
                 params={{ tagId: String(tag.id) }}
                 to="/tags/$tagId"
               >
