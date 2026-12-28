@@ -9,7 +9,7 @@ import { MobileSearchButton } from "../../../../../../../../features/search";
 
 const head = css({
   maxW: "5xl",
-  mx: "auto",
+  mx: { base: "auto", _sidebar: "0" },
   px: "page",
   pt: { base: "lg", md: "2xl" },
   w: "100%",
@@ -17,7 +17,7 @@ const head = css({
 
 const timeline = css({
   maxW: "5xl",
-  mx: "auto",
+  mx: { base: "auto", _sidebar: "0" },
   pb: { base: "3xl", md: "lg" },
   pt: { base: "xs", md: "lg" },
   px: "page",

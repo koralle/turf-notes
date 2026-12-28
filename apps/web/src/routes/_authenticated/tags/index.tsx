@@ -11,8 +11,8 @@ export const Route = createFileRoute("/_authenticated/tags/")({
 });
 
 const wrap = css({
-  maxW: "45rem",
-  mx: "auto",
+  maxW: { base: "45rem", _sidebar: "none" },
+  mx: { base: "auto", _sidebar: "0" },
   pb: "4xl",
   pt: { base: "xl", md: "2xl" },
   px: "page",

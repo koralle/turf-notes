@@ -29,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/settings/")({
 
 const wrap = css({
   maxWidth: "40rem",
-  mx: "auto",
+  mx: { base: "auto", _sidebar: "0" },
   // 文字を大きくしても長い語やボタンが横にはみ出さないように折り返す。
   "& button": { maxWidth: "100%", textAlign: "center", whiteSpace: "normal" },
   px: "page",

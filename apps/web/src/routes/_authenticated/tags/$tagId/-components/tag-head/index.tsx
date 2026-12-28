@@ -7,7 +7,7 @@ import { TagActions } from "../tag-actions";
 
 const head = css({
   maxW: "5xl",
-  mx: "auto",
+  mx: { base: "auto", _sidebar: "0" },
   px: "page",
   pt: { base: "lg", md: "2xl" },
   w: "100%",

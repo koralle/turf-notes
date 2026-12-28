@@ -13,8 +13,8 @@ import { MemoRefLinks } from "../memo-ref-links";
 const wrap = css({
   // 和文の 1 行は 30〜40 字が読みやすい。カードごと読みやすい幅に止め、
   // 行だけを狭めない（カードの中に文字の無い余白を作らない）。本文で 38 字。
-  maxWidth: "46rem",
-  mx: "auto",
+  maxWidth: { base: "46rem", _sidebar: "none" },
+  mx: { base: "auto", _sidebar: "0" },
   pb: { base: "3xl", md: "4xl" },
   w: "100%",
   pt: { base: "xl", md: "4xl" },
