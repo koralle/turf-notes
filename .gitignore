@@ -70,3 +70,7 @@ storybook-static
 
 # mutation testing（テストの穴を測る）の結果キャッシュとレポート
 .mutator/
+
+# Impeccable のローカル設定とキャッシュ
+.impeccable/config.local.json
+.impeccable/hook.cache.json
