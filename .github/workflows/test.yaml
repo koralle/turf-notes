@@ -24,6 +24,8 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
       - run: pnpm exec vp run --filter=@turf-notes/domain test:coverage
       - name: Report coverage
@@ -42,6 +44,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
       - run: pnpm exec vp run --filter=@turf-notes/db test
 
@@ -53,6 +57,8 @@ jobs:
       version: ${{ steps.resolve.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Resolve the version from the catalog
         id: resolve
         run: bash .github/scripts/playwright-version.sh
@@ -84,6 +90,8 @@ jobs:
       options: --user 1001 --ipc=host
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
       # カバレッジは unit・worker・Vitest Browser Mode だけで測り、100% のしきい値を
       # 1 か所で強制する。Storybook はカバレッジに数えず、同じタスクの後段で別に回す。
@@ -114,6 +122,8 @@ jobs:
       options: --user 1001 --ipc=host
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
       # 部品のブラウザテストと lib の unit テストを 1 回で回す（18 ファイルなので shard しない）。
       - run: pnpm exec vp run --filter=@turf-notes/ui test:coverage
@@ -134,6 +144,8 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
       - run: pnpm exec vp run --filter=@turf-notes/api test:coverage
       - name: Report coverage
@@ -152,6 +164,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
       - run: pnpm exec vp run --filter=@turf-notes/forge test
 
@@ -164,6 +178,8 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
       - run: pnpm exec vp run --filter=@turf-notes/oxlint-plugin test:coverage
       - name: Report coverage
@@ -182,6 +198,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
       # ブラウザ本体は e2e エンジンが初回実行時に取得するので、
       # ここではシステムライブラリだけを用意する。
