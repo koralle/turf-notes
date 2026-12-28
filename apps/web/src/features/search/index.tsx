@@ -23,20 +23,20 @@ const overlay = css({
   overflow: "hidden",
   // ノッチ・ホームインジケータに重ならないよう、幕の余白にセーフエリアを含める。
   pb: {
-    base: "max(var(--spacing-md), env(safe-area-inset-bottom))",
-    md: "max(var(--spacing-xl), env(safe-area-inset-bottom))",
+    base: "max(var(--spacing-md), env(safe-area-inset-bottom, 0px))",
+    md: "max(var(--spacing-xl), env(safe-area-inset-bottom, 0px))",
   },
   pl: {
-    base: "max(var(--spacing-md), env(safe-area-inset-left))",
-    md: "max(var(--spacing-xl), env(safe-area-inset-left))",
+    base: "max(var(--spacing-md), env(safe-area-inset-left, 0px))",
+    md: "max(var(--spacing-xl), env(safe-area-inset-left, 0px))",
   },
   pr: {
-    base: "max(var(--spacing-md), env(safe-area-inset-right))",
-    md: "max(var(--spacing-xl), env(safe-area-inset-right))",
+    base: "max(var(--spacing-md), env(safe-area-inset-right, 0px))",
+    md: "max(var(--spacing-xl), env(safe-area-inset-right, 0px))",
   },
   pt: {
-    base: "max(var(--spacing-md), env(safe-area-inset-top))",
-    md: "max(var(--spacing-xl), env(safe-area-inset-top))",
+    base: "max(var(--spacing-md), env(safe-area-inset-top, 0px))",
+    md: "max(var(--spacing-xl), env(safe-area-inset-top, 0px))",
   },
   position: "fixed",
   zIndex: 30,

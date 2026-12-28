@@ -7,8 +7,24 @@ const page = css({
   alignItems: "center",
   display: "flex",
   justifyContent: "center",
-  minHeight: "100svh",
-  p: { base: "3xl", md: "2xl" },
+  minHeight: "100dvh",
+  // シェル外なので、ノッチとホームインジケータの逃げを自分で持つ。
+  pb: {
+    base: "max(var(--spacing-3xl), env(safe-area-inset-bottom, 0px))",
+    md: "max(var(--spacing-2xl), env(safe-area-inset-bottom, 0px))",
+  },
+  pe: {
+    base: "max(var(--spacing-3xl), env(safe-area-inset-right, 0px))",
+    md: "max(var(--spacing-2xl), env(safe-area-inset-right, 0px))",
+  },
+  ps: {
+    base: "max(var(--spacing-3xl), env(safe-area-inset-left, 0px))",
+    md: "max(var(--spacing-2xl), env(safe-area-inset-left, 0px))",
+  },
+  pt: {
+    base: "max(var(--spacing-3xl), env(safe-area-inset-top, 0px))",
+    md: "max(var(--spacing-2xl), env(safe-area-inset-top, 0px))",
+  },
 });
 
 const card = css({

@@ -7,10 +7,12 @@ import { TagGroups } from "./-components/tag-groups";
 export const Route = createFileRoute("/_authenticated/tags/")({
   component: TagsPage,
   head: () => ({ meta: [{ title: "タグ · Turf Notes" }] }),
+  staticData: { topBar: true },
 });
 
 const wrap = css({
-  maxW: "720px",
+  maxW: "45rem",
+  mx: "auto",
   pb: "4xl",
   pt: { base: "xl", md: "2xl" },
   px: "page",

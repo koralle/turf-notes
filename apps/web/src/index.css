@@ -26,6 +26,8 @@
        子孫はすべて継承するので、ここ以外に font-family は書かない。
        フォーム部品だけは UA スタイルシートが書体を持つため、`inherit` で受け直す。 */
     font-family: var(--fonts-body);
+    /* 長い URL やメールアドレスで横溢れしないよう、通常の語は途中で割らない範囲で折り返す。 */
+    overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
     color: var(--colors-text-primary);
     background: var(--colors-bg-page);

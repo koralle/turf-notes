@@ -15,7 +15,10 @@ import { createAppQueryClient } from "../../../rpc/query-client";
 
 export const savedMemoId = memoId("01a175cd-b61e-7992-8d03-54303f56c699");
 
-export const renderEditor = async (memo?: MemoDetail) => {
+export const renderEditor = async (
+  memo?: MemoDetail,
+  containerWidth?: number
+) => {
   const rootRoute = createRootRoute();
 
   const homeRoute = createRoute({
@@ -25,8 +28,18 @@ export const renderEditor = async (memo?: MemoDetail) => {
   });
 
   const editorRoute = createRoute({
-    component: () =>
-      memo === undefined ? <MemoEditor /> : <MemoEditor memo={memo} />,
+    component: () => {
+      const editor =
+        memo === undefined ? <MemoEditor /> : <MemoEditor memo={memo} />;
+
+      return containerWidth === undefined ? (
+        editor
+      ) : (
+        <div style={{ containerType: "inline-size", width: containerWidth }}>
+          {editor}
+        </div>
+      );
+    },
     getParentRoute: () => rootRoute,
     path: "/memos/new",
   });

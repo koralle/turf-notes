@@ -58,7 +58,7 @@ const noteStyle = css({
 
 /**
  * スマートフォン用のサブ画面ヘッダー。上部バーを置くトップレベル画面の外で使う。
- * PC では表示しない（`md` で `display: none`）。
+ * デスクトップでは表示しない（`_sidebar` で `display: none`）。
  */
 export const MobileHeader = ({
   title,
@@ -82,7 +82,7 @@ export const MobileHeader = ({
   }
 
   return (
-    <div className={headerStyle}>
+    <header className={headerStyle}>
       <button
         aria-label="戻る"
         className={backStyle}
@@ -100,6 +100,6 @@ export const MobileHeader = ({
           {trailingContent}
         </div>
       )}
-    </div>
+    </header>
   );
 };

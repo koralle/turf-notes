@@ -15,10 +15,10 @@ const sidebar = css({
   display: "none",
   // 2カラムのときだけ出す。条件は preset の `sidebar` が正本。
   _sidebar: { display: "flex" },
-  flex: "0 0 244px",
+  flex: "0 0 clamp(14rem, 18vi, 17rem)",
   flexDirection: "column",
-  // 幅は 244px で固定する。flex アイテムの `min-width: auto` のままだと、
-  // 省略されるはずの長いタグ名（nowrap）が最小幅として効き、列が広がってしまう。
+  // flex アイテムの `min-width: auto` のままだと、省略されるはずの長いタグ名
+  // （nowrap）が最小幅として効き、列が広がってしまう。
   minWidth: 0,
   px: "xl",
   py: "xl",
@@ -56,7 +56,7 @@ const sidebarScroll = css({
  * （`MainNav` と `RecentTags` は同じ tagsQuery を、`AccountRow` は meQuery を読む）。
  */
 export const Sidebar = () => (
-  <div className={sidebar}>
+  <aside aria-label="ナビゲーション" className={sidebar}>
     <div className={brand}>
       <BrandMark size={26} />
       <span className={productName}>Turf Notes</span>
@@ -70,5 +70,5 @@ export const Sidebar = () => (
       <RecentTags />
     </div>
     <AccountRow />
-  </div>
+  </aside>
 );

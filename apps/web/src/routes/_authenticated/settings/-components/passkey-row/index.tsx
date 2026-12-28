@@ -12,6 +12,7 @@ const row = css({
   borderBottomWidth: "1px",
   display: "flex",
   flexDirection: { base: "column", md: "row" },
+  flexWrap: "wrap",
   gap: { base: "xs", md: "lg" },
   py: "lg",
 });
@@ -19,6 +20,7 @@ const row = css({
 const passkeyActions = css({
   alignItems: "center",
   display: "flex",
+  flexWrap: "wrap",
   gap: { base: "lg", md: "lg" },
 });
 

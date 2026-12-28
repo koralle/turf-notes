@@ -9,8 +9,6 @@ import { MemoList } from "../../../../features/memo/memo-row";
 import { memoSearchListQuery } from "../../../../rpc/queries";
 
 const results = css({
-  flex: 1,
-  overflow: "auto",
   pb: { base: "2xl", md: "4xl" },
   px: "page",
   pt: "lg",

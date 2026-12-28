@@ -18,11 +18,12 @@ export const DataSection = () => {
         className={css({
           alignItems: "center",
           display: "flex",
+          flexWrap: "wrap",
           gap: "lg",
           mt: "lg",
         })}
       >
-        <div className={css({ flex: 1 })}>
+        <div className={css({ flex: 1, minWidth: 0 })}>
           <div className={css({ fontSize: "ui" })}>JSON エクスポート</div>
           <div className={muted}>
             メモ・タグ・参照をすべて1つのファイルに書き出します。

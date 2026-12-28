@@ -7,7 +7,10 @@ import { MobileSearchButton } from "../../../../../../features/search";
 
 const missing = css({
   fontSize: "ui",
+  maxW: "5xl",
+  mx: "auto",
   p: { base: "xl", md: "4xl" },
+  w: "100%",
 });
 
 const missingLink = css({

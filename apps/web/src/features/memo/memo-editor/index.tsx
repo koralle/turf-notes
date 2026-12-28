@@ -39,17 +39,7 @@ const renderTagPicker = (props: TagPickerProps) => <TagPicker {...props} />;
 
 const root = css({
   display: "flex",
-  flex: 1,
   flexDirection: "column",
-  minHeight: 0,
-});
-
-/** DiscardBar と MobileHeader は form の外に置く（送信に巻き込まない）。 */
-const formLayout = css({
-  display: "flex",
-  flex: 1,
-  flexDirection: "column",
-  minHeight: 0,
 });
 
 const topbar = css({
@@ -64,46 +54,47 @@ const topbar = css({
   gap: "lg",
   px: "4xl",
   py: "lg",
+  position: "sticky",
+  top: 0,
+  zIndex: 10,
 });
 
-const scrollArea = css({
-  display: "flex",
-  flex: 1,
-  flexDirection: "column",
-  minHeight: 0,
-  overflow: { base: "auto", lg: "hidden" },
-});
-
+// 2カラムは viewport ではなく main の幅で決める（rail 約18rem + 本文の最小幅 + 余白）。
 const body = css({
   display: "flex",
-  flex: { base: "none", lg: 1 },
-  flexDirection: { base: "column", lg: "row" },
-  minHeight: 0,
+  flexDirection: "column",
+  "@container (min-width: 56rem)": { flexDirection: "row" },
 });
 
 const editorCol = css({
   flex: 1,
   minWidth: 0,
-  overflow: { base: "visible", lg: "auto" },
-  p: { base: "2xl" },
-  py: { lg: "4xl" },
-  px: { lg: "5xl" },
+  p: "2xl",
+  "@container (min-width: 56rem)": {
+    py: "4xl",
+    px: "5xl",
+  },
 });
 
 const rail = css({
   bg: "bgSurface",
   borderLeftColor: "borderSubtle",
   borderLeftStyle: "solid",
-  borderLeftWidth: { base: "0", lg: "1px" },
+  borderLeftWidth: "0",
   borderTopColor: "borderSubtle",
   borderTopStyle: "solid",
-  borderTopWidth: { base: "1px", lg: "0" },
+  borderTopWidth: "1px",
   display: "flex",
-  flex: { base: "none", lg: "0 0 296px" },
+  flex: "none",
   flexDirection: "column",
   gap: "xl",
   p: "3xl",
-  width: { base: "auto", lg: "296px" },
+  width: "auto",
+  "@container (min-width: 56rem)": {
+    borderLeftWidth: "1px",
+    borderTopWidth: "0",
+    flex: "0 0 clamp(16rem, 20cqi, 18.5rem)",
+  },
 });
 
 const saveErrorSpacing = css({ mb: "sm" });
@@ -121,11 +112,13 @@ const mobileBar = css({
   borderTopColor: "borderSubtle",
   borderTopStyle: "solid",
   borderTopWidth: "1px",
+  bottom: 0,
   display: "block",
   _sidebar: { display: "none" },
-  flex: "0 0 auto",
+  position: "sticky",
   py: "lg",
   px: "xl",
+  zIndex: 10,
 });
 
 const focusableSelector =
@@ -374,9 +367,9 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
         search={<MobileSearchButton />}
         title={memo === undefined ? "新規メモ" : "メモを編集"}
       />
+      {/* DiscardBar と MobileHeader は form の外に置く（送信に巻き込まない）。 */}
       <form
         aria-label={memo === undefined ? "新規メモ" : "メモを編集"}
-        className={formLayout}
         noValidate
         onSubmit={onSubmit}
       >
@@ -409,7 +402,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
           </Button>
         </div>
 
-        <div className={scrollArea}>
+        <div>
           <div className={body}>
             <div className={editorCol}>
               <TitleField
@@ -474,13 +467,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
           </div>
         </div>
 
-        <div
-          className={mobileBar}
-          style={{
-            paddingBottom:
-              "calc(var(--spacing-lg) + env(safe-area-inset-bottom))",
-          }}
-        >
+        <div className={mobileBar}>
           <div className={saveErrorSlot}>
             {save.saveErrorMessage === null ? null : (
               <ErrorBanner className={saveErrorSpacing}>

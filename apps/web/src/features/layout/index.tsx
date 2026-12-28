@@ -8,13 +8,20 @@ import { MobileNav } from "../mobile-nav";
 import { SearchProvider } from "../search";
 import { Sidebar } from "../sidebar";
 
+declare module "@tanstack/react-router" {
+  interface StaticDataRouteOption {
+    /** シェルの上部バー（≒ メインのナビ）を出す画面か。 */
+    topBar?: boolean;
+  }
+}
+
 const shell = css({
   display: "flex",
   flexDirection: "column",
   // サイドバーが出るときだけ横並び。条件は preset の `sidebar` が正本。
   _sidebar: { flexDirection: "row" },
-  // レイアウト高は svh（ツールバー表示時の安定値）。dvh はツールバーの開閉で伸縮する。
-  height: "100svh",
+  // dvh はブラウザ UI やソフトウェアキーボードの伸縮に追従する。
+  height: "100dvh",
   overflow: "hidden",
 });
 
@@ -23,8 +30,8 @@ const shell = css({
 // _focusVisible は疑似クラス分だけ詳細度が高いので、ここで打ち消せば
 // スタイルシートの並び順に依らずに見える状態になる。
 const skipLink = css(visuallyHidden.raw(), {
-  left: "lg",
-  top: "lg",
+  left: "calc(var(--spacing-lg) + env(safe-area-inset-left, 0px))",
+  top: "calc(var(--spacing-lg) + env(safe-area-inset-top, 0px))",
   zIndex: 50,
   _focusVisible: {
     alignItems: "center",
@@ -52,12 +59,16 @@ const skipLink = css(visuallyHidden.raw(), {
 
 const mainCol = css({
   bg: "bgPage",
+  containerType: "inline-size",
   display: "flex",
   flex: 1,
   flexDirection: "column",
   minHeight: 0,
   minWidth: 0,
   overflow: "auto",
+  // sticky なヘッダー（約 57px）とモバイル保存バー（約 99px）にフォーカスが隠れないようにする。
+  scrollPaddingBottom: "7rem",
+  scrollPaddingTop: "4rem",
 });
 
 export const AppShell = ({ children }: { children: ReactNode }) => {
@@ -80,17 +91,21 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
     mainRef.current?.focus();
   }, [pathname]);
 
-  const isTopLevel =
-    pathname === "/" || pathname === "/tags" || pathname === "/settings";
+  // 上部バーを出す画面はルート側の宣言を正本にする（経路の追加でここを直し忘れない）。
+  const isTopLevel = useRouterState({
+    select: (state) =>
+      state.matches.some((match) => match.staticData?.topBar === true),
+  });
 
   return (
     <SearchProvider>
       <div
         className={shell}
         style={{
-          paddingTop: "env(safe-area-inset-top)",
-          paddingLeft: "env(safe-area-inset-left)",
-          paddingRight: "env(safe-area-inset-right)",
+          paddingBottom: "env(safe-area-inset-bottom, 0px)",
+          paddingTop: "env(safe-area-inset-top, 0px)",
+          paddingLeft: "env(safe-area-inset-left, 0px)",
+          paddingRight: "env(safe-area-inset-right, 0px)",
         }}
       >
         <a

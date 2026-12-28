@@ -8,17 +8,20 @@ import { MemoList } from "../../../../../../../../features/memo/memo-row";
 import { MobileSearchButton } from "../../../../../../../../features/search";
 
 const head = css({
+  maxW: "5xl",
+  mx: "auto",
   px: "page",
   pt: { base: "lg", md: "2xl" },
+  w: "100%",
 });
 
 const timeline = css({
-  pb: {
-    base: "calc(var(--spacing-3xl) + env(safe-area-inset-bottom))",
-    md: "lg",
-  },
+  maxW: "5xl",
+  mx: "auto",
+  pb: { base: "3xl", md: "lg" },
   pt: { base: "xs", md: "lg" },
   px: "page",
+  w: "100%",
 });
 
 interface RaceViewProps {
