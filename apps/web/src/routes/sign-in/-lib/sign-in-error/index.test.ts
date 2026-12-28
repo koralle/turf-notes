@@ -36,7 +36,13 @@ describe("resolvePasswordErrorMessage", () => {
     );
   });
 
-  test("401 以外は既定の文言にする", () => {
+  test("429 は試行回数が多すぎるとして案内する", () => {
+    expect(resolvePasswordErrorMessage({ status: 429 })).toBe(
+      "サインインの試行回数が多すぎます。しばらく待ってからもう一度お試しください。"
+    );
+  });
+
+  test("401 と 429 以外は既定の文言にする", () => {
     expect(resolvePasswordErrorMessage({ status: 500 })).toBe(
       "サインインに失敗しました。もう一度お試しください。"
     );
