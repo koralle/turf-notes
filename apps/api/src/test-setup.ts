@@ -34,9 +34,9 @@ if (
   );
 }
 
-// libSQL の名前空間は Host ヘッダで決まるが、*.localhost は macOS と GitHub の
-// ホストランナーでループバックに解決されるため、DNS の設定なしで分けられる。
-const url = `http://${namespace}.localhost:${port}`;
+// 名前空間は Host ヘッダか /dev/<namespace> のパスで選ぶ。DNS の設定に左右される
+// *.localhost を避け、パス方式にする。
+const url = `http://localhost:${port}/dev/${namespace}/`;
 
 process.env["TURSO_TEST_CONNECTION_URL"] = url;
 

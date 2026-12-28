@@ -94,26 +94,18 @@ jobs:
       - uses: ./.github/composite-actions/cache-and-install
       # 同じキーだと別ジョブの保存と取り合うため、ジョブごとに分ける。
       # main で保存したキャッシュは PR からも復元できるため、main の実行で温める。
-      - name: Restore Vite Task cache
-        id: vite-task-cache
+      - name: Vite Task cache
         # yamllint disable-line rule:line-length
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: node_modules/.vite/task-cache
           # yamllint disable-line rule:line-length
-          key: vite-task-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: vite-task-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}-${{ github.run_id }}-${{ github.run_attempt }}
           # yamllint disable-line rule:line-length
-          restore-keys: vite-task-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-
+          restore-keys: vite-task-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}-
       # 型検査は vp check に含まれる（vite.config.ts の lint.options.typeCheck）。
       # --continue-on-error で、整形の失敗が lint / 型の結果を隠さないようにする。
       - run: pnpm exec vp run --cache check:ci
-      - name: Save Vite Task cache
-        if: success()
-        # yamllint disable-line rule:line-length
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules/.vite/task-cache
-          key: ${{ steps.vite-task-cache.outputs.cache-primary-key }}
 
   audit:
     name: Unused dependencies, React Doctor, skills
@@ -125,16 +117,15 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
-      - name: Restore Vite Task cache
-        id: vite-task-cache
+      - name: Vite Task cache
         # yamllint disable-line rule:line-length
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: node_modules/.vite/task-cache
           # yamllint disable-line rule:line-length
-          key: vite-task-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: vite-task-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}-${{ github.run_id }}-${{ github.run_attempt }}
           # yamllint disable-line rule:line-length
-          restore-keys: vite-task-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-
+          restore-keys: vite-task-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}-
       - run: pnpm exec vp run --cache knip
       # Socket への問い合わせは CI の外（手元とスコア API）でだけ行う。
       - run: pnpm exec vp run --cache doctor --no-supply-chain
@@ -154,13 +145,6 @@ jobs:
             echo "::error::lock に無いスキル: $extra"
             exit 1
           fi
-      - name: Save Vite Task cache
-        if: success()
-        # yamllint disable-line rule:line-length
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules/.vite/task-cache
-          key: ${{ steps.vite-task-cache.outputs.cache-primary-key }}
 
   build:
     name: Build
@@ -171,16 +155,15 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
-      - name: Restore Vite Task cache
-        id: vite-task-cache
+      - name: Vite Task cache
         # yamllint disable-line rule:line-length
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: node_modules/.vite/task-cache
           # yamllint disable-line rule:line-length
-          key: vite-task-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: vite-task-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}-${{ github.run_id }}-${{ github.run_attempt }}
           # yamllint disable-line rule:line-length
-          restore-keys: vite-task-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-
+          restore-keys: vite-task-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}-
       # 入力が同じでも毎回ビルドすると 20 秒前後かかる。
       - run: pnpm exec vp run --cache -r build
       - run: >-
@@ -198,10 +181,3 @@ jobs:
             apps/web/.cloudflare/output
           retention-days: 1
           include-hidden-files: true
-      - name: Save Vite Task cache
-        if: success()
-        # yamllint disable-line rule:line-length
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules/.vite/task-cache
-          key: ${{ steps.vite-task-cache.outputs.cache-primary-key }}
