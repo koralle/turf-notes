@@ -52,9 +52,9 @@ overrides:
 
 catalogs:
   auth:
-    "@better-auth/drizzle-adapter": 1.7.31
-    "@better-auth/passkey": 1.7.31
-    better-auth: 1.7.31
+    "@better-auth/drizzle-adapter": 1.7.32
+    "@better-auth/passkey": 1.7.32
+    better-auth: 1.7.32
 
   cloudflare:
     "@cloudflare/vite-plugin": 2.2.0
