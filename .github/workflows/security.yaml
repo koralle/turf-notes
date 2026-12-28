@@ -23,6 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           # 履歴に入った秘密を探すので、浅い clone にしない（既定は fetch-depth 1 で、
           # 直前の 1 コミットしか走査されない）。
           fetch-depth: 0

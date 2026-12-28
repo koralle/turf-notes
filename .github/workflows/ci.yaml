@@ -36,6 +36,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
       # 型検査は vp check に含まれる（vite.config.ts の lint.options.typeCheck）。
       # --continue-on-error で、整形の失敗が lint / 型の結果を隠さないようにする。
@@ -48,6 +50,8 @@ jobs:
     if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
       # Socket への問い合わせは CI の外（手元とスコア API）でだけ行う。
       - run: pnpm run doctor --no-supply-chain
@@ -59,6 +63,8 @@ jobs:
     if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
       - run: pnpm run knip
 
@@ -69,6 +75,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: 既存マイグレーションの変更を禁止する
         env:
@@ -89,6 +96,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
       # `trustLockfile: true` で通常の install は検証を省いている。差分で見るのは PR だけで、
       # lockfile かその設定を触ったときだけ検証を戻す（依存を変えない PR では払わない）。
@@ -138,6 +146,8 @@ jobs:
     if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
       # .agents/skills は skills CLI が skills-lock.json から配置する生成物。手で直すと
       # ずれるので CI で検出する。`skills check` は改変・欠落を見る。
@@ -163,6 +173,8 @@ jobs:
     if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
       - run: pnpm run build
 
@@ -173,5 +185,7 @@ jobs:
     if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
       - run: pnpm run build-storybook
