@@ -50,7 +50,7 @@ jobs:
     # yamllint disable-line rule:line-length
     uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@b063649de1d90608953d3544d68935524358a428 # v2.8.1
     with:
-      runs-on: ubuntu-slim
+      runs-on: ubuntu-24.04
       # Dependabot の PR は GITHUB_TOKEN が読み取り専用で SARIF を上げられない（403）。
       # 登録は main 側の scan-main に任せる。
       upload-sarif: false
@@ -67,5 +67,5 @@ jobs:
     # yamllint disable-line rule:line-length
     uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@b063649de1d90608953d3544d68935524358a428 # v2.8.1
     with:
-      runs-on: ubuntu-slim
+      runs-on: ubuntu-24.04
       fail-on-vuln: true
