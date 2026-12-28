@@ -16,7 +16,6 @@ import { afterAll } from "vite-plus/test";
 
 /**
  * テストは実物の libSQL を使う（モック DB は使わない）。
- * コンテナの起動・マイグレーション・URL の受け渡しは `test-global-setup.ts` が行う。
  */
 const url = process.env["TURSO_TEST_CONNECTION_URL"];
 

@@ -15,6 +15,8 @@ permissions:
 jobs:
   ci:
     name: CI
+    permissions:
+      contents: read
     uses: ./.github/workflows/ci.yaml
 
   test:
@@ -25,13 +27,12 @@ jobs:
       pull-requests: write
     uses: ./.github/workflows/test.yaml
 
-  # 漏洩した秘密を含んだままデプロイしないよう、デプロイの前提に置く。
-  # scan-main が SARIF を上げるので security-events を渡す（呼び出し元が上限になる）。
   security:
     name: Security
     permissions:
       actions: read
       contents: read
+      # scan-pr / scan-main の SARIF アップロード（呼び出し元がこの上限を持つ）。
       security-events: write
     uses: ./.github/workflows/security.yaml
 
@@ -50,8 +51,14 @@ jobs:
           persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
 
-      - name: Build
-        run: pnpm run build
+      # ビルドをやり直さないため、CI の build ジョブがアップロードした Build Output を
+      # `cf deploy --prebuilt` でそのまま使う。
+      - name: Download build output
+        # yamllint disable-line rule:line-length
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build-output
+          path: .
 
       # マイグレーションはデプロイより先に流す。失敗したらデプロイしない。
       - name: Migrate database
@@ -81,4 +88,6 @@ jobs:
             echo "$v=" >> apps/api/.secrets.env
           done
           # Web の Service Binding が API を参照するため、deploy は API が先。
-          pnpm run deploy
+          pnpm --filter @turf-notes/api exec cf deploy --prebuilt \
+            --secrets-file .secrets.env
+          pnpm --filter @turf-notes/web exec cf deploy --prebuilt

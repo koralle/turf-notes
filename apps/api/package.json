@@ -3,7 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "cf build",
     "create-user": "vpx scripts/create-user.ts",
     "deploy": "cf deploy --secrets-file .secrets.env",
     "dev": "vp dev",

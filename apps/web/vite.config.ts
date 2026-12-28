@@ -59,6 +59,26 @@ const apiAuxiliaryWorker = (vars: Record<string, string>) => ({
   },
 });
 
+/** 出力先や生成物を入力に数えると、置いてあるだけでキャッシュが落ちるので除く。 */
+const buildInputs = [
+  { auto: true },
+  "!.cloudflare",
+  "!.cloudflare/**",
+  // vite.config.ts が ../api/cloudflare.config.ts を読むので、api の出力も数えない。
+  "!../api/.cloudflare",
+  "!../api/.cloudflare/**",
+  "!.tanstack",
+  "!.tanstack/**",
+  "!.vitest",
+  "!.vitest/**",
+  "!dist",
+  "!dist/**",
+  "!storybook-static",
+  "!storybook-static/**",
+  "!styled-system",
+  "!styled-system/**",
+];
+
 export default defineConfig(({ command }) => {
   // build / preview では API を同梱しない（apps/api から別にデプロイする）。
   const cloudflarePlugin =
@@ -115,14 +135,20 @@ export default defineConfig(({ command }) => {
           },
           command: "panda codegen --max-warnings=0",
         },
-        // テストとビルドは副作用（実 DB・Docker・Cloudflare の出力）を持つのでキャッシュしない。
+        // 入出力を分けないと、出力が置いてあるだけでキャッシュが落ちる。
         build: {
-          cache: false,
+          cache: {
+            input: buildInputs,
+            output: [".cloudflare/**"],
+          },
           command: "cf build",
           dependsOn: ["panda-codegen"],
         },
         "build-storybook": {
-          cache: false,
+          cache: {
+            input: buildInputs,
+            output: ["storybook-static/**"],
+          },
           command: "storybook build",
           dependsOn: ["panda-codegen"],
         },

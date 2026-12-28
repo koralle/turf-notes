@@ -87,10 +87,10 @@ pnpm dev
 
 | ワークフロー | トリガー | 内容 |
 | --- | --- | --- |
-| `ci.yaml` | PR / デプロイからの呼び出し | PR のみ: workflows の lint / lint+format+型検査 / knip / build / build-storybook / React Doctor / skills。デプロイでも: マイグレーションが追記のみか / lockfile の供給網ポリシー |
-| `test.yaml` | PR / デプロイからの呼び出し | 単体テスト（domain / web / api）と PR へのカバレッジ投稿 |
+| `ci.yaml` | PR / デプロイからの呼び出し | PR のみ: workflows の lint / knip / React Doctor / skills。PR とデプロイ: lint+format+型検査 / build / build-storybook（成果物を deploy に渡す）/ マイグレーションが追記のみか / lockfile の供給網ポリシー |
+| `test.yaml` | PR / デプロイからの呼び出し | 単体テスト（domain / db / forge / oxlint-plugin / panda-preset / ui / api / web / e2e）。web と e2e は shard 並列で、web のカバレッジは blob を結合して 100% を強制。PR へカバレッジを投稿 |
 | `security.yaml` | PR / デプロイからの呼び出し | betterleaks によるコミット履歴の秘密スキャン（除外は `.betterleaks.toml`）と、依存の既知脆弱性。PR は新規分だけで失敗、`main` は全件を見て、脆弱性があればデプロイを止める |
-| `deploy.yaml` | `main` への push・手動 | デプロイの前提（型検査・マイグレーション・供給網・テスト・秘密スキャン）を通してから、マイグレーション → API → Web の順でデプロイ |
+| `deploy.yaml` | `main` への push・手動 | CI・テスト・セキュリティの前提を通してから、マイグレーション → API → Web の順で、CI が作ったビルド成果物（`--prebuilt`）でデプロイ |
 
 `main` にマージすると、上の前提がすべて通った時点でそのまま本番へ出ます。デプロイは concurrency（`production`）で直列化し、途中で失敗したらそこで止まります（マイグレーションが失敗したらデプロイしない）。
 
@@ -114,7 +114,7 @@ Variables:
 
 ### マイグレーションは追記のみ
 
-適用済みのマイグレーションを書き換えると既存 DB と食い違うため、`ci.yaml` の `migrations` ジョブが「base にすでに存在したフォルダへの変更」を失敗させます。スキーマ変更は必ず新しいマイグレーションを足す。
+適用済みのマイグレーションを書き換えると既存 DB と食い違うため、`ci.yaml` の `repo` ジョブ（migrations）が「base にすでに存在したフォルダへの変更」を失敗させます。スキーマ変更は必ず新しいマイグレーションを足す。
 
 ## 本番デプロイ
 
