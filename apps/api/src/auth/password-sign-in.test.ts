@@ -14,7 +14,12 @@ type ContentType = (typeof contentTypes)[number];
 
 type App = ReturnType<typeof createApp>;
 
+/** レートリミットに掛からないよう、リクエストごとに別の IP として送る。 */
+let ipCounter = 0;
+
 const signIn = async (app: App, email: string, contentType: ContentType) => {
+  ipCounter += 1;
+
   const body =
     contentType === json
       ? JSON.stringify({ email, password })
@@ -22,7 +27,10 @@ const signIn = async (app: App, email: string, contentType: ContentType) => {
 
   return await app.request(`${baseURL}/api/auth/sign-in/email`, {
     body,
-    headers: { "content-type": contentType },
+    headers: {
+      "cf-connecting-ip": `198.51.100.${ipCounter}`,
+      "content-type": contentType,
+    },
     method: "POST",
   });
 };

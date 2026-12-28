@@ -77,11 +77,20 @@ const passwordSignInGate = (db: AppDb) =>
  */
 export const createAuth = ({ db, secret, baseURL }: CreateAuthOptions) =>
   betterAuth({
+    advanced: {
+      ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] },
+    },
     baseURL,
     database: drizzleAdapter(db, { provider: "sqlite", schema: authSchema }),
     emailAndPassword: { enabled: true },
     hooks: { before: passwordSignInGate(db) },
     plugins: [passkey(passkeyPluginOptions(baseURL))],
+    rateLimit: {
+      enabled: true,
+      customRules: {
+        "/sign-in/email": { max: 5, window: 60 },
+      },
+    },
     secret,
     session: { freshAge: 0 },
   });
