@@ -149,6 +149,7 @@ catalogs:
 
   ui:
     "@pandacss/dev": 2.8.0
+    "@pandacss/eslint-plugin": 2.8.0
     "@pandacss/preset-base": 2.8.0
     "@pandacss/preset-panda": 2.8.0
     "@pandacss/vite": 2.8.0

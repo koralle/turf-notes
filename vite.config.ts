@@ -1,3 +1,4 @@
+import { pandaUiOxlint, pandaWebOxlint } from "@turf-notes/panda-lint";
 import { defineConfig } from "vite-plus";
 
 import { webLint } from "./apps/web/lint.ts";
@@ -45,14 +46,15 @@ export default defineConfig({
       {
         files: ["apps/web/**"],
         plugins: webLint.plugins,
-        jsPlugins: webLint.jsPlugins,
-        rules: webLint.rules,
+        jsPlugins: [...webLint.jsPlugins, pandaWebOxlint.jsPlugin],
+        rules: { ...webLint.rules, ...pandaWebOxlint.rules },
       },
       ...webLint.overrides,
       {
         files: ["packages/ui/**"],
         plugins: uiLint.plugins,
-        rules: uiLint.rules,
+        jsPlugins: [pandaUiOxlint.jsPlugin],
+        rules: { ...uiLint.rules, ...pandaUiOxlint.rules },
       },
     ],
   },

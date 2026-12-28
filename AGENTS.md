@@ -31,6 +31,7 @@ Use the repository’s installed Intent. If it is unavailable, report the missin
 - `packages/api-contract` — oRPC contract と Valibot スキーマ。input / output / 型付きエラーはここだけ
 - `packages/db` — Drizzle スキーマとマイグレーション、開発用の DB スクリプト（compose / migrate / seed）とそのテスト。**適用済みのマイグレーションは手で編集しない** （変更は CI の `migrations` ジョブが落とす。スキーマ変更は新しいマイグレーションを足す）
 - `packages/panda-preset` — デザイントークンの正本。`tokens` / `semanticTokens` / `textStyles` / `keyframes` / `conditions` / `globalCss` を持ち、`uiPresets`（preset の並び）を返すだけ。CSS も UI 部品も出さないので `panda codegen` を持たない。色は `src/palette.ts` に分け、`src/palette.test.ts` が段の規則（色相の固定・明度の単調性・間隔・sRGB の内側・使われない段が無いこと）を検査する。`apps/web/panda.config.ts` と `packages/ui/panda.config.ts` は `uiPresets` を `presets` にそのまま渡す
+- `packages/panda-lint` — Panda CSS の Oxlint プラグインの入口とルール設定。Oxlint の JS プラグインは 1 プロセス 1 つの Panda プロジェクトしか読めないため、`apps/web/panda.config.ts` と `packages/ui/panda.config.ts` に入口を分け、ルートの `vite.config.ts` が読み込む
 - `packages/ui` — データ取得もルーティングも持たない React の UI 部品。`vite.config.ts` は `panda-codegen` / `test` のタスク宣言だけを持つ（`panda codegen` は web と ui の `panda-codegen` タスク 1 か所。package.json に同名の script は置けない）。一覧・候補・文言・id は props で受ける（`useQuery` を持つ器はアプリ側）。Storybook はアプリの `.storybook` が `src/**/*.stories.tsx` を拾う
 - `packages/forge` — tsconfig / oxlint / oxfmt の共通設定。全パッケージに効かせたい lint 設定はここ
 
