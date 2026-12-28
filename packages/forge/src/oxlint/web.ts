@@ -1,3 +1,5 @@
+import tanstack from "ultracite/oxlint/tanstack";
+
 import { pandaWebConfig } from "./panda.ts";
 import { definePackageLint } from "./profile.ts";
 import { reactDoctorConfig } from "./react-doctor.ts";
@@ -14,11 +16,7 @@ export const webLint = definePackageLint("apps/web", {
   },
   settings: reactDoctorConfig.settings,
   overrides: [
-    // TanStack Router のルートファイルは URL をファイル名に持つ（`$.tsx` など）ため kebab-case を許す。
-    {
-      files: ["**/routes/**/*.{js,jsx,svelte,ts,tsx}"],
-      rules: { "unicorn/filename-case": "off" },
-    },
+    ...(tanstack.overrides ?? []),
     {
       // ルートのコンポーネントはフレームワークが関数宣言で置く（`function XxxPage()`）。
       // ルート定義がコンポーネントを下で宣言するのは file-based routing の定型なので、

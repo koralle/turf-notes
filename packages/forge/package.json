@@ -8,14 +8,6 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
-    "./oxfmt": {
-      "types": "./src/oxfmt/index.ts",
-      "default": "./src/oxfmt/index.ts"
-    },
-    "./oxlint": {
-      "types": "./src/oxlint/index.ts",
-      "default": "./src/oxlint/index.ts"
-    },
     "./panda/ui": {
       "types": "./src/panda/ui.ts",
       "default": "./src/panda/ui.ts"

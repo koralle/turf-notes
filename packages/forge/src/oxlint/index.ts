@@ -12,7 +12,7 @@ import { uiLint } from "./ui.ts";
 import { vitestConfig } from "./vitest.ts";
 import { webLint } from "./web.ts";
 
-export const sharedConfig = defineConfig({
+const sharedConfig = defineConfig({
   extends: [core, vitestConfig, landminesConfig, antiSlop, baseConfig],
   jsPlugins: [{ name: "turf-notes", specifier: "@turf-notes/oxlint-plugin" }],
 });
