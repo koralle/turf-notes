@@ -1,6 +1,7 @@
 import path from "node:path";
 
 import { cloudflare } from "@cloudflare/vite-plugin";
+import { pandacss } from "@pandacss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import {
   apiDevVars,
@@ -73,6 +74,7 @@ export default defineConfig(({ command }) => {
 
   return {
     plugins: lazyPlugins(() => [
+      pandacss({ transform: true }),
       devDbUrlPlugin(),
       cloudflarePlugin,
       tanstackStart({

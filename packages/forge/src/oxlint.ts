@@ -96,7 +96,6 @@ const vitestPreset: OxlintConfig = {
 const ignorePatterns = [
   ...(core.ignorePatterns ?? []),
   "**/.agents/skills/**",
-  "**/postcss.config.cjs",
   "**/styled-system/**",
 ];
 

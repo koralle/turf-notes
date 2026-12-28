@@ -64,11 +64,10 @@ updates:
           - "minor"
           - "patch"
 
-      # Panda CSS 一式のバージョン同期と peer の PostCSS
+      # Panda CSS 一式のバージョン同期
       pandacss:
         patterns:
           - "@pandacss/*"
-          - "postcss"
 
       # React Aria と同エコシステムの @internationalized/* を含む UI 層
       ui:

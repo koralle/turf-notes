@@ -151,10 +151,10 @@ catalogs:
     "@pandacss/dev": 2.8.0
     "@pandacss/preset-base": 2.8.0
     "@pandacss/preset-panda": 2.8.0
+    "@pandacss/vite": 2.8.0
     kiso.css: 1.2.5
     lucide-react: 1.96.0
     markdown-it: 15.2.1
-    postcss: 8.5.35
     react-aria-components: 1.23.0
 
   validation:
