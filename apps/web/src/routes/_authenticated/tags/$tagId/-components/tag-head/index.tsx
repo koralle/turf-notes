@@ -6,7 +6,7 @@ import { css } from "styled-system/css";
 import { TagActions } from "../tag-actions";
 
 const head = css({
-  maxW: "5xl",
+  maxW: { base: "5xl", _sidebar: "none" },
   mx: { base: "auto", _sidebar: "0" },
   px: "page",
   pt: { base: "lg", md: "2xl" },
