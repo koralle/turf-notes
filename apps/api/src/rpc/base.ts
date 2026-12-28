@@ -4,6 +4,7 @@ import type { AppDb } from "@turf-notes/db";
 import type { User } from "@turf-notes/domain";
 
 import type { Authenticator } from "../auth/session";
+import { assertSameOrigin } from "./origin";
 
 export interface RpcContext {
   headers: Headers;
@@ -26,6 +27,8 @@ export const createRouterKit = (deps: RouterDeps) => {
   );
 
   const requireAuth = impl.middleware(async ({ context, next }) => {
+    assertSameOrigin(context.headers);
+
     const user: User | null = await deps.authenticate(context.headers);
 
     if (user === null) {

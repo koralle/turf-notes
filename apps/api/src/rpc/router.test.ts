@@ -42,3 +42,19 @@ test("サインイン済みなら自分の情報が返る", async ({ deps, owner
     name: owner.name,
   });
 });
+
+test("same-site からの認証済み呼び出しは FORBIDDEN / 403", async ({
+  deps,
+  ownerHeaders,
+}) => {
+  const headers = new Headers(ownerHeaders);
+  headers.set("host", "turf-notes.example.com");
+  headers.set("sec-fetch-site", "same-site");
+
+  const rpc = rpcOf(deps, headers);
+
+  await expect(rpc.me()).rejects.toMatchObject({
+    code: "FORBIDDEN",
+    status: 403,
+  });
+});
