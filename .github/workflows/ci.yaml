@@ -45,7 +45,7 @@ jobs:
 
   doctor:
     name: React Doctor
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     if: github.event_name == 'pull_request'
     steps:
