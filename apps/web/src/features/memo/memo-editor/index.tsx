@@ -40,6 +40,7 @@ const renderTagPicker = (props: TagPickerProps) => <TagPicker {...props} />;
 const root = css({
   display: "flex",
   flexDirection: "column",
+  minHeight: "100%",
 });
 
 const topbar = css({
@@ -59,11 +60,36 @@ const topbar = css({
   zIndex: 10,
 });
 
+const topbarInner = css({
+  alignItems: "center",
+  display: "flex",
+  gap: "lg",
+  maxW: "72rem",
+  mx: "auto",
+  w: "100%",
+});
+
+const formLayout = css({
+  display: "flex",
+  flex: 1,
+  flexDirection: "column",
+});
+
+const scrollArea = css({
+  display: "flex",
+  flex: 1,
+  flexDirection: "column",
+});
+
 // 2カラムは viewport ではなく main の幅で決める（rail 約18rem + 本文の最小幅 + 余白）。
 const body = css({
   display: "flex",
+  flex: 1,
   flexDirection: "column",
-  "@container (min-width: 56rem)": { flexDirection: "row" },
+  maxW: "46rem",
+  mx: "auto",
+  w: "100%",
+  "@container (min-width: 56rem)": { flexDirection: "row", maxW: "72rem" },
 });
 
 const editorCol = css({
@@ -93,7 +119,7 @@ const rail = css({
   "@container (min-width: 56rem)": {
     borderLeftWidth: "1px",
     borderTopWidth: "0",
-    flex: "0 0 clamp(16rem, 20cqi, 18.5rem)",
+    flex: "0 0 clamp(17rem, 20cqi, 18.5rem)",
   },
 });
 
@@ -103,6 +129,8 @@ const saveErrorSpacing = css({ mb: "sm" });
 const saveErrorSlot = css({
   mb: "sm",
   minHeight: "20px",
+  // エラーが無いときは高さを空けない（短い画面で保存バーが嵩張るため）。
+  "&:empty": { display: "none" },
 });
 
 const topbarError = css({ flex: 1, minWidth: 0 });
@@ -119,6 +147,7 @@ const mobileBar = css({
   py: "lg",
   px: "xl",
   zIndex: 10,
+  "@media (max-height: 30rem)": { py: "md" },
 });
 
 const focusableSelector =
@@ -370,6 +399,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
       {/* DiscardBar と MobileHeader は form の外に置く（送信に巻き込まない）。 */}
       <form
         aria-label={memo === undefined ? "新規メモ" : "メモを編集"}
+        className={formLayout}
         noValidate
         onSubmit={onSubmit}
       >
@@ -377,32 +407,34 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
           {memo === undefined ? "新規メモ" : "メモを編集"}
         </h1>
         <div className={topbar}>
-          <Button
-            onPress={() => {
-              void navigate({ to: "/" });
-            }}
-            variant="ghost"
-          >
-            <ChevronLeft aria-hidden="true" size={14} />
-            戻る
-          </Button>
-          {save.saveErrorMessage === null ? null : (
-            <div className={topbarError}>
-              <ErrorBanner>{save.saveErrorMessage}</ErrorBanner>
-            </div>
-          )}
-          <Button
-            aria-label={saveLabel}
-            isPending={isSaving}
-            style={{ marginLeft: "auto" }}
-            type="submit"
-          >
-            <Save aria-hidden="true" size={14} />
-            保存
-          </Button>
+          <div className={topbarInner}>
+            <Button
+              onPress={() => {
+                void navigate({ to: "/" });
+              }}
+              variant="ghost"
+            >
+              <ChevronLeft aria-hidden="true" size={14} />
+              戻る
+            </Button>
+            {save.saveErrorMessage === null ? null : (
+              <div className={topbarError}>
+                <ErrorBanner>{save.saveErrorMessage}</ErrorBanner>
+              </div>
+            )}
+            <Button
+              aria-label={saveLabel}
+              isPending={isSaving}
+              style={{ marginLeft: "auto" }}
+              type="submit"
+            >
+              <Save aria-hidden="true" size={14} />
+              保存
+            </Button>
+          </div>
         </div>
 
-        <div>
+        <div className={scrollArea}>
           <div className={body}>
             <div className={editorCol}>
               <TitleField

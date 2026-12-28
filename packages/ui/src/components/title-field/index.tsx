@@ -35,6 +35,7 @@ const hint = css({
   display: "block",
   fontSize: "meta",
   mt: "sm",
+  textWrap: "balance",
 });
 
 /** メモのタイトル欄。空でも保存できるので、必須の印は出さない。 */

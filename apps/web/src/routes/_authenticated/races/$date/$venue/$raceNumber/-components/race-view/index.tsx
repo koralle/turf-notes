@@ -58,10 +58,11 @@ export const RaceView = ({ date, venue, raceNumber, items }: RaceViewProps) => {
           className={css({
             alignItems: "center",
             color: "textTertiary",
-            display: { base: "none", md: "flex" },
+            display: "none",
             fontSize: "meta",
             gap: "xs",
             letterSpacing: "0.08em",
+            _sidebar: { display: "flex" },
           })}
         >
           <Flag aria-hidden="true" size={12} />
@@ -73,6 +74,7 @@ export const RaceView = ({ date, venue, raceNumber, items }: RaceViewProps) => {
             m: 0,
             mt: "xs",
             textStyle: "heading",
+            wordBreak: "keep-all",
           })}
         >
           {fullDate(date)} {venue} {raceNumber}R

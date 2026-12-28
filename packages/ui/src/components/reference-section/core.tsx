@@ -40,9 +40,11 @@ const refRemove = css({
   color: "textTertiary",
   cursor: "pointer",
   display: "flex",
-  h: { base: "44px", md: "auto" },
+  h: { base: "44px", md: "24px" },
   justifyContent: "center",
-  w: { base: "32px", md: "auto" },
+  w: { base: "32px", md: "24px" },
+  // タッチ端末では最小 44px を保つ。
+  _pointerCoarse: { minH: "44px", minW: "44px" },
 });
 
 const actionLink = css({

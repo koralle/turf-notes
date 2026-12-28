@@ -18,6 +18,8 @@ export const hint = css({
   fontSize: "meta",
   lineHeight: "normal",
   mt: "sm",
+  // 末尾に1文字だけ残る行を避ける（未対応ブラウザは通常折り返しのまま）。
+  textWrap: "balance",
 });
 
 export const errorSpacing = css({ display: "block", mb: "sm" });
