@@ -1,11 +1,13 @@
 import path from "node:path";
 
+import { pandacss } from "@pandacss/vite";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
 import { playwright } from "vite-plus/test/browser-playwright";
 
 export default defineConfig({
-  plugins: [viteReact()],
+  // transform は coverage 計測を壊すので、テストでは有効にしない。
+  plugins: [pandacss(), viteReact()],
   resolve: {
     alias: {
       "styled-system": path.resolve(import.meta.dirname, "styled-system"),

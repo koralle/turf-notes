@@ -1,5 +1,6 @@
 import path from "node:path";
 
+import { pandacss } from "@pandacss/vite";
 import { defineConfig } from "vite-plus";
 
 /**
@@ -7,6 +8,8 @@ import { defineConfig } from "vite-plus";
  * Storybook には要らないので読み込ませない。
  */
 export default defineConfig({
+  // transform は coverage 計測を壊すので、テスト / Storybook では有効にしない。
+  plugins: [pandacss()],
   // React Aria の Virtualizer は NODE_ENV=test のとき process.env.VIRT_ON が無いと
   // 実測幅を使わず Infinity にする。ブラウザのテストでは実寸で並べたいので有効にする。
   define: { "process.env.VIRT_ON": "true" },
