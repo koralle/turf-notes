@@ -15,6 +15,7 @@
     "src/**/*.tsx",
     "panda.config.ts",
     "vitest.config.ts",
-    "lint.ts"
+    ".storybook/**/*.ts",
+    ".storybook/**/*.tsx"
   ]
 }

@@ -1,4 +1,10 @@
-const pandaRules = (prefix: "panda-web" | "panda-ui") => ({
+import type { OxlintOverride } from "oxlint";
+
+type PandaPrefix = "panda-web" | "panda-ui";
+
+const pandaRules = (
+  prefix: PandaPrefix
+): NonNullable<OxlintOverride["rules"]> => ({
   [`${prefix}/no-invalid-token-paths`]: "error",
   [`${prefix}/no-invalid-nesting`]: "error",
   [`${prefix}/no-dynamic-styling`]: "error",
@@ -21,18 +27,10 @@ const pandaRules = (prefix: "panda-web" | "panda-ui") => ({
   ],
 });
 
-export const pandaWebOxlint = {
-  jsPlugin: {
-    name: "panda-web",
-    specifier: "@turf-notes/panda-lint/oxlint/web",
-  },
-  rules: pandaRules("panda-web"),
-};
+const createPandaConfig = (prefix: PandaPrefix, entry: "web" | "ui") => ({
+  jsPlugins: [{ name: prefix, specifier: `@turf-notes/forge/panda/${entry}` }],
+  rules: pandaRules(prefix),
+});
 
-export const pandaUiOxlint = {
-  jsPlugin: {
-    name: "panda-ui",
-    specifier: "@turf-notes/panda-lint/oxlint/ui",
-  },
-  rules: pandaRules("panda-ui"),
-};
+export const pandaWebConfig = createPandaConfig("panda-web", "web");
+export const pandaUiConfig = createPandaConfig("panda-ui", "ui");
