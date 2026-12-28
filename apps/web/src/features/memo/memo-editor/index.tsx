@@ -64,12 +64,9 @@ const topbarInner = css({
   alignItems: "center",
   display: "flex",
   gap: "lg",
-  maxW: "46rem",
-  mx: "auto",
   px: "2xl",
   w: "100%",
   "@container (min-width: 56rem)": {
-    maxW: "72rem",
     px: "5xl",
   },
 });
@@ -91,10 +88,8 @@ const body = css({
   display: "flex",
   flex: 1,
   flexDirection: "column",
-  maxW: "46rem",
-  mx: "auto",
   w: "100%",
-  "@container (min-width: 56rem)": { flexDirection: "row", maxW: "72rem" },
+  "@container (min-width: 56rem)": { flexDirection: "row" },
 });
 
 const editorCol = css({

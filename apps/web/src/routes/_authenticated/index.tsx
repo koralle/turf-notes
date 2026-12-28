@@ -23,8 +23,8 @@ const pageTitle = css({
 });
 
 const timeline = css({
-  maxW: "5xl",
-  mx: "auto",
+  maxW: { base: "5xl", _sidebar: "none" },
+  mx: { base: "auto", _sidebar: "0" },
   pb: { base: "2xl", md: "4xl" },
   px: "page",
   pt: "xl",

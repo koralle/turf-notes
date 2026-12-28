@@ -20,7 +20,7 @@ import { TagHead } from "../tag-head";
 
 const timeline = css({
   maxW: "5xl",
-  mx: "auto",
+  mx: { base: "auto", _sidebar: "0" },
   pb: { base: "3xl", md: "lg" },
   pt: { base: "xs", md: "lg" },
   px: "page",

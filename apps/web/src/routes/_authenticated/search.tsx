@@ -53,7 +53,7 @@ const backWrap = css({
 
 const frame = css({
   maxW: "5xl",
-  mx: "auto",
+  mx: { base: "auto", _sidebar: "0" },
   w: "100%",
 });
 
