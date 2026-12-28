@@ -12,7 +12,7 @@ import { resetTestDb, testDb } from "./test-db";
 
 export const baseURL = "http://localhost:3000";
 export const password = "correct-password";
-const secret = "test-secret-please-change-this-value-32chars";
+export const secret = "test-secret-please-change-this-value-32chars";
 
 export const owner = {
   email: "owner@example.com",
