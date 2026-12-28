@@ -27,7 +27,7 @@ jobs:
           # 直前の 1 コミットしか走査されない）。
           fetch-depth: 0
 
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      - uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
         with:
           mise_toml: |
             [tools]
@@ -47,7 +47,7 @@ jobs:
       contents: read
       security-events: write
     # yamllint disable-line rule:line-length
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@b063649de1d90608953d3544d68935524358a428 # v2.8.1
     with:
       runs-on: ubuntu-24.04
       # Dependabot の PR は GITHUB_TOKEN が読み取り専用で SARIF を上げられない（403）。
@@ -64,7 +64,7 @@ jobs:
       contents: read
       security-events: write
     # yamllint disable-line rule:line-length
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@b063649de1d90608953d3544d68935524358a428 # v2.8.1
     with:
       runs-on: ubuntu-24.04
       fail-on-vuln: true
