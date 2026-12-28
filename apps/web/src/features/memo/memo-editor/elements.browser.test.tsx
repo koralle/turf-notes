@@ -33,6 +33,16 @@ const existingMemo = (): MemoDetail => ({
 });
 
 describe("MemoEditor の要素の操作", () => {
+  test("320px 幅でも横に溢れない", async () => {
+    await page.viewport(320, 568);
+
+    await renderEditor(existingMemo());
+
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+      document.documentElement.clientWidth
+    );
+  });
+
   test("レース名を入力できる", async () => {
     await renderEditor(existingMemo());
 

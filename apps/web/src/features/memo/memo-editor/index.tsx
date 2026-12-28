@@ -39,12 +39,13 @@ const renderTagPicker = (props: TagPickerProps) => <TagPicker {...props} />;
 
 const root = css({
   display: "flex",
+  // main の flex 子なので、内容が画面より高いときに縮まないようにする。
+  flexShrink: 0,
   flexDirection: "column",
   minHeight: "100%",
 });
 
 const topbar = css({
-  alignItems: "center",
   bg: "bgSurface",
   borderBottomColor: "borderSubtle",
   borderBottomStyle: "solid",
@@ -52,21 +53,25 @@ const topbar = css({
   display: "none",
   // 2カラムのときだけ。横向きスマホは下のモバイル用バーに切り替える（二重に出さない）。
   _sidebar: { display: "flex" },
-  gap: "lg",
-  px: "4xl",
   py: "lg",
   position: "sticky",
   top: 0,
   zIndex: 10,
 });
 
+// 本文（editorCol）の左右余白に合わせて、戻る・保存の位置をそろえる。
 const topbarInner = css({
   alignItems: "center",
   display: "flex",
   gap: "lg",
-  maxW: "72rem",
+  maxW: "46rem",
   mx: "auto",
+  px: "2xl",
   w: "100%",
+  "@container (min-width: 56rem)": {
+    maxW: "72rem",
+    px: "5xl",
+  },
 });
 
 const formLayout = css({
@@ -93,10 +98,11 @@ const body = css({
 });
 
 const editorCol = css({
-  flex: 1,
+  flex: "none",
   minWidth: 0,
   p: "2xl",
   "@container (min-width: 56rem)": {
+    flex: 1,
     py: "4xl",
     px: "5xl",
   },
@@ -114,6 +120,7 @@ const rail = css({
   flex: "none",
   flexDirection: "column",
   gap: "xl",
+  minWidth: 0,
   p: "3xl",
   width: "auto",
   "@container (min-width: 56rem)": {
@@ -125,7 +132,7 @@ const rail = css({
 
 const saveErrorSpacing = css({ mb: "sm" });
 
-// モバイルの保存エラー欄。常に高さを確保し、エラー表示で保存ボタンが押されないようにする。
+// モバイルの保存エラー欄。エラーが無いときは :empty で隠す。
 const saveErrorSlot = css({
   mb: "sm",
   minHeight: "20px",
@@ -452,7 +459,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
               />
             </div>
 
-            <aside className={rail}>
+            <aside aria-label="メモの属性" className={rail}>
               <RaceFields
                 errors={editor.errors}
                 ids={raceIds}

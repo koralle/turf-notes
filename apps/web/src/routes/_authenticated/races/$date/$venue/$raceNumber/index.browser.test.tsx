@@ -64,6 +64,25 @@ describe("レースページ", () => {
     await expect.element(page.getByText(sodashiMemo.heading)).toBeVisible();
   });
 
+  test("320px 幅でも見出しが横に溢れない", async () => {
+    await page.viewport(320, 568);
+
+    await renderApp(validPath);
+    await expect
+      .element(page.getByRole("heading", { name: /東京 11R/u }))
+      .toBeVisible();
+
+    const heading = page.getByRole("heading", { name: /東京 11R/u }).element();
+    const main = document.querySelector<HTMLElement>("#main-content");
+
+    if (main === null) {
+      throw new Error("main がありません");
+    }
+
+    expect(heading.scrollWidth).toBeLessThanOrEqual(heading.clientWidth);
+    expect(main.scrollWidth).toBeLessThanOrEqual(main.clientWidth);
+  });
+
   test("モバイルの戻るは、履歴が無ければホームへ移動する", async () => {
     await page.viewport(390, 844);
 

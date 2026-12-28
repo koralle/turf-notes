@@ -18,10 +18,6 @@ const bar = css({
   insetInline: "0",
   py: "lg",
   px: "xl",
-  paddingInlineStart:
-    "calc(var(--spacing-xl) + env(safe-area-inset-left, 0px))",
-  paddingInlineEnd: "calc(var(--spacing-xl) + env(safe-area-inset-right, 0px))",
-  paddingTop: "calc(var(--spacing-lg) + env(safe-area-inset-top, 0px))",
   // フローに載せて本文を押し下げる。fixed で重ねると、下にある戻る・保存が
   // 見えないままフォーカスを受ける（2.4.11）。
   position: "sticky",

@@ -547,6 +547,21 @@ describe("設定画面", () => {
       .toBeVisible();
 
     const main = document.querySelector<HTMLElement>("#main-content");
-    expect(main?.scrollWidth ?? 0).toBeLessThanOrEqual(320);
+
+    if (main === null) {
+      throw new Error("main がありません");
+    }
+
+    expect(main.scrollWidth).toBeLessThanOrEqual(main.clientWidth);
+  });
+
+  test("モバイル幅では上部バーのメニューを出す", async () => {
+    await page.viewport(390, 844);
+
+    await renderApp("/settings");
+
+    await expect
+      .element(page.getByRole("button", { name: "メニュー" }))
+      .toBeVisible();
   });
 });

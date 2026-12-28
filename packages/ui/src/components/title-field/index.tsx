@@ -9,7 +9,7 @@ import {
 import { css } from "styled-system/css";
 
 import { preventSubmitOnEnter } from "../../lib/draft";
-import { errorSpacing, hiddenLabel } from "../../styles";
+import { errorSpacing, hiddenLabel, hint } from "../../styles";
 
 const block = css({ display: "block" });
 
@@ -28,14 +28,6 @@ const input = css({
     outlineOffset: "4px",
   },
   _placeholder: { color: "textTertiary" },
-});
-
-const hint = css({
-  color: "textTertiary",
-  display: "block",
-  fontSize: "meta",
-  mt: "sm",
-  textWrap: "balance",
 });
 
 /** メモのタイトル欄。空でも保存できるので、必須の印は出さない。 */
