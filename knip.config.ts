@@ -31,10 +31,6 @@ const config: KnipConfig = {
         "chrome-devtools-mcp",
         // エディタ（Zed）が LSP として起動するだけで、コードからは import しない。
         "tsrs",
-        // Oxlint の jsPlugin は specifier 文字列で読む。"specifier: string" が
-        // forge のソースにあるため、knip はルート（vite.config.ts 経由で読む）の
-        // 宣言として見る。実際に依存しているのは packages/forge。
-        "@interfere/landmines",
       ],
     },
     "apps/api": {
@@ -56,7 +52,12 @@ const config: KnipConfig = {
     },
     "packages/forge": {
       // Oxlint の jsPlugin は specifier 文字列で読み、ここでは直接 import しない。
-      ignoreDependencies: ["@interfere/landmines", "@turf-notes/oxlint-plugin"],
+      ignoreDependencies: [
+        "@interfere/landmines",
+        "@turf-notes/oxlint-plugin",
+        "eslint-plugin-storybook",
+      ],
+      vitest: { config: ["vitest.config.ts"] },
     },
     "packages/oxlint-plugin": {
       vitest: { config: ["vitest.config.ts"] },

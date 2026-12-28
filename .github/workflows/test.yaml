@@ -144,6 +144,17 @@ jobs:
           working-directory: apps/api
           vite-config-path: vitest.config.ts
 
+  forge:
+    name: Forge
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/composite-actions/cache-and-install
+      - run: pnpm exec vp run --filter=@turf-notes/forge test
+
   oxlint-plugin:
     name: Oxlint Plugin
     runs-on: ubuntu-24.04

@@ -4,20 +4,36 @@
   "description": "Shared toolchain configs for the turf-notes monorepo",
   "type": "module",
   "exports": {
-    "./oxfmt": "./src/oxfmt.ts",
-    "./oxlint": "./src/oxlint.ts",
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./panda/ui": {
+      "types": "./src/panda/ui.ts",
+      "default": "./src/panda/ui.ts"
+    },
+    "./panda/web": {
+      "types": "./src/panda/web.ts",
+      "default": "./src/panda/web.ts"
+    },
     "./tsconfig/*.json": "./tsconfig/*.json"
   },
-  "scripts": {},
+  "scripts": {
+    "test": "vp test run"
+  },
   "dependencies": {
     "@interfere/landmines": "catalog:lint",
+    "@pandacss/eslint-plugin": "catalog:ui",
     "@tsconfig/strictest": "catalog:typescript",
     "@turf-notes/oxlint-plugin": "workspace:*",
+    "eslint-plugin-storybook": "catalog:lint",
     "oxfmt": "catalog:lint",
     "oxlint": "catalog:lint",
+    "oxlint-plugin-react-doctor": "catalog:lint",
     "ultracite": "catalog:lint"
   },
   "devDependencies": {
-    "@types/node": "catalog:typescript"
+    "@types/node": "catalog:typescript",
+    "vite-plus": "catalog:vite"
   }
 }

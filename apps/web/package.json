@@ -59,7 +59,6 @@
     "@vitest/ui": "catalog:vite",
     "cf": "catalog:cloudflare",
     "msw": "catalog:test",
-    "oxlint-plugin-react-doctor": "catalog:lint",
     "playwright": "catalog:test",
     "portless": "catalog:tooling",
     "storybook": "catalog:storybook",

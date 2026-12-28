@@ -12,7 +12,7 @@
 | `apps/api` | API Worker `turf-notes-api`。Hono + oRPC + Better Auth |
 | `packages/api-contract` | oRPC の contract と Valibot スキーマ（input / output / 型付きエラー） |
 | `packages/db` | Drizzle のスキーマ、マイグレーション、接続ファクトリ |
-| `packages/forge` | 共有ツールチェイン設定（tsconfig / oxlint / oxfmt） |
+| `packages/forge` | 共有ツールチェイン設定（tsconfig / oxlint / oxfmt）と Oxlint プラグイン |
 | `design/` | UI モックアップ（HTML）とスクリーンショット |
 | `docs/` | 要件定義書と ADR |
 

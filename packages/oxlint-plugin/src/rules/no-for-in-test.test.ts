@@ -3,12 +3,15 @@ import { describe, expect, test } from "vite-plus/test";
 
 import { noForInTest } from "./no-for-in-test";
 
+// RuleTester は describe / it を静的プロパティで差し替える API。
+// oxlint-disable-next-line landmines/no-imported-mutation
 RuleTester.describe = (text, fn) => {
   describe(text, () => {
     fn();
   });
 };
 
+// oxlint-disable-next-line landmines/no-imported-mutation
 RuleTester.it = (text, fn) => {
   test(text, () => {
     expect(() => {
