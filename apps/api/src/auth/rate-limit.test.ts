@@ -19,30 +19,17 @@ const signIn = async (app: App, ip: string, forwardedFor: string) => {
   });
 };
 
-const repeat = async (
-  times: number,
-  run: (index: number) => Promise<Response>
-) => {
-  const responses: Response[] = [];
-
-  for (const index of Array.from({ length: times }, (_, i) => i)) {
-    // oxlint-disable-next-line no-await-in-loop -- 回数を順に数える
-    responses.push(await run(index));
-  }
-
-  return responses;
-};
-
 describe("レートリミット", () => {
   test("x-forwarded-for を変えても cf-connecting-ip で 60 秒に 5 回までに制限する", async ({
     app,
   }) => {
     const ip = "203.0.113.11";
+    const responses: Response[] = [];
 
-    const responses = await repeat(
-      5,
-      async (index) => await signIn(app, ip, `198.51.100.${index}`)
-    );
+    for (const index of Array.from({ length: 5 }, (_, i) => i)) {
+      // oxlint-disable-next-line no-await-in-loop -- 回数を順に数える
+      responses.push(await signIn(app, ip, `198.51.100.${index}`));
+    }
 
     expect(responses.map((response) => response.status)).toStrictEqual([
       401, 401, 401, 401, 401,

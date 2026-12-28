@@ -14,10 +14,17 @@ export const resolveTransportErrorMessage = (error: unknown) => {
   return "サインインに失敗しました。もう一度お試しください。";
 };
 
-export const resolvePasswordErrorMessage = (error: { status: number }) =>
-  error.status === 401
-    ? "メールアドレスかパスワードが違います"
-    : "サインインに失敗しました。もう一度お試しください。";
+export const resolvePasswordErrorMessage = (error: { status: number }) => {
+  if (error.status === 401) {
+    return "メールアドレスかパスワードが違います";
+  }
+
+  if (error.status === 429) {
+    return "サインインの試行回数が多すぎます。しばらく待ってからもう一度お試しください。";
+  }
+
+  return "サインインに失敗しました。もう一度お試しください。";
+};
 
 /**
  * 無言で戻す WebAuthn のエラー。
