@@ -1,22 +1,37 @@
+import { rateLimits } from "@turf-notes/db/schema";
+import { eq } from "drizzle-orm";
 import { describe, expect } from "vite-plus/test";
 
-import { baseURL, password, test } from "../api.fixture";
+import { baseURL, password, secret, test } from "../api.fixture";
 import type { createApp } from "../app";
+import { testDb } from "../test-db";
+import { createAuth } from "./create-auth";
 
 type App = ReturnType<typeof createApp>;
 
-const signIn = async (app: App, ip: string, forwardedFor: string) => {
-  const headers = new Headers({
-    "cf-connecting-ip": ip,
-    "content-type": "application/json",
-    "x-forwarded-for": forwardedFor,
-  });
-
-  return await app.request(`${baseURL}/api/auth/sign-in/email`, {
+const signInRequest = (ip: string, forwardedFor: string) =>
+  new Request(`${baseURL}/api/auth/sign-in/email`, {
     body: JSON.stringify({ email: "unknown@example.com", password }),
-    headers,
+    headers: new Headers({
+      "cf-connecting-ip": ip,
+      "content-type": "application/json",
+      "x-forwarded-for": forwardedFor,
+    }),
     method: "POST",
   });
+
+const signIn = async (app: App, ip: string, forwardedFor: string) =>
+  await app.request(signInRequest(ip, forwardedFor));
+
+const sendTimes = async (app: App, ip: string, times: number) => {
+  const responses: Response[] = [];
+
+  for (const index of Array.from({ length: times }, (_, i) => i)) {
+    // oxlint-disable-next-line no-await-in-loop -- 回数を順に数える
+    responses.push(await signIn(app, ip, `198.51.100.${index}`));
+  }
+
+  return responses;
 };
 
 describe("レートリミット", () => {
@@ -24,12 +39,7 @@ describe("レートリミット", () => {
     app,
   }) => {
     const ip = "203.0.113.11";
-    const responses: Response[] = [];
-
-    for (const index of Array.from({ length: 5 }, (_, i) => i)) {
-      // oxlint-disable-next-line no-await-in-loop -- 回数を順に数える
-      responses.push(await signIn(app, ip, `198.51.100.${index}`));
-    }
+    const responses = await sendTimes(app, ip, 5);
 
     expect(responses.map((response) => response.status)).toStrictEqual([
       401, 401, 401, 401, 401,
@@ -38,5 +48,60 @@ describe("レートリミット", () => {
     const limited = await signIn(app, ip, "198.51.100.99");
 
     expect(limited.status).toBe(429);
+  });
+
+  test("別の createAuth インスタンスでも同じ制限を共有する", async ({
+    app,
+  }) => {
+    const ip = "203.0.113.12";
+    await sendTimes(app, ip, 5);
+
+    const auth = createAuth({ baseURL, db: testDb, secret });
+    const limited = await auth.handler(signInRequest(ip, "198.51.100.99"));
+
+    expect(limited.status).toBe(429);
+  });
+
+  test("同時リクエストでも 5 回を超えて通らない", async ({ app }) => {
+    const ip = "203.0.113.13";
+
+    const responses = await Promise.all(
+      Array.from(
+        { length: 10 },
+        async (_, index) => await signIn(app, ip, `198.51.100.${index}`)
+      )
+    );
+
+    const statuses = responses.map((response) => response.status);
+
+    expect(statuses.filter((status) => status === 401)).toHaveLength(5);
+    expect(statuses.filter((status) => status === 429)).toHaveLength(5);
+  });
+
+  test("60 秒経過すると枠がリセットされる", async ({ app }) => {
+    const ip = "203.0.113.14";
+    const first = await signIn(app, ip, "198.51.100.1");
+    expect(first.status).toBe(401);
+
+    const [row] = await testDb.select().from(rateLimits);
+
+    if (row === undefined) {
+      throw new Error("rate limit row was not stored");
+    }
+
+    await testDb
+      .update(rateLimits)
+      .set({ count: 5, lastRequest: Date.now() - 61_000 })
+      .where(eq(rateLimits.id, row.id));
+
+    const reset = await signIn(app, ip, "198.51.100.2");
+    expect(reset.status).toBe(401);
+
+    const [after] = await testDb
+      .select()
+      .from(rateLimits)
+      .where(eq(rateLimits.id, row.id));
+
+    expect(after?.count).toBe(1);
   });
 });

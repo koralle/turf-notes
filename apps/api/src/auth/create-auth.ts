@@ -86,10 +86,11 @@ export const createAuth = ({ db, secret, baseURL }: CreateAuthOptions) =>
     hooks: { before: passwordSignInGate(db) },
     plugins: [passkey(passkeyPluginOptions(baseURL))],
     rateLimit: {
-      enabled: true,
       customRules: {
         "/sign-in/email": { max: 5, window: 60 },
       },
+      enabled: true,
+      storage: "database",
     },
     secret,
     session: { freshAge: 0 },

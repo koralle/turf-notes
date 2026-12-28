@@ -107,12 +107,21 @@ export const passkeys = sqliteTable(
   ]
 );
 
+export const rateLimits = sqliteTable("rate_limits", {
+  id: text("id").primaryKey(),
+  key: text("key").notNull().unique(),
+  count: integer("count").notNull(),
+  // Better Auth はミリ秒の数値として読み書きする（timestamp_ms モードは Date を要求する）
+  lastRequest: integer("last_request").notNull(),
+});
+
 export const authSchema = {
   user: users,
   session: sessions,
   account: accounts,
   passkey: passkeys,
   verification: verifications,
+  rateLimit: rateLimits,
 };
 
 // id 列はドメインの値オブジェクトで型付けする。$type は型注釈だけで実行時検証はしない。
