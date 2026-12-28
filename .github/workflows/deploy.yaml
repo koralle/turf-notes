@@ -38,8 +38,8 @@ jobs:
   deploy:
     name: Deploy
     needs: [ci, test, security]
-    runs-on: ubuntu-slim
-    timeout-minutes: 15
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     environment: production
     env:
       CF_SEND_TELEMETRY: "false"

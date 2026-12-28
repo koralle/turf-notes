@@ -20,7 +20,7 @@ jobs:
   # workflows / composite action / dependabot.yml の lint。デプロイには関与しないので PR だけ。
   arbitre:
     name: Lint workflows
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     if: github.event_name == 'pull_request'
     steps:
@@ -32,7 +32,7 @@ jobs:
 
   check:
     name: Lint, format, and types
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -70,7 +70,7 @@ jobs:
 
   migrations:
     name: Migrations are append-only
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -91,7 +91,7 @@ jobs:
 
   lockfile-policy:
     name: Lockfile supply-chain policies
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -141,7 +141,7 @@ jobs:
 
   skills:
     name: Skills match skills-lock.json
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     if: github.event_name == 'pull_request'
     steps:
@@ -167,8 +167,8 @@ jobs:
 
   build:
     name: Build
-    runs-on: ubuntu-slim
-    timeout-minutes: 15
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     # deploy.yaml の Deploy ジョブが同じ `pnpm run build` を実行する。
     if: github.event_name == 'pull_request'
     steps:
