@@ -1,0 +1,773 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T13:07:59.537Z",
+  "title": "Design System: Turf Notes",
+  "extensions": {
+    "colorMeta": {
+      "warm-paper": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "oklch(95.6% 0.0073 95)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0018 95)",
+          "oklch(27.0% 0.0033 95)",
+          "oklch(39.0% 0.0055 95)",
+          "oklch(51.0% 0.0073 95)",
+          "oklch(62.0% 0.0073 95)",
+          "oklch(73.0% 0.0044 95)",
+          "oklch(84.0% 0.0026 95)",
+          "oklch(95.0% 0.0011 95)"
+        ]
+      },
+      "paper-surface": {
+        "role": "neutral",
+        "displayName": "Paper Surface",
+        "canonical": "oklch(99.5% 0.0002 95)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0002 95)",
+          "oklch(27.0% 0.0002 95)",
+          "oklch(39.0% 0.0002 95)",
+          "oklch(51.0% 0.0002 95)",
+          "oklch(62.0% 0.0002 95)",
+          "oklch(73.0% 0.0002 95)",
+          "oklch(84.0% 0.0002 95)",
+          "oklch(95.0% 0.0002 95)"
+        ]
+      },
+      "paper-sunken": {
+        "role": "neutral",
+        "displayName": "Paper Sunken",
+        "canonical": "oklch(91.0% 0.0090 95)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0022 95)",
+          "oklch(27.0% 0.0040 95)",
+          "oklch(39.0% 0.0067 95)",
+          "oklch(51.0% 0.0090 95)",
+          "oklch(62.0% 0.0090 95)",
+          "oklch(73.0% 0.0054 95)",
+          "oklch(84.0% 0.0031 95)",
+          "oklch(95.0% 0.0013 95)"
+        ]
+      },
+      "paper-hover": {
+        "role": "neutral",
+        "displayName": "Paper Hover",
+        "canonical": "oklch(85.1% 0.0090 95)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0022 95)",
+          "oklch(27.0% 0.0040 95)",
+          "oklch(39.0% 0.0067 95)",
+          "oklch(51.0% 0.0090 95)",
+          "oklch(62.0% 0.0090 95)",
+          "oklch(73.0% 0.0054 95)",
+          "oklch(84.0% 0.0031 95)",
+          "oklch(95.0% 0.0013 95)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(20.5% 0.0090 95)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0022 95)",
+          "oklch(27.0% 0.0040 95)",
+          "oklch(39.0% 0.0067 95)",
+          "oklch(51.0% 0.0090 95)",
+          "oklch(62.0% 0.0090 95)",
+          "oklch(73.0% 0.0054 95)",
+          "oklch(84.0% 0.0031 95)",
+          "oklch(95.0% 0.0013 95)"
+        ]
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Ink Secondary",
+        "canonical": "oklch(34.9% 0.0090 95)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0022 95)",
+          "oklch(27.0% 0.0040 95)",
+          "oklch(39.0% 0.0067 95)",
+          "oklch(51.0% 0.0090 95)",
+          "oklch(62.0% 0.0090 95)",
+          "oklch(73.0% 0.0054 95)",
+          "oklch(84.0% 0.0031 95)",
+          "oklch(95.0% 0.0013 95)"
+        ]
+      },
+      "ink-tertiary": {
+        "role": "neutral",
+        "displayName": "Ink Tertiary",
+        "canonical": "oklch(42.2% 0.0090 95)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0022 95)",
+          "oklch(27.0% 0.0040 95)",
+          "oklch(39.0% 0.0067 95)",
+          "oklch(51.0% 0.0090 95)",
+          "oklch(62.0% 0.0090 95)",
+          "oklch(73.0% 0.0054 95)",
+          "oklch(84.0% 0.0031 95)",
+          "oklch(95.0% 0.0013 95)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(91.0% 0.0090 95)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0022 95)",
+          "oklch(27.0% 0.0040 95)",
+          "oklch(39.0% 0.0067 95)",
+          "oklch(51.0% 0.0090 95)",
+          "oklch(62.0% 0.0090 95)",
+          "oklch(73.0% 0.0054 95)",
+          "oklch(84.0% 0.0031 95)",
+          "oklch(95.0% 0.0013 95)"
+        ]
+      },
+      "boundary": {
+        "role": "neutral",
+        "displayName": "Boundary",
+        "canonical": "oklch(60.0% 0.0090 95)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0022 95)",
+          "oklch(27.0% 0.0040 95)",
+          "oklch(39.0% 0.0067 95)",
+          "oklch(51.0% 0.0090 95)",
+          "oklch(62.0% 0.0090 95)",
+          "oklch(73.0% 0.0054 95)",
+          "oklch(84.0% 0.0031 95)",
+          "oklch(95.0% 0.0013 95)"
+        ]
+      },
+      "boundary-strong": {
+        "role": "neutral",
+        "displayName": "Boundary Strong",
+        "canonical": "oklch(50.7% 0.0090 95)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0022 95)",
+          "oklch(27.0% 0.0040 95)",
+          "oklch(39.0% 0.0067 95)",
+          "oklch(51.0% 0.0090 95)",
+          "oklch(62.0% 0.0090 95)",
+          "oklch(73.0% 0.0054 95)",
+          "oklch(84.0% 0.0031 95)",
+          "oklch(95.0% 0.0013 95)"
+        ]
+      },
+      "turf-green": {
+        "role": "primary",
+        "displayName": "Deep Turf Green",
+        "canonical": "oklch(44.8% 0.1083 151.33)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0271 151.33)",
+          "oklch(27.0% 0.0487 151.33)",
+          "oklch(39.0% 0.0812 151.33)",
+          "oklch(51.0% 0.1083 151.33)",
+          "oklch(62.0% 0.1083 151.33)",
+          "oklch(73.0% 0.0650 151.33)",
+          "oklch(84.0% 0.0379 151.33)",
+          "oklch(95.0% 0.0162 151.33)"
+        ]
+      },
+      "turf-green-hover": {
+        "role": "primary",
+        "displayName": "Deep Turf Green Hover",
+        "canonical": "oklch(37.6% 0.0849 151.33)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0212 151.33)",
+          "oklch(27.0% 0.0382 151.33)",
+          "oklch(39.0% 0.0637 151.33)",
+          "oklch(51.0% 0.0849 151.33)",
+          "oklch(62.0% 0.0849 151.33)",
+          "oklch(73.0% 0.0509 151.33)",
+          "oklch(84.0% 0.0297 151.33)",
+          "oklch(95.0% 0.0127 151.33)"
+        ]
+      },
+      "turf-wash": {
+        "role": "primary",
+        "displayName": "Turf Wash",
+        "canonical": "oklch(94.6% 0.0106 151.33)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0027 151.33)",
+          "oklch(27.0% 0.0048 151.33)",
+          "oklch(39.0% 0.0080 151.33)",
+          "oklch(51.0% 0.0106 151.33)",
+          "oklch(62.0% 0.0106 151.33)",
+          "oklch(73.0% 0.0064 151.33)",
+          "oklch(84.0% 0.0037 151.33)",
+          "oklch(95.0% 0.0016 151.33)"
+        ]
+      },
+      "turf-wash-hover": {
+        "role": "primary",
+        "displayName": "Turf Wash Hover",
+        "canonical": "oklch(87.5% 0.0461 151.33)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0115 151.33)",
+          "oklch(27.0% 0.0207 151.33)",
+          "oklch(39.0% 0.0346 151.33)",
+          "oklch(51.0% 0.0461 151.33)",
+          "oklch(62.0% 0.0461 151.33)",
+          "oklch(73.0% 0.0277 151.33)",
+          "oklch(84.0% 0.0161 151.33)",
+          "oklch(95.0% 0.0069 151.33)"
+        ]
+      },
+      "turf-border": {
+        "role": "primary",
+        "displayName": "Turf Border",
+        "canonical": "oklch(49.7% 0.1160 151.33)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0290 151.33)",
+          "oklch(27.0% 0.0522 151.33)",
+          "oklch(39.0% 0.0870 151.33)",
+          "oklch(51.0% 0.1160 151.33)",
+          "oklch(62.0% 0.1160 151.33)",
+          "oklch(73.0% 0.0696 151.33)",
+          "oklch(84.0% 0.0406 151.33)",
+          "oklch(95.0% 0.0174 151.33)"
+        ]
+      },
+      "on-turf": {
+        "role": "primary",
+        "displayName": "On Turf",
+        "canonical": "oklch(99.5% 0.0002 151.33)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0002 151.33)",
+          "oklch(27.0% 0.0002 151.33)",
+          "oklch(39.0% 0.0002 151.33)",
+          "oklch(51.0% 0.0002 151.33)",
+          "oklch(62.0% 0.0002 151.33)",
+          "oklch(73.0% 0.0002 151.33)",
+          "oklch(84.0% 0.0002 151.33)",
+          "oklch(95.0% 0.0002 151.33)"
+        ]
+      },
+      "brick-red": {
+        "role": "danger",
+        "displayName": "Brick Red",
+        "canonical": "oklch(50.0% 0.1823 29.5)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0456 29.5)",
+          "oklch(27.0% 0.0820 29.5)",
+          "oklch(39.0% 0.1367 29.5)",
+          "oklch(51.0% 0.1823 29.5)",
+          "oklch(62.0% 0.1823 29.5)",
+          "oklch(73.0% 0.1094 29.5)",
+          "oklch(84.0% 0.0638 29.5)",
+          "oklch(95.0% 0.0273 29.5)"
+        ]
+      },
+      "brick-red-hover": {
+        "role": "danger",
+        "displayName": "Brick Red Hover",
+        "canonical": "oklch(40.9% 0.1411 29.5)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0353 29.5)",
+          "oklch(27.0% 0.0635 29.5)",
+          "oklch(39.0% 0.1058 29.5)",
+          "oklch(51.0% 0.1411 29.5)",
+          "oklch(62.0% 0.1411 29.5)",
+          "oklch(73.0% 0.0847 29.5)",
+          "oklch(84.0% 0.0494 29.5)",
+          "oklch(95.0% 0.0212 29.5)"
+        ]
+      },
+      "brick-wash": {
+        "role": "danger",
+        "displayName": "Brick Wash",
+        "canonical": "oklch(95.1% 0.0029 29.5)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0007 29.5)",
+          "oklch(27.0% 0.0013 29.5)",
+          "oklch(39.0% 0.0022 29.5)",
+          "oklch(51.0% 0.0029 29.5)",
+          "oklch(62.0% 0.0029 29.5)",
+          "oklch(73.0% 0.0017 29.5)",
+          "oklch(84.0% 0.0010 29.5)",
+          "oklch(95.0% 0.0004 29.5)"
+        ]
+      },
+      "brick-border": {
+        "role": "danger",
+        "displayName": "Brick Border",
+        "canonical": "oklch(54.4% 0.1937 29.5)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0484 29.5)",
+          "oklch(27.0% 0.0872 29.5)",
+          "oklch(39.0% 0.1453 29.5)",
+          "oklch(51.0% 0.1937 29.5)",
+          "oklch(62.0% 0.1937 29.5)",
+          "oklch(73.0% 0.1162 29.5)",
+          "oklch(84.0% 0.0678 29.5)",
+          "oklch(95.0% 0.0291 29.5)"
+        ]
+      },
+      "on-brick": {
+        "role": "danger",
+        "displayName": "On Brick",
+        "canonical": "oklch(99.5% 0.0001 29.5)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0002 29.5)",
+          "oklch(27.0% 0.0002 29.5)",
+          "oklch(39.0% 0.0002 29.5)",
+          "oklch(51.0% 0.0002 29.5)",
+          "oklch(62.0% 0.0002 29.5)",
+          "oklch(73.0% 0.0002 29.5)",
+          "oklch(84.0% 0.0002 29.5)",
+          "oklch(95.0% 0.0002 29.5)"
+        ]
+      },
+      "teal-wash": {
+        "role": "tag",
+        "displayName": "Teal Wash",
+        "canonical": "oklch(95.2% 0.0021 196)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0005 196)",
+          "oklch(27.0% 0.0009 196)",
+          "oklch(39.0% 0.0016 196)",
+          "oklch(51.0% 0.0021 196)",
+          "oklch(62.0% 0.0021 196)",
+          "oklch(73.0% 0.0013 196)",
+          "oklch(84.0% 0.0007 196)",
+          "oklch(95.0% 0.0003 196)"
+        ]
+      },
+      "teal-ink": {
+        "role": "tag",
+        "displayName": "Teal Ink",
+        "canonical": "oklch(40.6% 0.0619 196)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0155 196)",
+          "oklch(27.0% 0.0279 196)",
+          "oklch(39.0% 0.0464 196)",
+          "oklch(51.0% 0.0619 196)",
+          "oklch(62.0% 0.0619 196)",
+          "oklch(73.0% 0.0371 196)",
+          "oklch(84.0% 0.0217 196)",
+          "oklch(95.0% 0.0093 196)"
+        ]
+      },
+      "teal-dot": {
+        "role": "tag",
+        "displayName": "Teal Dot",
+        "canonical": "oklch(61.8% 0.0793 196)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0198 196)",
+          "oklch(27.0% 0.0357 196)",
+          "oklch(39.0% 0.0595 196)",
+          "oklch(51.0% 0.0793 196)",
+          "oklch(62.0% 0.0793 196)",
+          "oklch(73.0% 0.0476 196)",
+          "oklch(84.0% 0.0278 196)",
+          "oklch(95.0% 0.0119 196)"
+        ]
+      },
+      "cobalt-wash": {
+        "role": "tag",
+        "displayName": "Cobalt Wash",
+        "canonical": "oklch(95.2% 0.0007 264)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0002 264)",
+          "oklch(27.0% 0.0003 264)",
+          "oklch(39.0% 0.0005 264)",
+          "oklch(51.0% 0.0007 264)",
+          "oklch(62.0% 0.0007 264)",
+          "oklch(73.0% 0.0004 264)",
+          "oklch(84.0% 0.0002 264)",
+          "oklch(95.0% 0.0002 264)"
+        ]
+      },
+      "cobalt-ink": {
+        "role": "tag",
+        "displayName": "Cobalt Ink",
+        "canonical": "oklch(40.6% 0.2476 264)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0619 264)",
+          "oklch(27.0% 0.1114 264)",
+          "oklch(39.0% 0.1857 264)",
+          "oklch(51.0% 0.2476 264)",
+          "oklch(62.0% 0.2476 264)",
+          "oklch(73.0% 0.1486 264)",
+          "oklch(84.0% 0.0867 264)",
+          "oklch(95.0% 0.0371 264)"
+        ]
+      },
+      "cobalt-dot": {
+        "role": "tag",
+        "displayName": "Cobalt Dot",
+        "canonical": "oklch(61.8% 0.1542 264)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0386 264)",
+          "oklch(27.0% 0.0694 264)",
+          "oklch(39.0% 0.1157 264)",
+          "oklch(51.0% 0.1542 264)",
+          "oklch(62.0% 0.1542 264)",
+          "oklch(73.0% 0.0925 264)",
+          "oklch(84.0% 0.0540 264)",
+          "oklch(95.0% 0.0231 264)"
+        ]
+      },
+      "ochre-wash": {
+        "role": "tag",
+        "displayName": "Ochre Wash",
+        "canonical": "oklch(95.2% 0.0011 72)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0003 72)",
+          "oklch(27.0% 0.0005 72)",
+          "oklch(39.0% 0.0008 72)",
+          "oklch(51.0% 0.0011 72)",
+          "oklch(62.0% 0.0011 72)",
+          "oklch(73.0% 0.0007 72)",
+          "oklch(84.0% 0.0004 72)",
+          "oklch(95.0% 0.0002 72)"
+        ]
+      },
+      "ochre-ink": {
+        "role": "tag",
+        "displayName": "Ochre Ink",
+        "canonical": "oklch(40.6% 0.0779 72)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0195 72)",
+          "oklch(27.0% 0.0351 72)",
+          "oklch(39.0% 0.0584 72)",
+          "oklch(51.0% 0.0779 72)",
+          "oklch(62.0% 0.0779 72)",
+          "oklch(73.0% 0.0467 72)",
+          "oklch(84.0% 0.0273 72)",
+          "oklch(95.0% 0.0117 72)"
+        ]
+      },
+      "ochre-dot": {
+        "role": "tag",
+        "displayName": "Ochre Dot",
+        "canonical": "oklch(61.8% 0.0998 72)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0249 72)",
+          "oklch(27.0% 0.0449 72)",
+          "oklch(39.0% 0.0748 72)",
+          "oklch(51.0% 0.0998 72)",
+          "oklch(62.0% 0.0998 72)",
+          "oklch(73.0% 0.0599 72)",
+          "oklch(84.0% 0.0349 72)",
+          "oklch(95.0% 0.0150 72)"
+        ]
+      },
+      "scrim": {
+        "role": "neutral",
+        "displayName": "Scrim",
+        "canonical": "oklch(0 0 0 / 0.2)",
+        "tonalRamp": [
+          "oklch(15.0% 0.0090 95)",
+          "oklch(27.0% 0.0090 95)",
+          "oklch(39.0% 0.0090 95)",
+          "oklch(51.0% 0.0090 95)",
+          "oklch(62.0% 0.0090 95)",
+          "oklch(73.0% 0.0090 95)",
+          "oklch(84.0% 0.0090 95)",
+          "oklch(95.0% 0.0090 95)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "ページ見出し（h1）とメモの題名。textStyle: heading。"
+      },
+      "subhead": {
+        "displayName": "Subhead",
+        "purpose": "ダイアログとモバイルヘッダーの見出し、検索欄の入力文字。"
+      },
+      "prose": {
+        "displayName": "Prose",
+        "purpose": "本文・Markdown・カードの見出し。textStyle: body。"
+      },
+      "ui": {
+        "displayName": "UI",
+        "purpose": "ボタン・ナビ・メニュー・リスト項目。"
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "メタ情報・補助ラベル・タブ・チップ・カレンダーの曜日。"
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "エディタ右レールのセクション見出しとグループ見出し。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 1px 3px oklch(22.2% 0.0077 95.41 / 0.06)",
+        "purpose": "カード、メモ一覧の行、入力欄の本文、塗りボタン、ブランドマーク。ダークは 0 1px 3px oklch(0 0 0 / 0.4)。"
+      },
+      {
+        "name": "lift",
+        "value": "0 4px 14px oklch(22.2% 0.0077 95.41 / 0.10)",
+        "purpose": "メモ行の hover、スキップリンク。ダークは 0 4px 14px oklch(0 0 0 / 0.45)。"
+      },
+      {
+        "name": "popover",
+        "value": "0 8px 24px oklch(0 0 0 / 0.14)",
+        "purpose": "メニュー、セレクトのポップオーバー、破棄バー。ダークは 0 8px 24px oklch(0 0 0 / 0.55)。"
+      },
+      {
+        "name": "dialog",
+        "value": "0 12px 32px oklch(0 0 0 / 0.16)",
+        "purpose": "ダイアログ、モバイルのドロワー、検索パネル、サインインのカード。ダークは 0 12px 32px oklch(0 0 0 / 0.65)。"
+      }
+    ],
+    "motion": [
+      {
+        "name": "duration-fastest",
+        "value": "70ms",
+        "purpose": "退場の最小。"
+      },
+      {
+        "name": "duration-faster",
+        "value": "110ms",
+        "purpose": "ボタン・メニュー項目・ダイアログ退場。"
+      },
+      {
+        "name": "duration-fast",
+        "value": "150ms",
+        "purpose": "ボタン・メニュー・ポップオーバーの入場、hover 遷移。"
+      },
+      {
+        "name": "duration-brisk",
+        "value": "190ms",
+        "purpose": "タグ一覧の現在地の面の移動。"
+      },
+      {
+        "name": "duration-moderate",
+        "value": "240ms",
+        "purpose": "ダイアログ・検索パネルの入場、メイン一覧の現在地の面の移動。"
+      },
+      {
+        "name": "duration-relaxed",
+        "value": "350ms",
+        "purpose": "ドロワーの開く動作。"
+      },
+      {
+        "name": "duration-slow",
+        "value": "400ms",
+        "purpose": "ドロワーの閉じる動作。"
+      },
+      {
+        "name": "easing-standard",
+        "value": "cubic-bezier(0.2, 0, 0, 1)",
+        "purpose": "UI の既定の遷移。"
+      },
+      {
+        "name": "easing-enter",
+        "value": "cubic-bezier(0.2, 0, 0, 1)",
+        "purpose": "入場の減速。"
+      },
+      {
+        "name": "easing-exit",
+        "value": "cubic-bezier(0.2, 0, 0, 1)",
+        "purpose": "退場の減速。"
+      },
+      {
+        "name": "easing-drawer",
+        "value": "cubic-bezier(0.25, 0.46, 0.45, 0.94)",
+        "purpose": "ドロワーの開閉（easeOutQuad）。"
+      },
+      {
+        "name": "easing-linear",
+        "value": "linear",
+        "purpose": "スピナーなどの等速回転。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "48rem"
+      },
+      {
+        "name": "sidebar-width",
+        "value": "48rem"
+      },
+      {
+        "name": "sidebar-height",
+        "value": "32.5rem"
+      },
+      {
+        "name": "editor-two-column",
+        "value": "56rem"
+      },
+      {
+        "name": "type-min",
+        "value": "360px"
+      },
+      {
+        "name": "type-max",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "画面の主操作（新規メモ・保存・サインイン）。",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">新規メモ</button>",
+      "css": ".ds-btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:4px; background:oklch(44.8% 0.1083 151.33); color:oklch(99.5% 0.0002 151.33); border:none; border-radius:10px; padding:8px 16px; min-height:44px; font-family:sans-serif; font-size:clamp(0.8125rem,0.788rem + 0.1087vw,0.875rem); font-weight:700; line-height:1.5; white-space:nowrap; cursor:pointer; box-shadow:0 1px 3px oklch(22.2% 0.0077 95.41 / 0.06); transition:background-color 110ms cubic-bezier(0.2,0,0,1), transform 110ms cubic-bezier(0.2,0,0,1); } .ds-btn-primary:hover { background:oklch(37.6% 0.0849 151.33); } .ds-btn-primary:focus-visible { outline:2px solid oklch(44.8% 0.1083 151.33); outline-offset:2px; } .ds-btn-primary:active { transform:scale(0.97); } .ds-btn-primary:disabled { background:oklch(85.1% 0.0090 95); color:oklch(34.9% 0.0090 95); box-shadow:none; cursor:default; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "キャンセルや戻るなど、主操作と並べる二番手の操作。",
+      "html": "<button class=\"ds-btn-outline\" type=\"button\">キャンセル</button>",
+      "css": ".ds-btn-outline { display:inline-flex; align-items:center; justify-content:center; gap:4px; background:oklch(99.5% 0.0002 95); color:oklch(20.5% 0.0090 95); border:1px solid oklch(60.0% 0.0090 95); border-radius:10px; padding:8px 16px; min-height:44px; font-family:sans-serif; font-size:clamp(0.8125rem,0.788rem + 0.1087vw,0.875rem); font-weight:700; line-height:1.5; white-space:nowrap; cursor:pointer; transition:background-color 110ms cubic-bezier(0.2,0,0,1), border-color 110ms cubic-bezier(0.2,0,0,1), transform 110ms cubic-bezier(0.2,0,0,1); } .ds-btn-outline:hover { background:oklch(85.1% 0.0090 95); border-color:oklch(50.7% 0.0090 95); } .ds-btn-outline:focus-visible { outline:2px solid oklch(44.8% 0.1083 151.33); outline-offset:2px; } .ds-btn-outline:active { transform:scale(0.97); } .ds-btn-outline:disabled { color:oklch(42.2% 0.0090 95); cursor:default; }"
+    },
+    {
+      "name": "Subtle Button",
+      "kind": "button",
+      "refersTo": "button-subtle",
+      "description": "補助導線（その他の方法でログインする、再試行）。",
+      "html": "<button class=\"ds-btn-subtle\" type=\"button\">その他の方法でログインする</button>",
+      "css": ".ds-btn-subtle { display:inline-flex; align-items:center; justify-content:center; gap:4px; background:oklch(94.6% 0.0106 151.33); color:oklch(44.8% 0.1083 151.33); border:none; border-radius:8px; padding:8px 16px; min-height:44px; font-family:sans-serif; font-size:clamp(0.8125rem,0.788rem + 0.1087vw,0.875rem); font-weight:700; line-height:1.5; white-space:nowrap; cursor:pointer; transition:background-color 110ms cubic-bezier(0.2,0,0,1), transform 110ms cubic-bezier(0.2,0,0,1); } .ds-btn-subtle:hover { background:oklch(87.5% 0.0461 151.33); } .ds-btn-subtle:focus-visible { outline:2px solid oklch(44.8% 0.1083 151.33); outline-offset:2px; } .ds-btn-subtle:active { transform:scale(0.97); } .ds-btn-subtle:disabled { background:oklch(91.0% 0.0090 95); color:oklch(34.9% 0.0090 95); cursor:default; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "ラベル・入力・エラー・ヒントを縦に並べた 1 行入力。",
+      "html": "<label class=\"ds-field-wrap\"><span class=\"ds-field-label\">メールアドレス</span><input class=\"ds-field\" type=\"email\" placeholder=\"you@example.com\" /></label>",
+      "css": ".ds-field-wrap { display:grid; gap:6px; font-family:sans-serif; } .ds-field-label { color:oklch(34.9% 0.0090 95); font-size:clamp(0.75rem,0.7255rem + 0.1087vw,0.8125rem); font-weight:700; letter-spacing:0.02em; } .ds-field { width:100%; box-sizing:border-box; background:oklch(99.5% 0.0002 95); color:oklch(20.5% 0.0090 95); border:1px solid oklch(60.0% 0.0090 95); border-radius:10px; padding:8px 12px; min-height:44px; font-family:inherit; font-size:16px; line-height:1.5; } .ds-field::placeholder { color:oklch(42.2% 0.0090 95); } .ds-field:hover { border-color:oklch(50.7% 0.0090 95); } .ds-field:focus { border-color:oklch(49.7% 0.1160 151.33); outline:2px solid oklch(44.8% 0.1083 151.33); outline-offset:1px; } .ds-field:disabled { background:oklch(85.1% 0.0090 95); color:oklch(34.9% 0.0090 95); }"
+    },
+    {
+      "name": "Tag Chip",
+      "kind": "chip",
+      "description": "馬・人・主題の 3 種類を面の色・アイコン・読み上げで示すチップ。",
+      "html": "<span class=\"ds-chip ds-chip-horse\">♞ ドウデュース</span> <span class=\"ds-chip ds-chip-person\">◎ 武豊</span> <span class=\"ds-chip ds-chip-theme\"># 東京11R</span>",
+      "css": ".ds-chip { display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:4px 8px; font-family:sans-serif; font-size:clamp(0.75rem,0.7255rem + 0.1087vw,0.8125rem); font-weight:700; line-height:1.5; } .ds-chip-horse { background:oklch(95.2% 0.0021 196); color:oklch(40.6% 0.0619 196); } .ds-chip-person { background:oklch(95.2% 0.0007 264); color:oklch(40.6% 0.2476 264); } .ds-chip-theme { background:oklch(95.2% 0.0011 72); color:oklch(40.6% 0.0779 72); }"
+    },
+    {
+      "name": "Race Badge",
+      "kind": "chip",
+      "refersTo": "race-badge",
+      "description": "メモに紐づくレース（開催日・競馬場・レース番号・レース名）。",
+      "html": "<span class=\"ds-race-badge\">2026年11月15日（日）京都11R</span>",
+      "css": ".ds-race-badge { display:inline-flex; align-self:flex-start; max-width:100%; border-radius:999px; background:oklch(94.6% 0.0106 151.33); color:oklch(44.8% 0.1083 151.33); padding:4px 8px; font-family:sans-serif; font-size:clamp(0.75rem,0.7255rem + 0.1087vw,0.8125rem); font-weight:700; line-height:1.5; font-variant-numeric:tabular-nums; }"
+    },
+    {
+      "name": "Memo Row Card",
+      "kind": "card",
+      "refersTo": "memo-card",
+      "description": "一覧のメモ 1 件。題名・時刻・抜粋・メタを静かなカードに載せる。",
+      "html": "<a class=\"ds-memo-link\" href=\"#\"><article class=\"ds-memo-card\"><div class=\"ds-memo-head\"><h3 class=\"ds-memo-title\">京都11R エリザベス女王杯の観察</h3><span class=\"ds-memo-time\">11/15 15:40</span></div><p class=\"ds-memo-excerpt\">道中は内目を通って直線で伸びた。馬場の内側が残っていた。</p></article></a>",
+      "css": ".ds-memo-link { display:block; text-decoration:none; border-radius:14px; } .ds-memo-link:focus-visible { outline:2px solid oklch(44.8% 0.1083 151.33); outline-offset:2px; } .ds-memo-card { background:oklch(99.5% 0.0002 95); border:1px solid oklch(91.0% 0.0090 95); border-radius:14px; padding:16px 20px; box-shadow:0 1px 3px oklch(22.2% 0.0077 95.41 / 0.06); font-family:sans-serif; transition:box-shadow 110ms cubic-bezier(0.2,0,0,1), border-color 110ms cubic-bezier(0.2,0,0,1); } .ds-memo-link:hover .ds-memo-card { border-color:oklch(49.7% 0.1160 151.33); box-shadow:0 4px 14px oklch(22.2% 0.0077 95.41 / 0.10); } .ds-memo-head { display:flex; align-items:baseline; gap:12px; } .ds-memo-title { flex:1; margin:0; color:oklch(20.5% 0.0090 95); font-size:clamp(0.9375rem,0.913rem + 0.1087vw,1rem); font-weight:700; letter-spacing:0.05em; line-height:1.375; } .ds-memo-time { color:oklch(42.2% 0.0090 95); font-size:clamp(0.75rem,0.7255rem + 0.1087vw,0.8125rem); font-variant-numeric:tabular-nums; white-space:nowrap; } .ds-memo-excerpt { margin:6px 0 0; color:oklch(34.9% 0.0090 95); font-size:clamp(0.8125rem,0.788rem + 0.1087vw,0.875rem); line-height:1.5; }"
+    },
+    {
+      "name": "Dialog Panel",
+      "kind": "custom",
+      "description": "確認・タグ編集の中央ダイアログ。安全側に初期フォーカスを置く。",
+      "html": "<div class=\"ds-dialog-backdrop\"><div class=\"ds-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"ds-dialog-title\"><h2 class=\"ds-dialog-title\" id=\"ds-dialog-title\">タグを削除しますか？</h2><p class=\"ds-dialog-desc\">この操作は取り消せません。</p><div class=\"ds-dialog-actions\"><button class=\"ds-btn-outline\" type=\"button\">キャンセル</button><button class=\"ds-dialog-danger\" type=\"button\">削除</button></div></div></div>",
+      "css": ".ds-dialog-backdrop { display:flex; align-items:center; justify-content:center; padding:16px; background:oklch(0 0 0 / 0.2); border-radius:12px; } .ds-dialog { width:360px; max-width:100%; box-sizing:border-box; background:oklch(99.5% 0.0002 95); border:1px solid oklch(91.0% 0.0090 95); border-radius:16px; padding:20px; box-shadow:0 12px 32px oklch(0 0 0 / 0.16); display:flex; flex-direction:column; gap:12px; font-family:sans-serif; } .ds-dialog-title { margin:0; color:oklch(20.5% 0.0090 95); font-size:clamp(1rem,0.9511rem + 0.2174vw,1.125rem); font-weight:700; letter-spacing:0.05em; line-height:1.375; } .ds-dialog-desc { margin:0; color:oklch(34.9% 0.0090 95); font-size:clamp(0.8125rem,0.788rem + 0.1087vw,0.875rem); line-height:1.7; } .ds-dialog-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:4px; } .ds-btn-outline { display:inline-flex; align-items:center; gap:4px; background:oklch(99.5% 0.0002 95); color:oklch(20.5% 0.0090 95); border:1px solid oklch(60.0% 0.0090 95); border-radius:10px; padding:8px 16px; min-height:44px; font-family:inherit; font-size:clamp(0.8125rem,0.788rem + 0.1087vw,0.875rem); font-weight:700; cursor:pointer; } .ds-btn-outline:hover { background:oklch(85.1% 0.0090 95); border-color:oklch(50.7% 0.0090 95); } .ds-btn-outline:focus-visible { outline:2px solid oklch(44.8% 0.1083 151.33); outline-offset:2px; } .ds-btn-outline:active { transform:scale(0.97); } .ds-dialog-danger { display:inline-flex; align-items:center; gap:4px; background:oklch(50.0% 0.1823 29.5); color:oklch(99.5% 0.0001 29.5); border:none; border-radius:10px; padding:8px 16px; min-height:44px; font-family:inherit; font-size:clamp(0.8125rem,0.788rem + 0.1087vw,0.875rem); font-weight:700; cursor:pointer; } .ds-dialog-danger:hover { background:oklch(40.9% 0.1411 29.5); } .ds-dialog-danger:focus-visible { outline:2px solid oklch(44.8% 0.1083 151.33); outline-offset:2px; } .ds-dialog-danger:active { transform:scale(0.97); }"
+    },
+    {
+      "name": "Sidebar Nav Item",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "現在地の面だけが行間を滑るサイドバーのナビ行。",
+      "html": "<nav class=\"ds-nav\" aria-label=\"メイン\"><a class=\"ds-nav-item\" aria-current=\"page\" href=\"#\">ホーム</a><a class=\"ds-nav-item\" href=\"#\">タグ</a></nav>",
+      "css": ".ds-nav { display:flex; flex-direction:column; gap:2px; width:220px; padding:16px; background:oklch(99.5% 0.0002 95); border:1px solid oklch(91.0% 0.0090 95); border-radius:12px; font-family:sans-serif; } .ds-nav-item { display:flex; align-items:center; gap:8px; min-height:36px; padding:8px; border-radius:8px; color:oklch(34.9% 0.0090 95); font-size:clamp(0.8125rem,0.788rem + 0.1087vw,0.875rem); text-decoration:none; transition:background-color 150ms cubic-bezier(0.2,0,0,1), color 150ms cubic-bezier(0.2,0,0,1), transform 150ms cubic-bezier(0.2,0,0,1); } .ds-nav-item:hover { background:oklch(85.1% 0.0090 95); color:oklch(20.5% 0.0090 95); } .ds-nav-item:focus-visible { outline:2px solid oklch(44.8% 0.1083 151.33); outline-offset:-2px; } .ds-nav-item:active { transform:scale(0.97); } .ds-nav-item[aria-current=\"page\"] { background:oklch(94.6% 0.0106 151.33); color:oklch(44.8% 0.1083 151.33); font-weight:700; }"
+    },
+    {
+      "name": "Search Trigger",
+      "kind": "button",
+      "refersTo": "search-trigger",
+      "description": "検索モーダルを開くボタン。ショートカット表記を右端に添える。",
+      "html": "<button class=\"ds-search-trigger\" type=\"button\"><span class=\"ds-search-icon\" aria-hidden=\"true\">⌕</span><span class=\"ds-search-label\">検索</span><kbd class=\"ds-kbd\">⌘K</kbd></button>",
+      "css": ".ds-search-trigger { display:flex; align-items:center; gap:8px; width:220px; box-sizing:border-box; min-height:36px; padding:0 12px; background:oklch(99.5% 0.0002 95); color:oklch(42.2% 0.0090 95); border:1px solid oklch(60.0% 0.0090 95); border-radius:10px; font-family:sans-serif; font-size:clamp(0.8125rem,0.788rem + 0.1087vw,0.875rem); cursor:pointer; transition:background-color 150ms cubic-bezier(0.2,0,0,1), border-color 150ms cubic-bezier(0.2,0,0,1); } .ds-search-trigger:hover { border-color:oklch(49.7% 0.1160 151.33); color:oklch(34.9% 0.0090 95); } .ds-search-trigger:focus-visible { outline:2px solid oklch(44.8% 0.1083 151.33); outline-offset:2px; } .ds-search-trigger:active { transform:scale(0.97); } .ds-search-label { flex:1; text-align:left; } .ds-kbd { border:1px solid oklch(91.0% 0.0090 95); border-radius:6px; background:oklch(95.6% 0.0073 95); color:oklch(42.2% 0.0090 95); padding:2px 6px; font-family:inherit; font-size:clamp(0.75rem,0.7255rem + 0.1087vw,0.8125rem); font-variant-numeric:tabular-nums; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Field Notebook",
+    "overview": "競馬場のスタンドや移動中に膝の上で開く、書き込み済みのノート。クリーム色の紙に深緑のインクで観察を綴り、後日 PC で長い考察を読み返す。UI はその紙とインクの質感だけを基準にし、装飾で主張しない。\n\n無彩色の紙面に深緑を1色だけ使う。深緑は操作と現在地を示すために限って使い、タグの種類は淡い面の色とアイコンで補助的に区別する。事実データも統計もないので、ダッシュボードの格子やグラフの配色は持ち込まない。中心は常にユーザーが書いたテキストである。\n\nこれは自分 1 人が予想の前に素早く書き、素早く引き出すための道具でもある。静けさを保ちながら、触れる対象は 44px を下回らず、フォーカスリングは常に 2px の深緑で見える。書き始めの摩擦を下げることは、見た目の平穏と同じだけ優先される。",
+    "keyCharacteristics": [
+      "無彩色の暖かい紙と深緑 1 色。彩度はタグ 3 種と danger にだけ許す",
+      "フラット寄り。浮きは 4 段の影と `bgPage` / `bgSurface` の明度差で示す",
+      "角丸は用途で階層化（操作 8–10px、カード 14–16px、ダイアログ 16px、ピル 999px）",
+      "文字はシステムの sans-serif。下限を 12px にした流体の 5 段",
+      "タッチ端末は 44px の触れる高さを守り、実際のポインタのときだけ詰める",
+      "モーションは 300ms 未満が既定、入場とモーダルだけ 400ms まで"
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "深緑（accent ランプ）は操作、現在地、フォーカスにだけ使う。深緑以外の色相をブランドの強調に足さない。タグの色はドメインの種類を示すためだけに使い、装飾には使わない。",
+        "section": "colors"
+      },
+      {
+        "name": "The Shared Ramp Rule",
+        "body": "色の値は 6 本のランプに 1 か所だけ書き、ライトとダークは意味トークンが指す段を差し替えるだけにする。テーマごとに別の色を定義しない。プリミティブをコンポーネントから直接参照せず、必ず意味トークン（`bgSurface` / `textPrimary` など）を通す。",
+        "section": "colors"
+      },
+      {
+        "name": "The Border Role Rule",
+        "body": "`borderSubtle`（sand.20、1.3:1 前後）はカードの縁と区切り線にだけ使う。入力欄・ボタン・選択肢など操作部品の縁は 3:1 を満たす `borderDefault`（sand.60）を使う。カードとポップオーバーの境界は影が担うので `borderSubtle` のままでよい。",
+        "section": "colors"
+      },
+      {
+        "name": "The Readable Floor Rule",
+        "body": "文字サイズは 12px を下限にする（`meta` の最小側が `0.75rem`）。0.5px 刻みの段を作らない。入力欄は iOS の自動ズームを避けるため、モバイルでは `1rem`（16px）を保ち、`md` 以上では `ui` 段を使う。",
+        "section": "typography"
+      },
+      {
+        "name": "The Page Margin Rule",
+        "body": "画面の左右余白は `page`（`clamp(1rem, 4vw, 2rem)`）に一本化する。画面ごとに固定の左右パディングを足さず、内側の要素は `xl` 以上の段で組む。",
+        "section": "layout"
+      },
+      {
+        "name": "The Touch Floor Rule",
+        "body": "指で触る端末では、操作対象とナビ行の高さを 44px 未満にしない。`pointer: fine` のときだけ 36px や 28px に詰める。`_pointerCoarse` は上書き用に残す。",
+        "section": "layout"
+      },
+      {
+        "name": "The Tonal First Rule",
+        "body": "影を足す前に、まず `bgPage` / `bgSurface` / `bgSunken` の明度差と 1px の `borderSubtle` で境目を作る。影は `card` / `lift` / `popover` / `dialog` の 4 段の外に作らず、直値で書かない。ダークでは影がほとんど見えないので、面の明度差で浮きを表す。",
+        "section": "elevation"
+      },
+      {
+        "name": "The Nested Radius Rule",
+        "body": "器の中に部品を入れるときは、外側の角丸を内側の角丸＋余白に合わせる（例: セグメントの帯 10px、区画 8px、余白 `hair` 2px）。角丸の段を新しく足す前に、既存の 3, 4, 6, 8, 10, 12, 14, 16, 20px と 999px のどこに属するか決める。",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** use `accent` only for actions, current location, and focus; keep surfaces neutral (`bgPage` / `bgSurface` / `bgSunken`).",
+      "**Do** use `borderDefault` (3.89:1) for interactive edges and reserve `borderSubtle` for decorative card edges and dividers.",
+      "**Do** use the spacing scale (`hair` 2px through `5xl` 48px, `page` for screen edges) and keep 1px boundaries as literal px.",
+      "**Do** use the type scale (`meta` 12–13px, `ui` 13–14px, `prose` 15–16px, `subhead` 16–18px, `display` 19–24px) and never go below 12px.",
+      "**Do** keep touch targets at least 44px on coarse pointers (`_pointerCoarse`) and shrink to 36px or 28px only on fine pointers.",
+      "**Do** show tag kind with the kind icon and an accessible label in addition to color, and prefix tag color with a surface wash (`horseSubtle` etc.).",
+      "**Do** give dialogs `bgOverlay` and `dialog` shadow, radius 16px (360px wide), and initial focus on the safe action.",
+      "**Do** respect `prefers-reduced-motion` (global CSS neutralizes all animations) and use `faster` / `fast` for UI transitions, `moderate` / `slow` only for modal and drawer entry/exit.",
+      "**Do** keep the light/dark switch on the `.dark` class only, with `color-scheme` tied to the same class.",
+      "**Do** use the `sidebar` condition from `packages/panda-preset/src/sidebar.ts` for both CSS and JS so breakpoints never diverge."
+    ],
+    "donts": [
+      "**Don't** add colors outside the six ramps (`sand` / `accent` / `danger` / `horse` / `person` / `theme`); preset-panda colors are intentionally absent.",
+      "**Don't** use `borderSubtle` on inputs, buttons, or selectable controls; it fails 3:1.",
+      "**Don't** use `filter: brightness()` or opacity to dim disabled controls; switch to the disabled tokens (`bgDisabled`, `textSecondary`) to keep contrast measurable.",
+      "**Don't** use raw spacing numbers (`p=\"4\"` etc.) or half-pixel type steps; both scales are closed.",
+      "**Don't** use shadows outside `card` / `lift` / `popover` / `dialog`, and don't hardcode shadow colors.",
+      "**Don't** hide interactive controls behind hover-only states; hover styles are wrapped in `@media (hover: hover) and (pointer: fine)`.",
+      "**Don't** put disabled or pending styling on links via opacity alone; buttons keep their disabled tokens and links keep their underline / focus ring.",
+      "**Don't** use color as the only signal; current location also carries `aria-current=\"page\"` and bold weight, selected segments are bold, selected calendar cells carry the fill.",
+      "**Don't** introduce a bundled font or a second font family; typography is the system `sans-serif` and icons are `lucide-react` at stroke 1.7.",
+      "**Don't** use negative or offset focus rings other than the 2px ring (offset 2px, inner -2px) and swap to `focusRingOnSolid` on filled controls."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "0f839d5dc4ff0f264bff99026b15e6a4508a8f1d5b712294963222a5d99e001c"
+  }
+}

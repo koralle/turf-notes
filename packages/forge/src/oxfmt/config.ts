@@ -13,5 +13,7 @@ export const fmtConfig = defineConfig({
     "**/design/screens/**",
     // skills CLI が生成するロックファイル（手で整形しない）
     "skills-lock.json",
+    // Impeccable が生成する行指向のデザインマップ（整形すると行が連結される）
+    "DESIGN.md",
   ],
 });
