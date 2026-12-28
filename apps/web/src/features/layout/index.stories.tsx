@@ -135,11 +135,13 @@ const routeTree = rootRoute.addChildren([
     component: HomePreview,
     getParentRoute: () => rootRoute,
     path: "/",
+    staticData: { topBar: true },
   }),
   createRoute({
     component: TagsPreview,
     getParentRoute: () => rootRoute,
     path: "/tags",
+    staticData: { topBar: true },
   }),
   createRoute({
     component: TagDetailPreview,
@@ -150,6 +152,7 @@ const routeTree = rootRoute.addChildren([
     component: SettingsPreview,
     getParentRoute: () => rootRoute,
     path: "/settings",
+    staticData: { topBar: true },
   }),
 ]);
 
@@ -196,7 +199,9 @@ export const ManyTags = meta.story({
 
     const canvas = within(canvasElement);
 
-    await expect(canvas.queryByRole("complementary")).toBeNull();
+    await expect(
+      canvas.getByRole("complementary", { name: "ナビゲーション" })
+    ).toBeVisible();
     await expect(canvas.getByRole("main")).toHaveAttribute(
       "id",
       "main-content"
@@ -244,7 +249,7 @@ export const ManyTags = meta.story({
 
     await expect(cta).toHaveAttribute("href", "/memos/new");
 
-    // 長いタグ名があっても列は 244px のままで、CTA はその内側に収まる。
+    // 長いタグ名があっても列は clamp(14rem, 18vi, 17rem) に収まり、CTA はその内側に入る。
     // min-width: auto のままだと長いタグ名で列が押し広げられ、ここが 319px になる。
     await expect(cta.getBoundingClientRect().width).toBeLessThan(300);
 

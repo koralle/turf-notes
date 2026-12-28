@@ -46,7 +46,16 @@ const header = css({
   pt: { base: "xl", md: "2xl" },
 });
 
-const backWrap = css({ display: { base: "none", md: "block" } });
+const backWrap = css({
+  display: "none",
+  _sidebar: { display: "block" },
+});
+
+const frame = css({
+  maxW: "5xl",
+  mx: "auto",
+  w: "100%",
+});
 
 const heading = css({
   fontSize: "subhead",
@@ -86,20 +95,22 @@ function SearchPage() {
         search={<MobileSearchButton />}
         title="検索結果"
       />
-      <div className={header}>
-        <div className={backWrap}>
-          <Link
-            className={buttonClass({ size: "sm", variant: "outline" })}
-            to="/"
-          >
-            <ArrowLeft aria-hidden="true" size={14} />
-            メモ一覧に戻る
-          </Link>
+      <div className={frame}>
+        <div className={header}>
+          <div className={backWrap}>
+            <Link
+              className={buttonClass({ size: "sm", variant: "outline" })}
+              to="/"
+            >
+              <ArrowLeft aria-hidden="true" size={14} />
+              メモ一覧に戻る
+            </Link>
+          </div>
+          <h1 className={heading}>「{q}」の検索結果</h1>
         </div>
-        <h1 className={heading}>「{q}」の検索結果</h1>
+        <SearchQueryForm key={q} onSearch={search} q={q} />
+        <SearchResults q={q} />
       </div>
-      <SearchQueryForm key={q} onSearch={search} q={q} />
-      <SearchResults q={q} />
       <output aria-atomic="true" className={visuallyHidden()}>
         {searchStatusText(searchState, q)}
       </output>

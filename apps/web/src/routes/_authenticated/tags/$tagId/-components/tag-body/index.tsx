@@ -19,12 +19,12 @@ import { TagActions } from "../tag-actions";
 import { TagHead } from "../tag-head";
 
 const timeline = css({
-  pb: {
-    base: "calc(var(--spacing-3xl) + env(safe-area-inset-bottom))",
-    md: "lg",
-  },
+  maxW: "5xl",
+  mx: "auto",
+  pb: { base: "3xl", md: "lg" },
   pt: { base: "xs", md: "lg" },
   px: "page",
+  w: "100%",
 });
 
 export const TagBody = ({ id }: { id: TagId }) => {

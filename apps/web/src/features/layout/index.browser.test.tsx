@@ -9,7 +9,7 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { userId } from "@turf-notes/domain";
-import { describe, expect, test } from "vite-plus/test";
+import { afterEach, describe, expect, test } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
@@ -35,18 +35,21 @@ const renderShell = async (initialPath = "/") => {
     ),
     getParentRoute: () => rootRoute,
     path: "/",
+    staticData: { topBar: true },
   });
 
   const settingsRoute = createRoute({
     component: () => <div>設定画面</div>,
     getParentRoute: () => rootRoute,
     path: "/settings",
+    staticData: { topBar: true },
   });
 
   const tagsRoute = createRoute({
     component: () => <div>タグ画面</div>,
     getParentRoute: () => rootRoute,
     path: "/tags",
+    staticData: { topBar: true },
   });
 
   const newMemoRoute = createRoute({
@@ -82,7 +85,39 @@ const renderShell = async (initialPath = "/") => {
   return router;
 };
 
+afterEach(async () => {
+  await page.viewport(1280, 720);
+});
+
 describe("AppShell", () => {
+  test("main は inline-size の container になっている", async () => {
+    await renderShell();
+
+    const main = page.getByRole("main").element();
+
+    expect(getComputedStyle(main).containerType).toBe("inline-size");
+  });
+
+  test("モバイル幅のトップレベル画面では上部バーのメニューを出す", async () => {
+    await page.viewport(390, 844);
+
+    await renderShell("/");
+
+    await expect
+      .element(page.getByRole("button", { name: "メニュー" }))
+      .toBeVisible();
+  });
+
+  test("モバイル幅の子画面では上部バーのメニューを出さない", async () => {
+    await page.viewport(390, 844);
+
+    await renderShell("/memos/new");
+
+    await expect
+      .element(page.getByRole("button", { name: "メニュー" }))
+      .not.toBeInTheDocument();
+  });
+
   test("スキップリンクで本文へフォーカスし、遷移後も本文へフォーカスする", async () => {
     const router = await renderShell();
 

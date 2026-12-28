@@ -304,6 +304,23 @@ describe("メモ編集ルート", () => {
 });
 
 describe("新規メモルート", () => {
+  afterEach(async () => {
+    await page.viewport(1280, 720);
+  });
+
+  test("モバイルでは上部バーのメニューを出さず、戻るヘッダーを出す", async () => {
+    await page.viewport(390, 844);
+
+    await renderApp("/memos/new");
+
+    await expect
+      .element(page.getByRole("button", { name: "戻る" }))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "メニュー" }))
+      .not.toBeInTheDocument();
+  });
+
   test("新規メモの画面を描く", async () => {
     await renderApp("/memos/new");
 

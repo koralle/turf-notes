@@ -12,6 +12,7 @@ import { usePasskeys } from "./use-passkeys";
 const passkeyAdd = css({
   display: "flex",
   flexDirection: { base: "column", md: "row" },
+  flexWrap: "wrap",
   gap: "sm",
   mt: "xl",
 });

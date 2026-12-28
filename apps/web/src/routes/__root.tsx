@@ -57,9 +57,11 @@ export function RootDocument({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta
-          content="width=device-width, initial-scale=1, viewport-fit=cover"
+          content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
           name="viewport"
         />
+        {/* OS の文字サイズ設定を rem に反映する（未対応ブラウザは既定サイズのまま）。 */}
+        <meta content="scale" name="text-scale" />
         {/* CSS 変数を受けないので、スクリプトが .dark に合わせて書き換える。 */}
         <meta
           content={themeColorLight}

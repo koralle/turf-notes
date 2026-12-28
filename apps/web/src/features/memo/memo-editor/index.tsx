@@ -39,21 +39,13 @@ const renderTagPicker = (props: TagPickerProps) => <TagPicker {...props} />;
 
 const root = css({
   display: "flex",
-  flex: 1,
+  // main の flex 子なので、内容が画面より高いときに縮まないようにする。
+  flexShrink: 0,
   flexDirection: "column",
-  minHeight: 0,
-});
-
-/** DiscardBar と MobileHeader は form の外に置く（送信に巻き込まない）。 */
-const formLayout = css({
-  display: "flex",
-  flex: 1,
-  flexDirection: "column",
-  minHeight: 0,
+  minHeight: "100%",
 });
 
 const topbar = css({
-  alignItems: "center",
   bg: "bgSurface",
   borderBottomColor: "borderSubtle",
   borderBottomStyle: "solid",
@@ -61,57 +53,91 @@ const topbar = css({
   display: "none",
   // 2カラムのときだけ。横向きスマホは下のモバイル用バーに切り替える（二重に出さない）。
   _sidebar: { display: "flex" },
-  gap: "lg",
-  px: "4xl",
   py: "lg",
+  position: "sticky",
+  top: 0,
+  zIndex: 10,
+});
+
+// 本文（editorCol）の左右余白に合わせて、戻る・保存の位置をそろえる。
+const topbarInner = css({
+  alignItems: "center",
+  display: "flex",
+  gap: "lg",
+  maxW: "46rem",
+  mx: "auto",
+  px: "2xl",
+  w: "100%",
+  "@container (min-width: 56rem)": {
+    maxW: "72rem",
+    px: "5xl",
+  },
+});
+
+const formLayout = css({
+  display: "flex",
+  flex: 1,
+  flexDirection: "column",
 });
 
 const scrollArea = css({
   display: "flex",
   flex: 1,
   flexDirection: "column",
-  minHeight: 0,
-  overflow: { base: "auto", lg: "hidden" },
 });
 
+// 2カラムは viewport ではなく main の幅で決める（rail 約18rem + 本文の最小幅 + 余白）。
 const body = css({
   display: "flex",
-  flex: { base: "none", lg: 1 },
-  flexDirection: { base: "column", lg: "row" },
-  minHeight: 0,
+  flex: 1,
+  flexDirection: "column",
+  maxW: "46rem",
+  mx: "auto",
+  w: "100%",
+  "@container (min-width: 56rem)": { flexDirection: "row", maxW: "72rem" },
 });
 
 const editorCol = css({
-  flex: 1,
+  flex: "none",
   minWidth: 0,
-  overflow: { base: "visible", lg: "auto" },
-  p: { base: "2xl" },
-  py: { lg: "4xl" },
-  px: { lg: "5xl" },
+  p: "2xl",
+  "@container (min-width: 56rem)": {
+    flex: 1,
+    py: "4xl",
+    px: "5xl",
+  },
 });
 
 const rail = css({
   bg: "bgSurface",
   borderLeftColor: "borderSubtle",
   borderLeftStyle: "solid",
-  borderLeftWidth: { base: "0", lg: "1px" },
+  borderLeftWidth: "0",
   borderTopColor: "borderSubtle",
   borderTopStyle: "solid",
-  borderTopWidth: { base: "1px", lg: "0" },
+  borderTopWidth: "1px",
   display: "flex",
-  flex: { base: "none", lg: "0 0 296px" },
+  flex: "none",
   flexDirection: "column",
   gap: "xl",
+  minWidth: 0,
   p: "3xl",
-  width: { base: "auto", lg: "296px" },
+  width: "auto",
+  "@container (min-width: 56rem)": {
+    borderLeftWidth: "1px",
+    borderTopWidth: "0",
+    flex: "0 0 clamp(17rem, 20cqi, 18.5rem)",
+  },
 });
 
 const saveErrorSpacing = css({ mb: "sm" });
 
-// モバイルの保存エラー欄。常に高さを確保し、エラー表示で保存ボタンが押されないようにする。
+// モバイルの保存エラー欄。エラーが無いときは :empty で隠す。
 const saveErrorSlot = css({
   mb: "sm",
   minHeight: "20px",
+  // エラーが無いときは高さを空けない（短い画面で保存バーが嵩張るため）。
+  "&:empty": { display: "none" },
 });
 
 const topbarError = css({ flex: 1, minWidth: 0 });
@@ -121,11 +147,14 @@ const mobileBar = css({
   borderTopColor: "borderSubtle",
   borderTopStyle: "solid",
   borderTopWidth: "1px",
+  bottom: 0,
   display: "block",
   _sidebar: { display: "none" },
-  flex: "0 0 auto",
+  position: "sticky",
   py: "lg",
   px: "xl",
+  zIndex: 10,
+  "@media (max-height: 30rem)": { py: "md" },
 });
 
 const focusableSelector =
@@ -374,6 +403,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
         search={<MobileSearchButton />}
         title={memo === undefined ? "新規メモ" : "メモを編集"}
       />
+      {/* DiscardBar と MobileHeader は form の外に置く（送信に巻き込まない）。 */}
       <form
         aria-label={memo === undefined ? "新規メモ" : "メモを編集"}
         className={formLayout}
@@ -384,29 +414,31 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
           {memo === undefined ? "新規メモ" : "メモを編集"}
         </h1>
         <div className={topbar}>
-          <Button
-            onPress={() => {
-              void navigate({ to: "/" });
-            }}
-            variant="ghost"
-          >
-            <ChevronLeft aria-hidden="true" size={14} />
-            戻る
-          </Button>
-          {save.saveErrorMessage === null ? null : (
-            <div className={topbarError}>
-              <ErrorBanner>{save.saveErrorMessage}</ErrorBanner>
-            </div>
-          )}
-          <Button
-            aria-label={saveLabel}
-            isPending={isSaving}
-            style={{ marginLeft: "auto" }}
-            type="submit"
-          >
-            <Save aria-hidden="true" size={14} />
-            保存
-          </Button>
+          <div className={topbarInner}>
+            <Button
+              onPress={() => {
+                void navigate({ to: "/" });
+              }}
+              variant="ghost"
+            >
+              <ChevronLeft aria-hidden="true" size={14} />
+              戻る
+            </Button>
+            {save.saveErrorMessage === null ? null : (
+              <div className={topbarError}>
+                <ErrorBanner>{save.saveErrorMessage}</ErrorBanner>
+              </div>
+            )}
+            <Button
+              aria-label={saveLabel}
+              isPending={isSaving}
+              style={{ marginLeft: "auto" }}
+              type="submit"
+            >
+              <Save aria-hidden="true" size={14} />
+              保存
+            </Button>
+          </div>
         </div>
 
         <div className={scrollArea}>
@@ -427,7 +459,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
               />
             </div>
 
-            <aside className={rail}>
+            <aside aria-label="メモの属性" className={rail}>
               <RaceFields
                 errors={editor.errors}
                 ids={raceIds}
@@ -474,13 +506,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
           </div>
         </div>
 
-        <div
-          className={mobileBar}
-          style={{
-            paddingBottom:
-              "calc(var(--spacing-lg) + env(safe-area-inset-bottom))",
-          }}
-        >
+        <div className={mobileBar}>
           <div className={saveErrorSlot}>
             {save.saveErrorMessage === null ? null : (
               <ErrorBanner className={saveErrorSpacing}>

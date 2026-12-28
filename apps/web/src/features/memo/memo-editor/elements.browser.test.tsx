@@ -33,6 +33,16 @@ const existingMemo = (): MemoDetail => ({
 });
 
 describe("MemoEditor の要素の操作", () => {
+  test("320px 幅でも横に溢れない", async () => {
+    await page.viewport(320, 568);
+
+    await renderEditor(existingMemo());
+
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+      document.documentElement.clientWidth
+    );
+  });
+
   test("レース名を入力できる", async () => {
     await renderEditor(existingMemo());
 
@@ -106,6 +116,31 @@ describe("MemoEditor の要素の操作", () => {
     await userEvent.click(page.getByRole("button", { name: "戻る" }));
 
     await expect.element(page.getByText("ホーム")).toBeVisible();
+  });
+
+  test("2 カラムの切り替えは viewport ではなく main の幅で決まる", async () => {
+    // viewport は lg 以上だが、main に相当する幅が 56rem 未満なら 1 カラム。
+    await renderEditor(undefined, 800);
+
+    const narrow = document.querySelector("aside")?.parentElement;
+
+    if (narrow === null || narrow === undefined) {
+      throw new Error("エディタの本文が見つからない");
+    }
+
+    expect(getComputedStyle(narrow).flexDirection).toBe("column");
+  });
+
+  test("main の幅が 56rem 以上なら 2 カラム", async () => {
+    await renderEditor(undefined, 1000);
+
+    const wide = document.querySelector("aside")?.parentElement;
+
+    if (wide === null || wide === undefined) {
+      throw new Error("エディタの本文が見つからない");
+    }
+
+    expect(getComputedStyle(wide).flexDirection).toBe("row");
   });
 });
 

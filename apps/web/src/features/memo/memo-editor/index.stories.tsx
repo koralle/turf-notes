@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-router";
 import type { MemoDetail } from "@turf-notes/api-contract/schemas";
 import { memoId, raceOf, tagId } from "@turf-notes/domain";
+import { css } from "styled-system/css";
 
 import { MemoEditor } from ".";
 import preview from "../../../../.storybook/preview";
@@ -57,12 +58,18 @@ const minimal: MemoDetail = {
   version: 3,
 };
 
+// AppShell の main と同じく、2 カラムの切り替えはこの器の幅で決まる。
+const stage = css({ containerType: "inline-size", w: "100%" });
+
 const withRouter = (memo: MemoDetail | undefined) => {
   const router = createRouter({
     history: createMemoryHistory({ initialEntries: ["/memos/new"] }),
     routeTree: createRootRoute({
-      component: () =>
-        memo === undefined ? <MemoEditor /> : <MemoEditor memo={memo} />,
+      component: () => (
+        <div className={stage}>
+          {memo === undefined ? <MemoEditor /> : <MemoEditor memo={memo} />}
+        </div>
+      ),
     }),
   });
 

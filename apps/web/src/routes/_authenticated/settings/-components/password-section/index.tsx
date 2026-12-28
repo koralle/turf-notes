@@ -19,11 +19,12 @@ export const PasswordSection = () => {
         className={css({
           alignItems: "center",
           display: "flex",
+          flexWrap: "wrap",
           gap: "lg",
           mt: "lg",
         })}
       >
-        <div className={css({ flex: 1 })}>
+        <div className={css({ flex: 1, minWidth: 0 })}>
           <div className={css({ fontSize: "ui" })}>
             {passwordEnabled ? "有効" : "無効"}
           </div>

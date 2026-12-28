@@ -1056,4 +1056,22 @@ describe("Sidebar の表示幅", () => {
 
     expect(sidebarDisplayOf(screen.container)).toBe("none");
   });
+
+  test("横長でも高さが 32.5rem 未満ならサイドバーを畳む", async () => {
+    await page.viewport(844, 390);
+
+    const screen = await renderSidebar();
+
+    expect(sidebarDisplayOf(screen.container)).toBe("none");
+  });
+
+  test("幅が 48rem 以上で高さが 32.5rem あればサイドバーを出す", async () => {
+    await page.viewport(1280, 520);
+
+    const screen = await renderSidebar();
+
+    await expect
+      .element(screen.getByRole("link", { name: "新規メモ" }))
+      .toBeVisible();
+  });
 });

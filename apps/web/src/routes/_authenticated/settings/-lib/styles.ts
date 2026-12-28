@@ -30,6 +30,7 @@ export const accountRow = css({
   alignItems: { base: "stretch", md: "center" },
   display: "flex",
   flexDirection: { base: "column", md: "row" },
+  flexWrap: "wrap",
   gap: "lg",
   mt: "md",
 });

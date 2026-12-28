@@ -6,8 +6,11 @@ import { css } from "styled-system/css";
 import { TagActions } from "../tag-actions";
 
 const head = css({
+  maxW: "5xl",
+  mx: "auto",
   px: "page",
   pt: { base: "lg", md: "2xl" },
+  w: "100%",
 });
 
 const titleRow = css({
@@ -35,10 +38,11 @@ const headActions = css({
 const kindLine = css({
   alignItems: "center",
   color: "textSecondary",
-  display: { base: "flex", md: "none" },
+  display: "flex",
   fontSize: "meta",
   gap: "sm",
   mt: "sm",
+  _sidebar: { display: "none" },
 });
 
 const kindDot = css({ borderRadius: "999px", h: "6px", w: "6px" });
@@ -46,11 +50,12 @@ const kindDot = css({ borderRadius: "999px", h: "6px", w: "6px" });
 const eyebrow = css({
   alignItems: "center",
   color: "textTertiary",
-  display: { base: "none", md: "flex" },
+  display: "none",
   fontSize: "meta",
   gap: "xs",
   letterSpacing: "0.08em",
   mb: "xs",
+  _sidebar: { display: "flex" },
 });
 
 export const TagHead = ({

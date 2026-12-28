@@ -10,6 +10,7 @@ export const Route = createFileRoute("/_authenticated/")({
   loader: async ({ context }) =>
     await context.queryClient.infiniteQuery(memoListQuery()),
   head: () => ({ meta: [{ title: "メモ · Turf Notes" }] }),
+  staticData: { topBar: true },
   errorComponent: ReadError,
   component: HomePage,
 });
@@ -22,11 +23,12 @@ const pageTitle = css({
 });
 
 const timeline = css({
-  flex: 1,
-  overflow: "auto",
+  maxW: "5xl",
+  mx: "auto",
   pb: { base: "2xl", md: "4xl" },
   px: "page",
   pt: "xl",
+  w: "100%",
   _sidebar: { pt: "2xl" },
 });
 

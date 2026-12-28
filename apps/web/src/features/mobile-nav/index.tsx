@@ -121,10 +121,10 @@ const drawer = css({
   position: "relative",
   zIndex: 1,
   // ノッチ・ホームインジケータに重ならないよう、内側の余白にセーフエリアを含める。
-  pb: "calc(var(--spacing-xl) + env(safe-area-inset-bottom))",
+  pb: "calc(var(--spacing-xl) + env(safe-area-inset-bottom, 0px))",
   pe: "xl",
-  ps: "calc(var(--spacing-xl) + env(safe-area-inset-left))",
-  pt: "calc(var(--spacing-xl) + env(safe-area-inset-top))",
+  ps: "calc(var(--spacing-xl) + env(safe-area-inset-left, 0px))",
+  pt: "calc(var(--spacing-xl) + env(safe-area-inset-top, 0px))",
   // 開閉は interaction なので keyframes ではなく transition。途中で反転しても現在地から戻る。
   // easing は即座に動き出して滑らかに減速する drawer（easeOutQuad）。
   // 開く方は relaxed、閉じる方は幕と同じ slow でゆっくり減速させる。
@@ -164,9 +164,16 @@ const brand = css({
   color: "textPrimary",
   display: "flex",
   gap: "md",
+  minWidth: 0,
 });
 
-const productName = css({ fontSize: "ui", fontWeight: "bold" });
+const productName = css({
+  fontSize: "ui",
+  fontWeight: "bold",
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+  whiteSpace: "nowrap",
+});
 
 const closeButton = css(iconButtonStyle, { me: "-7px", ms: "auto" });
 

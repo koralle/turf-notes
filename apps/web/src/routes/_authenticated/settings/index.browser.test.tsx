@@ -74,9 +74,11 @@ const renderPendingSettings = async () => {
   );
 };
 
-afterEach(() => {
+afterEach(async () => {
   localStorage.clear();
   document.documentElement.classList.remove("dark");
+  document.documentElement.style.fontSize = "";
+  await page.viewport(1280, 720);
 });
 
 describe("設定画面", () => {
@@ -531,6 +533,35 @@ describe("設定画面", () => {
 
     await expect
       .element(page.getByText("エクスポートに失敗しました"))
+      .toBeVisible();
+  });
+
+  test("320px 幅・文字サイズ 2 倍でも横にはみ出さない", async () => {
+    await page.viewport(320, 568);
+    document.documentElement.style.fontSize = "32px";
+
+    await renderApp("/settings");
+
+    await expect
+      .element(page.getByRole("heading", { name: "設定" }))
+      .toBeVisible();
+
+    const main = document.querySelector<HTMLElement>("#main-content");
+
+    if (main === null) {
+      throw new Error("main がありません");
+    }
+
+    expect(main.scrollWidth).toBeLessThanOrEqual(main.clientWidth);
+  });
+
+  test("モバイル幅では上部バーのメニューを出す", async () => {
+    await page.viewport(390, 844);
+
+    await renderApp("/settings");
+
+    await expect
+      .element(page.getByRole("button", { name: "メニュー" }))
       .toBeVisible();
   });
 });

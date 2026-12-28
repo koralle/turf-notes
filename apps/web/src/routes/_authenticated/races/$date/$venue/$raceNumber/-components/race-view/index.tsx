@@ -8,17 +8,20 @@ import { MemoList } from "../../../../../../../../features/memo/memo-row";
 import { MobileSearchButton } from "../../../../../../../../features/search";
 
 const head = css({
+  maxW: "5xl",
+  mx: "auto",
   px: "page",
   pt: { base: "lg", md: "2xl" },
+  w: "100%",
 });
 
 const timeline = css({
-  pb: {
-    base: "calc(var(--spacing-3xl) + env(safe-area-inset-bottom))",
-    md: "lg",
-  },
+  maxW: "5xl",
+  mx: "auto",
+  pb: { base: "3xl", md: "lg" },
   pt: { base: "xs", md: "lg" },
   px: "page",
+  w: "100%",
 });
 
 interface RaceViewProps {
@@ -55,10 +58,11 @@ export const RaceView = ({ date, venue, raceNumber, items }: RaceViewProps) => {
           className={css({
             alignItems: "center",
             color: "textTertiary",
-            display: { base: "none", md: "flex" },
+            display: "none",
             fontSize: "meta",
             gap: "xs",
             letterSpacing: "0.08em",
+            _sidebar: { display: "flex" },
           })}
         >
           <Flag aria-hidden="true" size={12} />
@@ -70,6 +74,7 @@ export const RaceView = ({ date, venue, raceNumber, items }: RaceViewProps) => {
             m: 0,
             mt: "xs",
             textStyle: "heading",
+            wordBreak: "keep-all",
           })}
         >
           {fullDate(date)} {venue} {raceNumber}R
