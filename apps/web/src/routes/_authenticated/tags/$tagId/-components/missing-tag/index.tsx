@@ -7,7 +7,7 @@ import { MobileSearchButton } from "../../../../../../features/search";
 
 const missing = css({
   fontSize: "ui",
-  maxW: "5xl",
+  maxW: { base: "5xl", _sidebar: "none" },
   mx: { base: "auto", _sidebar: "0" },
   p: { base: "xl", md: "4xl" },
   w: "100%",

@@ -19,7 +19,7 @@ import { TagActions } from "../tag-actions";
 import { TagHead } from "../tag-head";
 
 const timeline = css({
-  maxW: "5xl",
+  maxW: { base: "5xl", _sidebar: "none" },
   mx: { base: "auto", _sidebar: "0" },
   pb: { base: "3xl", md: "lg" },
   pt: { base: "xs", md: "lg" },
