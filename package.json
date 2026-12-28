@@ -33,6 +33,7 @@
     "@turf-notes/db": "workspace:*",
     "@turf-notes/forge": "workspace:*",
     "@turf-notes/oxlint-plugin": "workspace:*",
+    "@turf-notes/panda-lint": "workspace:*",
     "ai": "catalog:e2e",
     "chrome-devtools-mcp": "catalog:tooling",
     "e2e": "catalog:e2e",

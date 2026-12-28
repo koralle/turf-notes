@@ -1,0 +1,19 @@
+{
+  "name": "@turf-notes/panda-lint",
+  "private": true,
+  "description": "Panda CSS の Oxlint プラグインの入口とルール設定",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./oxlint/web": "./src/oxlint/web.ts",
+    "./oxlint/ui": "./src/oxlint/ui.ts"
+  },
+  "dependencies": {
+    "@pandacss/eslint-plugin": "catalog:ui"
+  },
+  "devDependencies": {
+    "@turf-notes/forge": "workspace:*",
+    "@types/node": "catalog:typescript",
+    "typescript": "catalog:typescript"
+  }
+}
