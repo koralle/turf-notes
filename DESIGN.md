@@ -222,17 +222,17 @@ Spacing: page clamp(1rem, 4vw, 2rem), hair 0.125rem, xs 0.25rem, sm 0.375rem, md
 Radius: xs 3px, sm 4px, md 6px, lg 8px, xl 10px, 2xl 12px, 3xl 14px, 4xl 16px, 5xl 20px, pill 999px
 North Star: "The Field Notebook"
 Rules:
-- The One Accent Rule. 深緑（accent ランプ）は操作、現在地、フォーカスにだけ使う。turf 以外の色相をブランドの強調に足さない。タグの色はドメインの種類を示すためだけにあり、装飾に使わない。
+- The One Accent Rule. 深緑（accent ランプ）は操作、現在地、フォーカスにだけ使う。深緑以外の色相をブランドの強調に足さない。タグの色はドメインの種類を示すためだけに使い、装飾には使わない。
 - (+7 more)
 Don't:
 - Don't add colors outside the six ramps (`sand` / `accent` / `danger` / `horse` / `person` / `theme`); preset-panda colors are intentionally absent.
-- Don't use `borderSubtle` on inputs, buttons, or selectable controls — it fails 3:1.
+- Don't use `borderSubtle` on inputs, buttons, or selectable controls; it fails 3:1.
 - Don't use `filter: brightness()` or opacity to dim disabled controls; switch to the disabled tokens (`bgDisabled`, `textSecondary`) to keep contrast measurable.
 - Don't use raw spacing numbers (`p="4"` etc.) or half-pixel type steps; both scales are closed.
 - Don't use shadows outside `card` / `lift` / `popover` / `dialog`, and don't hardcode shadow colors.
 - Don't hide interactive controls behind hover-only states; hover styles are wrapped in `@media (hover: hover) and (pointer: fine)`.
 - Don't put disabled or pending styling on links via opacity alone; buttons keep their disabled tokens and links keep their underline / focus ring.
-- Don't use color as the only signal — current location also carries `aria-current="page"` and bold weight, selected segments are bold, selected calendar cells carry the fill.
+- Don't use color as the only signal; current location also carries `aria-current="page"` and bold weight, selected segments are bold, selected calendar cells carry the fill.
 - Don't introduce a bundled font or a second font family; typography is the system `sans-serif` and icons are `lucide-react` at stroke 1.7.
 - (+1 more)
 Components (15): Buttons, Navigation, Search Modal（signature）, Dialogs, Segmented Control, Primary Button, Outline Button, Subtle Button, Text Field, Tag Chip, Race Badge, Memo Row Card, Dialog Panel, Sidebar Nav Item, Search Trigger
