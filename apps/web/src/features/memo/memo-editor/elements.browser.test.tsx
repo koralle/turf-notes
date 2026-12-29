@@ -118,6 +118,23 @@ describe("MemoEditor の要素の操作", () => {
     await expect.element(page.getByText("ホーム")).toBeVisible();
   });
 
+  test("既存のメモを編集しているとき、スマートフォンのヘッダーの戻るで詳細へ移動する", async () => {
+    await page.viewport(390, 844);
+    await renderEditor(existingMemo());
+
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect.element(page.getByText("保存しました")).toBeVisible();
+  });
+
+  test("既存のメモを編集しているとき、デスクトップの戻るで詳細へ移動する", async () => {
+    await renderEditor(existingMemo());
+
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect.element(page.getByText("保存しました")).toBeVisible();
+  });
+
   test("2 カラムの切り替えは viewport ではなく main の幅で決まる", async () => {
     // viewport は lg 以上だが、main に相当する幅が 56rem 未満なら 1 カラム。
     await renderEditor(undefined, 800);

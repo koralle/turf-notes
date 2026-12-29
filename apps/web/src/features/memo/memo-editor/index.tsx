@@ -374,6 +374,19 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
 
   const saveLabel = isSaving ? "保存しています" : "保存";
 
+  // 既存のメモは詳細へ、新規ならホームへ戻る。
+  const goBack = () => {
+    startTransition(() => {
+      if (memo === undefined) {
+        void navigate({ to: "/" });
+
+        return;
+      }
+
+      void navigate({ params: { memoId: memo.id }, to: "/memos/$memoId" });
+    });
+  };
+
   return (
     <div className={root}>
       {pendingNavigation === null ? null : (
@@ -394,15 +407,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
         </ViewTransition>
       )}
       <MobileHeader
-        leading={
-          <MobileBackButton
-            onBack={() => {
-              startTransition(() => {
-                void navigate({ to: "/" });
-              });
-            }}
-          />
-        }
+        leading={<MobileBackButton onBack={goBack} />}
         trailing={<MobileSearchButton />}
       />
       {/* DiscardBar と MobileHeader は form の外に置く（送信に巻き込まない）。 */}
@@ -417,12 +422,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
         </h1>
         <div className={topbar}>
           <div className={topbarInner}>
-            <Button
-              onPress={() => {
-                void navigate({ to: "/" });
-              }}
-              variant="ghost"
-            >
+            <Button onPress={goBack} variant="ghost">
               <ChevronLeft aria-hidden="true" size={14} />
               戻る
             </Button>
