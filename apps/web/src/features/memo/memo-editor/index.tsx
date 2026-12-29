@@ -268,6 +268,40 @@ const useStableEditorCallbacks = (editor: ReturnType<typeof useMemoDraft>) => {
   };
 };
 
+const MemoStamps = ({ memo }: { memo: MemoDetail }) => {
+  const updated = updatedStampLabel(memo.createdAt, memo.updatedAt);
+
+  return (
+    <div
+      className={css({
+        display: "flex",
+        flexDirection: "column",
+        gap: "lg",
+        mt: "auto",
+      })}
+    >
+      <div className={stampBlock}>
+        <div className={cx(label, stampBlock)}>
+          <Send aria-hidden="true" size={12} />
+          投稿
+        </div>
+        <div className={cx(stampBlock, stampValue)}>
+          {stampLabel(memo.createdAt)}
+        </div>
+      </div>
+      {updated === null ? null : (
+        <div className={stampBlock}>
+          <div className={cx(label, stampBlock)}>
+            <History aria-hidden="true" size={12} />
+            更新
+          </div>
+          <div className={cx(stampBlock, stampValue)}>{updated}</div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
   const navigate = useNavigate();
   const router = useRouter();
@@ -279,10 +313,6 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
 
   const { blocker } = editor;
   const pendingNavigation = blocker.status === "blocked" ? blocker : null;
-  const updated =
-    memo === undefined
-      ? null
-      : updatedStampLabel(memo.createdAt, memo.updatedAt);
 
   const save = useSaveMemo({
     memo,
@@ -525,37 +555,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
                 onRemove={removeLink}
               />
 
-              {memo === undefined ? null : (
-                <div
-                  className={css({
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "lg",
-                    mt: "auto",
-                  })}
-                >
-                  <div className={stampBlock}>
-                    <div className={cx(label, stampBlock)}>
-                      <Send aria-hidden="true" size={12} />
-                      投稿
-                    </div>
-                    <div className={cx(stampBlock, stampValue)}>
-                      {stampLabel(memo.createdAt)}
-                    </div>
-                  </div>
-                  {updated === null ? null : (
-                    <div className={stampBlock}>
-                      <div className={cx(label, stampBlock)}>
-                        <History aria-hidden="true" size={12} />
-                        更新
-                      </div>
-                      <div className={cx(stampBlock, stampValue)}>
-                        {updated}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
+              {memo === undefined ? null : <MemoStamps memo={memo} />}
             </aside>
           </div>
         </div>

@@ -23,6 +23,7 @@ const createPendingTags = async (
 };
 
 interface PendingNavigation {
+  action: string;
   next: { pathname: string };
   proceed: () => void;
   reset: () => void;
@@ -57,7 +58,31 @@ export const useSaveMemo = ({
       }
 
       // 詳細以外への戻り（新規メモのホームなど）は中止してから詳細へ移る。
+      // reset の巻き戻しは popstate で返るので、戻り切る前に replace すると
+      // ブラウザの URL と表示が食い違う。
+      let rolledBack: Promise<undefined> | null = null;
+
+      if (
+        pendingNavigation.action !== "PUSH" &&
+        pendingNavigation.action !== "REPLACE"
+      ) {
+        const { promise, resolve } = Promise.withResolvers<undefined>();
+
+        window.addEventListener(
+          "popstate",
+          () => {
+            resolve(undefined);
+          },
+          { once: true }
+        );
+        rolledBack = promise;
+      }
+
       pendingNavigation.reset();
+
+      if (rolledBack !== null) {
+        await rolledBack;
+      }
     }
 
     if (memo !== undefined && canGoBack) {

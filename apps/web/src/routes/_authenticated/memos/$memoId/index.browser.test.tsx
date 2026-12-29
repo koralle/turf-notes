@@ -627,4 +627,50 @@ describe("新規メモルート", () => {
 
     await expect.poll(() => router.state.location.pathname).toBe("/tags");
   });
+
+  test("新規メモで確認バーを出したまま保存すると詳細へ移動し、戻るで前の画面に帰れる", async () => {
+    await page.viewport(390, 844);
+
+    network.use(
+      rpcMockHandler({
+        memos: {
+          create: mockImpl.memos.create.handler(() => ({
+            id: defaultMemoDetail.id,
+          })),
+        },
+      })
+    );
+
+    const router = await renderApp("/tags");
+
+    await expect
+      .element(page.getByRole("heading", { name: "タグ" }))
+      .toBeVisible();
+
+    await router.navigate({ to: "/memos/new" });
+    await expect
+      .element(page.getByRole("form", { name: "新規メモ" }))
+      .toBeVisible();
+
+    await userEvent.fill(page.getByLabelText("本文"), "書きかけの本文");
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect
+      .element(page.getByText("保存していない変更があります。"))
+      .toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: "保存" }));
+
+    await expect
+      .poll(() => router.state.location.pathname)
+      .toBe(`/memos/${validMemoId}`);
+    expect(window.location.pathname).toBe(`/memos/${validMemoId}`);
+    await expect
+      .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
+      .toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect.poll(() => router.state.location.pathname).toBe("/tags");
+  });
 });
