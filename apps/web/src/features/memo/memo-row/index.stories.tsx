@@ -83,6 +83,27 @@ const editedSameMinute: MemoSummary = {
   updatedAt: Date.parse("2026-10-26T09:00:50+09:00"),
 };
 
+const withoutMeta: MemoSummary = {
+  createdAt: Date.parse("2026-11-02T09:00:00+09:00"),
+  updatedAt: Date.parse("2026-11-02T09:00:00+09:00"),
+  excerpt: "",
+  heading: "メモだけの行",
+  id: memoId("01a175cd-b700-7000-8000-000000000006"),
+  linkCount: 0,
+  race: null,
+  tags: [],
+  title: "メモだけの行",
+};
+
+const editedNextYear: MemoSummary = {
+  ...withoutMeta,
+  createdAt: Date.parse("2026-12-31T23:30:00+09:00"),
+  heading: "年をまたいで更新したメモ",
+  id: memoId("01a175cd-b700-7000-8000-000000000007"),
+  title: "年をまたいで更新したメモ",
+  updatedAt: Date.parse("2027-01-01T08:30:00+09:00"),
+};
+
 const meta = preview.meta({
   component: MemoRow,
   render: (args) => withRouter(args.memo),
@@ -100,6 +121,12 @@ export const EditedNextDay = meta.story({ args: { memo: editedNextDay } });
 export const EditedSameMinute = meta.story({
   args: { memo: editedSameMinute },
 });
+
+/** レース・タグ・参照の無い行。フッターに投稿と更新だけが残る。 */
+export const WithoutMeta = meta.story({ args: { memo: withoutMeta } });
+
+/** 年をまたぐ更新には年も付く。 */
+export const EditedNextYear = meta.story({ args: { memo: editedNextYear } });
 
 /** 検索結果。グループ見出しが無いので、投稿・更新とも日付を付ける。 */
 export const SearchResult = meta.story({

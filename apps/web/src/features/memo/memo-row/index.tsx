@@ -139,6 +139,15 @@ const timeLabel = (ms: number) => timeFormatter.format(new Date(ms));
 const shortDate = (stamp: ReturnType<typeof dateStamp>) =>
   `${Number(stamp.month)}/${Number(stamp.day)} `;
 
+/** 更新日。年をまたぐときは年も付ける。 */
+const updatedDateLabel = (
+  stamp: ReturnType<typeof dateStamp>,
+  postStamp: ReturnType<typeof dateStamp>
+) =>
+  stamp.year === postStamp.year
+    ? shortDate(stamp)
+    : `${stamp.year}/${Number(stamp.month)}/${Number(stamp.day)} `;
+
 const dayKey = (ms: number) => {
   const s = dateStamp(ms);
 
@@ -238,12 +247,13 @@ const MemoStamps = ({
   memo: MemoSummary;
   showDate: boolean;
 }) => {
-  const postStamp = dateStamp(item.createdAt);
-  const postDate = showDate ? shortDate(postStamp) : "";
+  const edited = item.updatedAt > item.createdAt;
+  const postStamp = showDate || edited ? dateStamp(item.createdAt) : null;
+  const postDate = showDate && postStamp !== null ? shortDate(postStamp) : "";
   const postText = `${postDate}${timeLabel(item.createdAt)}`;
   let updatedText: string | null = null;
 
-  if (item.updatedAt > item.createdAt) {
+  if (edited && postStamp !== null) {
     const updatedStamp = dateStamp(item.updatedAt);
 
     const sameDay =
@@ -251,8 +261,10 @@ const MemoStamps = ({
       updatedStamp.month === postStamp.month &&
       updatedStamp.day === postStamp.day;
 
-    // 一覧では日付をグループ見出しが持つ。更新日は投稿日と別の日なら添える。
-    const updatedDate = showDate || !sameDay ? shortDate(updatedStamp) : "";
+    // 一覧では日付をグループ見出しが持つ。更新日は別の日なら添え、年をまたぐなら年も付ける。
+    const updatedDate =
+      showDate || !sameDay ? updatedDateLabel(updatedStamp, postStamp) : "";
+
     const text = `${updatedDate}${timeLabel(item.updatedAt)}`;
 
     // 同じ分に保存しただけの行に、同じ時刻を二度並べない。

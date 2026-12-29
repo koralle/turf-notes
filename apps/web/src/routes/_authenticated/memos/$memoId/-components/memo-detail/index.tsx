@@ -88,13 +88,13 @@ const bodyText = css({
 const footer = css({
   alignItems: "center",
   color: "textTertiary",
-  columnGap: "xl",
+  columnGap: "xs",
   display: "flex",
   flexWrap: "wrap",
   fontSize: "meta",
   justifyContent: "flex-end",
   mt: { base: "3xl", md: "4xl" },
-  rowGap: "xs",
+  rowGap: "hair",
 });
 
 const stamp = css({
@@ -172,6 +172,7 @@ export const MemoDetail = ({
           </span>
           {updated === null ? null : (
             <>
+              <span aria-hidden="true">・</span>
               <span className={visuallyHidden()}>、</span>
               <span className={stamp}>
                 <History aria-hidden="true" size={12} />

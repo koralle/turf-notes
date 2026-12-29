@@ -387,9 +387,9 @@ components:
 一覧は日付ごとにまとめ、控えめなカードを並べる（Apple メモの一覧と同型）。
 
 - **MemoRowCard**: `bgSurface`、1px `borderSubtle`、角丸 14px、`card` 影、余白 `py: xl`（16px）/ `px: xl`（モバイル）〜`2xl`（md 以上）。hover で `accentBorder` と `lift` 影へ変わる。リンクの外周に角丸 14px のフォーカスリング 2px offset 2px。
-- 題名は `prose` 段 + `textStyle: heading`、2 行クランプ（md 以上は 1 行省略）、`textWrap: pretty`。抜粋は `ui` の `textSecondary` を 2 行クランプ。メタ行は `RaceBadge` + `TagChip` + 参照数（`Link2` 12px）。右端のフッター（`mt: lg`）に投稿・更新を `meta` の `textTertiary`・`tabular-nums` で置き、アイコンは `Send`（投稿）12px / `History`（更新）12px。更新は編集済みの行のみ、投稿と別日なら月日（ゼロ埋めなし）を付ける。検索結果など日付グループ見出しの無い文脈では両方に月日を付ける。
+- 題名は `prose` 段 + `textStyle: heading`、2 行クランプ（md 以上は 1 行省略）、`textWrap: pretty`。抜粋は `ui` の `textSecondary` を 2 行クランプ。メタ行は `RaceBadge` + `TagChip` + 参照数（`Link2` 12px）。右端のフッター（`mt: lg`）に投稿・更新を `meta` の `textTertiary`・`tabular-nums` で置き、アイコンは `Send`（投稿）12px / `History`（更新）12px。更新は編集済みの行のみ、表示上（分まで）投稿と同じなら出さない。投稿と別日なら月日（ゼロ埋めなし）を付け、年をまたぐときは年も付ける。検索結果など日付グループ見出しの無い文脈では両方に月日を付ける。
 - **日付グループ**: 見出しは `prose` 段 bold・`textSecondary` アイコン（`CalendarDays` 15px）・右端に `meta` の件数。グループ上方余白は `3xl`（24px）、先頭だけ `md`。
-- **メモ詳細・編集の日時**: 詳細カード下部右寄せと編集右列下部に「投稿」「更新」を `meta` 段 `textTertiary`・`tabular-nums`・アイコン 12px（`Send` / `History`）で出す。日時は `2026/11/2 18:24`（JST、秒なし）。更新は編集済みで、表示時刻が投稿と異なるときだけ出す。
+- **メモ詳細・編集の日時**: 詳細カード下部右寄せと編集右列下部に「投稿」「更新」を `meta` 段 `textTertiary`・`tabular-nums`・アイコン 12px（`Send` / `History`）で出す。日時は `2026/11/2 18:24`（JST、秒なし）。更新は編集済みで、表示時刻（分まで）が投稿と異なるときだけ出す。
 - 設定セクションとメモ詳細カードは角丸 16px・余白 `p: xl`〜`3xl`（設定）／`py: 2xl`〜`4xl` + `px: xl`〜`4xl`（メモ詳細）。タグ一覧のカードは角丸 14px・`overflow: hidden`。
 
 ### Navigation

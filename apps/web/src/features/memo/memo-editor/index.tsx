@@ -26,7 +26,7 @@ import {
   useRef,
   useTransition,
 } from "react";
-import { css } from "styled-system/css";
+import { css, cx } from "styled-system/css";
 import { visuallyHidden } from "styled-system/patterns";
 
 import { MobileBackButton } from "../../mobile-nav/back-button";
@@ -36,6 +36,13 @@ import { ReferenceSection } from "./components/reference-section";
 import { TagPicker } from "./components/tag-picker";
 import { useMemoDraft } from "./hooks/use-memo-draft";
 import { useSaveMemo } from "./hooks/use-save-memo";
+
+const stampBlock = css({
+  color: "textTertiary",
+  fontVariantNumeric: "tabular-nums",
+});
+
+const stampValue = css({ fontSize: "meta" });
 
 /** タグ追加の中身。一覧を取りに行く器はアプリ側に置く。 */
 const renderTagPicker = (props: TagPickerProps) => <TagPicker {...props} />;
@@ -506,22 +513,24 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
                     mt: "auto",
                   })}
                 >
-                  <div>
-                    <div className={label}>
+                  <div className={stampBlock}>
+                    <div className={cx(label, stampBlock)}>
                       <Send aria-hidden="true" size={12} />
                       投稿
                     </div>
-                    <div className={css({ fontSize: "meta" })}>
+                    <div className={cx(stampBlock, stampValue)}>
                       {stampLabel(memo.createdAt)}
                     </div>
                   </div>
                   {updated === null ? null : (
-                    <div>
-                      <div className={label}>
+                    <div className={stampBlock}>
+                      <div className={cx(label, stampBlock)}>
                         <History aria-hidden="true" size={12} />
                         更新
                       </div>
-                      <div className={css({ fontSize: "meta" })}>{updated}</div>
+                      <div className={cx(stampBlock, stampValue)}>
+                        {updated}
+                      </div>
                     </div>
                   )}
                 </div>

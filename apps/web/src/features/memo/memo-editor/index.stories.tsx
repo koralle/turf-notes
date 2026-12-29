@@ -97,6 +97,26 @@ export const Edit = meta.story({ args: { memo: existing } });
 /** タイトル・レース・タグ・参照の無いメモ。右の列は空のまま、投稿日時だけ出る（未編集なので更新は出ない）。 */
 export const Minimal = meta.story({ args: { memo: minimal } });
 
+/** 翌日に更新したメモ。更新日にも日付が付く。 */
+export const EditedNextDay = meta.story({
+  args: {
+    memo: {
+      ...existing,
+      updatedAt: Date.parse("2026-11-03T08:30:00+09:00"),
+    },
+  },
+});
+
+/** 投稿と同じ分に保存しただけ。更新は出ず、投稿だけ。 */
+export const EditedSameMinute = meta.story({
+  args: {
+    memo: {
+      ...existing,
+      updatedAt: Date.parse("2026-11-02T18:24:40+09:00"),
+    },
+  },
+});
+
 /** 本文が空のまま保存した状態。本文の見出しのすぐ下に理由が出て、本文にフォーカスが移る。 */
 export const BodyRequired = meta.story({});
 

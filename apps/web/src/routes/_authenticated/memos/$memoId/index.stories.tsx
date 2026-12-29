@@ -43,6 +43,38 @@ export const Unedited = meta.story({
   ],
 });
 
+/** 翌日に更新したメモ。更新の側にも日付が付く。 */
+export const EditedNextDay = meta.story({
+  loaders: [
+    mswHandlers(
+      rpcMockHandler({
+        memos: {
+          detail: mockImpl.memos.detail.handler(() => ({
+            ...defaultMemoDetail,
+            updatedAt: Date.parse("2026-11-03T08:30:00+09:00"),
+          })),
+        },
+      })
+    ),
+  ],
+});
+
+/** 投稿と同じ分に保存しただけ。更新は出ず、投稿だけ。 */
+export const EditedSameMinute = meta.story({
+  loaders: [
+    mswHandlers(
+      rpcMockHandler({
+        memos: {
+          detail: mockImpl.memos.detail.handler(() => ({
+            ...defaultMemoDetail,
+            updatedAt: Date.parse("2026-11-02T18:24:40+09:00"),
+          })),
+        },
+      })
+    ),
+  ],
+});
+
 /** 「…」→削除で確認ダイアログが開き、安全側のキャンセルにフォーカスが移る。 */
 export const DeleteFlow = meta.story({});
 
