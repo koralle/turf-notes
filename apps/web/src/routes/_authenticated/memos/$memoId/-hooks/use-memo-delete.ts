@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
+import { announce } from "../../../../../features/layout/live-announcement";
 import {
   useMemoBackState,
   useMemoBackTarget,
@@ -76,6 +77,7 @@ export const useMemoDelete = (memoId: string) => {
       setDeleteDialogOpen(false);
       deletedAtKey.current = locationKey;
       pendingCleanUp.current = true;
+      announce("メモを削除しました");
       // タグの件数はタグ一覧・サイドバーが出している。
       void queryClient.invalidateQueries({ queryKey: orpc.tags.key() });
 
