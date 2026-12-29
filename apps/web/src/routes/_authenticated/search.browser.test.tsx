@@ -44,6 +44,38 @@ describe("検索結果ページ", () => {
     );
   });
 
+  test("検索結果から開いたメモの戻るは、検索語を保って検索結果へ戻る", async () => {
+    network.use(
+      rpcMockHandler({
+        memos: {
+          list: mockImpl.memos.list.handler(({ input: listInput }) =>
+            listInput.q === "ソダシ"
+              ? { items: [sodashiMemo], nextCursor: null }
+              : { items: defaultMemos, nextCursor: null }
+          ),
+        },
+      })
+    );
+
+    await page.viewport(390, 844);
+    const router = await renderApp("/search?q=ソダシ");
+
+    await userEvent.click(
+      page.getByRole("link", { name: /ソダシは道中で力みが出た/u })
+    );
+    await expect
+      .element(page.getByRole("heading", { name: sodashiMemo.heading }))
+      .toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect.poll(() => router.state.location.pathname).toBe("/search");
+    expect(router.state.location.search).toMatchObject({ q: "ソダシ" });
+    await expect
+      .element(page.getByRole("heading", { name: "「ソダシ」の検索結果" }))
+      .toBeVisible();
+  });
+
   test("検索結果ページで検索語を書き換えて再検索できる", async () => {
     network.use(
       rpcMockHandler({

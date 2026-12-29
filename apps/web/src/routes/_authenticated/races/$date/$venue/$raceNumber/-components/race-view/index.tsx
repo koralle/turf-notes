@@ -1,6 +1,7 @@
 import type { MemoSummary } from "@turf-notes/api-contract/schemas";
 import { EmptyState, MobileHeader, fullDate } from "@turf-notes/ui";
 import { Flag } from "lucide-react";
+import { useMemo } from "react";
 import { css } from "styled-system/css";
 
 import { MemoList } from "../../../../../../../../features/memo/memo-row";
@@ -89,7 +90,12 @@ export const RaceView = ({ date, venue, raceNumber, items }: RaceViewProps) => {
         <RaceName name={raceName} />
       </div>
       <div className={timeline}>
-        <RaceMemoList items={items} />
+        <RaceMemoList
+          date={date}
+          items={items}
+          raceNumber={raceNumber}
+          venue={venue}
+        />
       </div>
     </>
   );
@@ -109,7 +115,22 @@ const RaceName = ({ name }: { name: string | null | undefined }) => {
   );
 };
 
-const RaceMemoList = ({ items }: { items: MemoSummary[] }) => {
+const RaceMemoList = ({
+  date,
+  items,
+  raceNumber,
+  venue,
+}: {
+  date: string;
+  items: MemoSummary[];
+  raceNumber: string;
+  venue: string;
+}) => {
+  const origin = useMemo(
+    () => ({ date, kind: "race" as const, raceNumber, venue }),
+    [date, raceNumber, venue]
+  );
+
   if (items.length === 0) {
     return (
       <EmptyState icon={<Flag size={28} />}>
@@ -118,5 +139,5 @@ const RaceMemoList = ({ items }: { items: MemoSummary[] }) => {
     );
   }
 
-  return <MemoList memos={items} />;
+  return <MemoList memos={items} origin={origin} />;
 };

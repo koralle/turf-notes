@@ -5,7 +5,7 @@ import {
   useErrorBoundaryFallbackProps,
 } from "@suspensive/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
 import type { MemoSummary } from "@turf-notes/api-contract/schemas";
 import type { ReactNode, TransitionFunction } from "react";
 import { useDeferredValue, useId, useRef, useState } from "react";
@@ -14,6 +14,7 @@ import { css } from "styled-system/css";
 import { visuallyHidden } from "styled-system/patterns";
 
 import { useDebouncedValue } from "../../../hooks/use-debounced-value";
+import { memoOriginState } from "../../memo/memo-back";
 import { searchStatusText, useSearchState } from "../use-search-state";
 import { SearchFooter } from "./footer";
 import {
@@ -128,6 +129,11 @@ export const SearchModalContent = ({
 }) => {
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
+
+  const location = useRouterState({
+    select: (routerState) => routerState.location,
+  });
+
   const inputRef = useRef<HTMLInputElement>(null);
   const hintId = useId();
   const listboxId = useId();
@@ -161,8 +167,14 @@ export const SearchModalContent = ({
       : "";
 
   const select = async (id: MemoSummary["id"]) => {
+    const { href } = location;
+
     await onClose();
-    await navigate({ params: { memoId: id }, to: "/memos/$memoId" });
+    await navigate({
+      params: { memoId: id },
+      state: memoOriginState({ href, kind: "path" }),
+      to: "/memos/$memoId",
+    });
   };
 
   const clear = () => {

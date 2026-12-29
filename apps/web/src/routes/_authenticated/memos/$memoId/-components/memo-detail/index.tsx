@@ -1,10 +1,9 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { buttonClass, Markdown, TagChip } from "@turf-notes/ui";
-import { ArrowLeft } from "lucide-react";
+import { Markdown, TagChip } from "@turf-notes/ui";
 import { ViewTransition } from "react";
-import { css, cx } from "styled-system/css";
+import { css } from "styled-system/css";
 
+import { MemoBackLink } from "../../../../../../features/memo/memo-back";
 import { RaceBadgeLink } from "../../../../../../features/race/race-badge";
 import { memoQuery } from "../../../../../../rpc/queries";
 import { MemoActions } from "../memo-actions";
@@ -93,16 +92,7 @@ export const MemoDetail = ({
 
   return (
     <div className={wrap}>
-      <Link
-        className={cx(
-          buttonClass({ size: "md", variant: "outline" }),
-          backLink
-        )}
-        to="/"
-      >
-        <ArrowLeft aria-hidden="true" size={14} />
-        メモ一覧に戻る
-      </Link>
+      <MemoBackLink className={backLink} />
       <div className={card}>
         <div className={titleRow}>
           <ViewTransition
@@ -130,11 +120,13 @@ export const MemoDetail = ({
 
         <MemoRefLinks
           direction="out"
+          fromMemoId={item.id}
           links={item.links}
           title="参照しているメモ"
         />
         <MemoRefLinks
           direction="in"
+          fromMemoId={item.id}
           links={item.backlinks}
           title="このメモを参照しているメモ"
         />

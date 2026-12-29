@@ -4,10 +4,8 @@ import { ConfirmDialog, MobileHeader } from "@turf-notes/ui";
 import { Trash2 } from "lucide-react";
 
 import { MissingMemo, ReadError } from "../../../../components/query-fallbacks";
-import {
-  MobileBackButton,
-  useGoBackOr,
-} from "../../../../features/mobile-nav/back-button";
+import { useMemoDetailBack } from "../../../../features/memo/memo-back";
+import { MobileBackButton } from "../../../../features/mobile-nav/back-button";
 import { MobileSearchButton } from "../../../../features/search";
 import { isMissing } from "../../../../rpc/client";
 import { memoQuery } from "../../../../rpc/queries";
@@ -48,7 +46,7 @@ export const Route = createFileRoute("/_authenticated/memos/$memoId/")({
 function MemoDetailPage() {
   const { missing } = Route.useLoaderData();
   const { memoId } = Route.useParams();
-  const goBack = useGoBackOr("/");
+  const goBack = useMemoDetailBack();
 
   const {
     deleteAction,
