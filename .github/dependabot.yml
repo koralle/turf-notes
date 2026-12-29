@@ -178,5 +178,5 @@ updates:
       day: "monday"
       time: "09:00"
       timezone: "Asia/Tokyo"
-    cooldown:
+    cooldown: # zizmor: ignore[dependabot-cooldown] docker-compose は即時に追従する
       default-days: 0
