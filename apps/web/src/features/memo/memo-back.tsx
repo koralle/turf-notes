@@ -9,9 +9,8 @@ import {
 import type { HistoryState } from "@tanstack/react-router";
 import { buttonClass } from "@turf-notes/ui";
 import { ArrowLeft } from "lucide-react";
-import { startTransition, useId, useMemo } from "react";
+import { startTransition, useMemo } from "react";
 import { cx } from "styled-system/css";
-import { visuallyHidden } from "styled-system/patterns";
 import * as v from "valibot";
 
 /**
@@ -247,7 +246,6 @@ export const useMemoDetailBack = () => {
 /** デスクトップの「戻る」リンク。モバイルのヘッダーと同じ行き先へ戻る。 */
 export const MemoBackLink = ({ className }: { className: string }) => {
   const hydrated = useHydrated();
-  const descriptionId = useId();
   const goBack = useMemoDetailBack();
   const { origin } = useMemoBackState();
   const target = memoBackTarget(origin);
@@ -258,10 +256,10 @@ export const MemoBackLink = ({ className }: { className: string }) => {
     className
   );
 
-  // ハイドレーション前は行き先が確定しないので、操作できないプレースホルダを出す。
+  // ハイドレーション前は行き先が確定しないので、操作できないテキストを出す。
   if (!hydrated) {
     return (
-      <span aria-hidden="true" className={linkClass}>
+      <span className={linkClass}>
         <ArrowLeft aria-hidden="true" size={14} />
         戻る
       </span>
@@ -269,34 +267,28 @@ export const MemoBackLink = ({ className }: { className: string }) => {
   }
 
   return (
-    <>
-      <Link
-        {...target}
-        aria-describedby={descriptionId}
-        className={linkClass}
-        onClick={(event) => {
-          // 修飾キー付きクリックは新しいタブで開けるよう、ブラウザの既定に任せる。
-          if (
-            event.button !== 0 ||
-            event.metaKey ||
-            event.ctrlKey ||
-            event.shiftKey ||
-            event.altKey
-          ) {
-            return;
-          }
+    <Link
+      {...target}
+      className={linkClass}
+      onClick={(event) => {
+        // 修飾キー付きクリックは新しいタブで開けるよう、ブラウザの既定に任せる。
+        if (
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        ) {
+          return;
+        }
 
-          event.preventDefault();
-          goBack();
-        }}
-        title={destination}
-      >
-        <ArrowLeft aria-hidden="true" size={14} />
-        戻る
-      </Link>
-      <span className={visuallyHidden()} id={descriptionId}>
-        {destination}
-      </span>
-    </>
+        event.preventDefault();
+        goBack();
+      }}
+      title={destination}
+    >
+      <ArrowLeft aria-hidden="true" size={14} />
+      {destination}
+    </Link>
   );
 };

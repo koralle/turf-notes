@@ -6,6 +6,7 @@ import { network } from "virtual:msw";
 import { afterEach, describe, expect, test } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import { memoOriginState } from "../../../../features/memo/memo-back";
 import { renderApp } from "../../../../mocks/route.test-utils";
 import {
   defaultMemoDetail,
@@ -38,7 +39,7 @@ describe("メモ詳細", () => {
       .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
       .toBeVisible();
 
-    const backLink = page.getByRole("link", { name: "戻る" });
+    const backLink = page.getByRole("link", { name: "メモ一覧に戻る" });
 
     await expect.element(backLink).toHaveAttribute("href", "/");
     await expect.element(backLink).toHaveAttribute("title", "メモ一覧に戻る");
@@ -151,6 +152,33 @@ describe("メモ詳細", () => {
     await userEvent.click(page.getByRole("button", { name: "削除" }));
 
     await expect.poll(() => router.state.location.pathname).toBe("/tags/3");
+  });
+
+  test("同じメモの履歴に戻る削除でも、削除した画面に留まらない", async () => {
+    await page.viewport(390, 844);
+    const router = await renderApp(`/memos/${validMemoId}`);
+
+    await router.navigate({
+      params: { memoId: validMemoId },
+      state: memoOriginState({ kind: "memo", memoId: validMemoId }),
+      to: "/memos/$memoId",
+    });
+    await router.navigate({
+      params: { memoId: validMemoId },
+      state: memoOriginState({
+        href: `/memos/${validMemoId}`,
+        kind: "path",
+      }),
+      to: "/memos/$memoId",
+    });
+    await expect
+      .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
+      .toBeVisible();
+
+    await openMenuAndChoose("削除");
+    await userEvent.click(page.getByRole("button", { name: "削除" }));
+
+    await expect.poll(() => router.state.location.pathname).toBe("/");
   });
 
   test("削除したメモはタグ詳細の一覧からも消える", async () => {
@@ -343,7 +371,7 @@ describe("メモ詳細", () => {
     await expect
       .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
       .toBeVisible();
-    const backLink = page.getByRole("link", { name: "戻る" });
+    const backLink = page.getByRole("link", { name: "タグに戻る" });
 
     await expect.element(backLink).toHaveAttribute("href", "/tags/3");
     await expect.element(backLink).toHaveAttribute("title", "タグに戻る");
@@ -470,7 +498,7 @@ describe("メモ詳細", () => {
     await expect
       .poll(() => router.state.location.pathname)
       .toBe(`/memos/${validMemoId}`);
-    await userEvent.click(page.getByRole("link", { name: "戻る" }));
+    await userEvent.click(page.getByRole("link", { name: "タグに戻る" }));
     await expect.poll(() => router.state.location.pathname).toBe("/tags/3");
   });
 

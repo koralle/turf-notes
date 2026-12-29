@@ -2,11 +2,11 @@ import {
   createFileRoute,
   Link,
   redirect,
+  useCanGoBack,
   useNavigate,
 } from "@tanstack/react-router";
 import { MobileHeader, buttonClass } from "@turf-notes/ui";
 import { ArrowLeft } from "lucide-react";
-import { useId } from "react";
 import { css } from "styled-system/css";
 import { visuallyHidden } from "styled-system/patterns";
 
@@ -73,8 +73,9 @@ const heading = css({
 function SearchPage() {
   const { q } = Route.useLoaderData();
   const navigate = useNavigate();
+  const canGoBack = useCanGoBack();
   const goBack = useGoBackOr("/");
-  const backDescriptionId = useId();
+  const backLabel = canGoBack ? "前の画面に戻る" : "メモ一覧に戻る";
   const searchState = useSearchState(q);
 
   const search = (next: string) => {
@@ -103,7 +104,6 @@ function SearchPage() {
         <div className={header}>
           <div className={backWrap}>
             <Link
-              aria-describedby={backDescriptionId}
               className={buttonClass({ size: "md", variant: "outline" })}
               onClick={(event) => {
                 if (
@@ -119,15 +119,12 @@ function SearchPage() {
                 event.preventDefault();
                 goBack();
               }}
-              title="前の画面に戻る"
+              title={backLabel}
               to="/"
             >
               <ArrowLeft aria-hidden="true" size={14} />
-              戻る
+              {backLabel}
             </Link>
-            <span className={visuallyHidden()} id={backDescriptionId}>
-              前の画面に戻る
-            </span>
           </div>
           <h1 className={heading}>「{q}」の検索結果</h1>
         </div>

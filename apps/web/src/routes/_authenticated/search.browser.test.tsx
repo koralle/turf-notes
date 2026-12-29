@@ -37,10 +37,10 @@ describe("検索結果ページ", () => {
       .toBeVisible();
     await expect.element(page.getByText(sodashiMemo.heading)).toBeVisible();
     await expect
-      .element(page.getByRole("link", { name: "戻る" }))
-      .toHaveAttribute("title", "前の画面に戻る");
+      .element(page.getByRole("link", { name: "メモ一覧に戻る" }))
+      .toHaveAttribute("title", "メモ一覧に戻る");
     await expect
-      .element(page.getByRole("link", { name: "戻る" }))
+      .element(page.getByRole("link", { name: "メモ一覧に戻る" }))
       .toHaveAttribute("href", "/");
     expect(page.getByRole("status").element().textContent).toBe(
       "「ソダシ」の検索結果は1件です。"

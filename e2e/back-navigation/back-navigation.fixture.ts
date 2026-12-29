@@ -186,11 +186,13 @@ export const backTest = test.extend<{ seeded: SeededMemo }>({
         tag,
       });
     } finally {
-      await Promise.all(
-        createdMemoIds.toReversed().map(async (id) => {
-          await deleteRpc(browser, "/rpc/memos/delete", id);
-        })
-      );
+      const memoDeletions: Promise<void>[] = [];
+
+      for (const id of createdMemoIds) {
+        memoDeletions.push(deleteRpc(browser, "/rpc/memos/delete", id));
+      }
+
+      await Promise.all(memoDeletions);
       await deleteRpc(browser, "/rpc/tags/delete", tag.id);
     }
   },

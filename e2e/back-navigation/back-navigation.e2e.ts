@@ -311,19 +311,28 @@ backTest.describe("戻るボタンの仕様", { session: "me" }, () => {
   );
 
   backTest(
-    "デスクトップの戻るリンクは title で行き先を示す",
+    "検索モーダルから開いたメモのデスクトップの戻るリンクは、モーダルを開いていたタグ詳細へ戻る",
     async ({ app, browser, screen, seeded }) => {
       await browser.setViewport({ height: 720, width: 1280 });
       await app.open(`/tags/${seeded.tag.id}`);
       await waitForHydrated(browser);
+      await screen.getByRole("button", "検索", { visible: true }).tap();
       await screen
-        .getByRole("link", { name: new RegExp(seeded.memoA.title, "u") })
+        .getByLabel("メモを検索")
+        .pressSequentially(seeded.memoA.title);
+      await screen
+        .getByRole("option", new RegExp(seeded.memoA.title, "u"))
         .tap();
       await screen.getByRole("heading", seeded.memoA.title).waitFor();
 
-      const backLink = screen.getByRole("link", "戻る", { visible: true });
+      const backLink = screen.getByRole("link", "タグに戻る", {
+        visible: true,
+      });
 
-      await expect(backLink).toHaveAttribute("title", "タグに戻る");
+      await backLink.waitFor();
+      await backLink.tap();
+
+      await expect(browser).toHaveURL(`/tags/${seeded.tag.id}`);
     }
   );
 
@@ -337,7 +346,10 @@ backTest.describe("戻るボタンの仕様", { session: "me" }, () => {
         .getByRole("link", { name: new RegExp(seeded.memoA.title, "u") })
         .tap();
       await screen.getByRole("heading", seeded.memoA.title).waitFor();
-      const backLink = screen.getByRole("link", "戻る", { visible: true });
+
+      const backLink = screen.getByRole("link", "タグに戻る", {
+        visible: true,
+      });
 
       await backLink.waitFor();
       await backLink.tap();
