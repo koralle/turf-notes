@@ -22,14 +22,22 @@ const createPendingTags = async (
   return created.map((tag) => tag.id);
 };
 
+interface PendingNavigation {
+  next: { pathname: string };
+  proceed: () => void;
+  reset: () => void;
+}
+
 /** 項目エラーは送信前に画面が弾くので、ここに残るのはサーバーの失敗だけ。 */
 export const useSaveMemo = ({
   memo,
   onSaved,
+  pendingNavigation = null,
   pendingTags,
 }: {
   memo: MemoDetail | undefined;
   onSaved: () => void;
+  pendingNavigation?: PendingNavigation | null;
   pendingTags: PendingTag[];
 }) => {
   const navigate = useNavigate();
@@ -40,6 +48,18 @@ export const useSaveMemo = ({
   // 編集から保存したときは詳細が直前の履歴にある。詳細を積み増すと戻るで編集へ戻るため、
   // 既存メモは履歴を戻り、新規や直接開いたときだけ詳細で置き換える。
   const goToDetail = async (id: string) => {
+    if (pendingNavigation !== null) {
+      // 「戻る」のブロック中に保存したら、その戻り先が詳細ならそのまま通す。
+      if (pendingNavigation.next.pathname === `/memos/${id}`) {
+        pendingNavigation.proceed();
+
+        return;
+      }
+
+      // 詳細以外への戻り（新規メモのホームなど）は中止してから詳細へ移る。
+      pendingNavigation.reset();
+    }
+
     if (memo !== undefined && canGoBack) {
       router.history.back();
 

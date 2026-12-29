@@ -277,6 +277,8 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
 
   const editor = useMemoDraft(memo);
 
+  const { blocker } = editor;
+  const pendingNavigation = blocker.status === "blocked" ? blocker : null;
   const updated =
     memo === undefined
       ? null
@@ -285,11 +287,9 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
   const save = useSaveMemo({
     memo,
     onSaved: editor.markSaved,
+    pendingNavigation,
     pendingTags: editor.draft.pendingTags,
   });
-
-  const { blocker } = editor;
-  const pendingNavigation = blocker.status === "blocked" ? blocker : null;
 
   const formId = useId();
 
@@ -391,24 +391,23 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
 
   const saveLabel = isSaving ? "保存しています" : "保存";
 
-  // 既存のメモは詳細へ、新規ならホームへ戻る。
+  // 既存のメモは詳細へ、新規なら履歴があれば前の画面、無ければホームへ戻る。
   const goBack = () => {
-    if (leavingRef.current) {
+    if (leavingRef.current || pendingNavigation !== null) {
       return;
     }
 
     leavingRef.current = true;
 
     startTransition(async () => {
-      if (memo === undefined) {
-        await navigate({ replace: true, to: "/" });
+      if (canGoBack) {
+        router.history.back();
 
         return;
       }
 
-      // 戻るで詳細を積み増すと、詳細の戻るが history.back() で編集へ戻ってしまう。
-      if (canGoBack) {
-        router.history.back();
+      if (memo === undefined) {
+        await navigate({ replace: true, to: "/" });
 
         return;
       }
