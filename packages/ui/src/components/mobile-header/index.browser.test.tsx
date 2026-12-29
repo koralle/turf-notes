@@ -11,59 +11,49 @@ describe("MobileHeader", () => {
     await page.viewport(390, 844);
   });
 
-  test("戻るボタンで onBack を呼ぶ", async () => {
+  test("BrandMark の左に置いたアイコンボタンを表示し、押せる", async () => {
     const onBack = vi.fn<() => void>();
 
-    const screen = await render(<MobileHeader onBack={onBack} />);
+    const screen = await render(
+      <MobileHeader
+        leading={
+          <button aria-label="戻る" onClick={onBack} type="button">
+            戻る
+          </button>
+        }
+      />
+    );
 
     await userEvent.click(screen.getByRole("button", { name: "戻る" }));
 
     expect(onBack).toHaveBeenCalledOnce();
-  });
-
-  test("アプリ名と、操作の代わりに出す一行を表示する", async () => {
-    const screen = await render(
-      <MobileHeader note="未保存" onBack={() => {}} />
-    );
-
     await expect.element(screen.getByText("Turf Notes")).toBeVisible();
-    await expect.element(screen.getByText("未保存")).toBeVisible();
   });
 
-  test("操作を渡すとそちらを優先し、一行は出さない", async () => {
+  test("右側に渡したコンポーネントを表示する", async () => {
     const screen = await render(
       <MobileHeader
-        action={<button type="button">保存</button>}
-        note="未保存"
-        onBack={() => {}}
-      />
-    );
-
-    await expect
-      .element(screen.getByRole("button", { name: "保存" }))
-      .toBeVisible();
-    expect(screen.getByText("未保存").elements()).toHaveLength(0);
-  });
-
-  test("検索の入口を右側に置ける", async () => {
-    const screen = await render(
-      <MobileHeader
-        onBack={() => {}}
-        search={<button type="button">検索</button>}
+        trailing={
+          <>
+            <button type="button">検索</button>
+            <button type="button">保存</button>
+          </>
+        }
       />
     );
 
     await expect
       .element(screen.getByRole("button", { name: "検索" }))
       .toBeVisible();
+    await expect
+      .element(screen.getByRole("button", { name: "保存" }))
+      .toBeVisible();
   });
 
-  test("action も note も渡さないとき、右側には何も置かない", async () => {
-    const screen = await render(<MobileHeader onBack={() => {}} />);
+  test("どちらも渡さないとき、ブランドだけを表示する", async () => {
+    const screen = await render(<MobileHeader />);
 
     await expect.element(screen.getByText("Turf Notes")).toBeVisible();
-    // 戻るボタン以外の操作も、状態の一行も無い。
-    expect(screen.getByRole("button").elements()).toHaveLength(1);
-    expect(screen.getByText("未保存").elements()).toHaveLength(0);
+    expect(screen.getByRole("button").elements()).toHaveLength(0);
   });
 });

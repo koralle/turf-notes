@@ -18,6 +18,7 @@ import { ChevronLeft, Clock, Save } from "lucide-react";
 import type { SyntheticEvent } from "react";
 import {
   ViewTransition,
+  startTransition,
   useCallback,
   useEffect,
   useId,
@@ -28,6 +29,7 @@ import {
 import { css } from "styled-system/css";
 import { visuallyHidden } from "styled-system/patterns";
 
+import { MobileBackButton } from "../../mobile-nav/back-button";
 import { MobileSearchButton } from "../../search";
 import { ReferenceSection } from "./components/reference-section";
 import { TagPicker } from "./components/tag-picker";
@@ -392,10 +394,16 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
         </ViewTransition>
       )}
       <MobileHeader
-        onBack={() => {
-          void navigate({ to: "/" });
-        }}
-        search={<MobileSearchButton />}
+        leading={
+          <MobileBackButton
+            onBack={() => {
+              startTransition(() => {
+                void navigate({ to: "/" });
+              });
+            }}
+          />
+        }
+        trailing={<MobileSearchButton />}
       />
       {/* DiscardBar と MobileHeader は form の外に置く（送信に巻き込まない）。 */}
       <form

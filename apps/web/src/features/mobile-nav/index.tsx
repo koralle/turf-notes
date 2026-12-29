@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { sidebarMedia } from "@turf-notes/panda-preset/sidebar";
-import { BrandMark, Button } from "@turf-notes/ui";
+import { Button, MobileHeader, buttonClass } from "@turf-notes/ui";
 import { Menu, Plus } from "lucide-react";
 import {
   Suspense,
@@ -10,18 +10,10 @@ import {
   useRef,
   useState,
 } from "react";
+import { cx } from "styled-system/css";
 
 import { MobileSearchButton } from "../search";
-import {
-  brand,
-  DRAWER_ID,
-  headerActions,
-  headerLeading,
-  iconButton,
-  newMemo,
-  productName,
-  topBar,
-} from "./styles";
+import { DRAWER_ID, newMemo } from "./styles";
 
 const loadDrawer = async () => await import("./drawer");
 
@@ -76,31 +68,36 @@ export const MobileNav = () => {
 
   return (
     <>
-      <header className={topBar}>
-        <div className={headerLeading}>
+      <MobileHeader
+        leading={
           <Button
             aria-controls={DRAWER_ID}
             aria-expanded={isOpen}
             aria-haspopup="dialog"
             aria-label="メニュー"
-            className={iconButton}
             onPress={openMenu}
+            size="icon"
             variant="ghost"
           >
             <Menu aria-hidden="true" nonScalingStroke size={22} />
           </Button>
-          <div className={brand}>
-            <BrandMark size={26} />
-            <span className={productName}>Turf Notes</span>
-          </div>
-        </div>
-        <div className={headerActions}>
-          <MobileSearchButton />
-          <Link aria-label="新規メモ" className={newMemo} to="/memos/new">
-            <Plus aria-hidden="true" nonScalingStroke size={20} />
-          </Link>
-        </div>
-      </header>
+        }
+        trailing={
+          <>
+            <MobileSearchButton />
+            <Link
+              aria-label="新規メモ"
+              className={cx(
+                buttonClass({ size: "icon", variant: "subtle" }),
+                newMemo
+              )}
+              to="/memos/new"
+            >
+              <Plus aria-hidden="true" nonScalingStroke size={20} />
+            </Link>
+          </>
+        }
+      />
       {hasOpened ? (
         <Suspense fallback={null}>
           <MobileNavDrawer

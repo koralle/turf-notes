@@ -48,6 +48,13 @@ export const buttonClass = cva({
   },
   variants: {
     size: {
+      icon: {
+        borderRadius: "8px",
+        flexShrink: 0,
+        h: "44px",
+        p: 0,
+        w: "44px",
+      },
       lg: {
         fontSize: "prose",
         gap: "sm",

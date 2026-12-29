@@ -1,8 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { MobileHeader } from "@turf-notes/ui";
 import { Tag } from "lucide-react";
+import { startTransition } from "react";
 import { css } from "styled-system/css";
 
+import { MobileBackButton } from "../../../../../../features/mobile-nav/back-button";
 import { MobileSearchButton } from "../../../../../../features/search";
 
 const missing = css({
@@ -29,10 +31,16 @@ export const MissingTag = () => {
   return (
     <>
       <MobileHeader
-        onBack={() => {
-          void navigate({ to: "/tags" });
-        }}
-        search={<MobileSearchButton />}
+        leading={
+          <MobileBackButton
+            onBack={() => {
+              startTransition(() => {
+                void navigate({ to: "/tags" });
+              });
+            }}
+          />
+        }
+        trailing={<MobileSearchButton />}
       />
       <div className={missing}>
         タグが見つかりません。{" "}
