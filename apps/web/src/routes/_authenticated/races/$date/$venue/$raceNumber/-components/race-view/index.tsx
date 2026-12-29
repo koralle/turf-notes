@@ -51,7 +51,6 @@ export const RaceView = ({ date, venue, raceNumber, items }: RaceViewProps) => {
           }
         }}
         search={<MobileSearchButton />}
-        title="レース"
       />
       <div className={head}>
         <div

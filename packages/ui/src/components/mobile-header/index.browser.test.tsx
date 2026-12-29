@@ -14,21 +14,19 @@ describe("MobileHeader", () => {
   test("戻るボタンで onBack を呼ぶ", async () => {
     const onBack = vi.fn<() => void>();
 
-    const screen = await render(
-      <MobileHeader onBack={onBack} title="メモを編集" />
-    );
+    const screen = await render(<MobileHeader onBack={onBack} />);
 
     await userEvent.click(screen.getByRole("button", { name: "戻る" }));
 
     expect(onBack).toHaveBeenCalledOnce();
   });
 
-  test("タイトルと、操作の代わりに出す一行を表示する", async () => {
+  test("アプリ名と、操作の代わりに出す一行を表示する", async () => {
     const screen = await render(
-      <MobileHeader note="未保存" onBack={() => {}} title="メモを編集" />
+      <MobileHeader note="未保存" onBack={() => {}} />
     );
 
-    await expect.element(screen.getByText("メモを編集")).toBeVisible();
+    await expect.element(screen.getByText("Turf Notes")).toBeVisible();
     await expect.element(screen.getByText("未保存")).toBeVisible();
   });
 
@@ -38,7 +36,6 @@ describe("MobileHeader", () => {
         action={<button type="button">保存</button>}
         note="未保存"
         onBack={() => {}}
-        title="メモを編集"
       />
     );
 
@@ -53,7 +50,6 @@ describe("MobileHeader", () => {
       <MobileHeader
         onBack={() => {}}
         search={<button type="button">検索</button>}
-        title="メモ"
       />
     );
 
@@ -63,11 +59,9 @@ describe("MobileHeader", () => {
   });
 
   test("action も note も渡さないとき、右側には何も置かない", async () => {
-    const screen = await render(
-      <MobileHeader onBack={() => {}} title="メモを編集" />
-    );
+    const screen = await render(<MobileHeader onBack={() => {}} />);
 
-    await expect.element(screen.getByText("メモを編集")).toBeVisible();
+    await expect.element(screen.getByText("Turf Notes")).toBeVisible();
     // 戻るボタン以外の操作も、状態の一行も無い。
     expect(screen.getByRole("button").elements()).toHaveLength(1);
     expect(screen.getByText("未保存").elements()).toHaveLength(0);

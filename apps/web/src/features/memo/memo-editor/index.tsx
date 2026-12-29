@@ -396,7 +396,6 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
           void navigate({ to: "/" });
         }}
         search={<MobileSearchButton />}
-        title={memo === undefined ? "新規メモ" : "メモを編集"}
       />
       {/* DiscardBar と MobileHeader は form の外に置く（送信に巻き込まない）。 */}
       <form

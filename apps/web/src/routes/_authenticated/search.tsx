@@ -93,7 +93,6 @@ function SearchPage() {
           void navigate({ to: "/" });
         }}
         search={<MobileSearchButton />}
-        title="検索結果"
       />
       <div className={frame}>
         <div className={header}>

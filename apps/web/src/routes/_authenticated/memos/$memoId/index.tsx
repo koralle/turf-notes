@@ -77,7 +77,6 @@ function MemoDetailPage() {
           }
         }}
         search={<MobileSearchButton />}
-        title="メモ"
       />
       <MemoDetail memoId={memoId} onDeleteRequest={requestDelete} />
       <ConfirmDialog

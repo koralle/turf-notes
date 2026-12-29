@@ -4,7 +4,7 @@ import { MobileHeader } from ".";
 import preview from "../../../.storybook/preview";
 
 const meta = preview.meta({
-  args: { onBack: () => {}, title: "メモを編集" },
+  args: { onBack: () => {} },
   component: MobileHeader,
   // `md` 以上では出ない（上部バーを持つ画面のためのヘッダー）。プレビューもスマホ幅にする。
   globals: { viewport: { value: "375-812" } },
@@ -12,7 +12,7 @@ const meta = preview.meta({
   title: "Components/MobileHeader",
 });
 
-/** 戻る操作とタイトルだけ。 */
+/** 戻る操作とアプリ名だけ。 */
 export const Default = meta.story();
 
 /** 右端の操作（保存など）を置く。 */

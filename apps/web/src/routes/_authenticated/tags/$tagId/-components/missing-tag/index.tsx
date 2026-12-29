@@ -33,7 +33,6 @@ export const MissingTag = () => {
           void navigate({ to: "/tags" });
         }}
         search={<MobileSearchButton />}
-        title="タグ"
       />
       <div className={missing}>
         タグが見つかりません。{" "}
