@@ -215,6 +215,9 @@ describe("メモ詳細", () => {
 
     await expect.poll(() => router.state.location.pathname).toBe("/tags/3");
     await expect
+      .element(page.getByRole("status"))
+      .toHaveTextContent("メモを削除しました");
+    await expect
       .element(page.getByText(defaultMemoDetail.heading))
       .not.toBeInTheDocument();
   });

@@ -7,6 +7,7 @@ import { visuallyHidden } from "styled-system/patterns";
 import { MobileNav } from "../mobile-nav";
 import { SearchProvider } from "../search";
 import { Sidebar } from "../sidebar";
+import { useLiveAnnouncement } from "./live-announcement";
 
 declare module "@tanstack/react-router" {
   interface StaticDataRouteOption {
@@ -84,6 +85,8 @@ const mainCol = css({
 });
 
 export const AppShell = ({ children }: { children: ReactNode }) => {
+  const announcement = useLiveAnnouncement();
+
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
@@ -130,6 +133,11 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
         >
           メインコンテンツへスキップ
         </a>
+        {announcement === "" ? null : (
+          <output aria-atomic="true" className={visuallyHidden()}>
+            {announcement}
+          </output>
+        )}
         <div aria-hidden="true" className={safeAreaTop} />
         <Sidebar />
         {isTopLevel ? <MobileNav /> : null}
