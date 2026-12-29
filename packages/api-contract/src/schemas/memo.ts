@@ -28,6 +28,7 @@ export const memoSummarySchema = v.object({
   /** 一覧に出す本文の抜粋。 */
   excerpt: v.string(),
   createdAt: v.number(),
+  updatedAt: v.number(),
   race: v.nullable(raceSchema),
   tags: v.array(tagSummarySchema),
   /** このメモが参照しているメモ + このメモを参照しているメモの件数。 */

@@ -191,6 +191,7 @@ describe("MemoEditor のフォーム", () => {
       backlinks: [],
       body: "元の本文",
       createdAt: Date.parse("2026-11-02T18:24:00+09:00"),
+      updatedAt: Date.parse("2026-11-02T18:24:00+09:00"),
       excerpt: "元の本文",
       heading: "元の本文",
       id: savedMemoId,

@@ -9,6 +9,7 @@ import { Route } from "./index";
 
 const page2Memo: MemoSummary = {
   createdAt: Date.parse("2026-10-18T15:40:00+09:00"),
+  updatedAt: Date.parse("2026-10-19T08:30:00+09:00"),
   excerpt: "良馬場の高速決着で先行馬が残った。",
   heading: "秋華賞は前残りだった",
   id: memoId("01a175cd-b700-7000-8000-000000000003"),

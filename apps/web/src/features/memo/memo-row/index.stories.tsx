@@ -8,7 +8,7 @@ import type { MemoSummary } from "@turf-notes/api-contract/schemas";
 import { memoId, raceOf, tagId } from "@turf-notes/domain";
 import { css } from "styled-system/css";
 
-import { MemoList, MemoRow } from ".";
+import { MemoList, MemoRow, MemoRowCard } from ".";
 import preview from "../../../../.storybook/preview";
 
 const withRouter = (memo: MemoSummary) => {
@@ -28,6 +28,7 @@ const withRouter = (memo: MemoSummary) => {
 
 const withRace: MemoSummary = {
   createdAt: Date.parse("2026-11-02T18:24:00+09:00"),
+  updatedAt: Date.parse("2026-11-02T19:05:00+09:00"),
   excerpt: "道中で力みが出て、折り合いを欠いた。",
   heading: "ソダシは道中で力みが出た",
   id: memoId("01a175cd-b61e-7992-8d03-54303f56c654"),
@@ -47,6 +48,7 @@ const withRace: MemoSummary = {
 
 const withoutRace: MemoSummary = {
   createdAt: Date.parse("2026-10-26T09:00:00+09:00"),
+  updatedAt: Date.parse("2026-10-26T09:00:00+09:00"),
   excerpt: "三連複の1点あたりの金額が多すぎる。",
   heading:
     "三連複の1点あたりの金額が多すぎる。的中率ではなく回収率で見るべき。点数を絞る勇気を持つ。",
@@ -55,6 +57,23 @@ const withoutRace: MemoSummary = {
   race: null,
   tags: [{ id: tagId(7), kind: "theme", name: "買い方" }],
   title: null,
+};
+
+const editedNextDay: MemoSummary = {
+  createdAt: Date.parse("2026-11-01T22:10:00+09:00"),
+  excerpt: "4角で内からスッと上がって、そのまま押し切った。",
+  heading: "武豊の騎乗。内枠からロスなく運び、直線でぴたりと抜け出した。",
+  id: memoId("01a175cd-b700-7000-8000-000000000004"),
+  linkCount: 0,
+  race: raceOf({
+    date: "2026-11-01",
+    name: "エリザベス女王杯",
+    number: 11,
+    venue: "京都",
+  }),
+  tags: [{ id: tagId(2), kind: "person", name: "武豊" }],
+  title: null,
+  updatedAt: Date.parse("2026-11-02T08:30:00+09:00"),
 };
 
 const meta = preview.meta({
@@ -66,3 +85,16 @@ const meta = preview.meta({
 export const WithRace = meta.story({ args: { memo: withRace } });
 
 export const WithoutRace = meta.story({ args: { memo: withoutRace } });
+
+/** 更新日は投稿日と別の日なので、更新の側にも日付が付く。 */
+export const EditedNextDay = meta.story({ args: { memo: editedNextDay } });
+
+/** 検索結果。グループ見出しが無いので、投稿・更新とも日付を付ける。 */
+export const SearchResult = meta.story({
+  args: { memo: withRace },
+  render: (args) => (
+    <div className={css({ maxWidth: "900px", px: "3xl", py: "xl" })}>
+      <MemoRowCard memo={args.memo} />
+    </div>
+  ),
+});

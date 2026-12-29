@@ -1,10 +1,11 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { buttonClass, Markdown, TagChip } from "@turf-notes/ui";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, RefreshCw, Send } from "lucide-react";
 import { ViewTransition } from "react";
 import { css, cx } from "styled-system/css";
 
+import { stampLabel } from "../../../../../../features/memo/stamp";
 import { RaceBadgeLink } from "../../../../../../features/race/race-badge";
 import { memoQuery } from "../../../../../../rpc/queries";
 import { MemoActions } from "../memo-actions";
@@ -80,6 +81,28 @@ const bodyText = css({
   mt: { base: "xl", md: "3xl" },
 });
 
+const footer = css({
+  alignItems: "center",
+  color: "textTertiary",
+  columnGap: "xl",
+  display: "flex",
+  flexWrap: "wrap",
+  fontSize: "meta",
+  justifyContent: "flex-end",
+  mt: { base: "3xl", md: "4xl" },
+  rowGap: "xs",
+});
+
+const stamp = css({
+  alignItems: "center",
+  display: "inline-flex",
+  gap: "xs",
+  fontVariantNumeric: "tabular-nums",
+  whiteSpace: "nowrap",
+});
+
+const updatedStamp = css({ color: "textSecondary" });
+
 export const MemoDetail = ({
   memoId,
   onDeleteRequest,
@@ -138,6 +161,19 @@ export const MemoDetail = ({
           links={item.backlinks}
           title="このメモを参照しているメモ"
         />
+
+        <div className={footer}>
+          <span className={stamp}>
+            <Send aria-hidden="true" size={12} />
+            {`投稿 ${stampLabel(item.createdAt)}`}
+          </span>
+          {item.updatedAt > item.createdAt ? (
+            <span className={cx(stamp, updatedStamp)}>
+              <RefreshCw aria-hidden="true" size={12} />
+              {`最終更新 ${stampLabel(item.updatedAt)}`}
+            </span>
+          ) : null}
+        </div>
       </div>
     </div>
   );

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 import { page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { MemoList } from ".";
+import { MemoList, MemoRowCard } from ".";
 import { createTestRouter } from "../../../mocks/router";
 
 const at = (iso: string) => Date.parse(iso);
@@ -17,6 +17,7 @@ const memoOf = (
   overrides: Partial<MemoSummary> = {}
 ): MemoSummary => ({
   createdAt,
+  updatedAt: createdAt,
   excerpt: heading,
   heading,
   id: memoId(id),
@@ -113,5 +114,63 @@ describe("MemoList", () => {
     await expect
       .element(page.getByRole("heading", { name: /2026年11月1日（日）/u }))
       .toBeVisible();
+  });
+});
+
+describe("投稿日時と更新日時", () => {
+  test("一覧では時刻だけを出し、別の日の更新には日付を付ける", async () => {
+    const memos = [
+      memoOf(
+        "01a175cd-b61e-7992-8d03-54303f56c663",
+        "未編集",
+        at("2026-11-02T10:00:00+09:00")
+      ),
+      memoOf(
+        "01a175cd-b61e-7992-8d03-54303f56c661",
+        "同じ日に更新",
+        at("2026-11-02T09:00:00+09:00"),
+        { updatedAt: at("2026-11-02T19:05:00+09:00") }
+      ),
+      memoOf(
+        "01a175cd-b61e-7992-8d03-54303f56c662",
+        "翌日に更新",
+        at("2026-11-01T22:10:00+09:00"),
+        { updatedAt: at("2026-11-02T08:30:00+09:00") }
+      ),
+    ];
+
+    await page.viewport(1280, 720);
+    await render(
+      <RouterProvider
+        router={createTestRouter(
+          () => (
+            <MemoList memos={memos} />
+          ),
+          ["/"],
+          "/"
+        )}
+      />
+    );
+
+    await expect.element(page.getByText("投稿 9:00")).toBeVisible();
+    await expect.element(page.getByText("更新 19:05")).toBeVisible();
+    await expect.element(page.getByText("投稿 22:10")).toBeVisible();
+    await expect.element(page.getByText("更新 11/02 8:30")).toBeVisible();
+    // 未編集の行には更新を出さない。
+    expect(page.getByText(/^更新 /u).elements()).toHaveLength(2);
+  });
+
+  test("検索結果では投稿・更新とも日付を付ける", async () => {
+    const memo = memoOf(
+      "01a175cd-b61e-7992-8d03-54303f56c664",
+      "検索結果",
+      at("2026-11-02T18:24:00+09:00"),
+      { updatedAt: at("2026-11-03T09:10:00+09:00") }
+    );
+
+    await render(<MemoRowCard memo={memo} />);
+
+    await expect.element(page.getByText("投稿 11/02 18:24")).toBeVisible();
+    await expect.element(page.getByText("更新 11/03 9:10")).toBeVisible();
   });
 });

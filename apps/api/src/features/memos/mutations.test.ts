@@ -167,6 +167,21 @@ describe("createMemo", () => {
       createMemo(testDb, owner, { body: "参照元", linkIds: [id] })
     ).resolves.toStrictEqual({ kind: "link-not-found" });
   });
+
+  test("作成直後は投稿日時と更新日時が同じ", async () => {
+    const id = await createOk({ body: "本文" });
+
+    const [row] = await testDb
+      .select({ createdAt: memos.createdAt, updatedAt: memos.updatedAt })
+      .from(memos)
+      .where(eq(memos.id, id));
+
+    if (row === undefined) {
+      throw new Error("createMemo の行が見つからない");
+    }
+
+    expect(row.updatedAt.getTime()).toBe(row.createdAt.getTime());
+  });
 });
 
 describe("updateMemo の楽観ロック（property）", () => {

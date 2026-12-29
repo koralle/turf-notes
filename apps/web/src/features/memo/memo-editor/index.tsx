@@ -14,7 +14,7 @@ import {
   validateMemoDraft,
 } from "@turf-notes/ui";
 import type { FocusTarget, TagPickerProps } from "@turf-notes/ui";
-import { ChevronLeft, Clock, Save } from "lucide-react";
+import { ChevronLeft, RefreshCw, Save, Send } from "lucide-react";
 import type { SyntheticEvent } from "react";
 import {
   ViewTransition,
@@ -31,6 +31,7 @@ import { visuallyHidden } from "styled-system/patterns";
 
 import { MobileBackButton } from "../../mobile-nav/back-button";
 import { MobileSearchButton } from "../../search";
+import { stampLabel } from "../stamp";
 import { ReferenceSection } from "./components/reference-section";
 import { TagPicker } from "./components/tag-picker";
 import { useMemoDraft } from "./hooks/use-memo-draft";
@@ -492,16 +493,34 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
               />
 
               {memo === undefined ? null : (
-                <div className={css({ mt: "auto" })}>
-                  <div className={label}>
-                    <Clock aria-hidden="true" size={12} />
-                    投稿
+                <div
+                  className={css({
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "lg",
+                    mt: "auto",
+                  })}
+                >
+                  <div>
+                    <div className={label}>
+                      <Send aria-hidden="true" size={12} />
+                      投稿
+                    </div>
+                    <div className={css({ fontSize: "meta" })}>
+                      {stampLabel(memo.createdAt)}
+                    </div>
                   </div>
-                  <div className={css({ fontSize: "meta" })}>
-                    {new Date(memo.createdAt).toLocaleString("ja-JP", {
-                      timeZone: "Asia/Tokyo",
-                    })}
-                  </div>
+                  {memo.updatedAt > memo.createdAt ? (
+                    <div>
+                      <div className={label}>
+                        <RefreshCw aria-hidden="true" size={12} />
+                        最終更新
+                      </div>
+                      <div className={css({ fontSize: "meta" })}>
+                        {stampLabel(memo.updatedAt)}
+                      </div>
+                    </div>
+                  ) : null}
                 </div>
               )}
             </aside>

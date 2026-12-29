@@ -24,8 +24,24 @@ const meta = preview.meta({
   title: "Routes/MemoDetailPage",
 });
 
-/** 見出し・本文・参照しているメモが出る通常表示。 */
+/** 見出し・本文・参照しているメモと、投稿日時・最終更新が出る通常表示。 */
 export const Default = meta.story({});
+
+/** 未編集のメモ。最終更新は出ず、投稿だけ。 */
+export const Unedited = meta.story({
+  loaders: [
+    mswHandlers(
+      rpcMockHandler({
+        memos: {
+          detail: mockImpl.memos.detail.handler(() => ({
+            ...defaultMemoDetail,
+            updatedAt: defaultMemoDetail.createdAt,
+          })),
+        },
+      })
+    ),
+  ],
+});
 
 /** 「…」→削除で確認ダイアログが開き、安全側のキャンセルにフォーカスが移る。 */
 export const DeleteFlow = meta.story({});

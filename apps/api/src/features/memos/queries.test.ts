@@ -146,6 +146,21 @@ describe("listMemos のページ送り", () => {
     );
     expect(page.nextCursor).toBeNull();
   });
+
+  test("投稿日時に加えて更新日時も返す", async () => {
+    await insertMemos([
+      {
+        createdAt: new Date(BASE),
+        id: idAt(0),
+        updatedAt: new Date(BASE + 10_000),
+      },
+    ]);
+
+    const page = await listMemos(testDb, owner, {});
+
+    expect(page.items[0]?.createdAt).toBe(BASE);
+    expect(page.items[0]?.updatedAt).toBe(BASE + 10_000);
+  });
 });
 
 describe("listMemos の絞り込み", () => {
