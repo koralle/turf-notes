@@ -1,29 +1,22 @@
-import { Check, Plus, X } from "lucide-react";
+import { Plus } from "lucide-react";
+import { Suspense, lazy, useState } from "react";
 import type { ReactNode } from "react";
-import {
-  Button,
-  Dialog,
-  DialogTrigger,
-  Heading,
-  Modal,
-  ModalOverlay,
-} from "react-aria-components";
+import { Button, DialogTrigger } from "react-aria-components";
 
-import {
-  closeButton,
-  dialogBody,
-  doneButton,
-  header,
-  overlay,
-  panel,
-  title,
-  trigger,
-  triggerLabel,
-} from "./styles";
+import { trigger, triggerLabel } from "./styles";
+
+const TagPickerDialogBody = lazy(async () => {
+  const body = await import("./dialog-body");
+
+  return { default: body.TagPickerDialogBody };
+});
 
 /**
  * デスクトップ。画面の中央に出す。Esc・外側クリック・「閉じる」で閉じ、
  * どれもフォーカスはトリガーへ戻る（DialogTrigger が持つ）。
+ *
+ * 実装は開くまで読み込まない（`./dialog-body`）。閉じるアニメーションのため、
+ * 一度開いたらマウントは保つ。
  */
 export const TagPickerDialog = ({
   children,
@@ -41,46 +34,24 @@ export const TagPickerDialog = ({
   /** 開閉が変わるとき呼ばれる。 */
   onOpenChange: (open: boolean) => void;
   triggerId: string;
-}) => (
-  <DialogTrigger isOpen={isOpen} onOpenChange={onOpenChange}>
-    <Button className={trigger} id={triggerId}>
-      <Plus aria-hidden="true" size={12} />
-      <span className={triggerLabel}>タグを追加</span>
-    </Button>
-    {/* 背景クリックで閉じるのは isDismissable（既定は閉じない）。 */}
-    <ModalOverlay className={overlay} isDismissable>
-      <Modal className={panel}>
-        <Dialog className={dialogBody}>
-          {({ close }) => (
-            <>
-              <div className={header}>
-                <Heading className={title} slot="title">
-                  タグを追加
-                </Heading>
-                <Button
-                  aria-label="閉じる"
-                  className={closeButton}
-                  onPress={close}
-                >
-                  <X aria-hidden="true" size={16} />
-                </Button>
-              </div>
-              {children}
-              {/* 明示的な締めくくりを置く。 */}
-              <Button
-                className={doneButton}
-                onPress={() => {
-                  onDone();
-                  close();
-                }}
-              >
-                <Check aria-hidden="true" size={16} />
-                完了
-              </Button>
-            </>
-          )}
-        </Dialog>
-      </Modal>
-    </ModalOverlay>
-  </DialogTrigger>
-);
+}) => {
+  const [shown, setShown] = useState(isOpen);
+
+  if (isOpen && !shown) {
+    setShown(true);
+  }
+
+  return (
+    <DialogTrigger isOpen={isOpen} onOpenChange={onOpenChange}>
+      <Button className={trigger} id={triggerId}>
+        <Plus aria-hidden="true" size={12} />
+        <span className={triggerLabel}>タグを追加</span>
+      </Button>
+      {shown ? (
+        <Suspense fallback={null}>
+          <TagPickerDialogBody onDone={onDone}>{children}</TagPickerDialogBody>
+        </Suspense>
+      ) : null}
+    </DialogTrigger>
+  );
+};

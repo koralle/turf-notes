@@ -86,6 +86,21 @@ describe("ConfirmDialog", () => {
     expect(action).not.toHaveBeenCalled();
   });
 
+  test("キャンセルで閉じたあとも、もう一度開くとキャンセルにフォーカスが移る", async () => {
+    await render(<Harness action={vi.fn<() => void>()} />);
+    await openDialog();
+    await userEvent.click(page.getByRole("button", { name: /キャンセル/u }));
+    await expect
+      .element(page.getByRole("heading", { name: "このメモを削除しますか？" }))
+      .not.toBeInTheDocument();
+
+    await openDialog();
+
+    await expect
+      .element(page.getByRole("button", { name: /キャンセル/u }))
+      .toHaveFocus();
+  });
+
   test("削除を押すと親へだけ知らせる", async () => {
     const action = vi.fn<() => void>();
 
