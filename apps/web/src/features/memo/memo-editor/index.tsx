@@ -272,6 +272,8 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
   const navigate = useNavigate();
   const router = useRouter();
   const canGoBack = useCanGoBack();
+  // 確認バー表示中の連打で history.back() が二重に走り、破棄先が飛ぶのを防ぐ。
+  const leavingRef = useRef(false);
 
   const editor = useMemoDraft(memo);
 
@@ -391,9 +393,15 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
 
   // 既存のメモは詳細へ、新規ならホームへ戻る。
   const goBack = () => {
+    if (leavingRef.current) {
+      return;
+    }
+
+    leavingRef.current = true;
+
     startTransition(async () => {
       if (memo === undefined) {
-        await navigate({ to: "/" });
+        await navigate({ replace: true, to: "/" });
 
         return;
       }
@@ -419,6 +427,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
         <ViewTransition default="none" enter="auto" exit="auto">
           <DiscardBar
             onContinue={() => {
+              leavingRef.current = false;
               pendingNavigation.reset();
               // バーが消えるとフォーカスが body に落ち、次の Tab が文書の先頭からになる。
               // 編集の先頭（タイトル欄）に戻す。

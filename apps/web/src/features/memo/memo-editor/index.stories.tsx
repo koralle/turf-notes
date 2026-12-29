@@ -79,14 +79,29 @@ const withRouter = (memo: MemoDetail | undefined) => {
 
   // 戻るボタンを押したときの遷移先。Storybook 上でも行き先を確かめられるようにする。
   const detailRoute = createRoute({
-    component: () => <div>保存しました</div>,
+    component: () => {
+      const { memoId: targetMemoId } = detailRoute.useParams();
+
+      return (
+        <div>
+          <span>保存しました</span>
+          <span>{targetMemoId}</span>
+        </div>
+      );
+    },
     getParentRoute: () => rootRoute,
     path: "/memos/$memoId",
   });
 
+  const homeRoute = createRoute({
+    component: () => <div>ホーム</div>,
+    getParentRoute: () => rootRoute,
+    path: "/",
+  });
+
   const router = createRouter({
     history: createMemoryHistory({ initialEntries: ["/memos/new"] }),
-    routeTree: rootRoute.addChildren([editorRoute, detailRoute]),
+    routeTree: rootRoute.addChildren([homeRoute, editorRoute, detailRoute]),
   });
 
   return <RouterProvider router={router} />;

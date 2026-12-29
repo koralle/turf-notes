@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import type { MemoDetail } from "@turf-notes/api-contract/schemas";
 import type { TagId } from "@turf-notes/domain";
 import type { MemoPayload, PendingTag } from "@turf-notes/ui";
@@ -33,7 +33,25 @@ export const useSaveMemo = ({
   pendingTags: PendingTag[];
 }) => {
   const navigate = useNavigate();
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
   const queryClient = useQueryClient();
+
+  // 編集から保存したときは詳細が直前の履歴にある。詳細を積み増すと戻るで編集へ戻るため、
+  // 既存メモは履歴を戻り、新規や直接開いたときだけ詳細で置き換える。
+  const goToDetail = async (id: string) => {
+    if (memo !== undefined && canGoBack) {
+      router.history.back();
+
+      return;
+    }
+
+    await navigate({
+      params: { memoId: id },
+      replace: true,
+      to: "/memos/$memoId",
+    });
+  };
 
   // 保存だけ成功して移動が失敗したときの再試行で、二重に作成しないために控える。
   const [saved, setSaved] = useState<{
@@ -71,7 +89,7 @@ export const useSaveMemo = ({
         onSaved();
         await queryClient.invalidateQueries({ queryKey: orpc.memos.key() });
         await queryClient.invalidateQueries({ queryKey: orpc.tags.key() });
-        await navigate({ params: { memoId: result.id }, to: "/memos/$memoId" });
+        await goToDetail(result.id);
       } catch {
         // 保存自体は成功している。後処理の失敗を保存失敗として扱わない
         // （失敗表示を出して再保存させるとメモが二重にできる）。
@@ -88,7 +106,7 @@ export const useSaveMemo = ({
     ) {
       try {
         onSaved();
-        await navigate({ params: { memoId: saved.id }, to: "/memos/$memoId" });
+        await goToDetail(saved.id);
       } catch {
         // 移動できなくても保存は済んでいる。もう一度押せば再試行できる。
       }
