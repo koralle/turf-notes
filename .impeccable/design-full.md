@@ -306,7 +306,7 @@ components:
 
 - **シェル**: 高さ `100dvh`、`main` は `overflow: auto` と `containerType: inline-size`。2 カラム（サイドバー）は `(min-width: 48rem) and (min-height: 32.5rem)` = 768px × 520px のときに出す（条件の定義元は `packages/panda-preset/src/sidebar.ts`）。横向きスマホでは幅が広くても高さが足りないので、上部バーのレイアウトを使う。
 - **サイドバー**: 幅 `clamp(14rem, 18vi, 17rem)`、`bgSurface`、右端 1px の `borderSubtle`。上部（ブランド・新規メモ・検索）と下端のユーザー行は固定し、ナビと最近のタグだけをスクロールさせる（`scrollbar-gutter: stable`、`scrollbar-width: thin`）。
-- **モバイル上部バー**: 最小高さ 54px、`bgSurface` + 下端 1px `borderSubtle`。`_sidebar` のとき `display: none`。モバイルのドロワーは幅 `min(304px, 86vi)`、`relaxed`（350ms）で入り `slow`（400ms）で退場する。
+- **モバイル上部バー（`MobileHeader`）**: 最小高さ 54px、`px` / `py: sm`、`bgSurface` + 下端 1px `borderSubtle`。ブランドは `BrandMark` 24px + `ui` 段 bold の「Turf Notes」（幅が足りなければ省略）、左に `leading`、右に `trailing` のスロットを画面が渡す。`_sidebar` のとき `display: none`。safe-area 上の帯は `AppShell` が `bgSurface` で塗る。モバイルのドロワーは幅 `min(304px, 86vi)`、`relaxed`（350ms）で入り `slow`（400ms）で退場する。
 - **版面の幅**: ホーム・タグ詳細・レース = `maxW: 5xl`（64rem）、タグ一覧 = 45rem、設定 = 40rem、メモ詳細 = 46rem（和文で 38 字の行長）、エディタ = 46rem（コンテナ 56rem 以上で 72rem の 2 カラム、右レール `clamp(17rem, 20cqi, 18.5rem)`）。サインインのカードは最大 400px、確認ダイアログ 360px、タグ追加 440px、検索パネルは `maxW: 60vi`（md 以上）。
 - **余白の段**: `page` = `clamp(1rem, 4vw, 2rem)` を画面の左右余白に使い、その内側は `hair`（2px）・`xs`（4px）・`sm`（6px）・`md`（8px）・`lg`（12px）・`xl`（16px）・`2xl`（20px）・`3xl`（24px）・`4xl`（32px）・`5xl`（48px）。8px 以下は 2px 刻み、12px 以上は 4px 刻み（ADR-0009）。1px の境界・光学調整と `env(safe-area-inset-*)` の合成値は段にせず呼び出し側で書く。
 - **触れる大きさ**: `pointer: coarse` では最小 44px（`_pointerCoarse`）、`pointer: fine` かつ 768px 以上では行・タブ・ボタンを 28–36px まで詰める。ボタンの `size="lg"` は 48px。
@@ -340,7 +340,7 @@ components:
 - **3px**: 日付セグメント（`calendarCell` は 6px）。
 - **4px**: コード、Kbd のキー、カレンダーの月送り。
 - **6px**: 候補行、閉じるボタン、Kbd のショートカット、カレンダーのセル。
-- **8px**: `subtle` ボタン、メニュー項目、ナビ行、タグ追加トリガー、ブランドマーク、フォーカスリングの角。
+- **8px**: `subtle` ボタン、アイコンボタン、モバイルの新規メモ、メニュー項目、ナビ行、タグ追加トリガー、ブランドマーク、フォーカスリングの角。
 - **10px**: `primary` / `outline` / `dangerSolid` ボタン、入力欄とセレクトの枠、日付グループ、検索トリガー。
 - **12px**: 本文欄、ポップオーバー、タグ追加ダイアログ、Markdown の `pre`。
 - **14px**: メモ一覧の行（カード）、タグ一覧のカード、検索パネル。
@@ -361,7 +361,7 @@ components:
 落ち着いた塗りと枠で、押せる場所が一目で分かる見た目にする。`buttonClass`（`cva`）が定義元で、リンク（新規メモ）にも同じ見た目を付ける。
 
 - 角丸は 10px（`subtle` は 8px）。`inline-flex`、中央揃え（`safe center`）、`white-space: nowrap`、アイコンの `flex-shrink: 0`。
-- サイズは `md` が文字 `ui`・余白 `8px 16px`・最小高 44px、`sm` が `6px 12px`、`lg` が文字 `prose`・`12px 16px`・最小高 48px。`pointer: fine` かつ 768px 以上では `minH: auto`。
+- サイズは `md` が文字 `ui`・余白 `8px 16px`・最小高 44px、`sm` が `6px 12px`、`lg` が文字 `prose`・`12px 16px`・最小高 48px。`pointer: fine` かつ 768px 以上では `minH: auto`。アイコン専用の `icon` は 44px 四方・余白 0・角丸 8px で、モバイルヘッダーの `leading` / `trailing`、ドロワーの閉じるボタン、トップの新規メモに使う。
 - 色は `primary` が `accentSolid` 地 + `accentOnSolid` 文字 + `card` 影、hover が `accentSolidHover`。`outline` が `bgSurface` 地 + 1px `borderDefault` + `textPrimary`（明示なし）、hover が `bgHover` + `borderStrong`。`subtle` が `accentSubtle` 地 + `accentText` 文字、hover が `accentSubtleHover`。`ghost` が透明地 + `textSecondary`、hover が `bgHover` + `textPrimary`。`danger` が透明地 + `dangerText`、hover が `dangerSubtle`。`dangerSolid` が `dangerSolid` 地 + `dangerOnSolid` 文字 + 角丸 10px、hover が `dangerSolidHover`。
 - 無効時は透明度で薄めず、variant ごとの灰色（`bgDisabled` / `bgSurface` / `textTertiary`）へ寄せてコントラストを保つ。pending は spinner（`LoaderCircle` 14px）と `aria-label` の差し替え、focus は 2px `focusRing` offset 2px、press は `scale(0.97)`。遷移は `faster`（110ms）・`standard` easing。
 
@@ -398,7 +398,7 @@ components:
 - **Sidebar**: `bgSurface` + 右端 1px `borderSubtle`、余白 `xl`。ブランド行は `BrandMark` 26px + `ui` 段 bold の「Turf Notes」とする。その下に全幅の `primary` ボタン（新規メモ）と検索トリガー（`bgSurface` + 1px `borderDefault`、角丸 10px、最小高 36/44px、右端に `Kbd`）を置き、スクロール域にメイン nav と最近のタグを入れる。
 - **Nav item**: 角丸 8px、`ui` 段、`textSecondary`、`gap: md`、`px: md`、`minH: 36px`（タグ行は 28px、`pointer: coarse` は 44px）。hover で `bgHover` + `textPrimary`。現在地は `accentText` + bold で、面は一覧の `::before` 1 枚が anchor positioning で移動する（`moderate` 240ms / タグ一覧は `brisk` 190ms）。未対応ブラウザでは行の地を `accentSubtle` に塗る。強制カラーモードでは面を `CanvasText` の 1px 枠に置き換える。
 - **CountBadge**: ピル、`bgSunken` 地 + `textTertiary`、`meta` 段、`py: hair` / `px: sm`、右端寄せ（`ms: auto`）。現在地の行では `accentSolid` 地 + `accentOnSolid` 文字になる。
-- **MobileNav**: 上部バー 54px。ドロワーは `bgSurface` + 右端 1px `borderSubtle`、`dialog` 影、幅 `min(304px, 86vi)`、`relaxed`（350ms）で入場・`slow`（400ms）で退場、幕は `bgOverlay`。閉じるボタンは 44px 角・ghost。
+- **MobileNav**: 上部バーは `MobileHeader` を共有し、左にメニュー、右に検索と新規メモを置く。ドロワーは `bgSurface` + 右端 1px `borderSubtle`、`dialog` 影、幅 `min(304px, 86vi)`、`relaxed`（350ms）で入場・`slow`（400ms）で退場、幕は `bgOverlay`。ドロワーのブランド行は `BrandMark` 24px + `gap: sm`、閉じるボタンは 44px 角・ghost。
 
 ### Search Modal（signature）
 
