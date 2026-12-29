@@ -1,10 +1,15 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { buttonClass, Markdown, TagChip } from "@turf-notes/ui";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, History, Send } from "lucide-react";
 import { ViewTransition } from "react";
 import { css, cx } from "styled-system/css";
+import { visuallyHidden } from "styled-system/patterns";
 
+import {
+  stampLabel,
+  updatedStampLabel,
+} from "../../../../../../features/memo/stamp";
 import { RaceBadgeLink } from "../../../../../../features/race/race-badge";
 import { memoQuery } from "../../../../../../rpc/queries";
 import { MemoActions } from "../memo-actions";
@@ -80,6 +85,26 @@ const bodyText = css({
   mt: { base: "xl", md: "3xl" },
 });
 
+const footer = css({
+  alignItems: "center",
+  color: "textTertiary",
+  columnGap: "xs",
+  display: "flex",
+  flexWrap: "wrap",
+  fontSize: "meta",
+  justifyContent: "flex-end",
+  mt: { base: "3xl", md: "4xl" },
+  rowGap: "hair",
+});
+
+const stamp = css({
+  alignItems: "center",
+  display: "inline-flex",
+  gap: "xs",
+  fontVariantNumeric: "tabular-nums",
+  whiteSpace: "nowrap",
+});
+
 export const MemoDetail = ({
   memoId,
   onDeleteRequest,
@@ -90,6 +115,7 @@ export const MemoDetail = ({
   const memo = useSuspenseQuery(memoQuery(memoId));
 
   const item = memo.data;
+  const updated = updatedStampLabel(item.createdAt, item.updatedAt);
 
   return (
     <div className={wrap}>
@@ -138,6 +164,23 @@ export const MemoDetail = ({
           links={item.backlinks}
           title="このメモを参照しているメモ"
         />
+
+        <div className={footer}>
+          <span className={stamp}>
+            <Send aria-hidden="true" size={12} />
+            {`投稿 ${stampLabel(item.createdAt)}`}
+          </span>
+          {updated === null ? null : (
+            <>
+              <span aria-hidden="true">・</span>
+              <span className={visuallyHidden()}>、</span>
+              <span className={stamp}>
+                <History aria-hidden="true" size={12} />
+                {`更新 ${updated}`}
+              </span>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

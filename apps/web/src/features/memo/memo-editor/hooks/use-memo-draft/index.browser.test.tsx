@@ -18,6 +18,7 @@ const makeMemo = (linkCount: number): MemoDetail => ({
   backlinks: [],
   body: "本文",
   createdAt: Date.parse("2026-11-02T18:24:00+09:00"),
+  updatedAt: Date.parse("2026-11-02T18:24:00+09:00"),
   excerpt: "本文",
   heading: "見出し",
   id: memoId("01a175cd-b61e-7992-8d03-54303f56c655"),

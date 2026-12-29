@@ -46,6 +46,7 @@ export const defaultTags: TagWithCount[] = [
 
 export const sodashiMemo: MemoSummary = {
   createdAt: DEFAULT_CREATED_AT,
+  updatedAt: Date.parse("2026-11-02T19:05:00+09:00"),
   excerpt: "道中で力みが出て、折り合いを欠いた。",
   heading: "ソダシは道中で力みが出た",
   id: memoId("01a175cd-b61e-7992-8d03-54303f56c654"),
@@ -65,6 +66,7 @@ export const sodashiMemo: MemoSummary = {
 
 const sanrenpukuMemo: MemoSummary = {
   createdAt: Date.parse("2026-10-26T09:00:00+09:00"),
+  updatedAt: Date.parse("2026-10-26T09:00:00+09:00"),
   excerpt:
     "三連複の1点あたりの金額が多すぎる。的中率ではなく回収率で見るべき。",
   heading: "三連複の1点あたりの金額が多すぎる",
@@ -77,6 +79,7 @@ const sanrenpukuMemo: MemoSummary = {
 
 export const page2Memo: MemoSummary = {
   createdAt: Date.parse("2026-10-18T15:40:00+09:00"),
+  updatedAt: Date.parse("2026-10-19T08:30:00+09:00"),
   excerpt: "良馬場の高速決着で先行馬が残った。",
   heading: "秋華賞は前残りだった",
   id: memoId("01a175cd-b700-7000-8000-000000000003"),

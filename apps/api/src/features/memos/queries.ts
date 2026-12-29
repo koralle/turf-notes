@@ -38,6 +38,7 @@ interface MemoRow {
   raceNumber: number | null;
   raceName: string | null;
   createdAt: Date;
+  updatedAt: Date;
   deletedAt: Date | null;
   version: number;
 }
@@ -51,6 +52,7 @@ const memoColumns = {
   raceNumber: memos.raceNumber,
   raceName: memos.raceName,
   createdAt: memos.createdAt,
+  updatedAt: memos.updatedAt,
   deletedAt: memos.deletedAt,
   version: memos.version,
 };
@@ -151,6 +153,7 @@ const decorate = async (db: AppDb, rows: MemoRow[]): Promise<MemoSummary[]> => {
     heading: headingOf(row.title, row.body),
     excerpt: excerptOf(row.body),
     createdAt: row.createdAt.getTime(),
+    updatedAt: row.updatedAt.getTime(),
     race: toRace(row),
     tags: tagsByMemo.get(row.id) ?? [],
     linkCount: linkCounts.get(row.id) ?? 0,
@@ -301,6 +304,7 @@ export const getMemoDetail = async (
       heading: headingOf(row.title, row.body),
       excerpt: excerptOf(row.body),
       createdAt: row.createdAt.getTime(),
+      updatedAt: row.updatedAt.getTime(),
       race: toRace(row),
       tags: [],
       linkCount: 0,

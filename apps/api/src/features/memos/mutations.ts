@@ -132,11 +132,16 @@ export const createMemo = async (
   );
 
   await db.transaction(async (tx) => {
+    // 作成直後は未編集として扱えるよう、投稿と更新を同じ時刻にする。
+    const now = new Date();
+
     await tx.insert(memos).values({
       id,
       userId,
       title: input.title ?? null,
       body: input.body,
+      createdAt: now,
+      updatedAt: now,
       ...raceColumns(input.race),
     });
 

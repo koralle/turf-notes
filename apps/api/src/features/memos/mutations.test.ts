@@ -167,6 +167,45 @@ describe("createMemo", () => {
       createMemo(testDb, owner, { body: "参照元", linkIds: [id] })
     ).resolves.toStrictEqual({ kind: "link-not-found" });
   });
+
+  test("作成直後は投稿日時と更新日時が同じ", async () => {
+    const id = await createOk({ body: "本文" });
+
+    const [row] = await testDb
+      .select({ createdAt: memos.createdAt, updatedAt: memos.updatedAt })
+      .from(memos)
+      .where(eq(memos.id, id));
+
+    if (row === undefined) {
+      throw new Error("createMemo の行が見つからない");
+    }
+
+    expect(row.updatedAt.getTime()).toBe(row.createdAt.getTime());
+  });
+});
+
+describe("updateMemo の更新日時", () => {
+  test("保存すると更新日時が進み、詳細に返る", async () => {
+    const id = await createOk({ body: "最初の本文" });
+    const past = new Date(1_700_000_000_000);
+    await testDb
+      .update(memos)
+      .set({ createdAt: past, updatedAt: past })
+      .where(eq(memos.id, id));
+
+    await expect(
+      updateMemo(testDb, owner, { body: "直した本文", id, version: 0 })
+    ).resolves.toStrictEqual({ kind: "ok" });
+
+    const detail = await getMemoDetail(testDb, owner, id);
+
+    if (detail === null) {
+      throw new Error("更新したメモの詳細が見つからない");
+    }
+
+    expect(detail.createdAt).toBe(past.getTime());
+    expect(detail.updatedAt).toBeGreaterThan(past.getTime());
+  });
 });
 
 describe("updateMemo の楽観ロック（property）", () => {

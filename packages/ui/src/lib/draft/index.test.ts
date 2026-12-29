@@ -19,6 +19,7 @@ const memo: MemoDetail = {
   backlinks: [],
   body: "道中で力みが出た。",
   createdAt: 0,
+  updatedAt: 0,
   excerpt: "道中で力みが出た。",
   heading: "ソダシ",
   id: memoId("01a175cd-b61e-7992-8d03-54303f56c654"),

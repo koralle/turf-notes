@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import type { MemoSummary } from "@turf-notes/api-contract/schemas";
 import { RaceBadge, TagChip, dateStamp } from "@turf-notes/ui";
-import { CalendarDays, Link2 } from "lucide-react";
+import { CalendarDays, History, Link2, Send } from "lucide-react";
 import { ViewTransition, memo, useEffect, useState } from "react";
 import { css } from "styled-system/css";
+import { visuallyHidden } from "styled-system/patterns";
 
 import { excerptAfterHeading } from "./excerpt";
 
@@ -70,28 +71,13 @@ const row = css({
   },
 });
 
-const headRow = css({
-  alignItems: "baseline",
-  display: "flex",
-  gap: "lg",
-});
-
 const titleStyle = css({
   color: "textPrimary",
-  flex: 1,
   fontSize: "prose",
   lineClamp: 2,
-  minWidth: 0,
   textStyle: "heading",
   // 2 行で切るとき、和文は最後の 1 字だけが次の行に残ることがある。
   textWrap: "pretty",
-});
-
-const timeStyle = css({
-  color: "textTertiary",
-  flexShrink: 0,
-  fontSize: "meta",
-  fontVariantNumeric: "tabular-nums",
 });
 
 const excerptStyle = css({
@@ -119,6 +105,26 @@ const refStyle = css({
   gap: "xs",
 });
 
+const footStyle = css({
+  alignItems: "center",
+  color: "textTertiary",
+  columnGap: "xs",
+  display: "flex",
+  flexWrap: "wrap",
+  fontSize: "meta",
+  justifyContent: "flex-end",
+  mt: "lg",
+  rowGap: "hair",
+});
+
+const stampStyle = css({
+  alignItems: "center",
+  display: "inline-flex",
+  gap: "xs",
+  fontVariantNumeric: "tabular-nums",
+  whiteSpace: "nowrap",
+});
+
 const timeFormatter = new Intl.DateTimeFormat("ja-JP", {
   hour: "numeric",
   hourCycle: "h23",
@@ -128,6 +134,19 @@ const timeFormatter = new Intl.DateTimeFormat("ja-JP", {
 
 /** 午前9:04 / 午後6:24 ではなく 9:04 形式で短く。 */
 const timeLabel = (ms: number) => timeFormatter.format(new Date(ms));
+
+/** 月日はゼロ埋めしない（詳細の 2026/11/2 と揃える）。 */
+const shortDate = (stamp: ReturnType<typeof dateStamp>) =>
+  `${Number(stamp.month)}/${Number(stamp.day)} `;
+
+/** 更新日。年をまたぐときは年も付ける。 */
+const updatedDateLabel = (
+  stamp: ReturnType<typeof dateStamp>,
+  postStamp: ReturnType<typeof dateStamp>
+) =>
+  stamp.year === postStamp.year
+    ? shortDate(stamp)
+    : `${stamp.year}/${Number(stamp.month)}/${Number(stamp.day)} `;
 
 const dayKey = (ms: number) => {
   const s = dateStamp(ms);
@@ -152,7 +171,7 @@ const groupLabelOf = (ms: number, todayKey: string, yesterdayKey: string) => {
 
 /**
  * メモを日付ごとにまとめて並べる（Apple メモの一覧と同型）。
- * 日付は JST で「今日／昨日／日付」で区切り、時刻は行頭に残す。
+ * 日付は JST で「今日／昨日／日付」で区切り、投稿時刻と更新時刻は行末に置く。
  */
 export const MemoList = memo(({ memos }: { memos: MemoSummary[] }) => {
   const [now, setNow] = useState(() => Date.now());
@@ -220,16 +239,70 @@ export const MemoList = memo(({ memos }: { memos: MemoSummary[] }) => {
 
 MemoList.displayName = "MemoList";
 
+/** 右下の投稿・更新の印。更新は編集済みで、表示時刻が投稿と異なるときだけ出す。 */
+const MemoStamps = ({
+  memo: item,
+  showDate,
+}: {
+  memo: MemoSummary;
+  showDate: boolean;
+}) => {
+  const edited = item.updatedAt > item.createdAt;
+  const postStamp = showDate || edited ? dateStamp(item.createdAt) : null;
+  const postDate = showDate && postStamp !== null ? shortDate(postStamp) : "";
+  const postText = `${postDate}${timeLabel(item.createdAt)}`;
+  let updatedText: string | null = null;
+
+  if (edited && postStamp !== null) {
+    const updatedStamp = dateStamp(item.updatedAt);
+
+    const sameDay =
+      updatedStamp.year === postStamp.year &&
+      updatedStamp.month === postStamp.month &&
+      updatedStamp.day === postStamp.day;
+
+    // 一覧では日付をグループ見出しが持つ。更新日は別の日なら添え、年をまたぐなら年も付ける。
+    const updatedDate =
+      showDate || !sameDay ? updatedDateLabel(updatedStamp, postStamp) : "";
+
+    const text = `${updatedDate}${timeLabel(item.updatedAt)}`;
+
+    // 同じ分に保存しただけの行に、同じ時刻を二度並べない。
+    if (text !== postText) {
+      updatedText = text;
+    }
+  }
+
+  return (
+    <div className={footStyle}>
+      <span className={stampStyle}>
+        <Send aria-hidden="true" size={12} />
+        {`投稿 ${postText}`}
+      </span>
+      {updatedText === null ? null : (
+        <>
+          <span aria-hidden="true">・</span>
+          <span className={visuallyHidden()}>、</span>
+          <span className={stampStyle}>
+            <History aria-hidden="true" size={12} />
+            {`更新 ${updatedText}`}
+          </span>
+        </>
+      )}
+    </div>
+  );
+};
+
 /** 一覧の行の中身。カード自体の見た目は `MemoRowCard` が持つ。 */
 const MemoRowBody = ({
   memo: item,
   shareTitle,
+  showDate,
 }: {
   memo: MemoSummary;
   shareTitle: boolean;
+  showDate: boolean;
 }) => {
-  const stamp = dateStamp(item.createdAt);
-
   const hasMeta =
     item.race !== null || item.tags.length > 0 || item.linkCount > 0;
 
@@ -239,22 +312,17 @@ const MemoRowBody = ({
 
   return (
     <>
-      <div className={headRow}>
-        {shareTitle ? (
-          <ViewTransition
-            default="none"
-            name={`memo-title-${item.id}`}
-            share="auto"
-          >
-            {title}
-          </ViewTransition>
-        ) : (
-          title
-        )}
-        <span className={timeStyle}>
-          {stamp.month}/{stamp.day} {timeLabel(item.createdAt)}
-        </span>
-      </div>
+      {shareTitle ? (
+        <ViewTransition
+          default="none"
+          name={`memo-title-${item.id}`}
+          share="auto"
+        >
+          {title}
+        </ViewTransition>
+      ) : (
+        title
+      )}
       {excerpt === "" ? null : <div className={excerptStyle}>{excerpt}</div>}
       {hasMeta ? (
         <div className={metaStyle}>
@@ -270,6 +338,7 @@ const MemoRowBody = ({
           ) : null}
         </div>
       ) : null}
+      <MemoStamps memo={item} showDate={showDate} />
     </>
   );
 };
@@ -282,12 +351,15 @@ export const MemoRowCard = memo(
   ({
     memo: item,
     shareTitle = false,
+    showDate = true,
   }: {
     memo: MemoSummary;
     shareTitle?: boolean;
+    /** 検索結果など見出しの無い文脈では日付を付ける。一覧は見出しが日付を持つ。 */
+    showDate?: boolean;
   }) => (
     <div className={row}>
-      <MemoRowBody memo={item} shareTitle={shareTitle} />
+      <MemoRowBody memo={item} shareTitle={shareTitle} showDate={showDate} />
     </div>
   )
 );
@@ -300,7 +372,7 @@ export const MemoRow = memo(({ memo: item }: { memo: MemoSummary }) => (
     params={{ memoId: item.id }}
     to="/memos/$memoId"
   >
-    <MemoRowCard memo={item} shareTitle />
+    <MemoRowCard memo={item} shareTitle showDate={false} />
   </Link>
 ));
 

@@ -18,6 +18,7 @@ const existing: MemoDetail = {
   backlinks: [],
   body: "道中で力みが出て、折り合いを欠いた。\n\n- 次走は距離短縮で見直し",
   createdAt: Date.parse("2026-11-02T18:24:00+09:00"),
+  updatedAt: Date.parse("2026-11-02T19:05:00+09:00"),
   excerpt: "道中で力みが出て、折り合いを欠いた。",
   heading: "ソダシは道中で力みが出た",
   id: memoId("01a175cd-b61e-7992-8d03-54303f56c654"),
@@ -47,6 +48,7 @@ const minimal: MemoDetail = {
   backlinks: [],
   body: "秋華賞は前残りだった。\n\n- 馬場は内有利",
   createdAt: Date.parse("2026-10-19T17:05:00+09:00"),
+  updatedAt: Date.parse("2026-10-19T17:05:00+09:00"),
   excerpt: "秋華賞は前残りだった。",
   heading: "秋華賞は前残りだった",
   id: memoId("01a175cd-b6a0-7000-8000-000000000001"),
@@ -89,11 +91,31 @@ const meta = preview.meta({
  */
 export const New = meta.story({});
 
-/** 編集。読み込んだ内容が入り、下に投稿日時が出る。 */
+/** 編集。読み込んだ内容が入り、下に投稿日時と更新日時が出る。 */
 export const Edit = meta.story({ args: { memo: existing } });
 
-/** タイトル・レース・タグ・参照の無いメモ。右の列は空のまま、投稿日時だけ出る。 */
+/** タイトル・レース・タグ・参照の無いメモ。右の列は空のまま、投稿日時だけ出る（未編集なので更新は出ない）。 */
 export const Minimal = meta.story({ args: { memo: minimal } });
+
+/** 翌日に更新したメモ。更新日にも日付が付く。 */
+export const EditedNextDay = meta.story({
+  args: {
+    memo: {
+      ...existing,
+      updatedAt: Date.parse("2026-11-03T08:30:00+09:00"),
+    },
+  },
+});
+
+/** 投稿と同じ分に保存しただけ。更新は出ず、投稿だけ。 */
+export const EditedSameMinute = meta.story({
+  args: {
+    memo: {
+      ...existing,
+      updatedAt: Date.parse("2026-11-02T18:24:40+09:00"),
+    },
+  },
+});
 
 /** 本文が空のまま保存した状態。本文の見出しのすぐ下に理由が出て、本文にフォーカスが移る。 */
 export const BodyRequired = meta.story({});

@@ -14,7 +14,7 @@ import {
   validateMemoDraft,
 } from "@turf-notes/ui";
 import type { FocusTarget, TagPickerProps } from "@turf-notes/ui";
-import { ChevronLeft, Clock, Save } from "lucide-react";
+import { ChevronLeft, History, Save, Send } from "lucide-react";
 import type { SyntheticEvent } from "react";
 import {
   ViewTransition,
@@ -26,15 +26,23 @@ import {
   useRef,
   useTransition,
 } from "react";
-import { css } from "styled-system/css";
+import { css, cx } from "styled-system/css";
 import { visuallyHidden } from "styled-system/patterns";
 
 import { MobileBackButton } from "../../mobile-nav/back-button";
 import { MobileSearchButton } from "../../search";
+import { stampLabel, updatedStampLabel } from "../stamp";
 import { ReferenceSection } from "./components/reference-section";
 import { TagPicker } from "./components/tag-picker";
 import { useMemoDraft } from "./hooks/use-memo-draft";
 import { useSaveMemo } from "./hooks/use-save-memo";
+
+const stampBlock = css({
+  color: "textTertiary",
+  fontVariantNumeric: "tabular-nums",
+});
+
+const stampValue = css({ fontSize: "meta" });
 
 /** タグ追加の中身。一覧を取りに行く器はアプリ側に置く。 */
 const renderTagPicker = (props: TagPickerProps) => <TagPicker {...props} />;
@@ -265,6 +273,11 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
 
   const editor = useMemoDraft(memo);
 
+  const updated =
+    memo === undefined
+      ? null
+      : updatedStampLabel(memo.createdAt, memo.updatedAt);
+
   const save = useSaveMemo({
     memo,
     onSaved: editor.markSaved,
@@ -492,16 +505,34 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
               />
 
               {memo === undefined ? null : (
-                <div className={css({ mt: "auto" })}>
-                  <div className={label}>
-                    <Clock aria-hidden="true" size={12} />
-                    投稿
+                <div
+                  className={css({
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "lg",
+                    mt: "auto",
+                  })}
+                >
+                  <div className={stampBlock}>
+                    <div className={cx(label, stampBlock)}>
+                      <Send aria-hidden="true" size={12} />
+                      投稿
+                    </div>
+                    <div className={cx(stampBlock, stampValue)}>
+                      {stampLabel(memo.createdAt)}
+                    </div>
                   </div>
-                  <div className={css({ fontSize: "meta" })}>
-                    {new Date(memo.createdAt).toLocaleString("ja-JP", {
-                      timeZone: "Asia/Tokyo",
-                    })}
-                  </div>
+                  {updated === null ? null : (
+                    <div className={stampBlock}>
+                      <div className={cx(label, stampBlock)}>
+                        <History aria-hidden="true" size={12} />
+                        更新
+                      </div>
+                      <div className={cx(stampBlock, stampValue)}>
+                        {updated}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </aside>
