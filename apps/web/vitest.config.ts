@@ -136,12 +136,10 @@ const apiWorker = {
 
 export default defineConfig({
   test: {
-    // CI では shard を blob に溜め、失敗は GitHub の注釈で出す。既定の
-    // reporters を上書きするので、github-actions も明示的に含める。
+    // 結合側（--merge-reports）は設定に blob レポーターがあると失敗する。
+    // CI では失敗を GitHub の注釈でも出す。
     reporters:
-      process.env.CI === "true"
-        ? ["default", "github-actions", "blob"]
-        : undefined,
+      process.env.CI === "true" ? ["default", "github-actions"] : undefined,
     coverage: {
       provider: "v8",
       reporter: ["text", "json-summary", "json"],

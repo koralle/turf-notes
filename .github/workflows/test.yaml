@@ -15,40 +15,6 @@ permissions:
 # テストは PR でも main でも全件回す。`vp run` は git 差分でタスクを選べない。
 # 依存グラフを手で辿る絞り込みは、落としたテストに気づけず高くつく。
 jobs:
-  domain:
-    name: Domain
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/composite-actions/cache-and-install
-      - run: pnpm exec vp run --filter=@turf-notes/domain test:coverage
-      - name: Report coverage
-        if: >-
-          (success() || failure()) && github.event_name == 'pull_request' && hashFiles('packages/domain/coverage/coverage-summary.json') != ''
-        uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
-        with:
-          working-directory: packages/domain
-          vite-config-path: vitest.config.ts
-
-  db:
-    name: DB
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/composite-actions/cache-and-install
-      - run: pnpm exec vp run --filter=@turf-notes/db test
-
   playwright-version:
     name: Playwright version
     runs-on: ubuntu-24.04
@@ -77,37 +43,39 @@ jobs:
             exit 1
           fi
 
-  web:
-    name: Web
-    needs: playwright-version
+  unit:
+    name: Unit tests (packages)
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
     permissions:
       contents: read
       pull-requests: write
-    container:
-      image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
-      options: --user 1001 --ipc=host
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
-      # カバレッジは unit・worker・Vitest Browser Mode だけで測り、100% のしきい値を
-      # 1 か所で強制する。Storybook はカバレッジに数えず、同じタスクの後段で別に回す。
-      # blob の結合はプロジェクトごとに変換結果がずれるため、同じ実行で集計する。
-      - name: Run tests with coverage
-        run: pnpm exec vp run --filter=@turf-notes/web test:coverage
-      - name: Report coverage
+      - run: pnpm exec vp run --filter=@turf-notes/domain test:coverage
+      - name: Report coverage (domain)
         if: >-
-          (success() || failure()) && github.event_name == 'pull_request' && hashFiles('apps/web/coverage/coverage-summary.json') != ''
+          (success() || failure()) && github.event_name == 'pull_request' && hashFiles('packages/domain/coverage/coverage-summary.json') != ''
+        # yamllint disable-line rule:line-length
         uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
         with:
-          working-directory: ./
-          json-summary-path: apps/web/coverage/coverage-summary.json
-          json-final-path: apps/web/coverage/coverage-final.json
-          vite-config-path: apps/web/vitest.config.ts
-          name: apps/web
+          working-directory: packages/domain
+          vite-config-path: vitest.config.ts
+      - run: pnpm exec vp run --filter=@turf-notes/db test
+      - run: pnpm exec vp run --filter=@turf-notes/forge test
+      - run: pnpm exec vp run --filter=@turf-notes/oxlint-plugin test:coverage
+      - name: Report coverage (oxlint-plugin)
+        if: >-
+          (success() || failure()) && github.event_name == 'pull_request' && hashFiles('packages/oxlint-plugin/coverage/coverage-summary.json') != ''
+        # yamllint disable-line rule:line-length
+        uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
+        with:
+          working-directory: packages/oxlint-plugin
+          vite-config-path: vitest.config.ts
+      - run: pnpm exec vp run --filter=@turf-notes/panda-preset test:coverage
 
   ui:
     name: UI package
@@ -118,6 +86,7 @@ jobs:
       contents: read
       pull-requests: write
     container:
+      # yamllint disable-line rule:line-length
       image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
       options: --user 1001 --ipc=host
     steps:
@@ -125,15 +94,111 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
-      # 部品のブラウザテストと lib の unit テストを 1 回で回す（18 ファイルなので shard しない）。
+      # 18 ファイルで shard するより 1 回で回す方が速い。
       - run: pnpm exec vp run --filter=@turf-notes/ui test:coverage
       - name: Report coverage
         if: >-
           (success() || failure()) && github.event_name == 'pull_request' && hashFiles('packages/ui/coverage/coverage-summary.json') != ''
+        # yamllint disable-line rule:line-length
         uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
         with:
           working-directory: packages/ui
           vite-config-path: vitest.config.ts
+
+  web:
+    name: Web (${{ matrix.shard }}/3)
+    needs: playwright-version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    container:
+      # yamllint disable-line rule:line-length
+      image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
+      options: --user 1001 --ipc=host
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/composite-actions/cache-and-install
+      # 100% しきい値は shard 単体で強制すると部分カバレッジで落ちるので、
+      # 結合ジョブ（web-report）でのみ強制する。Storybook はカバレッジに数えない。
+      - name: Run tests (shard ${{ matrix.shard }}/3)
+        env:
+          SHARD: ${{ matrix.shard }}/3
+          INDEX: ${{ matrix.shard }}
+        run: |
+          pnpm --filter @turf-notes/web exec vp test run \
+            --shard="$SHARD" \
+            --coverage \
+            --project=unit --project=worker --project=browser \
+            --reporter=blob \
+            --outputFile=".vitest/blob/coverage/shard-${INDEX}.json" \
+            --coverage.reportsDirectory=".vitest/coverage-shard" \
+            --coverage.thresholds.100=false \
+            --coverage.thresholds.lines=0 \
+            --coverage.thresholds.branches=0 \
+            --coverage.thresholds.functions=0 \
+            --coverage.thresholds.statements=0
+          pnpm --filter @turf-notes/web exec vp test run \
+            --shard="$SHARD" \
+            --project='storybook:*' \
+            --reporter=blob \
+            --outputFile=".vitest/blob/storybook/shard-${INDEX}.json"
+      - name: Upload blob reports
+        if: ${{ !cancelled() }}
+        # yamllint disable-line rule:line-length
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-shard-${{ matrix.shard }}
+          path: apps/web/.vitest/blob
+          retention-days: 1
+          include-hidden-files: true
+          if-no-files-found: warn
+
+  web-report:
+    name: Web report
+    needs: web
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/composite-actions/cache-and-install
+      - name: Download blob reports
+        # yamllint disable-line rule:line-length
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: web-shard-*
+          path: apps/web/.vitest/blob
+          merge-multiple: true
+      - name: Merge coverage reports
+        run: >-
+          pnpm --filter @turf-notes/web exec vp test run --merge-reports=.vitest/blob/coverage --coverage
+      - name: Merge Storybook reports
+        if: ${{ !cancelled() }}
+        run: >-
+          pnpm --filter @turf-notes/web exec vp test run --merge-reports=.vitest/blob/storybook
+      - name: Report coverage
+        if: >-
+          (success() || failure()) && github.event_name == 'pull_request' && hashFiles('apps/web/coverage/coverage-summary.json') != ''
+        # yamllint disable-line rule:line-length
+        uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
+        with:
+          working-directory: ./
+          json-summary-path: apps/web/coverage/coverage-summary.json
+          json-final-path: apps/web/coverage/coverage-final.json
+          vite-config-path: apps/web/vitest.config.ts
+          name: apps/web
 
   api:
     name: API
@@ -147,76 +212,105 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
+      # DB を共有すると並列のファイルが互いの行を消し合うので、ワーカーごとに名前空間を分ける。
       - run: pnpm exec vp run --filter=@turf-notes/api test:coverage
       - name: Report coverage
         if: >-
           (success() || failure()) && github.event_name == 'pull_request' && hashFiles('apps/api/coverage/coverage-summary.json') != ''
+        # yamllint disable-line rule:line-length
         uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
         with:
           working-directory: apps/api
           vite-config-path: vitest.config.ts
 
-  forge:
-    name: Forge
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/composite-actions/cache-and-install
-      - run: pnpm exec vp run --filter=@turf-notes/forge test
-
-  oxlint-plugin:
-    name: Oxlint Plugin
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/composite-actions/cache-and-install
-      - run: pnpm exec vp run --filter=@turf-notes/oxlint-plugin test:coverage
-      - name: Report coverage
-        if: >-
-          (success() || failure()) && github.event_name == 'pull_request' && hashFiles('packages/oxlint-plugin/coverage/coverage-summary.json') != ''
-        uses: davelosert/vitest-coverage-report-action@74c2d9210b4fc44c84d8213f61d7ec99837b7aa0 # v2.13.2
-        with:
-          working-directory: packages/oxlint-plugin
-          vite-config-path: vitest.config.ts
-
   e2e:
-    name: E2E
+    name: E2E (${{ matrix.shard }}/3)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
-      # ブラウザ本体は e2e エンジンが初回実行時に取得するので、
-      # ここではシステムライブラリだけを用意する。
+      # e2e エンジンはブラウザを初回実行時に取得するため、同じ lockfile なら
+      # 再取得しないようキャッシュする。システムライブラリはキャッシュできない。
+      - name: Restore Playwright browser cache
+        id: playwright-browsers
+        # yamllint disable-line rule:line-length
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          # yamllint disable-line rule:line-length
+          key: playwright-browsers-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Install Playwright system dependencies
         run: pnpm --filter @turf-notes/web exec playwright install-deps chromium
-      # e2e は web／ui／api／db と e2e.config.ts をまたぐため、
-      # affected で絞らず全件回す（数分で終わる）。
-      # DB は Testcontainers の使い捨て libSQL のため、
-      # Docker の使えるランナー VM のまま実行する。
-      - run: pnpm run test:e2e
+      - name: Install Playwright browser
+        if: steps.playwright-browsers.outputs.cache-hit != 'true'
+        run: pnpm exec e2e-web install chromium
+      # 複数 shard が同時に同じキーを保存しないよう、1 番目の shard だけが保存する。
+      - name: Save Playwright browser cache
+        if: >-
+          matrix.shard == 1 && steps.playwright-browsers.outputs.cache-hit != 'true'
+        # yamllint disable-line rule:line-length
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.playwright-browsers.outputs.cache-primary-key }}
+      - name: Run E2E tests (shard ${{ matrix.shard }}/3)
+        env:
+          SHARD: ${{ matrix.shard }}/3
+          INDEX: ${{ matrix.shard }}
+        run: >-
+          pnpm exec e2e run --shard="$SHARD" --output=".e2e/results/shard-${INDEX}"
       - name: Upload E2E results
-        if: ${{ failure() }}
+        if: ${{ !cancelled() }}
+        # yamllint disable-line rule:line-length
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: e2e-results
-          path: |
-            .e2e/results
-            .e2e/logs/app.log
+          name: e2e-shard-${{ matrix.shard }}
+          path: .e2e/results/shard-${{ matrix.shard }}
           retention-days: 14
           include-hidden-files: true
+
+  e2e-report:
+    name: E2E report
+    needs: e2e
+    if: failure()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/composite-actions/cache-and-install
+      - name: Download shard results
+        # yamllint disable-line rule:line-length
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: e2e-shard-*
+          path: .e2e/shards
+      - name: Merge reports
+        env:
+          SHARD_COUNT: "3"
+        run: |
+          dirs=()
+          for i in $(seq 1 "$SHARD_COUNT"); do
+            dirs+=(".e2e/shards/e2e-shard-$i")
+          done
+          pnpm exec e2e merge-reports "${dirs[@]}" --output .e2e/merged
+      - name: Upload merged results
+        if: ${{ !cancelled() }}
+        # yamllint disable-line rule:line-length
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-merged
+          path: .e2e/merged
+          retention-days: 14
+          include-hidden-files: true
+          if-no-files-found: warn

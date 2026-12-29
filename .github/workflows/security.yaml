@@ -56,7 +56,7 @@ jobs:
       upload-sarif: false
 
   # main では差分が取れないので全件を見る。PR で見ていない既存の脆弱性もここで見て、
-  # あればデプロイを止める（`needs` に入っている）。
+  # あればデプロイを止める（deploy.yaml の deploy が待つ）。
   scan-main:
     name: Scan dependencies (all)
     if: github.event_name != 'pull_request'

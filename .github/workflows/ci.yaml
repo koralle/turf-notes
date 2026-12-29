@@ -16,60 +16,10 @@ permissions:
 # （deploy.yaml からの workflow_call）から外す。workflow_call には呼び出し元のイベント名が
 # 入るので、deploy.yaml 側は何も変えずに済む。main にも残すのは check（唯一の型検査。
 # `cf build` は型を見ない）と、デプロイ前のゲートとして意味を持つ migrations / lockfile-policy。
+# ビルドは成果物を deploy.yaml に渡すため、キャッシュを main から PR に効かせるためにも回す。
 jobs:
-  # workflows / composite action / dependabot.yml の lint。デプロイには関与しないので PR だけ。
-  arbitre:
-    name: Lint workflows
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    if: github.event_name == 'pull_request'
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # jactionlint の後継。v3 から arbitre に改名されたため、v3.1.0 の action を使う。
-      - uses: jdx/arbitre@e96132ce6c8d7f0053b56b652f86d8b5ae3e8ef5 # v3.1.0
-
-  check:
-    name: Lint, format, and types
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/composite-actions/cache-and-install
-      # 型検査は vp check に含まれる（vite.config.ts の lint.options.typeCheck）。
-      # --continue-on-error で、整形の失敗が lint / 型の結果を隠さないようにする。
-      - run: pnpm run check:ci
-
-  doctor:
-    name: React Doctor
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    if: github.event_name == 'pull_request'
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/composite-actions/cache-and-install
-      # Socket への問い合わせは CI の外（手元とスコア API）でだけ行う。
-      - run: pnpm run doctor --no-supply-chain
-
-  knip:
-    name: Unused dependencies and exports
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    if: github.event_name == 'pull_request'
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/composite-actions/cache-and-install
-      - run: pnpm run knip
-
-  migrations:
-    name: Migrations are append-only
+  repo:
+    name: Repo checks
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -77,6 +27,10 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      # jactionlint の後継。v3 から arbitre に改名されたため、v3.1.0 の action を使う。
+      - name: Lint workflows
+        if: github.event_name == 'pull_request'
+        uses: jdx/arbitre@e96132ce6c8d7f0053b56b652f86d8b5ae3e8ef5 # v3.1.0
       - name: 既存マイグレーションの変更を禁止する
         env:
           # PR はターゲットブランチ、main への push（デプロイ）はその直前の main。
@@ -88,16 +42,6 @@ jobs:
           # yamllint disable-line rule:line-length
           BASE_REF: "${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}"
         run: bash .github/scripts/forbid-existing-migration-changes.sh
-
-  lockfile-policy:
-    name: Lockfile supply-chain policies
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
       # `trustLockfile: true` で通常の install は検証を省いている。差分で見るのは PR だけで、
       # lockfile かその設定を触ったときだけ検証を戻す（依存を変えない PR では払わない）。
       - name: Decide whether to verify the lockfile
@@ -139,16 +83,52 @@ jobs:
           PNPM_CONFIG_TRUST_LOCKFILE: "false"
         run: pnpm install --frozen-lockfile
 
-  skills:
-    name: Skills match skills-lock.json
+  check:
+    name: Lint, format, and types
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/composite-actions/cache-and-install
+      # 同じキーだと別ジョブの保存と取り合うため、ジョブごとに分ける。
+      # main で保存したキャッシュは PR からも復元できるため、main の実行で温める。
+      - name: Vite Task cache
+        # yamllint disable-line rule:line-length
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.vite/task-cache
+          # yamllint disable-line rule:line-length
+          key: vite-task-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          # yamllint disable-line rule:line-length
+          restore-keys: vite-task-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}-
+      # 型検査は vp check に含まれる（vite.config.ts の lint.options.typeCheck）。
+      # --continue-on-error で、整形の失敗が lint / 型の結果を隠さないようにする。
+      - run: pnpm exec vp run --cache check:ci
+
+  audit:
+    name: Unused dependencies, React Doctor, skills
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
+      - name: Vite Task cache
+        # yamllint disable-line rule:line-length
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.vite/task-cache
+          # yamllint disable-line rule:line-length
+          key: vite-task-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          # yamllint disable-line rule:line-length
+          restore-keys: vite-task-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}-
+      - run: pnpm exec vp run --cache knip
+      # Socket への問い合わせは CI の外（手元とスコア API）でだけ行う。
+      - run: pnpm exec vp run --cache doctor --no-supply-chain
       # .agents/skills は skills CLI が skills-lock.json から配置する生成物。手で直すと
       # ずれるので CI で検出する。`skills check` は改変・欠落を見る。
       - name: Check deployed skills against skills-lock.json
@@ -158,7 +138,8 @@ jobs:
         run: |
           set -euo pipefail
           locked=$(jq -r '.skills | keys[]' skills-lock.json | sort)
-          installed=$(ls -A .agents/skills | grep -vx e2e | sort)
+          installed=$(find .agents/skills -mindepth 1 -maxdepth 1 \
+            -exec basename {} \; | grep -vx e2e | sort)
           extra=$(comm -13 <(echo "$locked") <(echo "$installed"))
           if [ -n "$extra" ]; then
             echo "::error::lock に無いスキル: $extra"
@@ -169,23 +150,34 @@ jobs:
     name: Build
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    # deploy.yaml の Deploy ジョブが同じ `pnpm run build` を実行する。
-    if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
-      - run: pnpm run build
-
-  storybook:
-    name: Build Storybook
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    if: github.event_name == 'pull_request'
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Vite Task cache
+        # yamllint disable-line rule:line-length
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          persist-credentials: false
-      - uses: ./.github/composite-actions/cache-and-install
-      - run: pnpm run build-storybook
+          path: node_modules/.vite/task-cache
+          # yamllint disable-line rule:line-length
+          key: vite-task-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          # yamllint disable-line rule:line-length
+          restore-keys: vite-task-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}-
+      # 入力が同じでも毎回ビルドすると 20 秒前後かかる。
+      - run: pnpm exec vp run --cache -r build
+      - run: >-
+          pnpm exec vp run --cache --fail-if-no-match --filter=@turf-notes/web build-storybook
+      # deploy.yaml はこの成果物をダウンロードして `cf deploy --prebuilt` で使う。
+      # PR では使わないのでアップロードしない。
+      - name: Upload build output
+        if: github.event_name != 'pull_request'
+        # yamllint disable-line rule:line-length
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-output
+          path: |
+            apps/api/.cloudflare/output
+            apps/web/.cloudflare/output
+          retention-days: 1
+          include-hidden-files: true
