@@ -276,6 +276,63 @@ describe("メモ詳細", () => {
 });
 
 describe("メモ編集ルート", () => {
+  afterEach(async () => {
+    await page.viewport(1280, 720);
+  });
+
+  test("詳細から編集へ進み、戻ると詳細→ホームへ戻れる", async () => {
+    await page.viewport(390, 844);
+
+    const router = await renderApp("/");
+
+    await expect
+      .element(page.getByText("ソダシは道中で力みが出た"))
+      .toBeVisible();
+
+    await router.navigate({
+      params: { memoId: validMemoId },
+      to: "/memos/$memoId",
+    });
+    await expect
+      .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
+      .toBeVisible();
+
+    await openMenuAndChoose("編集");
+    await expect
+      .element(page.getByRole("form", { name: "メモを編集" }))
+      .toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect
+      .poll(() => router.state.location.pathname)
+      .toBe(`/memos/${validMemoId}`);
+
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect.poll(() => router.state.location.pathname).toBe("/");
+  });
+
+  test("編集を直接開いたときの戻るは詳細へ移動し、詳細の戻るでホームへ戻れる", async () => {
+    await page.viewport(390, 844);
+
+    const router = await renderApp(`/memos/${validMemoId}/edit`);
+
+    await expect
+      .element(page.getByRole("form", { name: "メモを編集" }))
+      .toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect
+      .poll(() => router.state.location.pathname)
+      .toBe(`/memos/${validMemoId}`);
+
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect.poll(() => router.state.location.pathname).toBe("/");
+  });
+
   test("uuid でない id は問い合わせず「見つかりません」を出す", async () => {
     await renderApp("/memos/not-a-uuid/edit");
 

@@ -126,6 +126,7 @@ describe("MemoEditor の要素の操作", () => {
     await userEvent.click(page.getByRole("button", { name: "戻る" }));
 
     await expect.element(page.getByText("保存しました")).toBeVisible();
+    await expect.element(page.getByText(savedMemoId)).toBeVisible();
   });
 
   test("既存のメモを編集しているとき、デスクトップの戻るで詳細へ移動する", async () => {
@@ -134,6 +135,7 @@ describe("MemoEditor の要素の操作", () => {
     await userEvent.click(page.getByRole("button", { name: "戻る" }));
 
     await expect.element(page.getByText("保存しました")).toBeVisible();
+    await expect.element(page.getByText(savedMemoId)).toBeVisible();
   });
 
   test("2 カラムの切り替えは viewport ではなく main の幅で決まる", async () => {
@@ -231,5 +233,21 @@ describe("保存していない変更があるときの離脱", () => {
 
     await expect.element(page.getByText("投稿")).toBeVisible();
     expect(page.getByText(/^更新$/u).elements()).toHaveLength(0);
+  });
+
+  test("既存メモの変更を破棄すると詳細へ移動する", async () => {
+    await renderEditor(existingMemo());
+
+    await userEvent.fill(page.getByLabelText("本文"), "道中で力みが出た。");
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect
+      .element(page.getByText("保存していない変更があります。"))
+      .toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: "破棄して移動" }));
+
+    await expect.element(page.getByText("保存しました")).toBeVisible();
+    await expect.element(page.getByText(savedMemoId)).toBeVisible();
   });
 });
