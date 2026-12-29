@@ -1,13 +1,14 @@
 import {
+  Link,
   useCanGoBack,
+  useHydrated,
   useNavigate,
   useRouter,
   useRouterState,
 } from "@tanstack/react-router";
 import type { HistoryState } from "@tanstack/react-router";
-import { Button } from "@turf-notes/ui";
 import { ArrowLeft } from "lucide-react";
-import { startTransition, useSyncExternalStore } from "react";
+import { startTransition, useMemo } from "react";
 import * as v from "valibot";
 
 /**
@@ -42,20 +43,24 @@ interface MemoBackState {
 }
 
 /**
- * メモ詳細へ遷移する Link / navigate に渡す state。
- * 既定では直前の履歴が戻り先そのものなので、戻るときは履歴を 1 つ戻す。
- * 検索モーダルのように push として扱いたくない遷移では viaHistory を false にする。
+ * メモ詳細・新規メモへ遷移する Link / navigate に渡す state。
+ * 直前の履歴が戻り先そのものなので、戻るときは履歴を 1 つ戻す。
  */
 export const memoOriginState =
-  (
-    origin: MemoDetailOrigin | undefined,
-    options: { viaHistory?: boolean } = {}
-  ) =>
-  (previous: HistoryState) => ({
+  (origin: MemoDetailOrigin | undefined) => (previous: HistoryState) => ({
     ...previous,
-    memoBackViaHistory: options.viaHistory ?? true,
+    memoBackViaHistory: true,
     memoOrigin: origin,
   });
+
+/** 現在の画面を戻り先として、新規メモなどへ遷移する state。 */
+export const useMemoPathOriginState = () => {
+  const href = useRouterState({
+    select: (routerState) => routerState.location.href,
+  });
+
+  return useMemo(() => memoOriginState({ href, kind: "path" }), [href]);
+};
 
 /** メモ詳細から編集画面へ移るときに、戻り先が詳細であることを示す state。 */
 export const memoEditState = (previous: HistoryState) => ({
@@ -63,20 +68,9 @@ export const memoEditState = (previous: HistoryState) => ({
   memoFromDetail: true,
 });
 
-const noop = () => null;
-const subscribeNoop = () => noop;
-
-/* v8 ignore next -- @preserve サーバーでは state を持たず、ハイドレーション後に実値へ切り替える */
-const getServerHydrated = () => false;
-const getHydrated = () => true;
-
 /** サーバー描画とハイドレーションの食い違いを避けるため、ハイドレーション後にだけ state を読む。 */
 export const useMemoBackState = (): MemoBackState => {
-  const hydrated = useSyncExternalStore(
-    subscribeNoop,
-    getHydrated,
-    getServerHydrated
-  );
+  const hydrated = useHydrated();
 
   const state = useRouterState({
     select: (routerState) => routerState.location.state,
@@ -130,7 +124,33 @@ const memoBackTarget = (origin: MemoDetailOrigin | undefined) => {
     };
   }
 
+  // TanStack Router の型は to を要求するが、href があれば buildLocation が
+  // href を優先して pathname / search を解釈する。
   return { href: origin.href, to: "/" as const };
+};
+
+const memoBackLabel = (origin: MemoDetailOrigin | undefined) => {
+  if (origin === undefined) {
+    return "メモ一覧に戻る";
+  }
+
+  if (origin.kind === "tag") {
+    return "タグに戻る";
+  }
+
+  if (origin.kind === "race") {
+    return "レースに戻る";
+  }
+
+  if (origin.kind === "search") {
+    return "検索結果に戻る";
+  }
+
+  if (origin.kind === "memo") {
+    return "前のメモに戻る";
+  }
+
+  return "前の画面に戻る";
 };
 
 /** メモ詳細の戻り先。削除後など、履歴を戻らず同じ行き先へ移動したい場面で使う。 */
@@ -161,14 +181,45 @@ export const useMemoDetailBack = () => {
   };
 };
 
-/** デスクトップの「戻る」ボタン。モバイルのヘッダーと同じ行き先へ戻る。 */
+/** デスクトップの「戻る」リンク。モバイルのヘッダーと同じ行き先へ戻る。 */
 export const MemoBackLink = ({ className }: { className: string }) => {
+  const hydrated = useHydrated();
   const goBack = useMemoDetailBack();
+  const { origin } = useMemoBackState();
+  const target = memoBackTarget(origin);
+
+  // ハイドレーション前は行き先が確定しないので、URL を持たない表示だけ出す。
+  if (!hydrated) {
+    return (
+      <span className={className}>
+        <ArrowLeft aria-hidden="true" size={14} />
+        戻る
+      </span>
+    );
+  }
 
   return (
-    <Button className={className} onPress={goBack} size="md" variant="outline">
+    <Link
+      {...target}
+      className={className}
+      onClick={(event) => {
+        // 修飾キー付きクリックは新しいタブで開けるよう、ブラウザの既定に任せる。
+        if (
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        ) {
+          return;
+        }
+
+        event.preventDefault();
+        goBack();
+      }}
+    >
       <ArrowLeft aria-hidden="true" size={14} />
-      戻る
-    </Button>
+      {memoBackLabel(origin)}
+    </Link>
   );
 };

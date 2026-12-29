@@ -39,7 +39,6 @@ const card = css({
  * モバイルは MobileHeader の戻るが同じ行き先を持つので出さない。
  */
 const backLink = css({
-  _hover: { bg: "bgHover" },
   display: "none",
   mb: "xl",
   _sidebar: { display: "inline-flex" },

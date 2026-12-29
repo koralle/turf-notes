@@ -49,6 +49,7 @@ export const useSaveMemo = ({
     await navigate({
       params: { memoId: id },
       replace: true,
+      state: true,
       to: "/memos/$memoId",
     });
   };

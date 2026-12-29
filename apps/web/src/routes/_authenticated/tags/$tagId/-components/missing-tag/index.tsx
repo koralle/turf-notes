@@ -1,10 +1,12 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { MobileHeader } from "@turf-notes/ui";
 import { Tag } from "lucide-react";
-import { startTransition } from "react";
 import { css } from "styled-system/css";
 
-import { MobileBackButton } from "../../../../../../features/mobile-nav/back-button";
+import {
+  MobileBackButton,
+  useGoBackOr,
+} from "../../../../../../features/mobile-nav/back-button";
 import { MobileSearchButton } from "../../../../../../features/search";
 
 const missing = css({
@@ -26,20 +28,12 @@ const missingLink = css({
 
 /** 数字でない id や、存在しないタグは空の一覧ではなく「見つからない」を出す。 */
 export const MissingTag = () => {
-  const navigate = useNavigate();
+  const goBack = useGoBackOr("/tags");
 
   return (
     <>
       <MobileHeader
-        leading={
-          <MobileBackButton
-            onBack={() => {
-              startTransition(() => {
-                void navigate({ to: "/tags" });
-              });
-            }}
-          />
-        }
+        leading={<MobileBackButton onBack={goBack} />}
         trailing={<MobileSearchButton />}
       />
       <div className={missing}>

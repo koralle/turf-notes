@@ -24,7 +24,7 @@ export const useGoBackOr = (to: "/" | "/tags") => {
         return;
       }
 
-      await navigate({ to });
+      await navigate({ replace: true, to });
     });
   };
 };

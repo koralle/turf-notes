@@ -130,8 +130,8 @@ export const SearchModalContent = ({
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
 
-  const location = useRouterState({
-    select: (routerState) => routerState.location,
+  const screenHref = useRouterState({
+    select: (routerState) => routerState.location.href,
   });
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -167,12 +167,10 @@ export const SearchModalContent = ({
       : "";
 
   const select = async (id: MemoSummary["id"]) => {
-    const { href } = location;
-
     await onClose();
     await navigate({
       params: { memoId: id },
-      state: memoOriginState({ href, kind: "path" }),
+      state: memoOriginState({ href: screenHref, kind: "path" }),
       to: "/memos/$memoId",
     });
   };

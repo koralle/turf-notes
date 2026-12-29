@@ -24,6 +24,7 @@ import type { ListLayoutOptions } from "react-aria-components";
 import { css } from "styled-system/css";
 
 import { memoSearchListQuery } from "../../../rpc/queries";
+import { useMemoPathOriginState } from "../../memo/memo-back";
 import { MemoRowCard } from "../../memo/memo-row";
 import { StateMessage } from "./state-message";
 
@@ -114,28 +115,33 @@ export const SearchIdle = ({
 }: {
   hintId: string;
   onClose: TransitionFunction;
-}) => (
-  <StateLayout>
-    <StateMessage
-      action={
-        <Link
-          className={buttonClass({ size: "sm", variant: "outline" })}
-          onClick={() => {
-            startTransition(onClose);
-          }}
-          to="/memos/new"
-        >
-          <Plus aria-hidden="true" size={14} />
-          新規メモ
-        </Link>
-      }
-      glyph={<Search size={28} />}
-      textId={hintId}
-    >
-      タイトル・本文・タグからメモを検索できます。
-    </StateMessage>
-  </StateLayout>
-);
+}) => {
+  const newMemoState = useMemoPathOriginState();
+
+  return (
+    <StateLayout>
+      <StateMessage
+        action={
+          <Link
+            className={buttonClass({ size: "sm", variant: "outline" })}
+            onClick={() => {
+              startTransition(onClose);
+            }}
+            state={newMemoState}
+            to="/memos/new"
+          >
+            <Plus aria-hidden="true" size={14} />
+            新規メモ
+          </Link>
+        }
+        glyph={<Search size={28} />}
+        textId={hintId}
+      >
+        タイトル・本文・タグからメモを検索できます。
+      </StateMessage>
+    </StateLayout>
+  );
+};
 
 export const SearchLoading = ({ onClear }: { onClear: () => void }) => (
   <StateLayout busy>

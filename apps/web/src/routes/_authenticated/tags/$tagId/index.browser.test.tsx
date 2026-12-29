@@ -1,10 +1,12 @@
 import { ORPCError } from "@orpc/client";
+import { memoId } from "@turf-notes/domain";
 import { network } from "virtual:msw";
 import { afterEach, describe, expect, test } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { renderApp } from "../../../../mocks/route.test-utils";
 import {
+  defaultMemoDetail,
   defaultMemos,
   defaultTags,
   mockImpl,
@@ -152,6 +154,87 @@ describe("タグ詳細", () => {
     await userEvent.click(page.getByRole("button", { name: "削除" }));
 
     await expect.poll(() => router.state.location.pathname).toBe("/tags");
+  });
+
+  test("メモ詳細から戻ると、タグ一覧のスクロール位置が戻る", async () => {
+    const [firstMemo] = defaultMemos;
+
+    if (firstMemo === undefined) {
+      throw new Error("既定のメモがありません");
+    }
+
+    const longList = Array.from({ length: 40 }, (_, index) => ({
+      ...firstMemo,
+      heading: `スクロール検証メモ ${index}`,
+      id: memoId(
+        `01a175cd-b61e-7992-8d03-54303f56${String(index).padStart(4, "0")}`
+      ),
+      title: `スクロール検証メモ ${index}`,
+    }));
+
+    network.use(
+      rpcMockHandler({
+        memos: {
+          detail: mockImpl.memos.detail.handler(({ input }) => ({
+            ...defaultMemoDetail,
+            body: "本文",
+            excerpt: "本文",
+            heading: "詳細",
+            id: input.id,
+            links: [],
+            title: "詳細",
+          })),
+          list: mockImpl.memos.list.handler(() => ({
+            items: longList,
+            nextCursor: null,
+          })),
+        },
+      })
+    );
+
+    await page.viewport(390, 844);
+    const router = await renderApp("/tags/3");
+
+    await expect
+      .element(page.getByRole("heading", { name: "展開" }))
+      .toBeVisible();
+    const main = document.querySelector<HTMLElement>("#main-content");
+
+    if (main === null) {
+      throw new Error("main がありません");
+    }
+
+    main.scrollTop = 600;
+    await expect.poll(() => main.scrollTop).toBeGreaterThan(500);
+
+    const mainRect = main.getBoundingClientRect();
+
+    const visibleRow = [
+      ...document.querySelectorAll<HTMLElement>(".memo-row"),
+    ].find((row) => {
+      const rect = row.getBoundingClientRect();
+
+      return rect.top >= mainRect.top && rect.bottom <= mainRect.bottom;
+    });
+
+    if (visibleRow === undefined) {
+      throw new Error("スクロール位置にメモ行がありません");
+    }
+
+    const scrollBefore = main.scrollTop;
+
+    await userEvent.click(visibleRow);
+    await expect
+      .element(page.getByRole("heading", { name: "詳細" }))
+      .toBeVisible();
+    await expect.poll(() => main.scrollTop).toBe(0);
+
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect.poll(() => router.state.location.pathname).toBe("/tags/3");
+    await expect
+      .poll(() => Math.abs(main.scrollTop - scrollBefore))
+      .toBeLessThanOrEqual(20);
   });
 
   test("モバイルの戻るでタグ一覧へ移動する", async () => {

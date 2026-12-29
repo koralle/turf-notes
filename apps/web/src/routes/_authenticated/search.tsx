@@ -6,12 +6,14 @@ import {
 } from "@tanstack/react-router";
 import { MobileHeader, buttonClass } from "@turf-notes/ui";
 import { ArrowLeft } from "lucide-react";
-import { startTransition } from "react";
 import { css } from "styled-system/css";
 import { visuallyHidden } from "styled-system/patterns";
 
 import { ReadError } from "../../components/query-fallbacks";
-import { MobileBackButton } from "../../features/mobile-nav/back-button";
+import {
+  MobileBackButton,
+  useGoBackOr,
+} from "../../features/mobile-nav/back-button";
 import { MobileSearchButton } from "../../features/search";
 import {
   searchStatusText,
@@ -70,6 +72,7 @@ const heading = css({
 function SearchPage() {
   const { q } = Route.useLoaderData();
   const navigate = useNavigate();
+  const goBack = useGoBackOr("/");
   const searchState = useSearchState(q);
 
   const search = (next: string) => {
@@ -91,15 +94,7 @@ function SearchPage() {
   return (
     <>
       <MobileHeader
-        leading={
-          <MobileBackButton
-            onBack={() => {
-              startTransition(() => {
-                void navigate({ to: "/" });
-              });
-            }}
-          />
-        }
+        leading={<MobileBackButton onBack={goBack} />}
         trailing={<MobileSearchButton />}
       />
       <div className={frame}>

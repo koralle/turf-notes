@@ -11,7 +11,10 @@ import { startTransition, useMemo, useState } from "react";
 import { css } from "styled-system/css";
 
 import { MemoList } from "../../../../../../features/memo/memo-row";
-import { MobileBackButton } from "../../../../../../features/mobile-nav/back-button";
+import {
+  MobileBackButton,
+  useGoBackOr,
+} from "../../../../../../features/mobile-nav/back-button";
 import { MobileSearchButton } from "../../../../../../features/search";
 import { TagDialogs } from "../../../../../../features/tag";
 import { tagMemosQuery, tagsQuery } from "../../../../../../rpc/queries";
@@ -30,6 +33,7 @@ const timeline = css({
 
 export const TagBody = ({ id }: { id: TagId }) => {
   const navigate = useNavigate();
+  const goBack = useGoBackOr("/tags");
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
@@ -55,15 +59,7 @@ export const TagBody = ({ id }: { id: TagId }) => {
   return (
     <>
       <MobileHeader
-        leading={
-          <MobileBackButton
-            onBack={() => {
-              startTransition(() => {
-                void navigate({ to: "/tags" });
-              });
-            }}
-          />
-        }
+        leading={<MobileBackButton onBack={goBack} />}
         trailing={
           <>
             <MobileSearchButton />
