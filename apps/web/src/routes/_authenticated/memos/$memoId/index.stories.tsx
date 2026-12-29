@@ -24,10 +24,10 @@ const meta = preview.meta({
   title: "Routes/MemoDetailPage",
 });
 
-/** 見出し・本文・参照しているメモと、投稿日時・最終更新が出る通常表示。 */
+/** 見出し・本文・参照しているメモと、投稿日時・更新日時が出る通常表示。 */
 export const Default = meta.story({});
 
-/** 未編集のメモ。最終更新は出ず、投稿だけ。 */
+/** 未編集のメモ。更新は出ず、投稿だけ。 */
 export const Unedited = meta.story({
   loaders: [
     mswHandlers(

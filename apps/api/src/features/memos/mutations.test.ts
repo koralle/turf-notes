@@ -184,6 +184,30 @@ describe("createMemo", () => {
   });
 });
 
+describe("updateMemo の更新日時", () => {
+  test("保存すると更新日時が進み、詳細に返る", async () => {
+    const id = await createOk({ body: "最初の本文" });
+    const past = new Date(1_700_000_000_000);
+    await testDb
+      .update(memos)
+      .set({ createdAt: past, updatedAt: past })
+      .where(eq(memos.id, id));
+
+    await expect(
+      updateMemo(testDb, owner, { body: "直した本文", id, version: 0 })
+    ).resolves.toStrictEqual({ kind: "ok" });
+
+    const detail = await getMemoDetail(testDb, owner, id);
+
+    if (detail === null) {
+      throw new Error("更新したメモの詳細が見つからない");
+    }
+
+    expect(detail.createdAt).toBe(past.getTime());
+    expect(detail.updatedAt).toBeGreaterThan(past.getTime());
+  });
+});
+
 describe("updateMemo の楽観ロック（property）", () => {
   // DB への往復を伴うプロパティテストは反復回数を絞る（既定の 100 回は CI では制限時間を超える）。
   const dbPropParams = { numRuns: 20 };

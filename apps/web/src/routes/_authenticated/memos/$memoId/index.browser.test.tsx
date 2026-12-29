@@ -46,9 +46,7 @@ describe("メモ詳細", () => {
       .element(page.getByText("三連複の1点あたりの金額が多すぎる"))
       .toBeVisible();
     await expect.element(page.getByText("投稿 2026/11/2 18:24")).toBeVisible();
-    await expect
-      .element(page.getByText("最終更新 2026/11/2 19:05"))
-      .toBeVisible();
+    await expect.element(page.getByText("更新 2026/11/2 19:05")).toBeVisible();
 
     await openMenuAndChoose("編集");
 
@@ -139,7 +137,7 @@ describe("メモ詳細", () => {
     expect(router.state.location.pathname).toBe(`/memos/${validMemoId}`);
   });
 
-  test("未編集のメモには最終更新を出さない", async () => {
+  test("未編集のメモには更新を出さない", async () => {
     network.use(
       rpcMockHandler({
         memos: {
@@ -157,7 +155,7 @@ describe("メモ詳細", () => {
       .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
       .toBeVisible();
     await expect.element(page.getByText("投稿 2026/11/2 18:24")).toBeVisible();
-    expect(page.getByText(/最終更新/u).elements()).toHaveLength(0);
+    expect(page.getByText(/^更新 /u).elements()).toHaveLength(0);
   });
 
   test("レース・参照・被参照が無いメモでも詳細を出し、被参照は並べる", async () => {

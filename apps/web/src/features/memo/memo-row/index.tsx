@@ -4,6 +4,7 @@ import { RaceBadge, TagChip, dateStamp } from "@turf-notes/ui";
 import { CalendarDays, Link2, RefreshCw, Send } from "lucide-react";
 import { ViewTransition, memo, useEffect, useState } from "react";
 import { css } from "styled-system/css";
+import { visuallyHidden } from "styled-system/patterns";
 
 import { excerptAfterHeading } from "./excerpt";
 
@@ -112,7 +113,7 @@ const footStyle = css({
   flexWrap: "wrap",
   fontSize: "meta",
   justifyContent: "flex-end",
-  mt: "md",
+  mt: "lg",
   rowGap: "hair",
 });
 
@@ -124,10 +125,6 @@ const stampStyle = css({
   whiteSpace: "nowrap",
 });
 
-const updatedStampStyle = css({
-  color: "textSecondary",
-});
-
 const timeFormatter = new Intl.DateTimeFormat("ja-JP", {
   hour: "numeric",
   hourCycle: "h23",
@@ -137,6 +134,10 @@ const timeFormatter = new Intl.DateTimeFormat("ja-JP", {
 
 /** 午前9:04 / 午後6:24 ではなく 9:04 形式で短く。 */
 const timeLabel = (ms: number) => timeFormatter.format(new Date(ms));
+
+/** 月日はゼロ埋めしない（詳細の 2026/11/2 と揃える）。 */
+const shortDate = (stamp: ReturnType<typeof dateStamp>) =>
+  `${Number(stamp.month)}/${Number(stamp.day)} `;
 
 const dayKey = (ms: number) => {
   const s = dateStamp(ms);
@@ -229,6 +230,57 @@ export const MemoList = memo(({ memos }: { memos: MemoSummary[] }) => {
 
 MemoList.displayName = "MemoList";
 
+/** 右下の投稿・更新の印。更新は編集済みで、表示時刻が投稿と異なるときだけ出す。 */
+const MemoStamps = ({
+  memo: item,
+  showDate,
+}: {
+  memo: MemoSummary;
+  showDate: boolean;
+}) => {
+  const postStamp = dateStamp(item.createdAt);
+  const postDate = showDate ? shortDate(postStamp) : "";
+  const postText = `${postDate}${timeLabel(item.createdAt)}`;
+  let updatedText: string | null = null;
+
+  if (item.updatedAt > item.createdAt) {
+    const updatedStamp = dateStamp(item.updatedAt);
+
+    const sameDay =
+      updatedStamp.year === postStamp.year &&
+      updatedStamp.month === postStamp.month &&
+      updatedStamp.day === postStamp.day;
+
+    // 一覧では日付をグループ見出しが持つ。更新日は投稿日と別の日なら添える。
+    const updatedDate = showDate || !sameDay ? shortDate(updatedStamp) : "";
+    const text = `${updatedDate}${timeLabel(item.updatedAt)}`;
+
+    // 同じ分に保存しただけの行に、同じ時刻を二度並べない。
+    if (text !== postText) {
+      updatedText = text;
+    }
+  }
+
+  return (
+    <div className={footStyle}>
+      <span className={stampStyle}>
+        <Send aria-hidden="true" size={12} />
+        {`投稿 ${postText}`}
+      </span>
+      {updatedText === null ? null : (
+        <>
+          <span aria-hidden="true">・</span>
+          <span className={visuallyHidden()}>、</span>
+          <span className={stampStyle}>
+            <RefreshCw aria-hidden="true" size={12} />
+            {`更新 ${updatedText}`}
+          </span>
+        </>
+      )}
+    </div>
+  );
+};
+
 /** 一覧の行の中身。カード自体の見た目は `MemoRowCard` が持つ。 */
 const MemoRowBody = ({
   memo: item,
@@ -245,16 +297,6 @@ const MemoRowBody = ({
   const excerpt = excerptAfterHeading(item.heading, item.excerpt);
 
   const title = <div className={titleStyle}>{item.heading}</div>;
-
-  const postStamp = dateStamp(item.createdAt);
-  const updatedStamp = dateStamp(item.updatedAt);
-  const postDate = showDate ? `${postStamp.month}/${postStamp.day} ` : "";
-
-  // 一覧では日付をグループ見出しが持つ。更新日は投稿日と別の日なら添える。
-  const updatedDate =
-    showDate || dayKey(item.updatedAt) !== dayKey(item.createdAt)
-      ? `${updatedStamp.month}/${updatedStamp.day} `
-      : "";
 
   return (
     <>
@@ -284,21 +326,7 @@ const MemoRowBody = ({
           ) : null}
         </div>
       ) : null}
-      <div className={footStyle}>
-        <span className={stampStyle}>
-          <Send aria-hidden="true" size={12} />
-          {`投稿 ${postDate}${timeLabel(item.createdAt)}`}
-        </span>
-        {item.updatedAt > item.createdAt ? (
-          <>
-            <span aria-hidden="true">・</span>
-            <span className={`${stampStyle} ${updatedStampStyle}`}>
-              <RefreshCw aria-hidden="true" size={12} />
-              {`更新 ${updatedDate}${timeLabel(item.updatedAt)}`}
-            </span>
-          </>
-        ) : null}
-      </div>
+      <MemoStamps memo={item} showDate={showDate} />
     </>
   );
 };

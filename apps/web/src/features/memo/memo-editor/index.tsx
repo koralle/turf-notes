@@ -31,7 +31,7 @@ import { visuallyHidden } from "styled-system/patterns";
 
 import { MobileBackButton } from "../../mobile-nav/back-button";
 import { MobileSearchButton } from "../../search";
-import { stampLabel } from "../stamp";
+import { stampLabel, updatedStampLabel } from "../stamp";
 import { ReferenceSection } from "./components/reference-section";
 import { TagPicker } from "./components/tag-picker";
 import { useMemoDraft } from "./hooks/use-memo-draft";
@@ -265,6 +265,11 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
   const navigate = useNavigate();
 
   const editor = useMemoDraft(memo);
+
+  const updated =
+    memo === undefined
+      ? null
+      : updatedStampLabel(memo.createdAt, memo.updatedAt);
 
   const save = useSaveMemo({
     memo,
@@ -510,17 +515,15 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
                       {stampLabel(memo.createdAt)}
                     </div>
                   </div>
-                  {memo.updatedAt > memo.createdAt ? (
+                  {updated === null ? null : (
                     <div>
                       <div className={label}>
                         <RefreshCw aria-hidden="true" size={12} />
-                        最終更新
+                        更新
                       </div>
-                      <div className={css({ fontSize: "meta" })}>
-                        {stampLabel(memo.updatedAt)}
-                      </div>
+                      <div className={css({ fontSize: "meta" })}>{updated}</div>
                     </div>
-                  ) : null}
+                  )}
                 </div>
               )}
             </aside>

@@ -76,6 +76,13 @@ const editedNextDay: MemoSummary = {
   updatedAt: Date.parse("2026-11-02T08:30:00+09:00"),
 };
 
+const editedSameMinute: MemoSummary = {
+  ...withoutRace,
+  createdAt: Date.parse("2026-10-26T09:00:10+09:00"),
+  id: memoId("01a175cd-b700-7000-8000-000000000005"),
+  updatedAt: Date.parse("2026-10-26T09:00:50+09:00"),
+};
+
 const meta = preview.meta({
   component: MemoRow,
   render: (args) => withRouter(args.memo),
@@ -88,6 +95,11 @@ export const WithoutRace = meta.story({ args: { memo: withoutRace } });
 
 /** 更新日は投稿日と別の日なので、更新の側にも日付が付く。 */
 export const EditedNextDay = meta.story({ args: { memo: editedNextDay } });
+
+/** 同じ分に保存しただけなら、投稿と同じ時刻を二度出さない。 */
+export const EditedSameMinute = meta.story({
+  args: { memo: editedSameMinute },
+});
 
 /** 検索結果。グループ見出しが無いので、投稿・更新とも日付を付ける。 */
 export const SearchResult = meta.story({

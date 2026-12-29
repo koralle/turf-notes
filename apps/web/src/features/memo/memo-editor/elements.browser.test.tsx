@@ -197,7 +197,7 @@ describe("保存していない変更があるときの離脱", () => {
     expect(document.body.textContent).not.toContain("保存していない変更");
   });
 
-  test("編集済みのメモは投稿に加えて最終更新も出す", async () => {
+  test("編集済みのメモは投稿に加えて更新も出す", async () => {
     const memo = {
       ...existingMemo(),
       updatedAt: Date.parse("2026-11-02T19:05:00+09:00"),
@@ -206,13 +206,13 @@ describe("保存していない変更があるときの離脱", () => {
     await renderEditor(memo);
 
     await expect.element(page.getByText("投稿")).toBeVisible();
-    await expect.element(page.getByText("最終更新")).toBeVisible();
+    await expect.element(page.getByText(/^更新$/u)).toBeVisible();
   });
 
-  test("未編集のメモは最終更新を出さない", async () => {
+  test("未編集のメモは更新を出さない", async () => {
     await renderEditor(existingMemo());
 
     await expect.element(page.getByText("投稿")).toBeVisible();
-    expect(page.getByText("最終更新").elements()).toHaveLength(0);
+    expect(page.getByText(/^更新$/u).elements()).toHaveLength(0);
   });
 });

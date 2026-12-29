@@ -91,10 +91,10 @@ const meta = preview.meta({
  */
 export const New = meta.story({});
 
-/** 編集。読み込んだ内容が入り、下に投稿日時と最終更新が出る。 */
+/** 編集。読み込んだ内容が入り、下に投稿日時と更新日時が出る。 */
 export const Edit = meta.story({ args: { memo: existing } });
 
-/** タイトル・レース・タグ・参照の無いメモ。右の列は空のまま、投稿日時だけ出る（未編集なので最終更新は出ない）。 */
+/** タイトル・レース・タグ・参照の無いメモ。右の列は空のまま、投稿日時だけ出る（未編集なので更新は出ない）。 */
 export const Minimal = meta.story({ args: { memo: minimal } });
 
 /** 本文が空のまま保存した状態。本文の見出しのすぐ下に理由が出て、本文にフォーカスが移る。 */

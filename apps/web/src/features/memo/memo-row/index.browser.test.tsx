@@ -155,7 +155,7 @@ describe("投稿日時と更新日時", () => {
     await expect.element(page.getByText("投稿 9:00")).toBeVisible();
     await expect.element(page.getByText("更新 19:05")).toBeVisible();
     await expect.element(page.getByText("投稿 22:10")).toBeVisible();
-    await expect.element(page.getByText("更新 11/02 8:30")).toBeVisible();
+    await expect.element(page.getByText("更新 11/2 8:30")).toBeVisible();
     // 未編集の行には更新を出さない。
     expect(page.getByText(/^更新 /u).elements()).toHaveLength(2);
   });
@@ -170,7 +170,21 @@ describe("投稿日時と更新日時", () => {
 
     await render(<MemoRowCard memo={memo} />);
 
-    await expect.element(page.getByText("投稿 11/02 18:24")).toBeVisible();
-    await expect.element(page.getByText("更新 11/03 9:10")).toBeVisible();
+    await expect.element(page.getByText("投稿 11/2 18:24")).toBeVisible();
+    await expect.element(page.getByText("更新 11/3 9:10")).toBeVisible();
+  });
+
+  test("同じ分に保存しただけなら更新を出さない", async () => {
+    const memo = memoOf(
+      "01a175cd-b61e-7992-8d03-54303f56c665",
+      "同じ分に更新",
+      at("2026-11-02T09:00:10+09:00"),
+      { updatedAt: at("2026-11-02T09:00:50+09:00") }
+    );
+
+    await render(<MemoRowCard memo={memo} />);
+
+    await expect.element(page.getByText("投稿 11/2 9:00")).toBeVisible();
+    expect(page.getByText(/^更新 /u).elements()).toHaveLength(0);
   });
 });
