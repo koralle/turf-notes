@@ -1,10 +1,13 @@
-import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import type { MemoSummary } from "@turf-notes/api-contract/schemas";
 import { EmptyState, MobileHeader, fullDate } from "@turf-notes/ui";
 import { Flag } from "lucide-react";
 import { css } from "styled-system/css";
 
 import { MemoList } from "../../../../../../../../features/memo/memo-row";
+import {
+  MobileBackButton,
+  useGoBackOr,
+} from "../../../../../../../../features/mobile-nav/back-button";
 import { MobileSearchButton } from "../../../../../../../../features/search";
 
 const head = css({
@@ -13,6 +16,13 @@ const head = css({
   px: "page",
   pt: { base: "lg", md: "2xl" },
   w: "100%",
+});
+
+const countStyle = css({
+  color: "textTertiary",
+  fontSize: "meta",
+  // ヘッダーの左右余白（sm）の内側にあるので、本文の page 余白に合わせて右端をそろえる。
+  me: "calc(var(--spacing-page) - var(--spacing-sm))",
 });
 
 const timeline = css({
@@ -32,9 +42,7 @@ interface RaceViewProps {
 }
 
 export const RaceView = ({ date, venue, raceNumber, items }: RaceViewProps) => {
-  const navigate = useNavigate();
-  const router = useRouter();
-  const canGoBack = useCanGoBack();
+  const goBack = useGoBackOr("/");
 
   const raceName = items.find((item) => item.race?.name !== undefined)?.race
     ?.name;
@@ -42,15 +50,15 @@ export const RaceView = ({ date, venue, raceNumber, items }: RaceViewProps) => {
   return (
     <>
       <MobileHeader
-        note={items.length === 0 ? undefined : `${items.length}件`}
-        onBack={() => {
-          if (canGoBack) {
-            router.history.back();
-          } else {
-            void navigate({ to: "/" });
-          }
-        }}
-        search={<MobileSearchButton />}
+        leading={<MobileBackButton onBack={goBack} />}
+        trailing={
+          <>
+            <MobileSearchButton />
+            {items.length === 0 ? null : (
+              <span className={countStyle}>{items.length}件</span>
+            )}
+          </>
+        }
       />
       <div className={head}>
         <div

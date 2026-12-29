@@ -1,14 +1,13 @@
-import {
-  createFileRoute,
-  useCanGoBack,
-  useNavigate,
-  useRouter,
-} from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { memoIdOf } from "@turf-notes/domain";
 import { ConfirmDialog, MobileHeader } from "@turf-notes/ui";
 import { Trash2 } from "lucide-react";
 
 import { MissingMemo, ReadError } from "../../../../components/query-fallbacks";
+import {
+  MobileBackButton,
+  useGoBackOr,
+} from "../../../../features/mobile-nav/back-button";
 import { MobileSearchButton } from "../../../../features/search";
 import { isMissing } from "../../../../rpc/client";
 import { memoQuery } from "../../../../rpc/queries";
@@ -49,9 +48,7 @@ export const Route = createFileRoute("/_authenticated/memos/$memoId/")({
 function MemoDetailPage() {
   const { missing } = Route.useLoaderData();
   const { memoId } = Route.useParams();
-  const navigate = useNavigate();
-  const router = useRouter();
-  const canGoBack = useCanGoBack();
+  const goBack = useGoBackOr("/");
 
   const {
     deleteAction,
@@ -68,15 +65,13 @@ function MemoDetailPage() {
   return (
     <>
       <MobileHeader
-        action={<MemoActions memoId={memoId} onDeleteRequest={requestDelete} />}
-        onBack={() => {
-          if (canGoBack) {
-            router.history.back();
-          } else {
-            void navigate({ to: "/" });
-          }
-        }}
-        search={<MobileSearchButton />}
+        leading={<MobileBackButton onBack={goBack} />}
+        trailing={
+          <>
+            <MobileSearchButton />
+            <MemoActions memoId={memoId} onDeleteRequest={requestDelete} />
+          </>
+        }
       />
       <MemoDetail memoId={memoId} onDeleteRequest={requestDelete} />
       <ConfirmDialog

@@ -1,6 +1,4 @@
-import { ChevronLeft } from "lucide-react";
-import { startTransition } from "react";
-import type { ReactNode, TransitionFunction } from "react";
+import type { ReactNode } from "react";
 import { css } from "styled-system/css";
 
 import { BrandMark } from "../brand-mark";
@@ -23,98 +21,51 @@ const headerStyle = css({
   zIndex: 10,
 });
 
-const backStyle = css({
-  alignItems: "center",
-  color: "textSecondary",
-  display: "flex",
-  h: "44px",
-  justifyContent: "center",
-  w: "44px",
-  _focusVisible: {
-    outline: "2px solid",
-    outlineColor: "focusRing",
-    outlineOffset: "-2px",
-  },
-});
-
 const brandStyle = css({
   alignItems: "center",
   color: "textPrimary",
   display: "flex",
-  flex: "0 0 auto",
+  flex: "0 1 auto",
   gap: "sm",
+  minWidth: 0,
 });
 
 const productName = css({
   fontSize: "ui",
   fontWeight: "bold",
+  overflow: "hidden",
+  textOverflow: "ellipsis",
   whiteSpace: "nowrap",
 });
 
 const trailingSlot = css({
   alignItems: "center",
   display: "flex",
+  flexShrink: 0,
   gap: "xs",
   ml: "auto",
-  pr: "sm",
-});
-
-const actionSlot = css({
-  alignItems: "center",
-  display: "flex",
-});
-
-const noteStyle = css({
-  color: "textTertiary",
-  fontSize: "meta",
-  pr: "lg",
 });
 
 /**
- * スマートフォン用のサブ画面ヘッダー。上部バーを置くトップレベル画面の外で使う。
+ * モバイル共通の上部バー。トップレベル画面（MobileNav）とサブ画面の両方で使う。
+ * BrandMark の左に置くアイコンボタンと、右側の操作は画面が渡す。
  * デスクトップでは表示しない（`_sidebar` で `display: none`）。
  */
 export const MobileHeader = ({
-  onBack,
-  action,
-  note,
-  search,
+  leading,
+  trailing,
 }: {
-  onBack: TransitionFunction;
-  action?: ReactNode | undefined;
-  note?: string | undefined;
-  search?: ReactNode | undefined;
-}) => {
-  let trailingContent: ReactNode = null;
-
-  if (action !== undefined) {
-    trailingContent = <div className={actionSlot}>{action}</div>;
-  } else if (note !== undefined) {
-    trailingContent = <span className={noteStyle}>{note}</span>;
-  }
-
-  return (
-    <header className={headerStyle}>
-      <button
-        aria-label="戻る"
-        className={backStyle}
-        onClick={() => {
-          startTransition(onBack);
-        }}
-        type="button"
-      >
-        <ChevronLeft aria-hidden="true" size={21} />
-      </button>
-      <div className={brandStyle}>
-        <BrandMark size={24} />
-        <span className={productName}>Turf Notes</span>
-      </div>
-      {search === undefined && trailingContent === null ? null : (
-        <div className={trailingSlot}>
-          {search}
-          {trailingContent}
-        </div>
-      )}
-    </header>
-  );
-};
+  leading?: ReactNode;
+  trailing?: ReactNode;
+}) => (
+  <header className={headerStyle}>
+    {leading}
+    <div className={brandStyle}>
+      <BrandMark size={24} />
+      <span className={productName}>Turf Notes</span>
+    </div>
+    {trailing === undefined ? null : (
+      <div className={trailingSlot}>{trailing}</div>
+    )}
+  </header>
+);

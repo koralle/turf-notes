@@ -1,66 +1,7 @@
 import { css } from "styled-system/css";
 
-export const topBar = css({
-  alignItems: "center",
-  bg: "bgSurface",
-  borderBottomColor: "borderSubtle",
-  borderBottomStyle: "solid",
-  borderBottomWidth: "1px",
-  display: "flex",
-  _sidebar: { display: "none" },
-  flex: "0 0 auto",
-  gap: "sm",
-  justifyContent: "space-between",
-  minH: "54px",
-  px: "md",
-  zIndex: 10,
-});
-
-const iconButtonStyle = css.raw({
-  borderRadius: "8px",
-  color: "textSecondary",
-  flexShrink: 0,
-  h: "44px",
-  p: 0,
-  w: "44px",
-});
-
-export const iconButton = css(iconButtonStyle);
-
-export const headerLeading = css({
-  alignItems: "center",
-  display: "flex",
-  gap: "xs",
-  minWidth: 0,
-});
-
-export const headerActions = css({
-  alignItems: "center",
-  display: "flex",
-  gap: "xs",
-});
-
 export const newMemo = css({
-  alignItems: "center",
-  bg: "accentSubtle",
-  borderRadius: "10px",
-  color: "accentText",
-  display: "flex",
-  flexShrink: 0,
-  h: "44px",
-  justifyContent: "center",
-  textDecoration: "none",
-  transitionDuration: "fast",
-  transitionProperty: "background-color, transform",
-  transitionTimingFunction: "standard",
-  w: "44px",
   _active: { transform: "scale(0.97)" },
-  _focusVisible: {
-    outline: "2px solid",
-    outlineColor: "focusRing",
-    outlineOffset: "-2px",
-  },
-  _hover: { bg: "accentSubtleHover" },
 });
 
 export const overlay = css({
@@ -152,7 +93,7 @@ export const brand = css({
   alignItems: "center",
   color: "textPrimary",
   display: "flex",
-  gap: "md",
+  gap: "sm",
   minWidth: 0,
 });
 
@@ -164,7 +105,7 @@ export const productName = css({
   whiteSpace: "nowrap",
 });
 
-export const closeButton = css(iconButtonStyle, { me: "-7px", ms: "auto" });
+export const closeButton = css({ me: "-7px", ms: "auto" });
 
 export const drawerScroll = css({
   display: "flex",

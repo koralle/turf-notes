@@ -1,40 +1,58 @@
+import { ChevronLeft, Search } from "lucide-react";
 import { css } from "styled-system/css";
 
 import { MobileHeader } from ".";
 import preview from "../../../.storybook/preview";
+import { Button } from "../button";
+
+const backButton = (
+  <Button aria-label="戻る" size="icon" variant="ghost">
+    <ChevronLeft aria-hidden="true" size={21} />
+  </Button>
+);
 
 const meta = preview.meta({
-  args: { onBack: () => {} },
+  args: { leading: backButton },
   component: MobileHeader,
-  // `md` 以上では出ない（上部バーを持つ画面のためのヘッダー）。プレビューもスマホ幅にする。
+  // `md` 以上では出ない（モバイル共通の上部バー）。プレビューもスマホ幅にする。
   globals: { viewport: { value: "375-812" } },
   parameters: { layout: "fullscreen" },
   title: "Components/MobileHeader",
 });
 
-/** 戻る操作とアプリ名だけ。 */
+/** BrandMark の左に戻るボタン、右には何も無い状態。 */
 export const Default = meta.story();
 
 /** 右端の操作（保存など）を置く。 */
-export const WithAction = meta.story({
+export const WithTrailing = meta.story({
   args: {
-    action: (
-      <button
-        className={css({ color: "accentText", fontSize: "ui" })}
-        type="button"
-      >
+    trailing: (
+      <Button size="sm" variant="ghost">
         保存
-      </button>
+      </Button>
     ),
   },
 });
 
-/** 操作の代わりに状態を一行で出す。 */
-export const WithNote = meta.story({ args: { note: "未保存" } });
-
-/** サブ画面からも検索を開ける入口を置く。 */
-export const WithSearch = meta.story({
+/** 右端に状態を一行で出す。 */
+export const WithNote = meta.story({
   args: {
-    search: <button type="button">検索</button>,
+    trailing: (
+      <span className={css({ color: "textTertiary", fontSize: "meta" })}>
+        未保存
+      </span>
+    ),
+  },
+});
+
+/** 左のアイコンボタンが無く、右に検索の入口だけを置く。 */
+export const WithoutLeading = meta.story({
+  args: {
+    leading: undefined,
+    trailing: (
+      <Button aria-label="検索" size="icon" variant="ghost">
+        <Search aria-hidden="true" size={19} />
+      </Button>
+    ),
   },
 });

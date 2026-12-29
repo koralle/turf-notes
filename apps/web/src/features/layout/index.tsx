@@ -57,6 +57,18 @@ const skipLink = css(visuallyHidden.raw(), {
   },
 });
 
+// status bar の領域をヘッダーの面で塗る。余白の確保は shell の padding が担う。
+const safeAreaTop = css({
+  bg: "bgSurface",
+  h: "env(safe-area-inset-top, 0px)",
+  insetInline: 0,
+  pointerEvents: "none",
+  position: "fixed",
+  top: 0,
+  zIndex: 5,
+  _sidebar: { display: "none" },
+});
+
 const mainCol = css({
   bg: "bgPage",
   containerType: "inline-size",
@@ -118,6 +130,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
         >
           メインコンテンツへスキップ
         </a>
+        <div aria-hidden="true" className={safeAreaTop} />
         <Sidebar />
         {isTopLevel ? <MobileNav /> : null}
         <main className={mainCol} id="main-content" ref={mainRef} tabIndex={-1}>

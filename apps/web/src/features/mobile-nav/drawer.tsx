@@ -53,7 +53,7 @@ export const MobileNavDrawer = ({
       <Dialog aria-label="メニュー" className={dialog} id={DRAWER_ID}>
         <div className={drawerHead}>
           <div className={brand}>
-            <BrandMark size={26} />
+            <BrandMark size={24} />
             <span className={productName}>Turf Notes</span>
           </div>
           <Button
@@ -62,6 +62,7 @@ export const MobileNavDrawer = ({
             onPress={() => {
               onOpenChange(false);
             }}
+            size="icon"
             variant="ghost"
           >
             <X aria-hidden="true" nonScalingStroke size={21} />

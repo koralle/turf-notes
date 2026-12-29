@@ -60,15 +60,6 @@ const triggerIcon = css({
   flexShrink: 0,
 });
 
-const headerSearchButton = css({
-  borderRadius: "8px",
-  color: "textSecondary",
-  flexShrink: 0,
-  h: "44px",
-  p: 0,
-  w: "44px",
-});
-
 /** 検索モーダルの開閉を1か所で持ち、認証済みレイアウトに1つだけ置く。 */
 export const SearchProvider = ({ children }: { children: ReactNode }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -150,12 +141,12 @@ export const MobileSearchButton = () => {
     <Button
       aria-haspopup="dialog"
       aria-label="検索"
-      className={headerSearchButton}
       onFocus={preloadSearchDialog}
       onHoverStart={preloadSearchDialog}
       onPress={() => {
         startTransition(open);
       }}
+      size="icon"
       variant="ghost"
     >
       <Search aria-hidden="true" nonScalingStroke size={19} />

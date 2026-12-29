@@ -7,10 +7,11 @@ import type { MemoSummary } from "@turf-notes/api-contract/schemas";
 import type { TagId } from "@turf-notes/domain";
 import { EmptyState, LoadMore, MobileHeader } from "@turf-notes/ui";
 import { Tag } from "lucide-react";
-import { useState } from "react";
+import { startTransition, useState } from "react";
 import { css } from "styled-system/css";
 
 import { MemoList } from "../../../../../../features/memo/memo-row";
+import { MobileBackButton } from "../../../../../../features/mobile-nav/back-button";
 import { MobileSearchButton } from "../../../../../../features/search";
 import { TagDialogs } from "../../../../../../features/tag";
 import { tagMemosQuery, tagsQuery } from "../../../../../../rpc/queries";
@@ -54,16 +55,24 @@ export const TagBody = ({ id }: { id: TagId }) => {
   return (
     <>
       <MobileHeader
-        search={<MobileSearchButton />}
-        action={
-          <TagActions
-            onDeleteRequest={onDeleteRequest}
-            onEditRequest={onEditRequest}
+        leading={
+          <MobileBackButton
+            onBack={() => {
+              startTransition(() => {
+                void navigate({ to: "/tags" });
+              });
+            }}
           />
         }
-        onBack={() => {
-          void navigate({ to: "/tags" });
-        }}
+        trailing={
+          <>
+            <MobileSearchButton />
+            <TagActions
+              onDeleteRequest={onDeleteRequest}
+              onEditRequest={onEditRequest}
+            />
+          </>
+        }
       />
       <TagHead
         onDeleteRequest={onDeleteRequest}
