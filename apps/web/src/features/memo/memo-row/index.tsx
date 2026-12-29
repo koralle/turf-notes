@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { MemoSummary } from "@turf-notes/api-contract/schemas";
 import { RaceBadge, TagChip, dateStamp } from "@turf-notes/ui";
-import { CalendarDays, Link2, RefreshCw, Send } from "lucide-react";
+import { CalendarDays, History, Link2, Send } from "lucide-react";
 import { ViewTransition, memo, useEffect, useState } from "react";
 import { css } from "styled-system/css";
 import { visuallyHidden } from "styled-system/patterns";
@@ -272,7 +272,7 @@ const MemoStamps = ({
           <span aria-hidden="true">・</span>
           <span className={visuallyHidden()}>、</span>
           <span className={stampStyle}>
-            <RefreshCw aria-hidden="true" size={12} />
+            <History aria-hidden="true" size={12} />
             {`更新 ${updatedText}`}
           </span>
         </>

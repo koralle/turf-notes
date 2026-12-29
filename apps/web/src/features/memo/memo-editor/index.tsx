@@ -14,7 +14,7 @@ import {
   validateMemoDraft,
 } from "@turf-notes/ui";
 import type { FocusTarget, TagPickerProps } from "@turf-notes/ui";
-import { ChevronLeft, RefreshCw, Save, Send } from "lucide-react";
+import { ChevronLeft, History, Save, Send } from "lucide-react";
 import type { SyntheticEvent } from "react";
 import {
   ViewTransition,
@@ -518,7 +518,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
                   {updated === null ? null : (
                     <div>
                       <div className={label}>
-                        <RefreshCw aria-hidden="true" size={12} />
+                        <History aria-hidden="true" size={12} />
                         更新
                       </div>
                       <div className={css({ fontSize: "meta" })}>{updated}</div>
