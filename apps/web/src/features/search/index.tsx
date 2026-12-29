@@ -2,85 +2,32 @@ import { useHotkey } from "@tanstack/react-hotkeys";
 import { Button, Kbd } from "@turf-notes/ui";
 import { Search } from "lucide-react";
 import type { ReactNode } from "react";
-import { startTransition, useCallback, useRef, useState } from "react";
-import { Dialog, Modal, ModalOverlay } from "react-aria-components";
+import {
+  Suspense,
+  lazy,
+  startTransition,
+  useCallback,
+  useRef,
+  useState,
+} from "react";
 import { css } from "styled-system/css";
 
-import { SearchModalContent } from "./modal";
 import { OpenSearchContext, useOpenSearch } from "./use-open-search";
 import { useShortcutLabel } from "./use-shortcut-label";
 
-// コマンドパレットの配置。画面の上寄りに置く。
-// 幕もモーダルもスクロールさせない。背景と候補の両方が動くと入力欄を見失う。
-const overlay = css({
-  alignItems: "flex-start",
-  bg: "bgOverlay",
-  display: "flex",
-  inset: 0,
-  justifyContent: "center",
-  // 幕もスクロールコンテナにして、背後のページへスクロールを伝えない。
-  overscrollBehavior: "contain",
-  overflow: "hidden",
-  // ノッチ・ホームインジケータに重ならないよう、幕の余白にセーフエリアを含める。
-  pb: {
-    base: "max(var(--spacing-md), env(safe-area-inset-bottom, 0px))",
-    md: "max(var(--spacing-xl), env(safe-area-inset-bottom, 0px))",
-  },
-  pl: {
-    base: "max(var(--spacing-md), env(safe-area-inset-left, 0px))",
-    md: "max(var(--spacing-xl), env(safe-area-inset-left, 0px))",
-  },
-  pr: {
-    base: "max(var(--spacing-md), env(safe-area-inset-right, 0px))",
-    md: "max(var(--spacing-xl), env(safe-area-inset-right, 0px))",
-  },
-  pt: {
-    base: "max(var(--spacing-md), env(safe-area-inset-top, 0px))",
-    md: "max(var(--spacing-xl), env(safe-area-inset-top, 0px))",
-  },
-  position: "fixed",
-  zIndex: 30,
+const loadSearchDialog = async () => await import("./dialog");
+
+/** 検索モーダル。開くまで実装（と react-aria の Modal）を読み込まない。 */
+const SearchDialog = lazy(async () => {
+  const dialog = await loadSearchDialog();
+
+  return { default: dialog.SearchDialog };
 });
 
-const panel = css({
-  bg: "bgSurface",
-  borderColor: "borderSubtle",
-  borderRadius: "14px",
-  borderStyle: "solid",
-  borderWidth: "1px",
-  boxShadow: "dialog",
-  display: "flex",
-  flexDirection: "column",
-  // 初期状態や0件でも、幕の余白とセーフエリアを引いた高さまで Viewport いっぱいを使う。
-  h: "100%",
-  // スマホは幕の内側いっぱい（左右 md）。広い画面では Viewport の 60% を上限にする。
-  maxW: { base: "100%", md: "60vi" },
-  minHeight: 0,
-  overscrollBehavior: "contain",
-  overflow: "hidden",
-  w: "100%",
-  "&[data-entering]": {
-    animationDuration: "moderate",
-    animationFillMode: "backwards",
-    animationName: "enter",
-    animationTimingFunction: "enter",
-  },
-  "&[data-exiting]": {
-    animationDuration: "faster",
-    animationFillMode: "backwards",
-    animationName: "exit",
-    animationTimingFunction: "exit",
-  },
-});
-
-const dialog = css({
-  display: "flex",
-  flex: 1,
-  flexDirection: "column",
-  minHeight: 0,
-  outline: "none",
-  overscrollBehavior: "contain",
-});
+/** 開く前に取りに行く。押してから読み込むと、開くまで間が空く。 */
+const preloadSearchDialog = () => {
+  void loadSearchDialog();
+};
 
 // 口は入力欄と同じ形の面にして、押すと検索が開くと分かるようにする。
 const trigger = css({
@@ -125,10 +72,13 @@ const headerSearchButton = css({
 /** 検索モーダルの開閉を1か所で持ち、認証済みレイアウトに1つだけ置く。 */
 export const SearchProvider = ({ children }: { children: ReactNode }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [hasOpened, setHasOpened] = useState(false);
   const openedLocation = useRef<string | null>(null);
 
   const open = useCallback(() => {
     openedLocation.current = window.location.href;
+    setHasOpened(true);
+    preloadSearchDialog();
     setIsOpen(true);
   }, []);
 
@@ -149,28 +99,15 @@ export const SearchProvider = ({ children }: { children: ReactNode }) => {
       <OpenSearchContext.Provider value={open}>
         {children}
       </OpenSearchContext.Provider>
-      <ModalOverlay
-        className={overlay}
-        isDismissable
-        isOpen={isOpen}
-        onOpenChange={setIsOpen}
-        restoreFocus={({ defaultTarget }) => {
-          if (
-            openedLocation.current !== null &&
-            openedLocation.current !== window.location.href
-          ) {
-            return document.querySelector("#main-content");
-          }
-
-          return defaultTarget;
-        }}
-      >
-        <Modal className={panel}>
-          <Dialog aria-label="検索" className={dialog}>
-            <SearchModalContent onClose={close} />
-          </Dialog>
-        </Modal>
-      </ModalOverlay>
+      {hasOpened ? (
+        <Suspense fallback={null}>
+          <SearchDialog
+            isOpen={isOpen}
+            onOpenChange={setIsOpen}
+            openedLocation={openedLocation}
+          />
+        </Suspense>
+      ) : null}
     </>
   );
 };
@@ -184,6 +121,8 @@ export const SearchTrigger = () => {
     <Button
       aria-haspopup="dialog"
       className={trigger}
+      onFocus={preloadSearchDialog}
+      onHoverStart={preloadSearchDialog}
       onPress={() => {
         startTransition(open);
       }}
@@ -212,6 +151,8 @@ export const MobileSearchButton = () => {
       aria-haspopup="dialog"
       aria-label="検索"
       className={headerSearchButton}
+      onFocus={preloadSearchDialog}
+      onHoverStart={preloadSearchDialog}
       onPress={() => {
         startTransition(open);
       }}
