@@ -78,6 +78,8 @@ export const MenuBody = ({
   autoFocus,
   isOpen,
   items,
+  labelId,
+  menuId,
   onAction,
   onOpenChange,
   triggerRef,
@@ -85,20 +87,26 @@ export const MenuBody = ({
   autoFocus: "first" | "last";
   isOpen: boolean;
   items: MenuAction[];
+  labelId: string;
+  menuId: string;
   onAction: (id: string) => void;
   onOpenChange: (isOpen: boolean) => void;
   triggerRef: RefObject<HTMLButtonElement | null>;
 }) => (
   <Popover
+    aria-labelledby={labelId}
     className={popover}
     isOpen={isOpen}
     onOpenChange={onOpenChange}
     placement="bottom end"
+    restoreFocus={triggerRef}
     triggerRef={triggerRef}
   >
     <AriaMenu
+      aria-labelledby={labelId}
       autoFocus={autoFocus}
       className={list}
+      id={menuId}
       onAction={(key) => {
         onAction(String(key));
       }}

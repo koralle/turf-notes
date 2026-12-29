@@ -2,8 +2,6 @@ import { Suspense, lazy, useState } from "react";
 
 import type { ConfirmDialogProps } from "./dialog";
 
-export type { ConfirmDialogProps } from "./dialog";
-
 const ConfirmDialogBody = lazy(async () => {
   const dialog = await import("./dialog");
 

@@ -46,9 +46,16 @@ describe("Menu", () => {
     await expect
       .element(page.getByRole("menuitem", { name: /編集/u }))
       .toHaveFocus();
+
+    const menu = page.getByRole("menu", { name: "その他の操作" });
+
+    await expect.element(menu).toBeVisible();
     await expect
-      .element(page.getByRole("menuitem", { name: /削除/u }))
+      .element(page.getByRole("dialog", { name: "その他の操作" }))
       .toBeVisible();
+    expect(trigger.element().getAttribute("aria-controls")).toBe(
+      menu.element().id
+    );
   });
 
   test("↓キーでも開き、Escapeで閉じるとトリガーへフォーカスが戻る", async () => {
@@ -85,6 +92,47 @@ describe("Menu", () => {
       .element(page.getByRole("menuitem", { name: /削除/u }))
       .not.toBeInTheDocument();
     expect(onAction).not.toHaveBeenCalled();
+    expect(
+      page
+        .getByRole("button", { name: "その他の操作" })
+        .element()
+        .getAttribute("aria-controls")
+    ).toBeNull();
+  });
+
+  test("項目を選んで閉じたあとも、もう一度開くと先頭項目にフォーカスが移る", async () => {
+    renderMenu();
+
+    const trigger = page.getByRole("button", { name: "その他の操作" });
+
+    await userEvent.click(trigger);
+    await userEvent.click(page.getByRole("menuitem", { name: /削除/u }));
+    await expect
+      .element(page.getByRole("menuitem", { name: /削除/u }))
+      .not.toBeInTheDocument();
+    await expect.element(trigger).toHaveFocus();
+
+    await userEvent.click(trigger);
+
+    await expect
+      .element(page.getByRole("menuitem", { name: /編集/u }))
+      .toHaveFocus();
+  });
+
+  test("フォーカスせずに開いて項目を選んでも、フォーカスはトリガーへ戻る", async () => {
+    const { onAction } = renderMenu();
+
+    const trigger = page.getByRole("button", { name: "その他の操作" });
+
+    await expect.element(trigger).toBeVisible();
+    trigger.element().dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await expect
+      .element(page.getByRole("menuitem", { name: /編集/u }))
+      .toBeVisible();
+    await userEvent.click(page.getByRole("menuitem", { name: /削除/u }));
+
+    expect(onAction).toHaveBeenCalledExactlyOnceWith("delete");
+    await expect.element(trigger).toHaveFocus();
   });
 
   test("項目を選ぶと、その id だけを親へ知らせる", async () => {

@@ -1,6 +1,6 @@
 import { EllipsisVertical } from "lucide-react";
 import type { ReactNode } from "react";
-import { Suspense, lazy, useRef, useState } from "react";
+import { Suspense, lazy, useId, useRef, useState } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import { css } from "styled-system/css";
 
@@ -57,6 +57,8 @@ export const Menu = ({
   onAction: (id: string) => void;
 }) => {
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const triggerId = useId();
+  const menuId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const [shown, setShown] = useState(false);
   // 開いたときにどの項目へフォーカスを移すか（MenuTrigger と同じく ↑ は末尾、他は先頭）。
@@ -71,10 +73,12 @@ export const Menu = ({
   return (
     <>
       <AriaButton
+        {...(isOpen ? { "aria-controls": menuId } : {})}
         aria-expanded={isOpen}
         aria-haspopup="menu"
         aria-label={label}
         className={trigger}
+        id={triggerId}
         onKeyDown={(event) => {
           // WAI-ARIA の menu button は ↓/↑ でも開く（Enter/Space は押下で開く）。
           if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -99,6 +103,8 @@ export const Menu = ({
             autoFocus={focusStrategy}
             isOpen={isOpen}
             items={items}
+            labelId={triggerId}
+            menuId={menuId}
             onAction={onAction}
             onOpenChange={setIsOpen}
             triggerRef={triggerRef}
