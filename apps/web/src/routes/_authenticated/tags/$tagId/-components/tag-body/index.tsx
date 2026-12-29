@@ -64,7 +64,6 @@ export const TagBody = ({ id }: { id: TagId }) => {
         onBack={() => {
           void navigate({ to: "/tags" });
         }}
-        title="タグ"
       />
       <TagHead
         onDeleteRequest={onDeleteRequest}

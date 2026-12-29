@@ -3,6 +3,8 @@ import { startTransition } from "react";
 import type { ReactNode, TransitionFunction } from "react";
 import { css } from "styled-system/css";
 
+import { BrandMark } from "../brand-mark";
+
 const headerStyle = css({
   alignItems: "center",
   bg: "bgSurface",
@@ -35,7 +37,19 @@ const backStyle = css({
   },
 });
 
-const titleStyle = css({ fontSize: "subhead", textStyle: "heading" });
+const brandStyle = css({
+  alignItems: "center",
+  color: "textPrimary",
+  display: "flex",
+  flex: "0 0 auto",
+  gap: "sm",
+});
+
+const productName = css({
+  fontSize: "ui",
+  fontWeight: "bold",
+  whiteSpace: "nowrap",
+});
 
 const trailingSlot = css({
   alignItems: "center",
@@ -61,13 +75,11 @@ const noteStyle = css({
  * デスクトップでは表示しない（`_sidebar` で `display: none`）。
  */
 export const MobileHeader = ({
-  title,
   onBack,
   action,
   note,
   search,
 }: {
-  title: string;
   onBack: TransitionFunction;
   action?: ReactNode | undefined;
   note?: string | undefined;
@@ -93,7 +105,10 @@ export const MobileHeader = ({
       >
         <ChevronLeft aria-hidden="true" size={21} />
       </button>
-      <span className={titleStyle}>{title}</span>
+      <div className={brandStyle}>
+        <BrandMark size={24} />
+        <span className={productName}>Turf Notes</span>
+      </div>
       {search === undefined && trailingContent === null ? null : (
         <div className={trailingSlot}>
           {search}
