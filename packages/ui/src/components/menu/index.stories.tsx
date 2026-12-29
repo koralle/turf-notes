@@ -1,7 +1,7 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { expect, fn, screen } from "storybook/test";
 
-import { Menu, MenuItem } from ".";
+import { Menu } from ".";
 import preview from "../../../.storybook/preview";
 
 const meta = preview.meta({
@@ -15,18 +15,19 @@ const meta = preview.meta({
 /** 「…」から開くメニュー。削除は赤字の項目として入れる。 */
 export const Default = meta.story({
   args: {
-    children: (
-      <>
-        <MenuItem id="edit" textValue="編集">
-          <Pencil aria-hidden="true" size={15} />
-          編集
-        </MenuItem>
-        <MenuItem danger id="delete" textValue="削除">
-          <Trash2 aria-hidden="true" size={15} />
-          削除
-        </MenuItem>
-      </>
-    ),
+    items: [
+      {
+        icon: <Pencil aria-hidden="true" size={15} />,
+        id: "edit",
+        label: "編集",
+      },
+      {
+        danger: true,
+        icon: <Trash2 aria-hidden="true" size={15} />,
+        id: "delete",
+        label: "削除",
+      },
+    ],
   },
   play: async ({ args, canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("button", { name: "その他の操作" }));

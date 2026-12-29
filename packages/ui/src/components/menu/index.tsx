@@ -1,13 +1,15 @@
 import { EllipsisVertical } from "lucide-react";
-import type { ComponentProps, ReactNode } from "react";
-import {
-  Button as AriaButton,
-  Menu as AriaMenu,
-  MenuItem as AriaMenuItem,
-  MenuTrigger,
-  Popover,
-} from "react-aria-components";
-import { css, cva, cx } from "styled-system/css";
+import type { ReactNode } from "react";
+import { Suspense, lazy, useRef, useState } from "react";
+import { Button as AriaButton } from "react-aria-components";
+import { css } from "styled-system/css";
+
+export interface MenuAction {
+  danger?: boolean;
+  icon?: ReactNode;
+  id: string;
+  label: string;
+}
 
 const trigger = css({
   alignItems: "center",
@@ -32,114 +34,77 @@ const trigger = css({
   _pointerCoarse: { h: "44px", w: "44px" },
 });
 
-const popover = css({
-  bg: "bgSurface",
-  borderColor: "borderSubtle",
-  borderRadius: "12px",
-  borderStyle: "solid",
-  borderWidth: "1px",
-  boxShadow: "popover",
-  minW: "168px",
-  overscrollBehavior: "contain",
-  p: "xs",
-  zIndex: 30,
-  "&[data-entering]": {
-    animationDuration: "fast",
-    animationFillMode: "backwards",
-    animationName: "enter",
-    animationTimingFunction: "enter",
-  },
-  "&[data-exiting]": {
-    animationDuration: "fastest",
-    animationFillMode: "backwards",
-    animationName: "exit",
-    animationTimingFunction: "exit",
-  },
-});
+const MenuBody = lazy(async () => {
+  const body = await import("./menu-body");
 
-const list = css({
-  display: "flex",
-  flexDirection: "column",
-  outline: "none",
-});
-
-const itemClass = cva({
-  base: {
-    alignItems: "center",
-    borderRadius: "8px",
-    color: "textPrimary",
-    cursor: "pointer",
-    display: "flex",
-    fontSize: "ui",
-    fontWeight: "normal",
-    gap: "md",
-    minH: { base: "44px", md: "36px" },
-    outline: "none",
-    px: "lg",
-    "& svg": { flexShrink: 0 },
-    "&[data-focused]": { bg: "bgHover" },
-    // 面の差（bgHover と bgSurface は 1.4〜1.6:1）だけではフォーカスが見えないので、
-    // 他の操作部品と同じリングを内側に重ねる。
-    _focusVisible: {
-      outline: "2px solid",
-      outlineColor: "focusRing",
-      outlineOffset: "-2px",
-    },
-    _pointerCoarse: { minH: "44px" },
-  },
-  variants: {
-    danger: {
-      true: {
-        color: "dangerText",
-        "&[data-focused]": { bg: "dangerSubtle" },
-      },
-    },
-  },
+  return { default: body.MenuBody };
 });
 
 /**
- * 溢れる操作を開く「…」ボタン。開閉とキーボード操作は react-aria が持ち、
- * 右寄せで開く。項目のアイコンとラベルは呼び出し側が差し込む。
+ * 溢れる操作を開く「…」ボタン。右寄せで開く。項目は呼び出し側が差し込む。
+ * ポップオーバーの中身（と react-aria の Menu）は開くまで読み込まない（`./menu-body`）。
+ * 閉じるアニメーションのため、一度開いたらマウントは保つ。
  */
 export const Menu = ({
-  children,
+  items,
   label,
   onAction,
 }: {
-  children: ReactNode;
+  items: MenuAction[];
   /** トリガーの読み上げ名（例: その他の操作）。 */
   label: string;
   /** 選ばれた項目の id を知らせる。 */
   onAction: (id: string) => void;
-}) => (
-  <MenuTrigger>
-    <AriaButton aria-label={label} className={trigger}>
-      <EllipsisVertical aria-hidden="true" size={20} />
-    </AriaButton>
-    <Popover className={popover} placement="bottom end">
-      <AriaMenu
-        className={list}
-        onAction={(key) => {
-          onAction(String(key));
+}) => {
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [shown, setShown] = useState(false);
+  // 開いたときにどの項目へフォーカスを移すか（MenuTrigger と同じく ↑ は末尾、他は先頭）。
+  const [focusStrategy, setFocusStrategy] = useState<"first" | "last">("first");
+
+  const open = (strategy: "first" | "last") => {
+    setShown(true);
+    setFocusStrategy(strategy);
+    setIsOpen(true);
+  };
+
+  return (
+    <>
+      <AriaButton
+        aria-expanded={isOpen}
+        aria-haspopup="menu"
+        aria-label={label}
+        className={trigger}
+        onKeyDown={(event) => {
+          // WAI-ARIA の menu button は ↓/↑ でも開く（Enter/Space は押下で開く）。
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            open(event.key === "ArrowUp" ? "last" : "first");
+          }
         }}
+        onPress={() => {
+          if (isOpen) {
+            setIsOpen(false);
+          } else {
+            open("first");
+          }
+        }}
+        ref={triggerRef}
       >
-        {children}
-      </AriaMenu>
-    </Popover>
-  </MenuTrigger>
-);
-
-export type MenuItemProps = Omit<
-  ComponentProps<typeof AriaMenuItem>,
-  "children" | "className"
-> & {
-  children?: ReactNode;
-  /** 削除など破壊的な項目。赤字にし、フォーカス時の面も赤系にする。 */
-  danger?: boolean;
+        <EllipsisVertical aria-hidden="true" size={20} />
+      </AriaButton>
+      {shown ? (
+        <Suspense fallback={null}>
+          <MenuBody
+            autoFocus={focusStrategy}
+            isOpen={isOpen}
+            items={items}
+            onAction={onAction}
+            onOpenChange={setIsOpen}
+            triggerRef={triggerRef}
+          />
+        </Suspense>
+      ) : null}
+    </>
+  );
 };
-
-export const MenuItem = ({ children, danger, ...props }: MenuItemProps) => (
-  <AriaMenuItem {...props} className={cx(itemClass({ danger }))}>
-    {children}
-  </AriaMenuItem>
-);

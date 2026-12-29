@@ -28,9 +28,9 @@ export { Loading } from "./components/query-fallbacks/loading";
 
 export { Markdown } from "./components/markdown";
 
-export { Menu, MenuItem } from "./components/menu";
+export { Menu } from "./components/menu";
 
-export type { MenuItemProps } from "./components/menu";
+export type { MenuAction } from "./components/menu";
 
 export { MobileHeader } from "./components/mobile-header";
 
