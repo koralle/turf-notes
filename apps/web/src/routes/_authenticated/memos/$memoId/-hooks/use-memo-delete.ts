@@ -1,5 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
+import {
+  useCanGoBack,
+  useNavigate,
+  useRouter,
+  useRouterState,
+} from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -13,33 +18,61 @@ export const useMemoDelete = (memoId: string) => {
   const navigate = useNavigate();
   const router = useRouter();
   const canGoBack = useCanGoBack();
-  const { viaHistory } = useMemoBackState();
+  const { origin, viaHistory } = useMemoBackState();
   const backTarget = useMemoBackTarget();
   const queryClient = useQueryClient();
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const cleanUpOnLeave = useRef(false);
+  const pendingCleanUp = useRef(false);
+  const deletedAtKey = useRef<string | null>(null);
+
+  const location = useRouterState({
+    select: (routerState) => routerState.location,
+  });
+
+  const locationKey = location.state.__TSR_key ?? location.href;
 
   // 画面を離れてからキャッシュを捨てる。表示中に捨てると、この画面が消した
   // メモを取り直して 404 になる（React の use() もエラーになる）。
-  useEffect(
-    () => () => {
-      if (!cleanUpOnLeave.current) {
-        return;
+  useEffect(() => {
+    if (!pendingCleanUp.current || locationKey === deletedAtKey.current) {
+      return;
+    }
+
+    if (location.pathname === `/memos/${memoId}`) {
+      // 履歴が同じメモの URL に戻った場合、削除済みのメモを表示し続けないよう離脱する。
+      const originIsSameMemo =
+        origin?.kind === "path" && origin.href.startsWith(`/memos/${memoId}`);
+
+      if (origin === undefined || originIsSameMemo) {
+        void navigate({ replace: true, to: "/" });
+      } else {
+        void navigate({ ...backTarget, replace: true });
       }
 
-      // 削除したメモの詳細だけはもう取れないので、無効化ではなく捨てる（取り直すと 404 になる）。
-      queryClient.removeQueries({ queryKey: memoQuery(memoId).queryKey });
-      void queryClient.invalidateQueries({ queryKey: orpc.memos.key() });
-    },
-    [memoId, queryClient]
-  );
+      return;
+    }
+
+    pendingCleanUp.current = false;
+    // 削除したメモの詳細だけはもう取れないので、無効化ではなく捨てる（取り直すと 404 になる）。
+    queryClient.removeQueries({ queryKey: memoQuery(memoId).queryKey });
+    void queryClient.invalidateQueries({ queryKey: orpc.memos.key() });
+  }, [
+    backTarget,
+    location.pathname,
+    locationKey,
+    memoId,
+    navigate,
+    origin,
+    queryClient,
+  ]);
 
   const remove = useMutation({
     mutationFn: async () => await client.memos.delete({ id: memoId }),
     onSuccess: async () => {
       setDeleteDialogOpen(false);
-      cleanUpOnLeave.current = true;
+      deletedAtKey.current = locationKey;
+      pendingCleanUp.current = true;
       // タグの件数はタグ一覧・サイドバーが出している。
       void queryClient.invalidateQueries({ queryKey: orpc.tags.key() });
 

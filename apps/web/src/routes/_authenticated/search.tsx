@@ -102,10 +102,24 @@ function SearchPage() {
           <div className={backWrap}>
             <Link
               className={buttonClass({ size: "sm", variant: "outline" })}
+              onClick={(event) => {
+                if (
+                  event.button !== 0 ||
+                  event.metaKey ||
+                  event.ctrlKey ||
+                  event.shiftKey ||
+                  event.altKey
+                ) {
+                  return;
+                }
+
+                event.preventDefault();
+                goBack();
+              }}
               to="/"
             >
               <ArrowLeft aria-hidden="true" size={14} />
-              メモ一覧に戻る
+              戻る
             </Link>
           </div>
           <h1 className={heading}>「{q}」の検索結果</h1>

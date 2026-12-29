@@ -28,91 +28,77 @@ interface CreateTagInput {
   name: string;
 }
 
-/** ブラウザのセッションで RPC を呼び、作成されたメモの id を返す。 */
-const createMemo = async (
+interface RpcResult {
+  id: string;
+  name: string;
+  ok: boolean;
+  status: number;
+}
+
+/** ブラウザのセッションで RPC を呼び、結果の id/name を文字列で返す。 */
+const rpcCall = async (
   browser: Browser,
-  input: CreateMemoInput
-): Promise<string> => {
-  const result = await browser.evaluate<{
+  path: string,
+  payload: string
+): Promise<RpcResult> =>
+  await browser.evaluate<{
     id: string;
-    ok: boolean;
-    status: number;
-  }>(
-    `(async () => {
-      const response = await fetch("/rpc/memos/create", {
-        body: JSON.stringify({ json: ${JSON.stringify(input)} }),
-        headers: { "content-type": "application/json" },
-        method: "POST",
-      });
-      const body = await response.json();
-      return { id: body.json.id, ok: response.ok, status: response.status };
-    })()`
-  );
-
-  if (!result.ok) {
-    throw new Error(`memos.create failed: ${result.status}`);
-  }
-
-  return result.id;
-};
-
-/** ブラウザのセッションで RPC を呼び、作成されたタグを返す。 */
-const createTag = async (
-  browser: Browser,
-  input: CreateTagInput
-): Promise<{ id: number; name: string }> => {
-  const result = await browser.evaluate<{
-    id: number;
     name: string;
     ok: boolean;
     status: number;
   }>(
     `(async () => {
-      const response = await fetch("/rpc/tags/create", {
-        body: JSON.stringify({ json: ${JSON.stringify(input)} }),
+      const response = await fetch(${JSON.stringify(path)}, {
+        body: ${JSON.stringify(payload)},
         headers: { "content-type": "application/json" },
         method: "POST",
       });
-      const body = await response.json();
+      const body = await response.json().catch(() => null);
+      const id = body?.json?.id;
+      const name = body?.json?.name;
       return {
-        id: body.json.id,
-        name: body.json.name,
+        id: typeof id === "string" || typeof id === "number" ? String(id) : "",
+        name: typeof name === "string" ? name : "",
         ok: response.ok,
         status: response.status,
       };
     })()`
   );
 
-  if (!result.ok) {
+const createMemo = async (
+  browser: Browser,
+  input: CreateMemoInput
+): Promise<string> => {
+  const result = await rpcCall(
+    browser,
+    "/rpc/memos/create",
+    JSON.stringify({ json: input })
+  );
+
+  if (!result.ok || result.id === "") {
+    throw new Error(`memos.create failed: ${result.status}`);
+  }
+
+  return result.id;
+};
+
+const createTag = async (
+  browser: Browser,
+  input: CreateTagInput
+): Promise<{ id: number; name: string }> => {
+  const result = await rpcCall(
+    browser,
+    "/rpc/tags/create",
+    JSON.stringify({ json: input })
+  );
+
+  const id = Number(result.id);
+
+  if (!result.ok || !Number.isInteger(id) || id <= 0 || result.name === "") {
     throw new Error(`tags.create failed: ${result.status}`);
   }
 
-  return { id: result.id, name: result.name };
-};
-
-/** テストで作ったメモ・タグをブラウザのセッションで削除する。 */
-const deleteRpc = async (
-  browser: Browser,
-  path: "/rpc/memos/delete" | "/rpc/tags/delete",
-  id: string | number
-): Promise<void> => {
-  const result = await browser.evaluate<{
-    ok: boolean;
-    status: number;
-  }>(
-    `(async () => {
-      const response = await fetch(${JSON.stringify(path)}, {
-        body: JSON.stringify({ json: { id: ${JSON.stringify(id)} } }),
-        headers: { "content-type": "application/json" },
-        method: "POST",
-      });
-      return { ok: response.ok, status: response.status };
-    })()`
-  );
-
-  if (!result.ok && result.status !== 404) {
-    throw new Error(`${path} failed: ${result.status}`);
-  }
+  return { id, name: result.name };
 };
 
 /** Link の state はハイドレーション後にしか効かないので、操作前に待つ。 */
@@ -156,44 +142,30 @@ export const backTest = test.extend<{ seeded: SeededMemo }>({
     const titleA = `参照元メモ-${suffix}`;
 
     const tag = await createTag(browser, { kind: "theme", name: tagName });
-    const createdMemoIds: string[] = [];
 
-    try {
-      const memoB = await createMemo(browser, {
-        body: `${body}（参照先）`,
-        title: titleB,
-      });
+    const memoB = await createMemo(browser, {
+      body: `${body}（参照先）`,
+      title: titleB,
+    });
 
-      createdMemoIds.push(memoB);
+    const memoA = await createMemo(browser, {
+      body: `${body}（参照元）`,
+      linkIds: [memoB],
+      race: {
+        date: "2026-11-02",
+        name: "戻る検証レース",
+        number: 11,
+        venue: "東京",
+      },
+      tagIds: [tag.id],
+      title: titleA,
+    });
 
-      const memoA = await createMemo(browser, {
-        body: `${body}（参照元）`,
-        linkIds: [memoB],
-        race: {
-          date: "2026-11-02",
-          name: "戻る検証レース",
-          number: 11,
-          venue: "東京",
-        },
-        tagIds: [tag.id],
-        title: titleA,
-      });
-
-      createdMemoIds.push(memoA);
-
-      await use({
-        body,
-        memoA: { id: memoA, title: titleA },
-        memoB: { id: memoB, title: titleB },
-        tag,
-      });
-    } finally {
-      await Promise.all(
-        createdMemoIds.toReversed().map(async (id) => {
-          await deleteRpc(browser, "/rpc/memos/delete", id);
-        })
-      );
-      await deleteRpc(browser, "/rpc/tags/delete", tag.id);
-    }
+    await use({
+      body,
+      memoA: { id: memoA, title: titleA },
+      memoB: { id: memoB, title: titleB },
+      tag,
+    });
   },
 });

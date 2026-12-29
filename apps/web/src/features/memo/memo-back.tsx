@@ -1,3 +1,4 @@
+/* oxlint-disable jsx-a11y/prefer-tag-over-role -- ハイドレーション前は行き先が確定しないので、URL を持たないプレースホルダを出す */
 import {
   Link,
   useCanGoBack,
@@ -7,8 +8,10 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import type { HistoryState } from "@tanstack/react-router";
+import { buttonClass } from "@turf-notes/ui";
 import { ArrowLeft } from "lucide-react";
 import { startTransition, useMemo } from "react";
+import { cx } from "styled-system/css";
 import * as v from "valibot";
 
 /**
@@ -59,7 +62,62 @@ export const useMemoPathOriginState = () => {
     select: (routerState) => routerState.location.href,
   });
 
-  return useMemo(() => memoOriginState({ href, kind: "path" }), [href]);
+  const pathname = useRouterState({
+    select: (routerState) => routerState.location.pathname,
+  });
+
+  const searchStr = useRouterState({
+    select: (routerState) => routerState.location.searchStr,
+  });
+
+  return useMemo(() => {
+    if (pathname === "/") {
+      return memoOriginState(undefined);
+    }
+
+    const tagMatch = /^\/tags\/(?<tagId>[^/]+)\/?$/u.exec(pathname);
+
+    if (tagMatch?.groups?.["tagId"] !== undefined) {
+      return memoOriginState({ kind: "tag", tagId: tagMatch.groups["tagId"] });
+    }
+
+    const raceMatch =
+      /^\/races\/(?<date>[^/]+)\/(?<venue>[^/]+)\/(?<raceNumber>[^/]+)\/?$/u.exec(
+        pathname
+      );
+
+    if (
+      raceMatch?.groups?.["date"] !== undefined &&
+      raceMatch.groups["venue"] !== undefined &&
+      raceMatch.groups["raceNumber"] !== undefined
+    ) {
+      return memoOriginState({
+        date: raceMatch.groups["date"],
+        kind: "race",
+        raceNumber: raceMatch.groups["raceNumber"],
+        venue: raceMatch.groups["venue"],
+      });
+    }
+
+    if (pathname === "/search") {
+      const q = new URLSearchParams(searchStr).get("q");
+
+      if (q !== null) {
+        return memoOriginState({ kind: "search", q });
+      }
+    }
+
+    const memoMatch = /^\/memos\/(?<memoId>[^/]+)\/?$/u.exec(pathname);
+
+    if (memoMatch?.groups?.["memoId"] !== undefined) {
+      return memoOriginState({
+        kind: "memo",
+        memoId: memoMatch.groups["memoId"],
+      });
+    }
+
+    return memoOriginState({ href, kind: "path" });
+  }, [href, pathname, searchStr]);
 };
 
 /** メモ詳細から編集画面へ移るときに、戻り先が詳細であることを示す state。 */
@@ -188,10 +246,15 @@ export const MemoBackLink = ({ className }: { className: string }) => {
   const { origin } = useMemoBackState();
   const target = memoBackTarget(origin);
 
+  const linkClass = cx(
+    buttonClass({ size: "md", variant: "outline" }),
+    className
+  );
+
   // ハイドレーション前は行き先が確定しないので、URL を持たない表示だけ出す。
   if (!hydrated) {
     return (
-      <span className={className}>
+      <span className={linkClass} role="link">
         <ArrowLeft aria-hidden="true" size={14} />
         戻る
       </span>
@@ -201,7 +264,7 @@ export const MemoBackLink = ({ className }: { className: string }) => {
   return (
     <Link
       {...target}
-      className={className}
+      className={linkClass}
       onClick={(event) => {
         // 修飾キー付きクリックは新しいタブで開けるよう、ブラウザの既定に任せる。
         if (
@@ -217,9 +280,10 @@ export const MemoBackLink = ({ className }: { className: string }) => {
         event.preventDefault();
         goBack();
       }}
+      title={memoBackLabel(origin)}
     >
       <ArrowLeft aria-hidden="true" size={14} />
-      {memoBackLabel(origin)}
+      戻る
     </Link>
   );
 };

@@ -147,6 +147,33 @@ backTest.describe("戻るボタンの仕様", { session: "me" }, () => {
   );
 
   backTest(
+    "検索モーダルで同じメモを開き直したあとに削除しても、削除した画面に留まらない",
+    async ({ app, browser, screen, seeded }) => {
+      await openMobile(app, browser, `/tags/${seeded.tag.id}`);
+      await screen
+        .getByRole("link", { name: new RegExp(seeded.memoA.title, "u") })
+        .tap();
+      await screen.getByRole("heading", seeded.memoA.title).waitFor();
+      await screen.getByRole("button", "検索", { visible: true }).tap();
+      await screen
+        .getByLabel("メモを検索")
+        .pressSequentially(seeded.memoA.title);
+      await screen
+        .getByRole("option", new RegExp(seeded.memoA.title, "u"))
+        .tap();
+      await screen.getByRole("heading", seeded.memoA.title).waitFor();
+      await screen.getByRole("button", "その他の操作", { visible: true }).tap();
+      await screen.getByRole("menuitem", "削除").tap();
+      await screen.getByRole("button", "削除", { visible: true }).tap();
+
+      await expect(browser).toHaveURL(`/tags/${seeded.tag.id}`);
+      await expect(
+        screen.getByRole("heading", { name: seeded.tag.name })
+      ).toBeVisible();
+    }
+  );
+
+  backTest(
     "既存メモを編集して戻ると、詳細を経てタグ詳細へ戻る",
     async ({ app, browser, screen, seeded }) => {
       await openMobile(app, browser, `/tags/${seeded.tag.id}`);
@@ -294,9 +321,7 @@ backTest.describe("戻るボタンの仕様", { session: "me" }, () => {
         .tap();
       await screen.getByRole("heading", seeded.memoA.title).waitFor();
 
-      const backLink = screen.getByRole("link", "タグに戻る", {
-        visible: true,
-      });
+      const backLink = screen.getByRole("link", "戻る", { visible: true });
 
       await backLink.waitFor();
       await backLink.tap();

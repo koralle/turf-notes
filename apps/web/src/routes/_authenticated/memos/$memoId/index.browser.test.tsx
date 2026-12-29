@@ -37,9 +37,10 @@ describe("メモ詳細", () => {
       .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
       .toBeVisible();
 
-    const backLink = page.getByRole("link", { name: "メモ一覧に戻る" });
+    const backLink = page.getByRole("link", { name: "戻る" });
 
     await expect.element(backLink).toHaveAttribute("href", "/");
+    await expect.element(backLink).toHaveAttribute("title", "メモ一覧に戻る");
     backLink.element().focus();
     await expect.element(backLink).toHaveFocus();
     await expect.element(page.getByText("参照しているメモ")).toBeVisible();
@@ -303,9 +304,10 @@ describe("メモ詳細", () => {
     await expect
       .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
       .toBeVisible();
-    const backLink = page.getByRole("link", { name: "タグに戻る" });
+    const backLink = page.getByRole("link", { name: "戻る" });
 
     await expect.element(backLink).toHaveAttribute("href", "/tags/3");
+    await expect.element(backLink).toHaveAttribute("title", "タグに戻る");
     await userEvent.click(backLink);
 
     await expect.poll(() => router.state.location.pathname).toBe("/tags/3");
@@ -429,7 +431,7 @@ describe("メモ詳細", () => {
     await expect
       .poll(() => router.state.location.pathname)
       .toBe(`/memos/${validMemoId}`);
-    await userEvent.click(page.getByRole("link", { name: "タグに戻る" }));
+    await userEvent.click(page.getByRole("link", { name: "戻る" }));
     await expect.poll(() => router.state.location.pathname).toBe("/tags/3");
   });
 
