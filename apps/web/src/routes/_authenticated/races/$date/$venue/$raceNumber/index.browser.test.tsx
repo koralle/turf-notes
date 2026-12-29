@@ -83,6 +83,38 @@ describe("レースページ", () => {
     expect(main.scrollWidth).toBeLessThanOrEqual(main.clientWidth);
   });
 
+  test("レースのメモを開いて戻ると、そのレースページへ戻る", async () => {
+    network.use(
+      rpcMockHandler({
+        memos: {
+          forRace: mockImpl.memos.forRace.handler(() => ({
+            items: [sodashiMemo],
+          })),
+        },
+      })
+    );
+
+    await page.viewport(390, 844);
+    const router = await renderApp(validPath);
+
+    await expect.element(page.getByText(sodashiMemo.heading)).toBeVisible();
+    await userEvent.click(
+      page.getByRole("link", { name: /ソダシは道中で力みが出た/u })
+    );
+    await expect
+      .element(page.getByRole("heading", { name: sodashiMemo.heading }))
+      .toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect
+      .poll(() => router.state.location.pathname)
+      .toBe(decodeURIComponent(validPath));
+    await expect
+      .element(page.getByRole("heading", { name: /東京 11R/u }))
+      .toBeVisible();
+  });
+
   test("モバイルの戻るは、履歴が無ければホームへ移動する", async () => {
     await page.viewport(390, 844);
 

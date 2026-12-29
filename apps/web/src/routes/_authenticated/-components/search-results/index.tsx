@@ -1,7 +1,7 @@
 import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 import { EmptyState, LoadMore } from "@turf-notes/ui";
 import { SearchX } from "lucide-react";
-import { memo } from "react";
+import { memo, useMemo } from "react";
 import { css } from "styled-system/css";
 
 import { QueryBoundary } from "../../../../components/query-boundary";
@@ -18,6 +18,7 @@ const results = css({
 const SearchResultsList = memo(({ q }: { q: string }) => {
   const list = useSuspenseInfiniteQuery(memoSearchListQuery(q));
   const items = list.data.pages.flatMap((page) => page.items);
+  const origin = useMemo(() => ({ kind: "search" as const, q }), [q]);
 
   if (items.length === 0) {
     return (
@@ -29,7 +30,7 @@ const SearchResultsList = memo(({ q }: { q: string }) => {
 
   return (
     <>
-      <MemoList memos={items} />
+      <MemoList memos={items} origin={origin} />
       {list.hasNextPage ? (
         <LoadMore
           action={async () => {

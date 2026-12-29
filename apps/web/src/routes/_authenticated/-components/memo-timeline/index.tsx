@@ -4,6 +4,7 @@ import { EmptyState, LoadMore, buttonClass } from "@turf-notes/ui";
 import { NotebookText, Plus } from "lucide-react";
 import { memo } from "react";
 
+import { useMemoPathOriginState } from "../../../../features/memo/memo-back";
 import { MemoList } from "../../../../features/memo/memo-row";
 import { memoListQuery } from "../../../../rpc/queries";
 
@@ -11,12 +12,13 @@ import { memoListQuery } from "../../../../rpc/queries";
 export const Timeline = memo(() => {
   const list = useSuspenseInfiniteQuery(memoListQuery());
   const items = list.data.pages.flatMap((page) => page.items);
+  const newMemoState = useMemoPathOriginState();
 
   if (items.length === 0) {
     return (
       <EmptyState
         action={
-          <Link className={buttonClass()} to="/memos/new">
+          <Link className={buttonClass()} state={newMemoState} to="/memos/new">
             <Plus aria-hidden="true" size={14} />
             新規メモ
           </Link>

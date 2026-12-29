@@ -12,6 +12,7 @@ import {
 } from "react";
 import { cx } from "styled-system/css";
 
+import { useMemoPathOriginState } from "../memo/memo-back";
 import { MobileSearchButton } from "../search";
 import { DRAWER_ID, newMemo } from "./styles";
 
@@ -31,6 +32,7 @@ const MobileNavDrawer = lazy(async () => {
 export const MobileNav = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
+  const newMemoState = useMemoPathOriginState();
 
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
@@ -91,6 +93,7 @@ export const MobileNav = () => {
                 buttonClass({ size: "icon", variant: "subtle" }),
                 newMemo
               )}
+              state={newMemoState}
               to="/memos/new"
             >
               <Plus aria-hidden="true" nonScalingStroke size={20} />

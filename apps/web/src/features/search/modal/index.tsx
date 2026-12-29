@@ -14,6 +14,7 @@ import { css } from "styled-system/css";
 import { visuallyHidden } from "styled-system/patterns";
 
 import { useDebouncedValue } from "../../../hooks/use-debounced-value";
+import { useMemoPathOriginState } from "../../memo/memo-back";
 import { searchStatusText, useSearchState } from "../use-search-state";
 import { SearchFooter } from "./footer";
 import {
@@ -127,7 +128,9 @@ export const SearchModalContent = ({
   onClose: TransitionFunction;
 }) => {
   const navigate = useNavigate();
+  const memoOrigin = useMemoPathOriginState();
   const [query, setQuery] = useState("");
+
   const inputRef = useRef<HTMLInputElement>(null);
   const hintId = useId();
   const listboxId = useId();
@@ -162,7 +165,11 @@ export const SearchModalContent = ({
 
   const select = async (id: MemoSummary["id"]) => {
     await onClose();
-    await navigate({ params: { memoId: id }, to: "/memos/$memoId" });
+    await navigate({
+      params: { memoId: id },
+      state: memoOrigin,
+      to: "/memos/$memoId",
+    });
   };
 
   const clear = () => {

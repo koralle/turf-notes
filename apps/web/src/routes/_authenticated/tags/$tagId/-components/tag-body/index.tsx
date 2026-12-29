@@ -7,11 +7,14 @@ import type { MemoSummary } from "@turf-notes/api-contract/schemas";
 import type { TagId } from "@turf-notes/domain";
 import { EmptyState, LoadMore, MobileHeader } from "@turf-notes/ui";
 import { Tag } from "lucide-react";
-import { startTransition, useState } from "react";
+import { startTransition, useMemo, useState } from "react";
 import { css } from "styled-system/css";
 
 import { MemoList } from "../../../../../../features/memo/memo-row";
-import { MobileBackButton } from "../../../../../../features/mobile-nav/back-button";
+import {
+  MobileBackButton,
+  useGoBackOr,
+} from "../../../../../../features/mobile-nav/back-button";
 import { MobileSearchButton } from "../../../../../../features/search";
 import { TagDialogs } from "../../../../../../features/tag";
 import { tagMemosQuery, tagsQuery } from "../../../../../../rpc/queries";
@@ -30,6 +33,7 @@ const timeline = css({
 
 export const TagBody = ({ id }: { id: TagId }) => {
   const navigate = useNavigate();
+  const goBack = useGoBackOr("/tags");
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
@@ -55,15 +59,7 @@ export const TagBody = ({ id }: { id: TagId }) => {
   return (
     <>
       <MobileHeader
-        leading={
-          <MobileBackButton
-            onBack={() => {
-              startTransition(() => {
-                void navigate({ to: "/tags" });
-              });
-            }}
-          />
-        }
+        leading={<MobileBackButton onBack={goBack} />}
         trailing={
           <>
             <MobileSearchButton />
@@ -80,7 +76,7 @@ export const TagBody = ({ id }: { id: TagId }) => {
         tag={tag}
       />
       <div className={timeline}>
-        <TagMemoList items={items} />
+        <TagMemoList items={items} tagId={String(id)} />
         {memoList.hasNextPage ? (
           <LoadMore
             action={async () => {
@@ -95,7 +91,9 @@ export const TagBody = ({ id }: { id: TagId }) => {
           editOpen={editOpen}
           onDeleteOpenChange={setDeleteOpen}
           onDeleted={() => {
-            void navigate({ to: "/tags" });
+            startTransition(() => {
+              void navigate({ to: "/tags" });
+            });
           }}
           onEditOpenChange={setEditOpen}
           tag={tag}
@@ -105,7 +103,15 @@ export const TagBody = ({ id }: { id: TagId }) => {
   );
 };
 
-const TagMemoList = ({ items }: { items: MemoSummary[] }) => {
+const TagMemoList = ({
+  items,
+  tagId,
+}: {
+  items: MemoSummary[];
+  tagId: string;
+}) => {
+  const origin = useMemo(() => ({ kind: "tag" as const, tagId }), [tagId]);
+
   if (items.length === 0) {
     return (
       <EmptyState icon={<Tag size={28} />}>
@@ -114,5 +120,5 @@ const TagMemoList = ({ items }: { items: MemoSummary[] }) => {
     );
   }
 
-  return <MemoList memos={items} />;
+  return <MemoList memos={items} origin={origin} />;
 };

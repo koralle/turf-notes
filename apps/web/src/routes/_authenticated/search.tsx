@@ -2,16 +2,19 @@ import {
   createFileRoute,
   Link,
   redirect,
+  useCanGoBack,
   useNavigate,
 } from "@tanstack/react-router";
 import { MobileHeader, buttonClass } from "@turf-notes/ui";
 import { ArrowLeft } from "lucide-react";
-import { startTransition } from "react";
 import { css } from "styled-system/css";
 import { visuallyHidden } from "styled-system/patterns";
 
 import { ReadError } from "../../components/query-fallbacks";
-import { MobileBackButton } from "../../features/mobile-nav/back-button";
+import {
+  MobileBackButton,
+  useGoBackOr,
+} from "../../features/mobile-nav/back-button";
 import { MobileSearchButton } from "../../features/search";
 import {
   searchStatusText,
@@ -70,6 +73,9 @@ const heading = css({
 function SearchPage() {
   const { q } = Route.useLoaderData();
   const navigate = useNavigate();
+  const canGoBack = useCanGoBack();
+  const goBack = useGoBackOr("/");
+  const backLabel = canGoBack ? "前の画面に戻る" : "メモ一覧に戻る";
   const searchState = useSearchState(q);
 
   const search = (next: string) => {
@@ -91,26 +97,33 @@ function SearchPage() {
   return (
     <>
       <MobileHeader
-        leading={
-          <MobileBackButton
-            onBack={() => {
-              startTransition(() => {
-                void navigate({ to: "/" });
-              });
-            }}
-          />
-        }
+        leading={<MobileBackButton onBack={goBack} />}
         trailing={<MobileSearchButton />}
       />
       <div className={frame}>
         <div className={header}>
           <div className={backWrap}>
             <Link
-              className={buttonClass({ size: "sm", variant: "outline" })}
+              className={buttonClass({ size: "md", variant: "outline" })}
+              onClick={(event) => {
+                if (
+                  event.button !== 0 ||
+                  event.metaKey ||
+                  event.ctrlKey ||
+                  event.shiftKey ||
+                  event.altKey
+                ) {
+                  return;
+                }
+
+                event.preventDefault();
+                goBack();
+              }}
+              title={backLabel}
               to="/"
             >
               <ArrowLeft aria-hidden="true" size={14} />
-              メモ一覧に戻る
+              {backLabel}
             </Link>
           </div>
           <h1 className={heading}>「{q}」の検索結果</h1>

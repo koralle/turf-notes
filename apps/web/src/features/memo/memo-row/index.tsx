@@ -5,6 +5,8 @@ import { CalendarDays, Link2 } from "lucide-react";
 import { ViewTransition, memo, useEffect, useState } from "react";
 import { css } from "styled-system/css";
 
+import { memoOriginState } from "../memo-back";
+import type { MemoDetailOrigin } from "../memo-back";
 import { excerptAfterHeading } from "./excerpt";
 
 const list = css({ display: "flex", flexDirection: "column", gap: "lg" });
@@ -154,69 +156,79 @@ const groupLabelOf = (ms: number, todayKey: string, yesterdayKey: string) => {
  * メモを日付ごとにまとめて並べる（Apple メモの一覧と同型）。
  * 日付は JST で「今日／昨日／日付」で区切り、時刻は行頭に残す。
  */
-export const MemoList = memo(({ memos }: { memos: MemoSummary[] }) => {
-  const [now, setNow] = useState(() => Date.now());
-  // 日をまたいだら「今日／昨日」の区切りを付け直す（日が変わらない間は再描画しない）
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setNow((prev) => {
-        const next = Date.now();
+export const MemoList = memo(
+  ({
+    memos,
+    origin,
+  }: {
+    memos: MemoSummary[];
+    origin?: MemoDetailOrigin | undefined;
+  }) => {
+    const [now, setNow] = useState(() => Date.now());
+    // 日をまたいだら「今日／昨日」の区切りを付け直す（日が変わらない間は再描画しない）
+    useEffect(() => {
+      const timer = setInterval(() => {
+        setNow((prev) => {
+          const next = Date.now();
 
-        return dayKey(next) === dayKey(prev) ? prev : next;
-      });
-    }, 60_000);
+          return dayKey(next) === dayKey(prev) ? prev : next;
+        });
+      }, 60_000);
 
-    return () => {
-      clearInterval(timer);
-    };
-  }, []);
-  const todayKey = dayKey(now);
-  const yesterdayKey = dayKey(now - 24 * 60 * 60 * 1000);
+      return () => {
+        clearInterval(timer);
+      };
+    }, []);
+    const todayKey = dayKey(now);
+    const yesterdayKey = dayKey(now - 24 * 60 * 60 * 1000);
 
-  const groups: { key: string; label: string; items: MemoSummary[] }[] = [];
+    const groups: { key: string; label: string; items: MemoSummary[] }[] = [];
 
-  for (const item of memos) {
-    const key = dayKey(item.createdAt);
-    const last = groups.at(-1);
+    for (const item of memos) {
+      const key = dayKey(item.createdAt);
+      const last = groups.at(-1);
 
-    if (last?.key === key) {
-      last.items.push(item);
-    } else {
-      groups.push({
-        items: [item],
-        key,
-        label: groupLabelOf(item.createdAt, todayKey, yesterdayKey),
-      });
+      if (last?.key === key) {
+        last.items.push(item);
+      } else {
+        groups.push({
+          items: [item],
+          key,
+          label: groupLabelOf(item.createdAt, todayKey, yesterdayKey),
+        });
+      }
     }
-  }
 
-  return (
-    <div className={css({ display: "flex", flexDirection: "column" })}>
-      {groups.map((groupItem) => (
-        <section className={group} key={groupItem.key}>
-          <h2 className={groupLabel}>
-            <span className={groupLabelText}>
-              <CalendarDays
-                aria-hidden="true"
-                className={groupIcon}
-                size={15}
-              />
-              {groupItem.label}
-            </span>
-            <span className={groupCount}>{`${groupItem.items.length}件`}</span>
-          </h2>
-          <div className={list}>
-            {groupItem.items.map((item) => (
-              <ViewTransition key={item.id}>
-                <MemoRow memo={item} />
-              </ViewTransition>
-            ))}
-          </div>
-        </section>
-      ))}
-    </div>
-  );
-});
+    return (
+      <div className={css({ display: "flex", flexDirection: "column" })}>
+        {groups.map((groupItem) => (
+          <section className={group} key={groupItem.key}>
+            <h2 className={groupLabel}>
+              <span className={groupLabelText}>
+                <CalendarDays
+                  aria-hidden="true"
+                  className={groupIcon}
+                  size={15}
+                />
+                {groupItem.label}
+              </span>
+              <span
+                className={groupCount}
+              >{`${groupItem.items.length}件`}</span>
+            </h2>
+            <div className={list}>
+              {groupItem.items.map((item) => (
+                <ViewTransition key={item.id}>
+                  <MemoRow memo={item} origin={origin} />
+                </ViewTransition>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    );
+  }
+);
 
 MemoList.displayName = "MemoList";
 
@@ -294,14 +306,23 @@ export const MemoRowCard = memo(
 
 MemoRowCard.displayName = "MemoRowCard";
 
-export const MemoRow = memo(({ memo: item }: { memo: MemoSummary }) => (
-  <Link
-    className={`${rowLink} memo-row`}
-    params={{ memoId: item.id }}
-    to="/memos/$memoId"
-  >
-    <MemoRowCard memo={item} shareTitle />
-  </Link>
-));
+export const MemoRow = memo(
+  ({
+    memo: item,
+    origin,
+  }: {
+    memo: MemoSummary;
+    origin?: MemoDetailOrigin | undefined;
+  }) => (
+    <Link
+      className={`${rowLink} memo-row`}
+      params={{ memoId: item.id }}
+      state={memoOriginState(origin)}
+      to="/memos/$memoId"
+    >
+      <MemoRowCard memo={item} shareTitle />
+    </Link>
+  )
+);
 
 MemoRow.displayName = "MemoRow";

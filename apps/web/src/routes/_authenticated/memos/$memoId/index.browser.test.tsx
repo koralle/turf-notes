@@ -1,13 +1,16 @@
 import { ORPCError } from "@orpc/client";
+import type { HistoryState } from "@tanstack/react-router";
 import type { MemoDetail } from "@turf-notes/api-contract/schemas";
 import { memoId } from "@turf-notes/domain";
 import { network } from "virtual:msw";
 import { afterEach, describe, expect, test } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import { memoOriginState } from "../../../../features/memo/memo-back";
 import { renderApp } from "../../../../mocks/route.test-utils";
 import {
   defaultMemoDetail,
+  defaultMemos,
   mockImpl,
   rpcMockHandler,
 } from "../../../../mocks/rpc";
@@ -39,6 +42,7 @@ describe("メモ詳細", () => {
     const backLink = page.getByRole("link", { name: "メモ一覧に戻る" });
 
     await expect.element(backLink).toHaveAttribute("href", "/");
+    await expect.element(backLink).toHaveAttribute("title", "メモ一覧に戻る");
     backLink.element().focus();
     await expect.element(backLink).toHaveFocus();
     await expect.element(page.getByText("参照しているメモ")).toBeVisible();
@@ -135,6 +139,86 @@ describe("メモ詳細", () => {
     expect(router.state.location.pathname).toBe(`/memos/${validMemoId}`);
   });
 
+  test("タグ詳細から開いたメモを削除すると、タグ詳細へ移動する", async () => {
+    const router = await renderApp("/tags/3");
+
+    await userEvent.click(
+      page.getByRole("link", { name: /ソダシは道中で力みが出た/u })
+    );
+    await expect
+      .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
+      .toBeVisible();
+    await openMenuAndChoose("削除");
+    await userEvent.click(page.getByRole("button", { name: "削除" }));
+
+    await expect.poll(() => router.state.location.pathname).toBe("/tags/3");
+  });
+
+  test("同じメモの履歴に戻る削除でも、削除した画面に留まらない", async () => {
+    await page.viewport(390, 844);
+    const router = await renderApp(`/memos/${validMemoId}`);
+
+    await router.navigate({
+      params: { memoId: validMemoId },
+      state: memoOriginState({ kind: "memo", memoId: validMemoId }),
+      to: "/memos/$memoId",
+    });
+    await router.navigate({
+      params: { memoId: validMemoId },
+      state: memoOriginState({
+        href: `/memos/${validMemoId}`,
+        kind: "path",
+      }),
+      to: "/memos/$memoId",
+    });
+    await expect
+      .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
+      .toBeVisible();
+
+    await openMenuAndChoose("削除");
+    await userEvent.click(page.getByRole("button", { name: "削除" }));
+
+    await expect.poll(() => router.state.location.pathname).toBe("/");
+  });
+
+  test("削除したメモはタグ詳細の一覧からも消える", async () => {
+    let deleted = false;
+
+    network.use(
+      rpcMockHandler({
+        memos: {
+          delete: mockImpl.memos.delete.handler(() => {
+            deleted = true;
+
+            return { ok: true };
+          }),
+          list: mockImpl.memos.list.handler(() => ({
+            items: defaultMemos.filter(
+              (memo) => !deleted || memo.id !== defaultMemoDetail.id
+            ),
+            nextCursor: null,
+          })),
+        },
+      })
+    );
+
+    const router = await renderApp("/tags/3");
+
+    await userEvent.click(
+      page.getByRole("link", { name: /ソダシは道中で力みが出た/u })
+    );
+    await expect
+      .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
+      .toBeVisible();
+    await openMenuAndChoose("削除");
+    await userEvent.click(page.getByRole("button", { name: "削除" }));
+
+    await expect.poll(() => router.state.location.pathname).toBe("/tags/3");
+    await expect
+      .element(page.getByText(defaultMemoDetail.heading))
+      .not.toBeInTheDocument();
+  });
+
   test("レース・参照・被参照が無いメモでも詳細を出し、被参照は並べる", async () => {
     const custom: MemoDetail = {
       ...defaultMemoDetail,
@@ -171,7 +255,55 @@ describe("メモ詳細", () => {
       .toBeVisible();
   });
 
-  test("モバイルの戻るは、履歴が無ければホームへ移動する", async () => {
+  test("参照リンクで開いたメモの戻るは、参照元のメモへ戻る", async () => {
+    await page.viewport(390, 844);
+
+    const source: MemoDetail = {
+      ...defaultMemoDetail,
+      backlinks: [],
+      heading: "参照元のメモ",
+      id: validMemoId,
+      links: [{ heading: "参照先のメモ", id: otherMemoId }],
+      title: "参照元のメモ",
+    };
+
+    const target: MemoDetail = {
+      ...defaultMemoDetail,
+      backlinks: [],
+      heading: "参照先のメモ",
+      id: otherMemoId,
+      links: [],
+      title: "参照先のメモ",
+    };
+
+    network.use(
+      rpcMockHandler({
+        memos: {
+          detail: mockImpl.memos.detail.handler(({ input }) =>
+            input.id === otherMemoId ? target : source
+          ),
+        },
+      })
+    );
+
+    const router = await renderApp(`/memos/${validMemoId}`);
+
+    await userEvent.click(page.getByRole("link", { name: "参照先のメモ" }));
+    await expect
+      .element(page.getByRole("heading", { name: "参照先のメモ" }))
+      .toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect
+      .poll(() => router.state.location.pathname)
+      .toBe(`/memos/${validMemoId}`);
+    await expect
+      .element(page.getByRole("heading", { name: "参照元のメモ" }))
+      .toBeVisible();
+  });
+
+  test("モバイルの戻るは、一覧以外から開いたときホームへ移動する", async () => {
     await page.viewport(390, 844);
 
     const router = await renderApp(`/memos/${validMemoId}`);
@@ -181,25 +313,193 @@ describe("メモ詳細", () => {
     await expect.poll(() => router.state.location.pathname).toBe("/");
   });
 
-  test("モバイルの戻るは、履歴があれば前の画面へ戻る", async () => {
+  test("タグ詳細から開いたメモの戻るは、そのタグ詳細へ移動する", async () => {
     await page.viewport(390, 844);
+    const router = await renderApp("/tags/3");
 
-    const router = await renderApp("/");
     await expect
-      .element(page.getByText("ソダシは道中で力みが出た"))
+      .element(page.getByRole("heading", { name: "展開" }))
       .toBeVisible();
-
-    await router.navigate({
-      to: "/memos/$memoId",
-      params: { memoId: validMemoId },
-    });
+    await userEvent.click(
+      page.getByRole("link", { name: /ソダシは道中で力みが出た/u })
+    );
     await expect
       .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
       .toBeVisible();
 
     await userEvent.click(page.getByRole("button", { name: "戻る" }));
 
-    await expect.poll(() => router.state.location.pathname).toBe("/");
+    await expect.poll(() => router.state.location.pathname).toBe("/tags/3");
+    await expect
+      .element(page.getByRole("heading", { name: "展開" }))
+      .toBeVisible();
+  });
+
+  test("タグ詳細から開いたメモを編集して戻っても、タグ詳細へ戻れる", async () => {
+    await page.viewport(390, 844);
+    const router = await renderApp("/tags/3");
+
+    await userEvent.click(
+      page.getByRole("link", { name: /ソダシは道中で力みが出た/u })
+    );
+    await expect
+      .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
+      .toBeVisible();
+    await openMenuAndChoose("編集");
+    await expect
+      .element(page.getByRole("form", { name: "メモを編集" }))
+      .toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+    await expect
+      .poll(() => router.state.location.pathname)
+      .toBe(`/memos/${validMemoId}`);
+    await expect
+      .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
+      .toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+    await expect.poll(() => router.state.location.pathname).toBe("/tags/3");
+  });
+
+  test("タグ詳細から開いたメモのデスクトップの戻るリンクで、そのタグ詳細へ移動する", async () => {
+    const router = await renderApp("/tags/3");
+
+    await userEvent.click(
+      page.getByRole("link", { name: /ソダシは道中で力みが出た/u })
+    );
+    await expect
+      .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
+      .toBeVisible();
+    const backLink = page.getByRole("link", { name: "タグに戻る" });
+
+    await expect.element(backLink).toHaveAttribute("href", "/tags/3");
+    await expect.element(backLink).toHaveAttribute("title", "タグに戻る");
+    await userEvent.click(backLink);
+
+    await expect.poll(() => router.state.location.pathname).toBe("/tags/3");
+  });
+
+  test("参照リンクで開いたメモを削除すると、参照元のメモへ戻る", async () => {
+    await page.viewport(390, 844);
+
+    const source: MemoDetail = {
+      ...defaultMemoDetail,
+      backlinks: [],
+      heading: "参照元のメモ",
+      id: validMemoId,
+      links: [{ heading: "参照先のメモ", id: otherMemoId }],
+      title: "参照元のメモ",
+    };
+
+    const target: MemoDetail = {
+      ...defaultMemoDetail,
+      backlinks: [],
+      heading: "参照先のメモ",
+      id: otherMemoId,
+      links: [],
+      title: "参照先のメモ",
+    };
+
+    network.use(
+      rpcMockHandler({
+        memos: {
+          detail: mockImpl.memos.detail.handler(({ input }) =>
+            input.id === otherMemoId ? target : source
+          ),
+        },
+      })
+    );
+
+    const router = await renderApp("/tags/3");
+
+    await userEvent.click(
+      page.getByRole("link", { name: /ソダシは道中で力みが出た/u })
+    );
+    await userEvent.click(page.getByRole("link", { name: "参照先のメモ" }));
+    await expect
+      .element(page.getByRole("heading", { name: "参照先のメモ" }))
+      .toBeVisible();
+    await openMenuAndChoose("削除");
+    await userEvent.click(page.getByRole("button", { name: "削除" }));
+
+    await expect
+      .poll(() => router.state.location.pathname)
+      .toBe(`/memos/${validMemoId}`);
+    await expect
+      .element(page.getByRole("heading", { name: "参照元のメモ" }))
+      .toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect.poll(() => router.state.location.pathname).toBe("/tags/3");
+  });
+
+  test("履歴を戻れないときは race の origin へ移動する", async () => {
+    await page.viewport(390, 844);
+    const router = await renderApp(`/memos/${validMemoId}`);
+
+    await router.navigate({
+      params: { memoId: validMemoId },
+      state: (previous: HistoryState) => ({
+        ...previous,
+        memoOrigin: {
+          date: "2026-11-02",
+          kind: "race" as const,
+          raceNumber: "11",
+          venue: "東京",
+        },
+      }),
+      to: "/memos/$memoId",
+    });
+    await expect
+      .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
+      .toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect
+      .poll(() => router.state.location.pathname)
+      .toBe("/races/2026-11-02/東京/11");
+  });
+
+  test("履歴を戻れないときは search の origin へ移動する", async () => {
+    await page.viewport(390, 844);
+    const router = await renderApp(`/memos/${validMemoId}`);
+
+    await router.navigate({
+      params: { memoId: validMemoId },
+      state: (previous: HistoryState) => ({
+        ...previous,
+        memoOrigin: { kind: "search" as const, q: "ソダシ" },
+      }),
+      to: "/memos/$memoId",
+    });
+    await expect
+      .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
+      .toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect.poll(() => router.state.location.pathname).toBe("/search");
+    expect(router.state.location.search).toMatchObject({ q: "ソダシ" });
+  });
+
+  test("タグ詳細から開いたメモを編集して保存したあとも、タグ詳細へ戻れる", async () => {
+    const router = await renderApp("/tags/3");
+
+    await userEvent.click(
+      page.getByRole("link", { name: /ソダシは道中で力みが出た/u })
+    );
+    await expect
+      .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
+      .toBeVisible();
+    await openMenuAndChoose("編集");
+    await userEvent.fill(page.getByLabelText("本文"), "書き直した本文");
+    await userEvent.click(page.getByRole("button", { name: "保存" }));
+
+    await expect
+      .poll(() => router.state.location.pathname)
+      .toBe(`/memos/${validMemoId}`);
+    await userEvent.click(page.getByRole("link", { name: "タグに戻る" }));
+    await expect.poll(() => router.state.location.pathname).toBe("/tags/3");
   });
 
   test("存在しないメモは「見つかりません」を出す", async () => {

@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import type { MemoDetail } from "@turf-notes/api-contract/schemas";
 import {
   BodyField,
@@ -31,6 +31,7 @@ import { visuallyHidden } from "styled-system/patterns";
 
 import { MobileBackButton } from "../../mobile-nav/back-button";
 import { MobileSearchButton } from "../../search";
+import { useMemoBackState, useMemoBackTarget } from "../memo-back";
 import { ReferenceSection } from "./components/reference-section";
 import { TagPicker } from "./components/tag-picker";
 import { useMemoDraft } from "./hooks/use-memo-draft";
@@ -262,6 +263,10 @@ const useStableEditorCallbacks = (editor: ReturnType<typeof useMemoDraft>) => {
 
 export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
   const navigate = useNavigate();
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
+  const { fromDetail, viaHistory } = useMemoBackState();
+  const backTarget = useMemoBackTarget();
 
   const editor = useMemoDraft(memo);
 
@@ -374,16 +379,32 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
 
   const saveLabel = isSaving ? "保存しています" : "保存";
 
-  // 既存のメモは詳細へ、新規ならホームへ戻る。
+  // 新規なら開いた画面へ、既存のメモは詳細へ戻る。
   const goBack = () => {
-    startTransition(() => {
+    startTransition(async () => {
       if (memo === undefined) {
-        void navigate({ to: "/" });
+        if (viaHistory && canGoBack) {
+          router.history.back();
+
+          return;
+        }
+
+        await navigate({ ...backTarget, replace: true });
 
         return;
       }
 
-      void navigate({ params: { memoId: memo.id }, to: "/memos/$memoId" });
+      if (fromDetail && canGoBack) {
+        router.history.back();
+
+        return;
+      }
+
+      await navigate({
+        params: { memoId: memo.id },
+        replace: true,
+        to: "/memos/$memoId",
+      });
     });
   };
 

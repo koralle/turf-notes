@@ -100,6 +100,24 @@ describe("検索モーダル", () => {
     await expect.poll(() => document.activeElement?.id).toBe("main-content");
   });
 
+  test("モバイルで検索結果から開いたメモの戻るは、検索モーダルを開いていた画面へ戻る", async () => {
+    await page.viewport(390, 844);
+    const router = await renderApp("/");
+
+    await userEvent.click(trigger());
+    await userEvent.type(input(), "ソダシ");
+    const candidate = resultOf(/ソダシは道中で力みが出た/u);
+    await expect.element(candidate).toBeVisible();
+    await userEvent.click(candidate);
+
+    await expect
+      .element(page.getByRole("heading", { name: sodashiMemo.heading }))
+      .toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect.poll(() => router.state.location.pathname).toBe("/");
+  });
+
   test("Enter で選択中の候補から詳細へ遷移する", async () => {
     const router = await renderApp("/");
     await userEvent.click(trigger());

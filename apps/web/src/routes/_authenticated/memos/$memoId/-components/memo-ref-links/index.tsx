@@ -2,6 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Link2 } from "lucide-react";
 import { css } from "styled-system/css";
 
+import { memoOriginState } from "../../../../../../features/memo/memo-back";
+
 const section = css({ mt: { base: "3xl", md: "4xl" } });
 
 const sectionLabel = css({
@@ -44,10 +46,12 @@ const DirectionIcon = ({ direction }: { direction: "out" | "in" }) => {
 
 export const MemoRefLinks = ({
   direction,
+  fromMemoId,
   links,
   title,
 }: {
   direction: "out" | "in";
+  fromMemoId: string;
   links: readonly { heading: string; id: string }[];
   title: string;
 }) => {
@@ -66,6 +70,7 @@ export const MemoRefLinks = ({
           className={refLink}
           key={link.id}
           params={{ memoId: link.id }}
+          state={memoOriginState({ kind: "memo", memoId: fromMemoId })}
           to="/memos/$memoId"
         >
           <DirectionIcon direction={direction} />
