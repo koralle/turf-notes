@@ -1,4 +1,3 @@
-/* oxlint-disable jsx-a11y/prefer-tag-over-role -- ハイドレーション前は行き先が確定しないので、URL を持たないプレースホルダを出す */
 import {
   Link,
   useCanGoBack,
@@ -10,8 +9,9 @@ import {
 import type { HistoryState } from "@tanstack/react-router";
 import { buttonClass } from "@turf-notes/ui";
 import { ArrowLeft } from "lucide-react";
-import { startTransition, useMemo } from "react";
+import { startTransition, useId, useMemo } from "react";
 import { cx } from "styled-system/css";
+import { visuallyHidden } from "styled-system/patterns";
 import * as v from "valibot";
 
 /**
@@ -109,7 +109,10 @@ export const useMemoPathOriginState = () => {
 
     const memoMatch = /^\/memos\/(?<memoId>[^/]+)\/?$/u.exec(pathname);
 
-    if (memoMatch?.groups?.["memoId"] !== undefined) {
+    if (
+      memoMatch?.groups?.["memoId"] !== undefined &&
+      memoMatch.groups["memoId"] !== "new"
+    ) {
       return memoOriginState({
         kind: "memo",
         memoId: memoMatch.groups["memoId"],
@@ -134,21 +137,23 @@ export const useMemoBackState = (): MemoBackState => {
     select: (routerState) => routerState.location.state,
   });
 
-  if (!hydrated) {
-    return { fromDetail: false, origin: undefined, viaHistory: false };
-  }
+  return useMemo(() => {
+    if (!hydrated) {
+      return { fromDetail: false, origin: undefined, viaHistory: false };
+    }
 
-  const parsed = v.safeParse(stateSchema, state);
+    const parsed = v.safeParse(stateSchema, state);
 
-  if (!parsed.success) {
-    return { fromDetail: false, origin: undefined, viaHistory: false };
-  }
+    if (!parsed.success) {
+      return { fromDetail: false, origin: undefined, viaHistory: false };
+    }
 
-  return {
-    fromDetail: parsed.output.memoFromDetail ?? false,
-    origin: parsed.output.memoOrigin,
-    viaHistory: parsed.output.memoBackViaHistory ?? false,
-  };
+    return {
+      fromDetail: parsed.output.memoFromDetail ?? false,
+      origin: parsed.output.memoOrigin,
+      viaHistory: parsed.output.memoBackViaHistory ?? false,
+    };
+  }, [hydrated, state]);
 };
 
 const memoBackTarget = (origin: MemoDetailOrigin | undefined) => {
@@ -215,7 +220,7 @@ const memoBackLabel = (origin: MemoDetailOrigin | undefined) => {
 export const useMemoBackTarget = () => {
   const { origin } = useMemoBackState();
 
-  return memoBackTarget(origin);
+  return useMemo(() => memoBackTarget(origin), [origin]);
 };
 
 /** メモ詳細の戻る。開いた一覧へ、一覧以外から開いたらホームへ戻る。 */
@@ -242,19 +247,21 @@ export const useMemoDetailBack = () => {
 /** デスクトップの「戻る」リンク。モバイルのヘッダーと同じ行き先へ戻る。 */
 export const MemoBackLink = ({ className }: { className: string }) => {
   const hydrated = useHydrated();
+  const descriptionId = useId();
   const goBack = useMemoDetailBack();
   const { origin } = useMemoBackState();
   const target = memoBackTarget(origin);
+  const destination = memoBackLabel(origin);
 
   const linkClass = cx(
     buttonClass({ size: "md", variant: "outline" }),
     className
   );
 
-  // ハイドレーション前は行き先が確定しないので、URL を持たない表示だけ出す。
+  // ハイドレーション前は行き先が確定しないので、操作できないプレースホルダを出す。
   if (!hydrated) {
     return (
-      <span className={linkClass} role="link">
+      <span aria-hidden="true" className={linkClass}>
         <ArrowLeft aria-hidden="true" size={14} />
         戻る
       </span>
@@ -262,28 +269,34 @@ export const MemoBackLink = ({ className }: { className: string }) => {
   }
 
   return (
-    <Link
-      {...target}
-      className={linkClass}
-      onClick={(event) => {
-        // 修飾キー付きクリックは新しいタブで開けるよう、ブラウザの既定に任せる。
-        if (
-          event.button !== 0 ||
-          event.metaKey ||
-          event.ctrlKey ||
-          event.shiftKey ||
-          event.altKey
-        ) {
-          return;
-        }
+    <>
+      <Link
+        {...target}
+        aria-describedby={descriptionId}
+        className={linkClass}
+        onClick={(event) => {
+          // 修飾キー付きクリックは新しいタブで開けるよう、ブラウザの既定に任せる。
+          if (
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+          ) {
+            return;
+          }
 
-        event.preventDefault();
-        goBack();
-      }}
-      title={memoBackLabel(origin)}
-    >
-      <ArrowLeft aria-hidden="true" size={14} />
-      戻る
-    </Link>
+          event.preventDefault();
+          goBack();
+        }}
+        title={destination}
+      >
+        <ArrowLeft aria-hidden="true" size={14} />
+        戻る
+      </Link>
+      <span className={visuallyHidden()} id={descriptionId}>
+        {destination}
+      </span>
+    </>
   );
 };

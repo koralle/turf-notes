@@ -311,7 +311,7 @@ backTest.describe("戻るボタンの仕様", { session: "me" }, () => {
   );
 
   backTest(
-    "デスクトップの戻るリンクは、行き先の名前を出してタグ詳細へ戻る",
+    "デスクトップの戻るリンクは title で行き先を示す",
     async ({ app, browser, screen, seeded }) => {
       await browser.setViewport({ height: 720, width: 1280 });
       await app.open(`/tags/${seeded.tag.id}`);
@@ -321,6 +321,22 @@ backTest.describe("戻るボタンの仕様", { session: "me" }, () => {
         .tap();
       await screen.getByRole("heading", seeded.memoA.title).waitFor();
 
+      const backLink = screen.getByRole("link", "戻る", { visible: true });
+
+      await expect(backLink).toHaveAttribute("title", "タグに戻る");
+    }
+  );
+
+  backTest(
+    "デスクトップの戻るリンクでタグ詳細へ戻る",
+    async ({ app, browser, screen, seeded }) => {
+      await browser.setViewport({ height: 720, width: 1280 });
+      await app.open(`/tags/${seeded.tag.id}`);
+      await waitForHydrated(browser);
+      await screen
+        .getByRole("link", { name: new RegExp(seeded.memoA.title, "u") })
+        .tap();
+      await screen.getByRole("heading", seeded.memoA.title).waitFor();
       const backLink = screen.getByRole("link", "戻る", { visible: true });
 
       await backLink.waitFor();

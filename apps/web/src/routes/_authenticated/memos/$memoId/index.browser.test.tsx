@@ -9,6 +9,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { renderApp } from "../../../../mocks/route.test-utils";
 import {
   defaultMemoDetail,
+  defaultMemos,
   mockImpl,
   rpcMockHandler,
 } from "../../../../mocks/rpc";
@@ -150,6 +151,44 @@ describe("メモ詳細", () => {
     await userEvent.click(page.getByRole("button", { name: "削除" }));
 
     await expect.poll(() => router.state.location.pathname).toBe("/tags/3");
+  });
+
+  test("削除したメモはタグ詳細の一覧からも消える", async () => {
+    let deleted = false;
+
+    network.use(
+      rpcMockHandler({
+        memos: {
+          delete: mockImpl.memos.delete.handler(() => {
+            deleted = true;
+
+            return { ok: true };
+          }),
+          list: mockImpl.memos.list.handler(() => ({
+            items: defaultMemos.filter(
+              (memo) => !deleted || memo.id !== defaultMemoDetail.id
+            ),
+            nextCursor: null,
+          })),
+        },
+      })
+    );
+
+    const router = await renderApp("/tags/3");
+
+    await userEvent.click(
+      page.getByRole("link", { name: /ソダシは道中で力みが出た/u })
+    );
+    await expect
+      .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
+      .toBeVisible();
+    await openMenuAndChoose("削除");
+    await userEvent.click(page.getByRole("button", { name: "削除" }));
+
+    await expect.poll(() => router.state.location.pathname).toBe("/tags/3");
+    await expect
+      .element(page.getByText(defaultMemoDetail.heading))
+      .not.toBeInTheDocument();
   });
 
   test("レース・参照・被参照が無いメモでも詳細を出し、被参照は並べる", async () => {

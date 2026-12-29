@@ -32,8 +32,22 @@ export const useMemoDelete = (memoId: string) => {
 
   const locationKey = location.state.__TSR_key ?? location.href;
 
-  // 画面を離れてからキャッシュを捨てる。表示中に捨てると、この画面が消した
+  // 削除した画面を離れたらキャッシュを捨てる。表示中に捨てると、この画面が消した
   // メモを取り直して 404 になる（React の use() もエラーになる）。
+  useEffect(
+    () => () => {
+      if (!pendingCleanUp.current) {
+        return;
+      }
+
+      pendingCleanUp.current = false;
+      // 削除したメモの詳細だけはもう取れないので、無効化ではなく捨てる（取り直すと 404 になる）。
+      queryClient.removeQueries({ queryKey: memoQuery(memoId).queryKey });
+      void queryClient.invalidateQueries({ queryKey: orpc.memos.key() });
+    },
+    [memoId, queryClient]
+  );
+
   useEffect(() => {
     if (!pendingCleanUp.current || locationKey === deletedAtKey.current) {
       return;
@@ -41,31 +55,20 @@ export const useMemoDelete = (memoId: string) => {
 
     if (location.pathname === `/memos/${memoId}`) {
       // 履歴が同じメモの URL に戻った場合、削除済みのメモを表示し続けないよう離脱する。
+      const originPathname =
+        origin?.kind === "path" ? origin.href.split(/[?#]/u)[0] : undefined;
+
       const originIsSameMemo =
-        origin?.kind === "path" && origin.href.startsWith(`/memos/${memoId}`);
+        (origin?.kind === "memo" && origin.memoId === memoId) ||
+        originPathname === `/memos/${memoId}`;
 
       if (origin === undefined || originIsSameMemo) {
         void navigate({ replace: true, to: "/" });
       } else {
         void navigate({ ...backTarget, replace: true });
       }
-
-      return;
     }
-
-    pendingCleanUp.current = false;
-    // 削除したメモの詳細だけはもう取れないので、無効化ではなく捨てる（取り直すと 404 になる）。
-    queryClient.removeQueries({ queryKey: memoQuery(memoId).queryKey });
-    void queryClient.invalidateQueries({ queryKey: orpc.memos.key() });
-  }, [
-    backTarget,
-    location.pathname,
-    locationKey,
-    memoId,
-    navigate,
-    origin,
-    queryClient,
-  ]);
+  }, [backTarget, location.pathname, locationKey, memoId, navigate, origin]);
 
   const remove = useMutation({
     mutationFn: async () => await client.memos.delete({ id: memoId }),

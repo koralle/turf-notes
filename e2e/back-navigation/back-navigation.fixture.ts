@@ -101,6 +101,18 @@ const createTag = async (
   return { id, name: result.name };
 };
 
+const deleteRpc = async (
+  browser: Browser,
+  path: "/rpc/memos/delete" | "/rpc/tags/delete",
+  id: string | number
+): Promise<void> => {
+  const result = await rpcCall(browser, path, JSON.stringify({ json: { id } }));
+
+  if (!result.ok && result.status !== 404) {
+    throw new Error(`${path} failed: ${result.status}`);
+  }
+};
+
 /** Link の state はハイドレーション後にしか効かないので、操作前に待つ。 */
 export const waitForHydrated = async (browser: Browser) => {
   await expect
@@ -142,30 +154,44 @@ export const backTest = test.extend<{ seeded: SeededMemo }>({
     const titleA = `参照元メモ-${suffix}`;
 
     const tag = await createTag(browser, { kind: "theme", name: tagName });
+    const createdMemoIds: string[] = [];
 
-    const memoB = await createMemo(browser, {
-      body: `${body}（参照先）`,
-      title: titleB,
-    });
+    try {
+      const memoB = await createMemo(browser, {
+        body: `${body}（参照先）`,
+        title: titleB,
+      });
 
-    const memoA = await createMemo(browser, {
-      body: `${body}（参照元）`,
-      linkIds: [memoB],
-      race: {
-        date: "2026-11-02",
-        name: "戻る検証レース",
-        number: 11,
-        venue: "東京",
-      },
-      tagIds: [tag.id],
-      title: titleA,
-    });
+      createdMemoIds.push(memoB);
 
-    await use({
-      body,
-      memoA: { id: memoA, title: titleA },
-      memoB: { id: memoB, title: titleB },
-      tag,
-    });
+      const memoA = await createMemo(browser, {
+        body: `${body}（参照元）`,
+        linkIds: [memoB],
+        race: {
+          date: "2026-11-02",
+          name: "戻る検証レース",
+          number: 11,
+          venue: "東京",
+        },
+        tagIds: [tag.id],
+        title: titleA,
+      });
+
+      createdMemoIds.push(memoA);
+
+      await use({
+        body,
+        memoA: { id: memoA, title: titleA },
+        memoB: { id: memoB, title: titleB },
+        tag,
+      });
+    } finally {
+      await Promise.all(
+        createdMemoIds.toReversed().map(async (id) => {
+          await deleteRpc(browser, "/rpc/memos/delete", id);
+        })
+      );
+      await deleteRpc(browser, "/rpc/tags/delete", tag.id);
+    }
   },
 });
