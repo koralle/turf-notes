@@ -78,6 +78,43 @@ describe("Menu", () => {
     await expect.element(trigger).toHaveFocus();
   });
 
+  test("↑キーでも開き、末尾の項目にフォーカスが移る", async () => {
+    renderMenu();
+
+    const trigger = page.getByRole("button", { name: "その他の操作" });
+
+    await expect.element(trigger).toBeVisible();
+    trigger.element().focus();
+    // 他のキーでは開かない。
+    await userEvent.keyboard("{a}");
+    await expect.element(page.getByRole("menu")).not.toBeInTheDocument();
+
+    await userEvent.keyboard("{ArrowUp}");
+
+    await expect
+      .element(page.getByRole("menuitem", { name: /削除/u }))
+      .toHaveFocus();
+  });
+
+  test("開いている間にトリガーが押されたら閉じる", async () => {
+    const { onAction } = renderMenu();
+
+    const trigger = page.getByRole("button", { name: "その他の操作" });
+
+    await userEvent.click(trigger);
+    await expect
+      .element(page.getByRole("menuitem", { name: /編集/u }))
+      .toBeVisible();
+
+    // 幕がトリガーを覆うので、ポインタで押す経路は無い。読み上げなどからの押下を模す。
+    trigger.element().dispatchEvent(new MouseEvent("click", { bubbles: true }));
+
+    await expect
+      .element(page.getByRole("menuitem", { name: /編集/u }))
+      .not.toBeInTheDocument();
+    expect(onAction).not.toHaveBeenCalled();
+  });
+
   test("開いたメニューはEscapeで閉じる（項目は選ばれない）", async () => {
     const { onAction } = renderMenu();
 

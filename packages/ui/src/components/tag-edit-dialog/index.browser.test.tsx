@@ -163,6 +163,24 @@ describe("TagEditDialog", () => {
       .not.toBeInTheDocument();
   });
 
+  test("閉じている間に届いたサーバーの名前エラーは、次に開いたとき名前欄に出る", async () => {
+    const action = vi.fn<(value: TagEditValue) => void>();
+    const screen = await render(<Harness action={action} nameError={null} />);
+
+    await openDialog();
+    await userEvent.click(page.getByRole("button", { name: "キャンセル" }));
+    await expect
+      .element(page.getByRole("dialog", { name: "タグを編集" }))
+      .not.toBeInTheDocument();
+
+    await screen.rerender(
+      <Harness action={action} nameError="重複しています" />
+    );
+    await openDialog();
+
+    await expect.element(page.getByText("重複しています")).toBeVisible();
+  });
+
   test("action を渡さなくても開いて閉じられる", async () => {
     await render(
       <TagEditDialog
