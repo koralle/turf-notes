@@ -4,11 +4,12 @@ import { css } from "styled-system/css";
 /**
  * 帯の見た目。カード内のほかの操作（subtle のボタン）と同じく、地を敷いて
  * 選択中だけ accentSubtle で塗る。枠は持たない（カードの 1px の境界と競わせない）。
- * 角丸は外側 = 内側 + 余白（10 = 8 + 2）。
+ * 角丸は外側 = 内側 + 余白。外側 `sm`(8) − 余白 `hair`(2) = 6 なので、
+ * 内側は段の中で最も近い下の `xs`(4) を使う。
  */
 const group = css({
   bg: "bgSunken",
-  borderRadius: "10px",
+  borderRadius: "sm",
   display: "flex",
   gap: "hair",
   p: "hair",
@@ -24,7 +25,7 @@ const field = css({ display: "flex", flex: { base: 1, md: "0 0 auto" } });
  */
 const segment = css({
   alignItems: "center",
-  borderRadius: "8px",
+  borderRadius: "xs",
   color: "textSecondary",
   cursor: "pointer",
   display: "flex",

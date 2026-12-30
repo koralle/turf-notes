@@ -18,7 +18,7 @@ const accountDivider = css({
 // 設定の導線はここ 1 か所だけ（歯車はモバイルの設定と同じアイコン）。
 const account = css({
   alignItems: "center",
-  borderRadius: "8px",
+  borderRadius: "sm",
   color: "textPrimary",
   display: "flex",
   gap: "md",
@@ -47,7 +47,7 @@ const account = css({
 const avatar = css({
   alignItems: "center",
   bg: "accentSubtle",
-  borderRadius: "999px",
+  borderRadius: "pill",
   color: "accentText",
   display: "flex",
   flexShrink: 0,

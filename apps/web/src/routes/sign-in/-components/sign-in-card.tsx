@@ -30,7 +30,8 @@ const page = css({
 const card = css({
   bg: { base: "bgPage", md: "bgSurface" },
   borderColor: "borderSubtle",
-  borderRadius: { base: "0", md: "20px" },
+  // モバイルは面を持たない（bg・枠・影が none）ので、角丸は md 以上でだけ見える。
+  borderRadius: "md",
   borderStyle: "solid",
   borderWidth: { base: "0", md: "1px" },
   boxShadow: {

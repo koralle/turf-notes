@@ -6,7 +6,7 @@ const banner = css({
   alignItems: "flex-start",
   bg: "dangerSubtle",
   borderColor: "dangerBorder",
-  borderRadius: "8px",
+  borderRadius: "sm",
   borderStyle: "solid",
   borderWidth: "1px",
   color: "dangerText",

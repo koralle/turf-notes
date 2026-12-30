@@ -18,7 +18,7 @@ const groupLabel = css({
 const groupCard = css({
   bg: "bgSurface",
   borderColor: "borderSubtle",
-  borderRadius: "14px",
+  borderRadius: "md",
   borderStyle: "solid",
   borderWidth: "1px",
   boxShadow: "card",

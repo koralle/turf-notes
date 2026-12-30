@@ -11,7 +11,7 @@ import type { MenuAction } from "./index";
 const popover = css({
   bg: "bgSurface",
   borderColor: "borderSubtle",
-  borderRadius: "12px",
+  borderRadius: "md",
   borderStyle: "solid",
   borderWidth: "1px",
   boxShadow: "popover",
@@ -42,7 +42,7 @@ const list = css({
 const itemClass = cva({
   base: {
     alignItems: "center",
-    borderRadius: "8px",
+    borderRadius: "sm",
     color: "textPrimary",
     cursor: "pointer",
     display: "flex",

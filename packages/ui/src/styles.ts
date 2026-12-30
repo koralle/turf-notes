@@ -38,7 +38,7 @@ const fieldFontSize = { base: "1rem", md: "ui" } as const;
 export const field = css({
   bg: "bgSurface",
   borderColor: "borderDefault",
-  borderRadius: "10px",
+  borderRadius: "sm",
   borderStyle: "solid",
   borderWidth: "1px",
   fontFamily: "inherit",
@@ -68,7 +68,7 @@ export const selectTrigger = css({
   alignItems: "center",
   bg: "bgSurface",
   borderColor: "borderDefault",
-  borderRadius: "10px",
+  borderRadius: "sm",
   borderStyle: "solid",
   borderWidth: "1px",
   cursor: "pointer",
@@ -108,7 +108,7 @@ export const selectChevron = css({ color: "textTertiary", flexShrink: 0 });
 export const popover = css({
   bg: "bgSurface",
   borderColor: "borderSubtle",
-  borderRadius: "12px",
+  borderRadius: "md",
   borderStyle: "solid",
   borderWidth: "1px",
   boxShadow: "popover",
@@ -127,7 +127,7 @@ export const listBox = css({
 });
 
 export const listItem = css({
-  borderRadius: "8px",
+  borderRadius: "sm",
   cursor: "pointer",
   fontSize: "ui",
   outline: "none",
@@ -148,7 +148,7 @@ export const dateGroup = css({
   alignItems: "center",
   bg: "bgSurface",
   borderColor: "borderDefault",
-  borderRadius: "10px",
+  borderRadius: "sm",
   borderStyle: "solid",
   borderWidth: "1px",
   display: "flex",
@@ -170,7 +170,7 @@ export const dateInput = css({
 });
 
 export const dateSegment = css({
-  borderRadius: "3px",
+  borderRadius: "xs",
   // 素の outline はマウスで当てたときにも出るので落とし、キーボードのときだけ _focusVisible で戻す。
   outline: "none",
   p: "1px 2px",
@@ -204,7 +204,7 @@ export const calendarButton = css({
 export const calendarPopover = css({
   bg: "bgSurface",
   borderColor: "borderSubtle",
-  borderRadius: "12px",
+  borderRadius: "md",
   borderStyle: "solid",
   borderWidth: "1px",
   boxShadow: "popover",
@@ -228,7 +228,7 @@ export const calendarHeading = css({
 });
 
 export const calendarNav = css({
-  borderRadius: "4px",
+  borderRadius: "xs",
   color: "textSecondary",
   cursor: "pointer",
   fontSize: "meta",
@@ -253,7 +253,7 @@ export const calendarWeekday = css({
 });
 
 export const calendarCell = css({
-  borderRadius: "6px",
+  borderRadius: "xs",
   cursor: "pointer",
   fontSize: "meta",
   h: "28px",

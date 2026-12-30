@@ -71,15 +71,9 @@ typography:
     lineHeight: 1.5
     letterSpacing: "0.02em"
 rounded:
-  xs: "3px"
-  sm: "4px"
-  md: "6px"
-  lg: "8px"
-  xl: "10px"
-  2xl: "12px"
-  3xl: "14px"
-  4xl: "16px"
-  5xl: "20px"
+  xs: "4px"
+  sm: "8px"
+  md: "12px"
   pill: "999px"
 spacing:
   page: "clamp(1rem, 4vw, 2rem)"
@@ -98,7 +92,7 @@ components:
     backgroundColor: "{colors.turf-green}"
     textColor: "{colors.on-turf}"
     typography: "{typography.ui}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.sm}"
     padding: "8px 16px"
     height: "44px"
   button-primary-hover:
@@ -107,14 +101,14 @@ components:
     backgroundColor: "{colors.paper-hover}"
     textColor: "{colors.ink-secondary}"
     typography: "{typography.ui}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.sm}"
     padding: "8px 16px"
     height: "44px"
   button-outline:
     backgroundColor: "{colors.paper-surface}"
     textColor: "{colors.ink}"
     typography: "{typography.ui}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.sm}"
     padding: "8px 16px"
     height: "44px"
   button-outline-hover:
@@ -123,7 +117,7 @@ components:
     backgroundColor: "{colors.turf-wash}"
     textColor: "{colors.turf-green}"
     typography: "{typography.ui}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.sm}"
     padding: "6px 12px"
     height: "44px"
   button-ghost:
@@ -135,14 +129,14 @@ components:
     backgroundColor: "{colors.brick-red}"
     textColor: "{colors.on-brick}"
     typography: "{typography.ui}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.sm}"
     padding: "8px 16px"
     height: "44px"
   field:
     backgroundColor: "{colors.paper-surface}"
     textColor: "{colors.ink}"
     typography: "{typography.ui}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.sm}"
     padding: "8px 12px"
     height: "44px"
   chip-horse:
@@ -172,16 +166,16 @@ components:
   memo-card:
     backgroundColor: "{colors.paper-surface}"
     typography: "{typography.prose}"
-    rounded: "{rounded.3xl}"
+    rounded: "{rounded.md}"
     padding: "16px 20px"
   dialog-panel:
     backgroundColor: "{colors.paper-surface}"
-    rounded: "{rounded.4xl}"
+    rounded: "{rounded.md}"
     padding: "20px"
   nav-item:
     textColor: "{colors.ink-secondary}"
     typography: "{typography.ui}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.sm}"
     padding: "8px 8px"
     height: "36px"
   nav-item-current:
@@ -191,22 +185,22 @@ components:
     backgroundColor: "{colors.paper-surface}"
     textColor: "{colors.ink-tertiary}"
     typography: "{typography.ui}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.sm}"
     padding: "0 12px"
     height: "44px"
   segmented:
     backgroundColor: "{colors.paper-sunken}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.sm}"
     padding: "2px"
   segmented-selected:
     backgroundColor: "{colors.turf-wash}"
     textColor: "{colors.turf-green}"
     typography: "{typography.ui}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.sm}"
   menu-item:
     textColor: "{colors.ink}"
     typography: "{typography.ui}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.sm}"
     padding: "0 12px"
     height: "36px"
 ---
@@ -444,7 +438,7 @@ components:
 - **Do** use the type scale (`meta` 12–13px, `ui` 13–14px, `prose` 15–16px, `subhead` 16–18px, `display` 19–24px) and never go below 12px.
 - **Do** keep touch targets at least 44px on coarse pointers (`_pointerCoarse`) and shrink to 36px or 28px only on fine pointers.
 - **Do** show tag kind with the kind icon and an accessible label in addition to color, and prefix tag color with a surface wash (`horseSubtle` etc.).
-- **Do** give dialogs `bgOverlay` and `dialog` shadow, radius 16px (360px wide), and initial focus on the safe action.
+- **Do** give dialogs `bgOverlay` and `dialog` shadow, radius 12px (`md`, 360px wide), and initial focus on the safe action.
 - **Do** respect `prefers-reduced-motion` (global CSS neutralizes all animations) and use `faster` / `fast` for UI transitions, `moderate` / `slow` only for modal and drawer entry/exit.
 - **Do** keep the light/dark switch on the `.dark` class only, with `color-scheme` tied to the same class.
 - **Do** use the `sidebar` condition from `packages/panda-preset/src/sidebar.ts` for both CSS and JS so breakpoints never diverge.
@@ -455,6 +449,7 @@ components:
 - **Don't** use `borderSubtle` on inputs, buttons, or selectable controls; it fails 3:1.
 - **Don't** use `filter: brightness()` or opacity to dim disabled controls; switch to the disabled tokens (`bgDisabled`, `textSecondary`) to keep contrast measurable.
 - **Don't** use raw spacing numbers (`p="4"` etc.) or half-pixel type steps; both scales are closed.
+- **Don't** write a raw radius (`borderRadius: "14px"`); use `xs` 4 / `sm` 8 / `md` 12 / `pill`, and `pill` only for things that cannot be pressed. `panda/*/prefer-token` enforces this.
 - **Don't** use shadows outside `card` / `lift` / `popover` / `dialog`, and don't hardcode shadow colors.
 - **Don't** hide interactive controls behind hover-only states; hover styles are wrapped in `@media (hover: hover) and (pointer: fine)`.
 - **Don't** put disabled or pending styling on links via opacity alone; buttons keep their disabled tokens and links keep their underline / focus ring.

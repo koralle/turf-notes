@@ -49,7 +49,7 @@ export const buttonClass = cva({
   variants: {
     size: {
       icon: {
-        borderRadius: "8px",
+        borderRadius: "sm",
         flexShrink: 0,
         h: "44px",
         p: 0,
@@ -94,13 +94,15 @@ export const buttonClass = cva({
       dangerSolid: {
         bg: "dangerSolid",
         border: "none",
-        borderRadius: "10px",
+        borderRadius: "sm",
         color: "dangerOnSolid",
         _hover: { bg: "dangerSolidHover" },
         "&[data-disabled]": { bg: "bgDisabled", color: "textSecondary" },
         "&[data-disabled]:hover": { bg: "bgDisabled" },
       },
       ghost: {
+        // 地を持たないが、hover の面は四角くしない（隣の outline と同じ段に見せる）。
+        borderRadius: "sm",
         color: "textSecondary",
         _hover: { bg: "bgHover", color: "textPrimary" },
         "&[data-disabled]": { color: "textTertiary" },
@@ -109,7 +111,7 @@ export const buttonClass = cva({
       outline: {
         bg: "bgSurface",
         borderColor: "borderDefault",
-        borderRadius: "10px",
+        borderRadius: "sm",
         borderStyle: "solid",
         borderWidth: "1px",
         _hover: { bg: "bgHover", borderColor: "borderStrong" },
@@ -122,7 +124,7 @@ export const buttonClass = cva({
       primary: {
         bg: "accentSolid",
         border: "none",
-        borderRadius: "10px",
+        borderRadius: "sm",
         boxShadow: "card",
         color: "accentOnSolid",
         _hover: { bg: "accentSolidHover" },
@@ -132,7 +134,7 @@ export const buttonClass = cva({
       subtle: {
         bg: "accentSubtle",
         border: "none",
-        borderRadius: "8px",
+        borderRadius: "sm",
         color: "accentText",
         _hover: { bg: "accentSubtleHover" },
         "&[data-disabled]": { bg: "bgSunken", color: "textSecondary" },

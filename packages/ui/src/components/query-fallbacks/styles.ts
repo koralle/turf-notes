@@ -19,7 +19,7 @@ export const skeletonWrap = css({
 
 export const skeletonRow = css({
   bg: "bgSunken",
-  borderRadius: "14px",
+  borderRadius: "md",
   minH: "120px",
 });
 

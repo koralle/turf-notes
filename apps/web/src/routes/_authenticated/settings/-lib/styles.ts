@@ -3,7 +3,7 @@ import { css } from "styled-system/css";
 export const section = css({
   bg: "bgSurface",
   borderColor: "borderSubtle",
-  borderRadius: "16px",
+  borderRadius: "md",
   borderStyle: "solid",
   borderWidth: "1px",
   boxShadow: "card",

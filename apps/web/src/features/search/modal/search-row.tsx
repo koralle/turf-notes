@@ -19,7 +19,7 @@ const searchRow = css({
 });
 
 const closeButton = css({
-  borderRadius: "10px",
+  borderRadius: "sm",
   color: "textTertiary",
   flexShrink: 0,
   h: "52px",

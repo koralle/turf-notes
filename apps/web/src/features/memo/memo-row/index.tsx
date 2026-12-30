@@ -41,7 +41,7 @@ const groupCount = css({
 });
 
 const rowLink = css({
-  borderRadius: "14px",
+  borderRadius: "md",
   display: "block",
   textDecoration: "none",
   _focusVisible: {
@@ -54,7 +54,7 @@ const rowLink = css({
 const row = css({
   bg: "bgSurface",
   borderColor: "borderSubtle",
-  borderRadius: "14px",
+  borderRadius: "md",
   borderStyle: "solid",
   borderWidth: "1px",
   boxShadow: "card",

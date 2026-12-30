@@ -12,7 +12,7 @@ export const raceLabel = (race: Race) =>
 export const raceBadgeClass = css({
   alignSelf: "flex-start",
   bg: "accentSubtle",
-  borderRadius: "999px",
+  borderRadius: "pill",
   color: "accentText",
   fontSize: "meta",
   fontVariantNumeric: "tabular-nums",

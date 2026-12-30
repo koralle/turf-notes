@@ -38,7 +38,7 @@ const overlay = css({
 const panel = css({
   bg: "bgSurface",
   borderColor: "borderSubtle",
-  borderRadius: "16px",
+  borderRadius: "md",
   borderStyle: "solid",
   borderWidth: "1px",
   boxShadow: "dialog",
@@ -76,7 +76,7 @@ const header = css({
 const iconSlot = css({
   alignItems: "center",
   bg: "accentSubtle",
-  borderRadius: "999px",
+  borderRadius: "pill",
   color: "accentText",
   display: "flex",
   flexShrink: 0,
@@ -95,7 +95,7 @@ const title = css({
 /** タグ追加ダイアログ（tag-picker）の閉じるボタンと同じ大きさ・余白。 */
 const closeButton = css({
   alignItems: "center",
-  borderRadius: "6px",
+  borderRadius: "sm",
   color: "textSecondary",
   cursor: "pointer",
   display: "flex",

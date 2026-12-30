@@ -15,13 +15,16 @@ const pandaRules = (
   [`${prefix}/extraction-diagnostics`]: "error",
   // CanvasText は CSS のシステムカラー、color-mix は currentColor の半透明化で、
   // どちらもテーマのトークンには置き換えられない。
+  // 角丸は radii の段（xs / sm / md / lg / pill）だけを使う。直値はここで落とす。
   [`${prefix}/prefer-token`]: [
     "error",
     {
-      categories: ["colors"],
+      categories: ["colors", "radii"],
       allow: [
         "[CanvasText]",
         "color-mix(in oklch, currentColor 12%, transparent)",
+        // 角を落とすのは段の選択ではなく「面を置かない」指定。
+        "0",
       ],
     },
   ],

@@ -31,7 +31,7 @@ const overlay = css({
 const panel = css({
   bg: "bgSurface",
   borderColor: "borderSubtle",
-  borderRadius: "16px",
+  borderRadius: "md",
   borderStyle: "solid",
   borderWidth: "1px",
   boxShadow: "dialog",
@@ -66,7 +66,7 @@ const header = css({
 const iconSlot = cva({
   base: {
     alignItems: "center",
-    borderRadius: "999px",
+    borderRadius: "pill",
     display: "flex",
     flexShrink: 0,
     h: "36px",

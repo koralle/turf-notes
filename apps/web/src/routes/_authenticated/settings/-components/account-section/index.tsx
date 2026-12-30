@@ -23,7 +23,7 @@ export const AccountSection = () => {
           className={css({
             // 押せるボタンなので、区切り線ではなく 3:1 を満たす borderDefault。
             borderColor: "borderDefault",
-            borderRadius: "7px",
+            borderRadius: "sm",
             borderStyle: "solid",
             borderWidth: "1px",
             flexShrink: 0,
