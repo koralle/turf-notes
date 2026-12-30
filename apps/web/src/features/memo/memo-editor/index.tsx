@@ -102,12 +102,24 @@ const body = css({
   "@container (min-width: 56rem)": { flexDirection: "row" },
 });
 
+// 読む画面（memo-detail）と同じ紙の 1 枚。読む側と書く側で容器が変わらないようにする。
+// 余白は詳細のカードと同型（外側は `page`、内側は `xl`〜`4xl`）にし、
+// 広い画面では右のレールとの境界が地の面で見えるよう外側に余白を取る。
 const editorCol = css({
+  bg: "bgSurface",
+  borderColor: "borderSubtle",
+  borderRadius: "md",
+  borderStyle: "solid",
+  borderWidth: "1px",
+  boxShadow: "card",
   flex: "none",
+  m: "page",
   minWidth: 0,
-  p: "2xl",
+  p: "xl",
   "@container (min-width: 56rem)": {
     flex: 1,
+    my: "4xl",
+    mx: "4xl",
     py: "4xl",
     px: "5xl",
   },
