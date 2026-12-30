@@ -1,0 +1,20 @@
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
+import { describe, expect, test } from "vite-plus/test";
+
+import { MarkdownEditor } from ".";
+
+describe("MarkdownEditor の SSR", () => {
+  test("サーバーでは editor を生成せず、空の枠だけを描く", () => {
+    const html = renderToString(
+      createElement(MarkdownEditor, {
+        "aria-label": "本文",
+        value: "# 見出し",
+      })
+    );
+
+    expect(html).toContain("<div></div>");
+    expect(html).not.toContain('contenteditable="true"');
+    expect(html).not.toContain("見出し");
+  });
+});

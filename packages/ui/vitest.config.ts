@@ -40,6 +40,11 @@ export default defineConfig({
         optimizeDeps: {
           include: [
             "@internationalized/date",
+            "@tiptap/extension-table",
+            "@tiptap/extensions",
+            "@tiptap/markdown",
+            "@tiptap/react",
+            "@tiptap/starter-kit",
             "lucide-react",
             "markdown-it",
             "react",

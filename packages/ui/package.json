@@ -5,13 +5,19 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./markdown-editor": "./src/components/markdown-editor/index.ts"
   },
   "scripts": {
     "prepare": "panda codegen --max-warnings=0"
   },
   "dependencies": {
     "@internationalized/date": "catalog:date",
+    "@tiptap/extension-table": "catalog:ui",
+    "@tiptap/extensions": "catalog:ui",
+    "@tiptap/markdown": "catalog:ui",
+    "@tiptap/react": "catalog:ui",
+    "@tiptap/starter-kit": "catalog:ui",
     "@turf-notes/api-contract": "workspace:*",
     "@turf-notes/domain": "workspace:*",
     "lucide-react": "catalog:ui",
