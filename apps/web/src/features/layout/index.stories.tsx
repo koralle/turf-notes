@@ -261,8 +261,10 @@ export const ManyTags = meta.story({
 
     const currentLinks = canvas.getAllByRole("link", { current: "page" });
 
-    await expect(currentLinks).toHaveLength(1);
-    await expect(currentLinks[0]).toHaveTextContent("ホーム");
+    // ブランドと下の「ホーム」行の両方が現在地になる。
+    await expect(currentLinks).toHaveLength(2);
+    await expect(currentLinks[0]).toHaveTextContent("Turf Notes");
+    await expect(currentLinks[1]).toHaveTextContent("ホーム");
 
     await expect(
       within(recentNav).getByRole("link", {

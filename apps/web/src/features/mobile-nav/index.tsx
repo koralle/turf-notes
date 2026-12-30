@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { sidebarMedia } from "@turf-notes/panda-preset/sidebar";
-import { Button, MobileHeader, buttonClass } from "@turf-notes/ui";
+import { Button, buttonClass } from "@turf-notes/ui";
 import { Menu, Plus } from "lucide-react";
 import {
   Suspense,
@@ -13,6 +13,7 @@ import {
 import { cx } from "styled-system/css";
 
 import { MobileSearchButton } from "../search";
+import { MobileHeader } from "./mobile-header";
 import { DRAWER_ID, newMemo } from "./styles";
 
 const loadDrawer = async () => await import("./drawer");

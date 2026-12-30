@@ -1,5 +1,5 @@
 import type { MemoSummary } from "@turf-notes/api-contract/schemas";
-import { EmptyState, MobileHeader, fullDate } from "@turf-notes/ui";
+import { EmptyState, fullDate } from "@turf-notes/ui";
 import { Flag } from "lucide-react";
 import { css } from "styled-system/css";
 
@@ -8,6 +8,7 @@ import {
   MobileBackButton,
   useGoBackOr,
 } from "../../../../../../../../features/mobile-nav/back-button";
+import { MobileHeader } from "../../../../../../../../features/mobile-nav/mobile-header";
 import { MobileSearchButton } from "../../../../../../../../features/search";
 
 const head = css({

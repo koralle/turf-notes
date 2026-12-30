@@ -274,6 +274,23 @@ describe("Sidebar の通常表示", () => {
     ).toBe("/tags");
   });
 
+  test("ブランドを押すとホームへ移動し、現在地では両方の導線が現在地になる", async () => {
+    const screen = await renderSidebar({ path: "/tags" });
+    const brand = screen.getByRole("link", { name: "Turf Notes" });
+
+    await expect.element(brand).toHaveAttribute("href", "/");
+    expect(brand.element().getAttribute("aria-current")).toBeNull();
+
+    await userEvent.click(brand);
+
+    await expect
+      .element(screen.getByRole("link", { name: "ホーム" }))
+      .toHaveAttribute("aria-current", "page");
+    await expect
+      .element(screen.getByRole("link", { name: "Turf Notes" }))
+      .toHaveAttribute("aria-current", "page");
+  });
+
   test("最近のタグは最終使用順に10件まで出る", async () => {
     const screen = await renderSidebar();
 
@@ -341,13 +358,17 @@ describe("Sidebar の通常表示", () => {
     expect(row.textContent).toContain(user.name);
   });
 
-  test("キーボードで最初に当たるのは CTA で、フォーカスリングが付く", async () => {
+  test("キーボードで最初に当たるのはブランドで、CTA へ続き、フォーカスリングが付く", async () => {
     await page.viewport(1280, 720);
 
     const screen = await renderSidebar();
+    const brand = screen.getByRole("link", { name: "Turf Notes" });
     const cta = screen.getByRole("link", { name: "新規メモ" });
 
     await expect.element(cta).toBeVisible();
+    await userEvent.tab();
+    expect(document.activeElement).toBe(brand.element());
+    expect(brand.element().matches(":focus-visible")).toBe(true);
     await userEvent.tab();
     expect(document.activeElement).toBe(cta.element());
     expect(cta.element().matches(":focus-visible")).toBe(true);

@@ -1,6 +1,6 @@
-import { BrandMark } from "@turf-notes/ui";
 import { css } from "styled-system/css";
 
+import { BrandLink } from "../../components/brand-link";
 import { SearchTrigger } from "../search";
 import { AccountRow } from "./account-row";
 import { MainNav } from "./main-nav";
@@ -24,19 +24,6 @@ const sidebar = css({
   py: "xl",
 });
 
-// ブランド。ロゴをホームへのリンクにするのが一般的だが、ルータは現在地のリンクに
-// 必ず aria-current を付けるので、"/" を指す導線が2つになり「現在のページ」を
-// 2 回読み上げる。ホームは下のナビが持つので、ここは装飾に留める。
-// 左端は新規作成のボタンと行の面にそろえる（中のアイコンは行の内側の余白ぶん右）。
-const brand = css({
-  alignItems: "center",
-  color: "textPrimary",
-  display: "flex",
-  gap: "md",
-});
-
-const productName = css({ fontSize: "ui", fontWeight: "bold" });
-
 const searchSlot = css({ mt: "md" });
 
 // 見出しと新規ボタンは固定し、ナビとタグだけをスクロールさせる（足元のユーザー行は常に見える）。
@@ -57,10 +44,10 @@ const sidebarScroll = css({
  */
 export const Sidebar = () => (
   <aside aria-label="ナビゲーション" className={sidebar}>
-    <div className={brand}>
-      <BrandMark size={26} />
-      <span className={productName}>Turf Notes</span>
-    </div>
+    {/* ロゴを押すとホームへ戻る。現在地がホームのときは、下の「ホーム」行とここの両方に
+        aria-current=page が付く（視覚的な現在地の面は行だけが持つ。読み上げの重複は許容する）。
+        左端は新規作成のボタンと行の面にそろえる（中のアイコンは行の内側の余白ぶん右）。 */}
+    <BrandLink gap="md" size={26} />
     <NewMemoLink />
     <div className={searchSlot}>
       <SearchTrigger />

@@ -1,5 +1,7 @@
 export { BodyField } from "./components/body-field";
 
+export { Brand } from "./components/brand";
+
 export { BrandMark } from "./components/brand-mark";
 
 export { Button, buttonClass } from "./components/button";

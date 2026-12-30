@@ -56,4 +56,15 @@ describe("MobileHeader", () => {
     await expect.element(screen.getByText("Turf Notes")).toBeVisible();
     expect(screen.getByRole("button").elements()).toHaveLength(0);
   });
+
+  test("brand を渡すと、既定のブランドの代わりに表示する", async () => {
+    const screen = await render(
+      <MobileHeader brand={<a href="/">ホームへ</a>} />
+    );
+
+    await expect
+      .element(screen.getByRole("link", { name: "ホームへ" }))
+      .toBeVisible();
+    expect(screen.container.textContent).not.toContain("Turf Notes");
+  });
 });

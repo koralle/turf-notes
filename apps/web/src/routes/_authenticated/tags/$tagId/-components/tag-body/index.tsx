@@ -5,13 +5,14 @@ import {
 import { useNavigate } from "@tanstack/react-router";
 import type { MemoSummary } from "@turf-notes/api-contract/schemas";
 import type { TagId } from "@turf-notes/domain";
-import { EmptyState, LoadMore, MobileHeader } from "@turf-notes/ui";
+import { EmptyState, LoadMore } from "@turf-notes/ui";
 import { Tag } from "lucide-react";
 import { startTransition, useState } from "react";
 import { css } from "styled-system/css";
 
 import { MemoList } from "../../../../../../features/memo/memo-row";
 import { MobileBackButton } from "../../../../../../features/mobile-nav/back-button";
+import { MobileHeader } from "../../../../../../features/mobile-nav/mobile-header";
 import { MobileSearchButton } from "../../../../../../features/search";
 import { TagDialogs } from "../../../../../../features/tag";
 import { tagMemosQuery, tagsQuery } from "../../../../../../rpc/queries";
