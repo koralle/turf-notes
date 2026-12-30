@@ -11,6 +11,9 @@ const saveErrorMessages = new Map([
   ["memo-conflict", "他の画面で更新されています。読み込み直してください"],
 ]);
 
+/** push/replace のブロックは reset で即座に解除され、popstate は来ない。 */
+const noRollbackPopActions = new Set(["PUSH", "REPLACE"]);
+
 /** 作成は冪等なので、保存をやり直してもタグは重複しない。 */
 const createPendingTags = async (
   pendingTags: PendingTag[]
@@ -62,10 +65,7 @@ export const useSaveMemo = ({
       // ブラウザの URL と表示が食い違う。
       let rolledBack: Promise<undefined> | null = null;
 
-      if (
-        pendingNavigation.action !== "PUSH" &&
-        pendingNavigation.action !== "REPLACE"
-      ) {
+      if (!noRollbackPopActions.has(pendingNavigation.action)) {
         const { promise, resolve } = Promise.withResolvers<undefined>();
 
         window.addEventListener(

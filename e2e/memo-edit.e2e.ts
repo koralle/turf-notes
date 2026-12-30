@@ -97,7 +97,7 @@ editorTest.describe("メモを編集する", { session: "me" }, () => {
   );
 
   editorTest(
-    "「破棄して移動」を選ぶと変更を捨ててホームに移る",
+    "「破棄して移動」を選ぶと変更を捨てて詳細に戻る",
     async ({ editor, screen }) => {
       const discardedTitle = `${editor.title}（没案）`;
 
@@ -105,9 +105,9 @@ editorTest.describe("メモを編集する", { session: "me" }, () => {
       await screen.getByRole("button", "戻る", { visible: true }).tap();
       await screen.getByText("保存していない変更があります。").waitFor();
       await screen.getByRole("button", "破棄して移動").tap();
-      await screen.getByRole("heading", "メモ").waitFor();
+      await screen.getByRole("heading", editor.title).waitFor();
 
-      await expect(screen.getByRole("heading", "メモ")).toBeVisible();
+      await expect(screen.getByRole("heading", editor.title)).toBeVisible();
       await expect(screen.getByText(discardedTitle)).toBeHidden();
     }
   );
