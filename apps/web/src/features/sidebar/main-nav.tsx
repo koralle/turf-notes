@@ -9,7 +9,7 @@ import { navList } from "./nav-list";
 
 const navItem = css({
   alignItems: "center",
-  borderRadius: "8px",
+  borderRadius: "sm",
   color: "textSecondary",
   display: "flex",
   fontSize: "ui",

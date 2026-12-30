@@ -21,7 +21,7 @@ const stateIcon = css({
   alignItems: "center",
   bg: "bgPage",
   borderColor: "borderSubtle",
-  borderRadius: "999px",
+  borderRadius: "pill",
   borderStyle: "solid",
   borderWidth: "1px",
   boxShadow: "card",

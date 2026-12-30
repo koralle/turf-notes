@@ -45,7 +45,7 @@ const kindLine = css({
   _sidebar: { display: "none" },
 });
 
-const kindDot = css({ borderRadius: "999px", h: "6px", w: "6px" });
+const kindDot = css({ borderRadius: "pill", h: "6px", w: "6px" });
 
 const eyebrow = css({
   alignItems: "center",

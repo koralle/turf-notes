@@ -35,7 +35,7 @@ const row = css({
 });
 
 const dot = css({
-  borderRadius: "999px",
+  borderRadius: "pill",
   flex: "0 0 6px",
   h: "6px",
   w: "6px",
@@ -51,7 +51,7 @@ const name = css({
 
 const count = css({
   bg: "bgSunken",
-  borderRadius: "999px",
+  borderRadius: "pill",
   color: "textSecondary",
   fontSize: "meta",
   fontVariantNumeric: "tabular-nums",

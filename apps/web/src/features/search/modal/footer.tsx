@@ -40,7 +40,7 @@ const footerActionSlot = css({ ms: "auto" });
 
 const seeAllLink = css({
   alignItems: "center",
-  borderRadius: "6px",
+  borderRadius: "sm",
   color: "accentText",
   display: "inline-flex",
   fontSize: "meta",

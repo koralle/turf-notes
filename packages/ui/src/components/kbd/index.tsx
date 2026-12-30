@@ -5,7 +5,7 @@ const kbd = cva({
   base: {
     bg: "bgPage",
     borderColor: "borderSubtle",
-    borderRadius: "4px",
+    borderRadius: "xs",
     borderStyle: "solid",
     borderWidth: "1px",
     color: "textSecondary",
@@ -19,7 +19,6 @@ const kbd = cva({
     variant: {
       key: {},
       shortcut: {
-        borderRadius: "6px",
         color: "textTertiary",
         fontVariantNumeric: "tabular-nums",
         px: "sm",

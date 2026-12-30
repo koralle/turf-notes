@@ -4,7 +4,7 @@ import { css } from "styled-system/css";
 /** チップの形の共通部分。種類ごとの色は `tagChipClassOf` が足す。 */
 const base = {
   alignItems: "center",
-  borderRadius: "999px",
+  borderRadius: "pill",
   display: "inline-flex",
   fontSize: "meta",
   fontWeight: "bold",

@@ -19,7 +19,7 @@ export const navList = cva({
     position: "relative",
     "&::before": {
       bg: "accentSubtle",
-      borderRadius: "8px",
+      borderRadius: "sm",
       content: '""',
       insetBlockEnd: "[anchor(self-end)]",
       insetBlockStart: "[anchor(self-start)]",

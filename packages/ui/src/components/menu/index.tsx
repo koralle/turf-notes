@@ -13,7 +13,7 @@ export interface MenuAction {
 
 const trigger = css({
   alignItems: "center",
-  borderRadius: "8px",
+  borderRadius: "sm",
   color: "textSecondary",
   cursor: "pointer",
   display: "inline-flex",

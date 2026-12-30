@@ -8,7 +8,7 @@ import { css } from "styled-system/css";
 const baseField = css.raw({
   alignItems: "center",
   borderColor: "borderDefault",
-  borderRadius: "10px",
+  borderRadius: "sm",
   borderStyle: "solid",
   borderWidth: "1px",
   display: "flex",
@@ -67,7 +67,7 @@ const searchInput = css({
 });
 
 const clearButton = css({
-  borderRadius: "6px",
+  borderRadius: "sm",
   color: "textTertiary",
   flexShrink: 0,
   h: { base: "44px", md: "36px" },

@@ -9,9 +9,9 @@ const block = css({ display: "block" });
 const area = css({
   bg: "bgSurface",
   // 入力欄の境界は操作部品の縁なので、区切り線（borderSubtle）ではなく
-  // 3:1 を満たす borderDefault を使う。
+  // 3:1 を満たす borderDefault を使う。角丸はタイトル欄と同じ操作部品の段。
   borderColor: "borderDefault",
-  borderRadius: "12px",
+  borderRadius: "sm",
   borderStyle: "solid",
   borderWidth: "1px",
   boxShadow: "card",

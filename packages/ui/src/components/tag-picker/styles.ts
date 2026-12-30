@@ -9,7 +9,7 @@ export const trigger = css({
   alignItems: "center",
   bg: "transparent",
   borderColor: "accentBorder",
-  borderRadius: "8px",
+  borderRadius: "sm",
   borderStyle: "solid",
   borderWidth: "1px",
   color: "accentText",
@@ -111,7 +111,7 @@ export const title = css({
 
 export const closeButton = css({
   alignItems: "center",
-  borderRadius: "6px",
+  borderRadius: "sm",
   color: "textSecondary",
   cursor: "pointer",
   display: "flex",
@@ -128,7 +128,7 @@ export const closeButton = css({
 export const panel = css({
   bg: "bgSurface",
   borderColor: "borderSubtle",
-  borderRadius: "12px",
+  borderRadius: "md",
   borderStyle: "solid",
   borderWidth: "1px",
   boxShadow: "dialog",
@@ -191,8 +191,9 @@ export const suggestionChip = css({
   bg: "bgSunken",
   // 押せるチップなので、面の差（bgSunken と bgSurface は 1.2:1 ほど）だけでは
   // 境界にならない。操作部品の縁として 3:1 を満たす borderDefault を使う。
+  // 角丸は pill ではなく操作部品の段。pill は押せない表示（タグチップ）専用。
   borderColor: "borderDefault",
-  borderRadius: "999px",
+  borderRadius: "sm",
   borderStyle: "solid",
   borderWidth: "1px",
   color: "textPrimary",
@@ -216,7 +217,7 @@ export const suggestionWrap = css({
 /** 入力中の候補行。行全体がボタンで、選択中は ✓ と色で示す。 */
 export const resultRow = css({
   alignItems: "center",
-  borderRadius: "6px",
+  borderRadius: "sm",
   color: "textPrimary",
   cursor: "pointer",
   display: "flex",
@@ -240,7 +241,7 @@ export const inlineCreateRow = css({
 export const inlineCreateButton = css({
   alignItems: "center",
   bg: "accentSubtle",
-  borderRadius: "8px",
+  borderRadius: "sm",
   color: "accentText",
   cursor: "pointer",
   display: "flex",
@@ -277,7 +278,7 @@ export const doneButton = css({
   alignItems: "center",
   bg: "accentSolid",
   border: "none",
-  borderRadius: "10px",
+  borderRadius: "sm",
   color: "accentOnSolid",
   cursor: "pointer",
   display: "flex",
@@ -295,10 +296,10 @@ export const doneButton = css({
   _hover: { bg: "accentSolidHover" },
 });
 
-/** 本文候補チップの器。付与ボタンと×を内包するので pill は span 側に持たせる。 */
+/** 本文候補チップの器。付与ボタンと×を内包するので、面の角丸はここが持つ。 */
 export const candidateChip = css({
   alignItems: "center",
-  borderRadius: "999px",
+  borderRadius: "sm",
   display: "inline-flex",
   overflow: "hidden",
 });

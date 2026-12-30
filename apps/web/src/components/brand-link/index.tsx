@@ -3,7 +3,7 @@ import { Brand } from "@turf-notes/ui";
 import { css } from "styled-system/css";
 
 const brandLink = css({
-  borderRadius: "8px",
+  borderRadius: "sm",
   display: "flex",
   minWidth: 0,
   textDecoration: "none",

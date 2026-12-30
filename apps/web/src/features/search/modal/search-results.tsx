@@ -68,10 +68,11 @@ const stateScroll = css({
 });
 
 // 一覧の行をそのまま入れる器。選択状態は中身のカードを一覧のホバーと同じ面へ寄せる。
+// 角丸は持たない（塗らないので角が丸くなる瞬間がない。丸めると中身のカードと
+// 同じ値になり、入れ子の式（内側 = 外側 − 余白）が破れる）。
 const option = css({
   bg: "transparent",
   border: "none",
-  borderRadius: "14px",
   cursor: "pointer",
   display: "block",
   mx: "xl",

@@ -71,15 +71,9 @@ typography:
     lineHeight: 1.5
     letterSpacing: "0.02em"
 rounded:
-  xs: "3px"
-  sm: "4px"
-  md: "6px"
-  lg: "8px"
-  xl: "10px"
-  2xl: "12px"
-  3xl: "14px"
-  4xl: "16px"
-  5xl: "20px"
+  xs: "4px"
+  sm: "8px"
+  md: "12px"
   pill: "999px"
 spacing:
   page: "clamp(1rem, 4vw, 2rem)"
@@ -98,7 +92,7 @@ components:
     backgroundColor: "{colors.turf-green}"
     textColor: "{colors.on-turf}"
     typography: "{typography.ui}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.sm}"
     padding: "8px 16px"
     height: "44px"
   button-primary-hover:
@@ -107,14 +101,14 @@ components:
     backgroundColor: "{colors.paper-hover}"
     textColor: "{colors.ink-secondary}"
     typography: "{typography.ui}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.sm}"
     padding: "8px 16px"
     height: "44px"
   button-outline:
     backgroundColor: "{colors.paper-surface}"
     textColor: "{colors.ink}"
     typography: "{typography.ui}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.sm}"
     padding: "8px 16px"
     height: "44px"
   button-outline-hover:
@@ -123,26 +117,27 @@ components:
     backgroundColor: "{colors.turf-wash}"
     textColor: "{colors.turf-green}"
     typography: "{typography.ui}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.sm}"
     padding: "6px 12px"
     height: "44px"
   button-ghost:
     textColor: "{colors.ink-secondary}"
     typography: "{typography.ui}"
+    rounded: "{rounded.sm}"
     padding: "8px 16px"
     height: "44px"
   button-danger-solid:
     backgroundColor: "{colors.brick-red}"
     textColor: "{colors.on-brick}"
     typography: "{typography.ui}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.sm}"
     padding: "8px 16px"
     height: "44px"
   field:
     backgroundColor: "{colors.paper-surface}"
     textColor: "{colors.ink}"
     typography: "{typography.ui}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.sm}"
     padding: "8px 12px"
     height: "44px"
   chip-horse:
@@ -172,16 +167,16 @@ components:
   memo-card:
     backgroundColor: "{colors.paper-surface}"
     typography: "{typography.prose}"
-    rounded: "{rounded.3xl}"
+    rounded: "{rounded.md}"
     padding: "16px 20px"
   dialog-panel:
     backgroundColor: "{colors.paper-surface}"
-    rounded: "{rounded.4xl}"
+    rounded: "{rounded.md}"
     padding: "20px"
   nav-item:
     textColor: "{colors.ink-secondary}"
     typography: "{typography.ui}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.sm}"
     padding: "8px 8px"
     height: "36px"
   nav-item-current:
@@ -191,22 +186,22 @@ components:
     backgroundColor: "{colors.paper-surface}"
     textColor: "{colors.ink-tertiary}"
     typography: "{typography.ui}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.sm}"
     padding: "0 12px"
     height: "44px"
   segmented:
     backgroundColor: "{colors.paper-sunken}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.sm}"
     padding: "2px"
   segmented-selected:
     backgroundColor: "{colors.turf-wash}"
     textColor: "{colors.turf-green}"
     typography: "{typography.ui}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.xs}"
   menu-item:
     textColor: "{colors.ink}"
     typography: "{typography.ui}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.sm}"
     padding: "0 12px"
     height: "36px"
 ---
@@ -229,7 +224,7 @@ components:
 
 - 無彩色の暖かい紙と深緑 1 色。彩度はタグ 3 種と danger にだけ許す
 - フラット寄り。浮きは 4 段の影と `bgPage` / `bgSurface` の明度差で示す
-- 角丸は用途で階層化（操作 8–10px、カード 14–16px、ダイアログ 16px、ピル 999px）
+- 角丸は 4 段（文字の内側 4px、操作と行 8px、容器と浮く面 12px、押せない丸 999px）
 - 文字はシステムの sans-serif。下限を 12px にした流体の 5 段
 - タッチ端末は 44px の触れる高さを守り、実際のポインタのときだけ詰める
 - モーションは 300ms 未満が既定、入場とモーダルだけ 400ms まで
@@ -335,24 +330,18 @@ components:
 
 ## Shapes
 
-角丸は用途の階層で決める。小さい部品ほど小さく、面ほど大きく、ピルは完全な丸。外側の角丸は内側の角丸＋余白に揃える（セグメントの帯 10px = 区画 8px + `hair` 2px）。
+角丸は用途の階層で決める。値の順序がそのまま階層の順序になる（文字の内側 < 操作と行 < 容器と浮く面）。外側の角丸は内側の角丸＋余白に揃え（セグメントの帯 8px、区画 4px、余白 `hair` 2px）、段に無い値になるなら最も近い下を使う。
 
-- **3px**: 日付セグメント（`calendarCell` は 6px）。
-- **4px**: コード、Kbd のキー、カレンダーの月送り。
-- **6px**: 候補行、閉じるボタン、Kbd のショートカット、カレンダーのセル。
-- **8px**: `subtle` ボタン、アイコンボタン、モバイルの新規メモ、メニュー項目、ナビ行、タグ追加トリガー、ブランドマーク、フォーカスリングの角。
-- **10px**: `primary` / `outline` / `dangerSolid` ボタン、入力欄とセレクトの枠、日付グループ、検索トリガー。
-- **12px**: 本文欄、ポップオーバー、タグ追加ダイアログ、Markdown の `pre`。
-- **14px**: メモ一覧の行（カード）、タグ一覧のカード、検索パネル。
-- **16px**: 確認ダイアログとタグ編集ダイアログ、メモ詳細のカード、設定のセクション、破棄バーのパネル。
-- **20px**: サインインのカード（md 以上）。
-- **999px**: タグチップ、レースバッジ、件数バッジ、アバター、空状態のアイコンの円、ドット（6px の円）。
+- **4px**: コード、Kbd のキーとショートカット、日付セグメント、カレンダーの月送りとセル、セグメントの区画。
+- **8px**: ボタン全般（`ghost` / `icon` を含む）、入力欄とセレクト・日付グループ、ナビ行、メニュー項目、一覧の行、候補チップ、閉じるボタン、タグ追加トリガー、検索トリガー、ブランドマーク、本文欄、Markdown の `pre`、エラーバナー。
+- **12px**: カード（メモ一覧の行、メモ詳細、メモ編集の紙、タグ一覧、設定のセクション）と浮く面（ポップオーバー、カレンダー、メニュー面、検索パネル、各ダイアログ、サインイン）。浮きの差は角丸ではなく影（`card` / `lift` / `popover` / `dialog`）が担う。辺に接する帯（サイドバー、上部バー、破棄バー、モバイルの保存バー、右レール、モバイルのドロワー）は面を置くが角丸を持たない。
+- **999px**: タグチップ、レースバッジ、件数バッジ、アバター、ダイアログのアイコン枠、ドット（6px の円）。押せるものには使わない。
 
 線は 1px が既定。フォーカスリングは `2px solid` の `focusRing`（accent.70 / ダーク accent.40）を `outlineOffset: 2px`（内側に載せるときは `-2px`）で描き、塗りの上では `focusRingOnSolid`（accent.0 / accent.100）に差し替える。押下時は `transform: scale(0.97)` で縮める。アイコンの線幅は 1.7。
 
 ### Named Rules
 
-**The Nested Radius Rule.** 器の中に部品を入れるときは、外側の角丸を内側の角丸＋余白に合わせる（例: セグメントの帯 10px、区画 8px、余白 `hair` 2px）。角丸の段を新しく足す前に、既存の 3, 4, 6, 8, 10, 12, 14, 16, 20px と 999px のどこに属するか決める。
+**The Nested Radius Rule.** 器の中に部品を入れるときは、外側の角丸から余白を引いた値に内側を合わせる（例: セグメントの帯 8px、区画 4px、余白 `hair` 2px）。段は 4px / 8px / 12px / 999px の 4 つだけで、新しい値を足すときは ADR-0010 を書き換える。
 
 ## Components
 
@@ -360,19 +349,19 @@ components:
 
 落ち着いた塗りと枠で、押せる場所が一目で分かる見た目にする。`buttonClass`（`cva`）が定義元で、リンク（新規メモ）にも同じ見た目を付ける。
 
-- 角丸は 10px（`subtle` は 8px）。`inline-flex`、中央揃え（`safe center`）、`white-space: nowrap`、アイコンの `flex-shrink: 0`。
+- 角丸は全 variant・全 size で 8px（`base` が 1 箇所で持つ）。`inline-flex`、中央揃え（`safe center`）、`white-space: nowrap`、アイコンの `flex-shrink: 0`。
 - サイズは `md` が文字 `ui`・余白 `8px 16px`・最小高 44px、`sm` が `6px 12px`、`lg` が文字 `prose`・`12px 16px`・最小高 48px。`pointer: fine` かつ 768px 以上では `minH: auto`。アイコン専用の `icon` は 44px 四方・余白 0・角丸 8px で、モバイルヘッダーの `leading` / `trailing`、ドロワーの閉じるボタン、トップの新規メモに使う。
-- 色は `primary` が `accentSolid` 地 + `accentOnSolid` 文字 + `card` 影、hover が `accentSolidHover`。`outline` が `bgSurface` 地 + 1px `borderDefault` + `textPrimary`（明示なし）、hover が `bgHover` + `borderStrong`。`subtle` が `accentSubtle` 地 + `accentText` 文字、hover が `accentSubtleHover`。`ghost` が透明地 + `textSecondary`、hover が `bgHover` + `textPrimary`。`danger` が透明地 + `dangerText`、hover が `dangerSubtle`。`dangerSolid` が `dangerSolid` 地 + `dangerOnSolid` 文字 + 角丸 10px、hover が `dangerSolidHover`。
+- 色は `primary` が `accentSolid` 地 + `accentOnSolid` 文字 + `card` 影、hover が `accentSolidHover`。`outline` が `bgSurface` 地 + 1px `borderDefault` + `textPrimary`（明示なし）、hover が `bgHover` + `borderStrong`。`subtle` が `accentSubtle` 地 + `accentText` 文字、hover が `accentSubtleHover`。`ghost` が透明地 + `textSecondary`、hover が `bgHover` + `textPrimary`。`danger` が透明地 + `dangerText`、hover が `dangerSubtle`。`dangerSolid` が `dangerSolid` 地 + `dangerOnSolid` 文字、hover が `dangerSolidHover`。
 - 無効時は透明度で薄めず、variant ごとの灰色（`bgDisabled` / `bgSurface` / `textTertiary`）へ寄せてコントラストを保つ。pending は spinner（`LoaderCircle` 14px）と `aria-label` の差し替え、focus は 2px `focusRing` offset 2px、press は `scale(0.97)`。遷移は `faster`（110ms）・`standard` easing。
 
 ### Fields（Text / Select / Date / Textarea）
 
 入力欄は白い面として置く。ラベルとヒントは `meta` 段、エラーは `dangerText`。
 
-- 角丸は 10px、枠は 1px の `borderDefault`、地は `bgSurface`、幅は `w: 100%`。本文欄（textarea）は角丸 12px・`card` 影・`minHeight` 320/360px・余白 `xl`。
+- 角丸は 8px、枠は 1px の `borderDefault`、地は `bgSurface`、幅は `w: 100%`。本文欄（textarea）は角丸 8px・`card` 影・`minHeight` 320/360px・余白 `xl`。
 - 余白は `py: md`（8px）・`px: lg`（12px）、最小高は 44px（md 以上は自動、`pointer: coarse` では 44px を維持）。モバイルの文字サイズは `1rem`、md 以上では `ui`。
 - エラー時は地を `dangerSubtle`・枠を `dangerBorder` にし、欄の下に `meta` の `dangerText` を出す。focus 時は枠を `accentBorder` にし、`focusVisible` で 2px `focusRing` offset 1px。セレクトのポップオーバーは角丸 12px・`popover` 影・`p: xs`、項目は角丸 8px・最小高 36/44px、選択は `accentText` + bold。
-- **日付**: `dateGroup` は角丸 10px・`borderDefault`・最小高 44px、カレンダーは角丸 12px・`popover` 影・セル 28px・選択セルは `accentSolid` 地 + `accentOnSolid` 文字（フォーカスリングは `focusRingOnSolid`）。
+- **日付**: `dateGroup` は角丸 8px・`borderDefault`・最小高 44px、カレンダーは角丸 12px・`popover` 影・セル 28px・選択セルは `accentSolid` 地 + `accentOnSolid` 文字（フォーカスリングは `focusRingOnSolid`）。
 
 ### Tags & Race Badge（signature）
 
@@ -386,17 +375,17 @@ components:
 
 一覧は日付ごとにまとめ、控えめなカードを並べる（Apple メモの一覧と同型）。
 
-- **MemoRowCard**: `bgSurface`、1px `borderSubtle`、角丸 14px、`card` 影、余白 `py: xl`（16px）/ `px: xl`（モバイル）〜`2xl`（md 以上）。hover で `accentBorder` と `lift` 影へ変わる。リンクの外周に角丸 14px のフォーカスリング 2px offset 2px。
+- **MemoRowCard**: `bgSurface`、1px `borderSubtle`、角丸 12px、`card` 影、余白 `py: xl`（16px）/ `px: xl`（モバイル）〜`2xl`（md 以上）。hover で `accentBorder` と `lift` 影へ変わる。リンクの外周に角丸 12px のフォーカスリング 2px offset 2px。
 - 題名は `prose` 段 + `textStyle: heading`、2 行クランプ（md 以上は 1 行省略）、`textWrap: pretty`。抜粋は `ui` の `textSecondary` を 2 行クランプ。メタ行は `RaceBadge` + `TagChip` + 参照数（`Link2` 12px）。右端のフッター（`mt: lg`）に投稿・更新を `meta` の `textTertiary`・`tabular-nums` で置き、アイコンは `Send`（投稿）12px / `History`（更新）12px。更新は編集済みの行のみ、表示上（分まで）投稿と同じなら出さない。投稿と別日なら月日（ゼロ埋めなし）を付け、年をまたぐときは年も付ける。検索結果など日付グループ見出しの無い文脈では両方に月日を付ける。
 - **日付グループ**: 見出しは `prose` 段 bold・`textSecondary` アイコン（`CalendarDays` 15px）・右端に `meta` の件数。グループ上方余白は `3xl`（24px）、先頭だけ `md`。
 - **メモ詳細・編集の日時**: 詳細カード下部右寄せと編集右列下部に「投稿」「更新」を `meta` 段 `textTertiary`・`tabular-nums`・アイコン 12px（`Send` / `History`）で出す。日時は `2026/11/2 18:24`（JST、秒なし）。更新は編集済みで、表示時刻（分まで）が投稿と異なるときだけ出す。
-- 設定セクションとメモ詳細カードは角丸 16px・余白 `p: xl`〜`3xl`（設定）／`py: 2xl`〜`4xl` + `px: xl`〜`4xl`（メモ詳細）。タグ一覧のカードは角丸 14px・`overflow: hidden`。
+- 設定セクションとメモ詳細カードは角丸 12px・余白 `p: xl`〜`3xl`（設定）／`py: 2xl`〜`4xl` + `px: xl`〜`4xl`（メモ詳細）。メモ編集の本文列も同じ 12px の紙で、右のレールは辺に接する付属パネルなので角丸を持たない。タグ一覧のカードは角丸 12px・`overflow: hidden`。
 
 ### Navigation
 
 左の列は画面全体のナビゲーションを担う。現在地の面だけが行の間を移動する。
 
-- **Sidebar**: `bgSurface` + 右端 1px `borderSubtle`、余白 `xl`。ブランド行は `BrandMark` 26px + `ui` 段 bold の「Turf Notes」とする。その下に全幅の `primary` ボタン（新規メモ）と検索トリガー（`bgSurface` + 1px `borderDefault`、角丸 10px、最小高 36/44px、右端に `Kbd`）を置き、スクロール域にメイン nav と最近のタグを入れる。
+- **Sidebar**: `bgSurface` + 右端 1px `borderSubtle`、余白 `xl`。ブランド行は `BrandMark` 26px + `ui` 段 bold の「Turf Notes」とする。その下に全幅の `primary` ボタン（新規メモ）と検索トリガー（`bgSurface` + 1px `borderDefault`、角丸 8px、最小高 36/44px、右端に `Kbd`）を置き、スクロール域にメイン nav と最近のタグを入れる。
 - **Nav item**: 角丸 8px、`ui` 段、`textSecondary`、`gap: md`、`px: md`、`minH: 36px`（タグ行は 28px、`pointer: coarse` は 44px）。hover で `bgHover` + `textPrimary`。現在地は `accentText` + bold で、面は一覧の `::before` 1 枚が anchor positioning で移動する（`moderate` 240ms / タグ一覧は `brisk` 190ms）。未対応ブラウザでは行の地を `accentSubtle` に塗る。強制カラーモードでは面を `CanvasText` の 1px 枠に置き換える。
 - **CountBadge**: ピル、`bgSunken` 地 + `textTertiary`、`meta` 段、`py: hair` / `px: sm`、右端寄せ（`ms: auto`）。現在地の行では `accentSolid` 地 + `accentOnSolid` 文字になる。
 - **MobileNav**: 上部バーは `MobileHeader` を共有し、左にメニュー、右に検索と新規メモを置く。ドロワーは `bgSurface` + 右端 1px `borderSubtle`、`dialog` 影、幅 `min(304px, 86vi)`、`relaxed`（350ms）で入場・`slow`（400ms）で退場、幕は `bgOverlay`。ドロワーのブランド行は `BrandMark` 24px + `gap: sm`、閉じるボタンは 44px 角・ghost。
@@ -405,17 +394,17 @@ components:
 
 コマンドパレット型の検索。画面の上寄りに置き、背景と候補の両方を動かさない。
 
-- **パネル**: `bgSurface`、1px `borderSubtle`、角丸 14px、`dialog` 影、`h: 100%`、`maxW: 60vi`（md 以上）、入場 `moderate`（240ms）・退場 `faster`（110ms）で `enter` / `exit` keyframe。幕は `bgOverlay` + セーフエリア込みの余白。
-- **検索行**: 下端 1px `borderSubtle`、余白 `px: xl` / `py: lg`。入力欄は `bgPage` 地 + 角丸 10px + 1px `borderDefault`、高さ 52px、文字 `subhead`（16–18px）、`focusWithin` で `accentBorder` の 1px と 2px `focusRing` offset 1px。閉じるボタンは 52px 角の ghost。
-- **検索トリガー（SearchTrigger）**: `bgSurface` + 1px `borderDefault`、角丸 10px、最小高 36/44px、`textTertiary` の文字と `Search` アイコン、hover で `accentBorder` + `textSecondary`。ショートカット `Mod+K` を `Kbd` で添える。
+- **パネル**: `bgSurface`、1px `borderSubtle`、角丸 12px、`dialog` 影、`h: 100%`、`maxW: 60vi`（md 以上）、入場 `moderate`（240ms）・退場 `faster`（110ms）で `enter` / `exit` keyframe。幕は `bgOverlay` + セーフエリア込みの余白。
+- **検索行**: 下端 1px `borderSubtle`、余白 `px: xl` / `py: lg`。入力欄は `bgPage` 地 + 角丸 8px + 1px `borderDefault`、高さ 52px、文字 `subhead`（16–18px）、`focusWithin` で `accentBorder` の 1px と 2px `focusRing` offset 1px。閉じるボタンは 52px 角の ghost。
+- **検索トリガー（SearchTrigger）**: `bgSurface` + 1px `borderDefault`、角丸 8px、最小高 36/44px、`textTertiary` の文字と `Search` アイコン、hover で `accentBorder` + `textSecondary`。ショートカット `Mod+K` を `Kbd` で添える。
 - idle / loading / results / more / error を `role="status"` / `role="alert"` の live region で告知する。候補行は高さ 44px、フォーカスで `accentSubtle`、フッターは `meta` 段。
 
 ### Dialogs
 
 確認・タグ編集・タグ追加の 3 種。どれも中央に置き、背景は `bgOverlay`。
 
-- 幕は `position: fixed; inset: 0; zIndex: 30`、`overflowY: auto`、余白 `xl`。パネルは `bgSurface` + 1px `borderSubtle` + `dialog` 影。確認とタグ編集は角丸 16px・幅 360px・余白 `2xl`。タグ追加は角丸 12px・幅 `min(440px, calc(100vi - 32px))`・余白 `xl`・最大高 `80dvh`。
-- **見出し**: `subhead` 段 bold + `heading` スタイル。左に 36px 円のアイコン枠（`accentSubtle` + `accentText`、danger は `dangerSubtle` + `dangerText`）、右に閉じるボタン（32/44px、角丸 6px、hover `accentSubtle`）。
+- 幕は `position: fixed; inset: 0; zIndex: 30`、`overflowY: auto`、余白 `xl`。パネルは `bgSurface` + 1px `borderSubtle` + `dialog` 影。確認とタグ編集は角丸 12px・幅 360px・余白 `2xl`。タグ追加は角丸 12px・幅 `min(440px, calc(100vi - 32px))`・余白 `xl`・最大高 `80dvh`。
+- **見出し**: `subhead` 段 bold + `heading` スタイル。左に 36px 円のアイコン枠（`accentSubtle` + `accentText`、danger は `dangerSubtle` + `dangerText`）、右に閉じるボタン（32/44px、角丸 8px、hover `accentSubtle`）。
 - **アクション**: 右寄せで `gap: md`。確認ダイアログはキャンセル（outline）を先頭に置き、安全側（キャンセル）に初期フォーカスを当てる。確定は `primary` または `dangerSolid`（ゴミ箱アイコン 14px）。送信中は閉じない。
 - **遷移**: 入場 `moderate`（240ms）の `enter`、退場 `faster`（110ms）の `exit`。`data-entering` / `data-exiting` に付ける。
 
@@ -423,15 +412,15 @@ components:
 
 3 択程度の排他選択を横並びの帯で選ぶ。`role="radio"`。
 
-- **帯**: `bgSunken`、角丸 10px、`p: hair`（2px）、`gap: hair`。幅はモバイルで 100%、md 以上で内容幅。
-- **区画**: 角丸 8px、`ui` 段、`minH: 36px`（モバイル・coarse は 44px）、未選択は `textSecondary` の 400。選択中は `accentSubtle` 地 + `accentText` bold（色だけでなく太さでも示す）。hover は `bgHover`、focus は内側に 2px `focusRing` offset -2px、press は `scale(0.97)`、遷移は `faster`。
+- **帯**: `bgSunken`、角丸 8px、`p: hair`（2px）、`gap: hair`。幅はモバイルで 100%、md 以上で内容幅。
+- **区画**: 角丸 4px、`ui` 段、`minH: 36px`（モバイル・coarse は 44px）、未選択は `textSecondary` の 400。選択中は `accentSubtle` 地 + `accentText` bold（色だけでなく太さでも示す）。hover は `bgHover`、focus は内側に 2px `focusRing` offset -2px、press は `scale(0.97)`、遷移は `faster`。
 
 ### Feedback（Empty State / Error）
 
 - **EmptyState**: 中央揃え、`textSecondary` の `ui` 段（行間 loose）、余白 `px: xl` / `py: 5xl`（48px）。上に 56px 円のアイコン枠（`bgSurface` + `borderSubtle` + `card` 影 + `textTertiary`）、下に中央寄せの導線（`mt: xl`）。
 - **ErrorBanner**: `dangerSubtle` 地 + 1px `dangerBorder` + `dangerText`、角丸 8px、`meta` 段、`gap: md`、`px: lg` / `py: md`、先頭に `CircleAlert` 14px。余白は呼び出し側で足す。
 - **InlineError**: `dangerText` の `meta` 段 1 行。`id` を渡すときは `<p>`、それ以外は `<output>`（`role="status"`）。
-- **Kbd**: `bgPage` 地 + 1px `borderSubtle`、角丸 4px（shortcut は 6px）、`meta` 段、`px: xs` / `py: hair`。`pointer: coarse` では shortcut を出さない。
+- **Kbd**: `bgPage` 地 + 1px `borderSubtle`、角丸 4px、`meta` 段、`px: xs` / `py: hair`。`pointer: coarse` では shortcut を出さない。
 - **Markdown**: 本文は `prose` 段 + `body` スタイル。見出しは bold・行間 1.5、コードは `bgSunken` + 角丸 4px、`pre` は `bgSunken` + 角丸 8px + `padding: 12px`、引用は左に 3px `borderSubtle` + `textTertiary`、リンクは `accentText` + 下線（offset 2px）。
 
 ## Do's and Don'ts
@@ -444,7 +433,7 @@ components:
 - **Do** use the type scale (`meta` 12–13px, `ui` 13–14px, `prose` 15–16px, `subhead` 16–18px, `display` 19–24px) and never go below 12px.
 - **Do** keep touch targets at least 44px on coarse pointers (`_pointerCoarse`) and shrink to 36px or 28px only on fine pointers.
 - **Do** show tag kind with the kind icon and an accessible label in addition to color, and prefix tag color with a surface wash (`horseSubtle` etc.).
-- **Do** give dialogs `bgOverlay` and `dialog` shadow, radius 16px (360px wide), and initial focus on the safe action.
+- **Do** give dialogs `bgOverlay` and `dialog` shadow, radius 12px (`md`, 360px wide), and initial focus on the safe action.
 - **Do** respect `prefers-reduced-motion` (global CSS neutralizes all animations) and use `faster` / `fast` for UI transitions, `moderate` / `slow` only for modal and drawer entry/exit.
 - **Do** keep the light/dark switch on the `.dark` class only, with `color-scheme` tied to the same class.
 - **Do** use the `sidebar` condition from `packages/panda-preset/src/sidebar.ts` for both CSS and JS so breakpoints never diverge.
@@ -455,6 +444,7 @@ components:
 - **Don't** use `borderSubtle` on inputs, buttons, or selectable controls; it fails 3:1.
 - **Don't** use `filter: brightness()` or opacity to dim disabled controls; switch to the disabled tokens (`bgDisabled`, `textSecondary`) to keep contrast measurable.
 - **Don't** use raw spacing numbers (`p="4"` etc.) or half-pixel type steps; both scales are closed.
+- **Don't** write a raw radius (`borderRadius: "14px"`); use `xs` 4 / `sm` 8 / `md` 12 / `pill`, and `pill` only for things that cannot be pressed. `panda/*/prefer-token` enforces this.
 - **Don't** use shadows outside `card` / `lift` / `popover` / `dialog`, and don't hardcode shadow colors.
 - **Don't** hide interactive controls behind hover-only states; hover styles are wrapped in `@media (hover: hover) and (pointer: fine)`.
 - **Don't** put disabled or pending styling on links via opacity alone; buttons keep their disabled tokens and links keep their underline / focus ring.

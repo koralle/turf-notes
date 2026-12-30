@@ -71,15 +71,9 @@ typography:
     lineHeight: 1.5
     letterSpacing: "0.02em"
 rounded:
-  xs: "3px"
-  sm: "4px"
-  md: "6px"
-  lg: "8px"
-  xl: "10px"
-  2xl: "12px"
-  3xl: "14px"
-  4xl: "16px"
-  5xl: "20px"
+  xs: "4px"
+  sm: "8px"
+  md: "12px"
   pill: "999px"
 spacing:
   page: "clamp(1rem, 4vw, 2rem)"
@@ -98,7 +92,7 @@ components:
     backgroundColor: "{colors.turf-green}"
     textColor: "{colors.on-turf}"
     typography: "{typography.ui}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.sm}"
     padding: "8px 16px"
     height: "44px"
   button-primary-hover:
@@ -107,14 +101,14 @@ components:
     backgroundColor: "{colors.paper-hover}"
     textColor: "{colors.ink-secondary}"
     typography: "{typography.ui}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.sm}"
     padding: "8px 16px"
     height: "44px"
   button-outline:
     backgroundColor: "{colors.paper-surface}"
     textColor: "{colors.ink}"
     typography: "{typography.ui}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.sm}"
     padding: "8px 16px"
     height: "44px"
   button-outline-hover:
@@ -123,26 +117,27 @@ components:
     backgroundColor: "{colors.turf-wash}"
     textColor: "{colors.turf-green}"
     typography: "{typography.ui}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.sm}"
     padding: "6px 12px"
     height: "44px"
   button-ghost:
     textColor: "{colors.ink-secondary}"
     typography: "{typography.ui}"
+    rounded: "{rounded.sm}"
     padding: "8px 16px"
     height: "44px"
   button-danger-solid:
     backgroundColor: "{colors.brick-red}"
     textColor: "{colors.on-brick}"
     typography: "{typography.ui}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.sm}"
     padding: "8px 16px"
     height: "44px"
   field:
     backgroundColor: "{colors.paper-surface}"
     textColor: "{colors.ink}"
     typography: "{typography.ui}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.sm}"
     padding: "8px 12px"
     height: "44px"
   chip-horse:
@@ -172,16 +167,16 @@ components:
   memo-card:
     backgroundColor: "{colors.paper-surface}"
     typography: "{typography.prose}"
-    rounded: "{rounded.3xl}"
+    rounded: "{rounded.md}"
     padding: "16px 20px"
   dialog-panel:
     backgroundColor: "{colors.paper-surface}"
-    rounded: "{rounded.4xl}"
+    rounded: "{rounded.md}"
     padding: "20px"
   nav-item:
     textColor: "{colors.ink-secondary}"
     typography: "{typography.ui}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.sm}"
     padding: "8px 8px"
     height: "36px"
   nav-item-current:
@@ -191,22 +186,22 @@ components:
     backgroundColor: "{colors.paper-surface}"
     textColor: "{colors.ink-tertiary}"
     typography: "{typography.ui}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.sm}"
     padding: "0 12px"
     height: "44px"
   segmented:
     backgroundColor: "{colors.paper-sunken}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.sm}"
     padding: "2px"
   segmented-selected:
     backgroundColor: "{colors.turf-wash}"
     textColor: "{colors.turf-green}"
     typography: "{typography.ui}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.xs}"
   menu-item:
     textColor: "{colors.ink}"
     typography: "{typography.ui}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.sm}"
     padding: "0 12px"
     height: "36px"
 ---
@@ -219,7 +214,7 @@ Colors: primary: turf-green oklch(44.8% 0.1083 151.33); neutral: warm-paper oklc
 Fonts: sans-serif (display, subhead, prose, ui, meta, label)
 Type sizes: display clamp(1.1875rem, 1.0652rem + 0.5435vw, 1.5rem), subhead clamp(1rem, 0.9511rem + 0.2174vw, 1.125rem), prose clamp(0.9375rem, 0.913rem + 0.1087vw, 1rem) (+3 more in the frontmatter)
 Spacing: page clamp(1rem, 4vw, 2rem), hair 0.125rem, xs 0.25rem, sm 0.375rem, md 0.5rem, lg 0.75rem, xl 1rem, 2xl 1.25rem, 3xl 1.5rem, 4xl 2rem, 5xl 3rem
-Radius: xs 3px, sm 4px, md 6px, lg 8px, xl 10px, 2xl 12px, 3xl 14px, 4xl 16px, 5xl 20px, pill 999px
+Radius: xs 4px, sm 8px, md 12px, pill 999px
 North Star: "The Field Notebook"
 Rules:
 - The One Accent Rule. 深緑（accent ランプ）は操作、現在地、フォーカスにだけ使う。深緑以外の色相をブランドの強調に足さない。タグの色はドメインの種類を示すためだけに使い、装飾には使わない。
@@ -229,14 +224,16 @@ Don't:
 - Don't use `borderSubtle` on inputs, buttons, or selectable controls; it fails 3:1.
 - Don't use `filter: brightness()` or opacity to dim disabled controls; switch to the disabled tokens (`bgDisabled`, `textSecondary`) to keep contrast measurable.
 - Don't use raw spacing numbers (`p="4"` etc.) or half-pixel type steps; both scales are closed.
+- Don't write a raw radius (`borderRadius: "14px"`); use `xs` 4 / `sm` 8 / `md` 12 / `pill`, and `pill` only for things that cannot be pressed. `panda/*/prefer-token` enforces this.
 - Don't use shadows outside `card` / `lift` / `popover` / `dialog`, and don't hardcode shadow colors.
 - Don't hide interactive controls behind hover-only states; hover styles are wrapped in `@media (hover: hover) and (pointer: fine)`.
 - Don't put disabled or pending styling on links via opacity alone; buttons keep their disabled tokens and links keep their underline / focus ring.
 - Don't use color as the only signal; current location also carries `aria-current="page"` and bold weight, selected segments are bold, selected calendar cells carry the fill.
 - Don't introduce a bundled font or a second font family; typography is the system `sans-serif` and icons are `lucide-react` at stroke 1.7.
-- (+1 more)
+- (+2 more)
 Components (15): Buttons, Navigation, Search Modal（signature）, Dialogs, Segmented Control, Primary Button, Outline Button, Subtle Button, Text Field, Tag Chip, Race Badge, Memo Row Card, Dialog Panel, Sidebar Nav Item, Search Trigger
 Map: packages/panda-preset/src/palette.ts
 Map: docs/adr/0009-spacing-scale.md
+Map: docs/adr/0010-radius-scale.md
 Map: packages/panda-preset/src/sidebar.ts
 Full: .impeccable/design-full.md (read a section when you need its detail)

@@ -33,7 +33,7 @@ const preloadSearchDialog = () => {
 const trigger = css({
   bg: "bgSurface",
   borderColor: "borderDefault",
-  borderRadius: "10px",
+  borderRadius: "sm",
   borderStyle: "solid",
   borderWidth: "1px",
   color: "textTertiary",

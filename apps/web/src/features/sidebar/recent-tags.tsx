@@ -81,7 +81,7 @@ const loadingList = css({
 
 const loadingRow = css({
   bg: "bgSunken",
-  borderRadius: "8px",
+  borderRadius: "sm",
   minH: "28px",
   _pointerCoarse: { minH: "44px" },
 });
@@ -90,7 +90,7 @@ const srLoading = visuallyHidden();
 
 const tagRow = css({
   alignItems: "center",
-  borderRadius: "8px",
+  borderRadius: "sm",
   color: "textPrimary",
   display: "flex",
   fontSize: "meta",

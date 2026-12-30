@@ -151,6 +151,39 @@ describe("Button", () => {
     expect(spinner).not.toBeNull();
   });
 
+  test("角丸は variant と size によらず同じ段", async () => {
+    // 角丸を variant ごとに書いていた頭は、地を持たない danger / ghost の hover 面だけ
+    // 四角く出た。base 1 箇所に寄せたので、variant を増やして書き忘れてもここで落ちる。
+    const screen = await render(
+      <>
+        <Button>a</Button>
+        <Button variant="outline">b</Button>
+        <Button variant="subtle">c</Button>
+        <Button variant="ghost">d</Button>
+        <Button variant="danger">e</Button>
+        <Button variant="dangerSolid">f</Button>
+        <Button aria-label="g" size="icon" />
+        <Button size="lg" variant="ghost">
+          h
+        </Button>
+      </>
+    );
+
+    const buttons = [...screen.container.querySelectorAll("button")];
+
+    expect(buttons).toHaveLength(8);
+    const primary = screen.getByRole("button", { name: "a" }).element();
+    const want = getComputedStyle(primary).borderRadius;
+
+    // 当てなければ 0px になるので、トークンが解決していることを先に見る。
+    expect(want).not.toBe("0px");
+    expect(want).not.toBe("");
+
+    for (const button of buttons) {
+      expect(getComputedStyle(button).borderRadius).toBe(want);
+    }
+  });
+
   test("className は既定の見た目に足される", async () => {
     const screen = await render(
       <Button className="custom-marker">保存</Button>

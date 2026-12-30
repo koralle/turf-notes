@@ -7,7 +7,7 @@ const srOnly = visuallyHidden();
 // 件数はピル型バッジにする。現在地の行ではベタ塗りのアクセントへ切り替えて、行の面と区別する。
 const countStyle = css({
   bg: "bgSunken",
-  borderRadius: "999px",
+  borderRadius: "pill",
   color: "textTertiary",
   flexShrink: 0,
   fontSize: "meta",

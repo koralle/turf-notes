@@ -5,7 +5,7 @@ const iconStyle = css({
   alignItems: "center",
   bg: "bgSurface",
   borderColor: "borderSubtle",
-  borderRadius: "999px",
+  borderRadius: "pill",
   borderStyle: "solid",
   borderWidth: "1px",
   boxShadow: "card",
