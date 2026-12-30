@@ -15,6 +15,8 @@ const block = css({ display: "block" });
 
 const input = css({
   bg: "bgPage",
+  // 塗る面なので角丸は要る。紙（md）の中に余白ぶん浮かせて置くので操作部品の段。
+  borderRadius: "sm",
   border: "none",
   color: "textPrimary",
   fontSize: "display",
