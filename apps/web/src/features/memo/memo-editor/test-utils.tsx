@@ -46,7 +46,16 @@ export const renderEditor = async (
 
   // 保存のあとの遷移先。遷移そのものもここで確かめる。
   const detailRoute = createRoute({
-    component: () => <div>保存しました</div>,
+    component: () => {
+      const { memoId: targetMemoId } = detailRoute.useParams();
+
+      return (
+        <div>
+          <span>保存しました</span>
+          <span>{targetMemoId}</span>
+        </div>
+      );
+    },
     getParentRoute: () => rootRoute,
     path: "/memos/$memoId",
   });

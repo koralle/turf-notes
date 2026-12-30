@@ -2,6 +2,7 @@ import { ORPCError } from "@orpc/client";
 import {
   createMemoryHistory,
   createRootRoute,
+  createRoute,
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
@@ -64,15 +65,43 @@ const minimal: MemoDetail = {
 const stage = css({ containerType: "inline-size", w: "100%" });
 
 const withRouter = (memo: MemoDetail | undefined) => {
+  const rootRoute = createRootRoute();
+
+  const editorRoute = createRoute({
+    component: () => (
+      <div className={stage}>
+        {memo === undefined ? <MemoEditor /> : <MemoEditor memo={memo} />}
+      </div>
+    ),
+    getParentRoute: () => rootRoute,
+    path: "/memos/new",
+  });
+
+  // 戻るボタンを押したときの遷移先。Storybook 上でも行き先を確かめられるようにする。
+  const detailRoute = createRoute({
+    component: () => {
+      const { memoId: targetMemoId } = detailRoute.useParams();
+
+      return (
+        <div>
+          <span>保存しました</span>
+          <span>{targetMemoId}</span>
+        </div>
+      );
+    },
+    getParentRoute: () => rootRoute,
+    path: "/memos/$memoId",
+  });
+
+  const homeRoute = createRoute({
+    component: () => <div>ホーム</div>,
+    getParentRoute: () => rootRoute,
+    path: "/",
+  });
+
   const router = createRouter({
     history: createMemoryHistory({ initialEntries: ["/memos/new"] }),
-    routeTree: createRootRoute({
-      component: () => (
-        <div className={stage}>
-          {memo === undefined ? <MemoEditor /> : <MemoEditor memo={memo} />}
-        </div>
-      ),
-    }),
+    routeTree: rootRoute.addChildren([homeRoute, editorRoute, detailRoute]),
   });
 
   return <RouterProvider router={router} />;

@@ -1,4 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import type { MemoDetail } from "@turf-notes/api-contract/schemas";
 import {
   BodyField,
@@ -268,24 +268,58 @@ const useStableEditorCallbacks = (editor: ReturnType<typeof useMemoDraft>) => {
   };
 };
 
+const MemoStamps = ({ memo }: { memo: MemoDetail }) => {
+  const updated = updatedStampLabel(memo.createdAt, memo.updatedAt);
+
+  return (
+    <div
+      className={css({
+        display: "flex",
+        flexDirection: "column",
+        gap: "lg",
+        mt: "auto",
+      })}
+    >
+      <div className={stampBlock}>
+        <div className={cx(label, stampBlock)}>
+          <Send aria-hidden="true" size={12} />
+          投稿
+        </div>
+        <div className={cx(stampBlock, stampValue)}>
+          {stampLabel(memo.createdAt)}
+        </div>
+      </div>
+      {updated === null ? null : (
+        <div className={stampBlock}>
+          <div className={cx(label, stampBlock)}>
+            <History aria-hidden="true" size={12} />
+            更新
+          </div>
+          <div className={cx(stampBlock, stampValue)}>{updated}</div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
   const navigate = useNavigate();
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
+  // 確認バー表示中の連打で history.back() が二重に走り、破棄先が飛ぶのを防ぐ。
+  const leavingRef = useRef(false);
 
   const editor = useMemoDraft(memo);
 
-  const updated =
-    memo === undefined
-      ? null
-      : updatedStampLabel(memo.createdAt, memo.updatedAt);
+  const { blocker } = editor;
+  const pendingNavigation = blocker.status === "blocked" ? blocker : null;
 
   const save = useSaveMemo({
     memo,
     onSaved: editor.markSaved,
+    pendingNavigation,
     pendingTags: editor.draft.pendingTags,
   });
-
-  const { blocker } = editor;
-  const pendingNavigation = blocker.status === "blocked" ? blocker : null;
 
   const formId = useId();
 
@@ -387,12 +421,42 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
 
   const saveLabel = isSaving ? "保存しています" : "保存";
 
+  // 既存のメモは詳細へ、新規なら履歴があれば前の画面、無ければホームへ戻る。
+  const goBack = () => {
+    if (leavingRef.current || pendingNavigation !== null) {
+      return;
+    }
+
+    leavingRef.current = true;
+
+    startTransition(async () => {
+      if (canGoBack) {
+        router.history.back();
+
+        return;
+      }
+
+      if (memo === undefined) {
+        await navigate({ replace: true, to: "/" });
+
+        return;
+      }
+
+      await navigate({
+        params: { memoId: memo.id },
+        replace: true,
+        to: "/memos/$memoId",
+      });
+    });
+  };
+
   return (
     <div className={root}>
       {pendingNavigation === null ? null : (
         <ViewTransition default="none" enter="auto" exit="auto">
           <DiscardBar
             onContinue={() => {
+              leavingRef.current = false;
               pendingNavigation.reset();
               // バーが消えるとフォーカスが body に落ち、次の Tab が文書の先頭からになる。
               // 編集の先頭（タイトル欄）に戻す。
@@ -407,15 +471,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
         </ViewTransition>
       )}
       <MobileHeader
-        leading={
-          <MobileBackButton
-            onBack={() => {
-              startTransition(() => {
-                void navigate({ to: "/" });
-              });
-            }}
-          />
-        }
+        leading={<MobileBackButton onBack={goBack} />}
         trailing={<MobileSearchButton />}
       />
       {/* DiscardBar と MobileHeader は form の外に置く（送信に巻き込まない）。 */}
@@ -430,12 +486,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
         </h1>
         <div className={topbar}>
           <div className={topbarInner}>
-            <Button
-              onPress={() => {
-                void navigate({ to: "/" });
-              }}
-              variant="ghost"
-            >
+            <Button onPress={goBack} variant="ghost">
               <ChevronLeft aria-hidden="true" size={14} />
               戻る
             </Button>
@@ -504,37 +555,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
                 onRemove={removeLink}
               />
 
-              {memo === undefined ? null : (
-                <div
-                  className={css({
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "lg",
-                    mt: "auto",
-                  })}
-                >
-                  <div className={stampBlock}>
-                    <div className={cx(label, stampBlock)}>
-                      <Send aria-hidden="true" size={12} />
-                      投稿
-                    </div>
-                    <div className={cx(stampBlock, stampValue)}>
-                      {stampLabel(memo.createdAt)}
-                    </div>
-                  </div>
-                  {updated === null ? null : (
-                    <div className={stampBlock}>
-                      <div className={cx(label, stampBlock)}>
-                        <History aria-hidden="true" size={12} />
-                        更新
-                      </div>
-                      <div className={cx(stampBlock, stampValue)}>
-                        {updated}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
+              {memo === undefined ? null : <MemoStamps memo={memo} />}
             </aside>
           </div>
         </div>
