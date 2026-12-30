@@ -89,22 +89,6 @@ export const drawerHead = css({
   minH: "44px",
 });
 
-export const brand = css({
-  alignItems: "center",
-  color: "textPrimary",
-  display: "flex",
-  gap: "sm",
-  minWidth: 0,
-});
-
-export const productName = css({
-  fontSize: "ui",
-  fontWeight: "bold",
-  overflow: "hidden",
-  textOverflow: "ellipsis",
-  whiteSpace: "nowrap",
-});
-
 export const closeButton = css({ me: "-7px", ms: "auto" });
 
 export const drawerScroll = css({

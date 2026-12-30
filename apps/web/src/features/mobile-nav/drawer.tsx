@@ -1,14 +1,14 @@
 import { sidebarMedia } from "@turf-notes/panda-preset/sidebar";
-import { BrandMark, Button } from "@turf-notes/ui";
+import { Button } from "@turf-notes/ui";
 import { X } from "lucide-react";
 import type { RefObject } from "react";
 import { Dialog, Modal, ModalOverlay } from "react-aria-components";
 
+import { BrandLink } from "../../components/brand-link";
 import { AccountRow } from "../sidebar/account-row";
 import { MainNav } from "../sidebar/main-nav";
 import { RecentTags } from "../sidebar/recent-tags";
 import {
-  brand,
   closeButton,
   dialog,
   drawer,
@@ -16,7 +16,6 @@ import {
   drawerScroll,
   DRAWER_ID,
   overlay,
-  productName,
 } from "./styles";
 
 /** モバイルのドロワー本体（`../index` の `MobileNavDrawer` から lazy で呼ぶ）。 */
@@ -52,10 +51,7 @@ export const MobileNavDrawer = ({
     <Modal className={drawer}>
       <Dialog aria-label="メニュー" className={dialog} id={DRAWER_ID}>
         <div className={drawerHead}>
-          <div className={brand}>
-            <BrandMark size={24} />
-            <span className={productName}>Turf Notes</span>
-          </div>
+          <BrandLink onNavigate={onNavigate} size={24} />
           <Button
             aria-label="メニューを閉じる"
             className={closeButton}

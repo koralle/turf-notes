@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { memoIdOf } from "@turf-notes/domain";
-import { ConfirmDialog, MobileHeader } from "@turf-notes/ui";
+import { ConfirmDialog } from "@turf-notes/ui";
 import { Trash2 } from "lucide-react";
 
 import { MissingMemo, ReadError } from "../../../../components/query-fallbacks";
@@ -8,6 +8,7 @@ import {
   MobileBackButton,
   useGoBackOr,
 } from "../../../../features/mobile-nav/back-button";
+import { MobileHeader } from "../../../../features/mobile-nav/mobile-header";
 import { MobileSearchButton } from "../../../../features/search";
 import { isMissing } from "../../../../rpc/client";
 import { memoQuery } from "../../../../rpc/queries";

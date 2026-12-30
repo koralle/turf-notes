@@ -96,9 +96,11 @@ describe("MobileNav", () => {
     const menu = page.getByRole("button", { name: "メニュー" });
     const search = page.getByRole("button", { name: "検索" });
     const newMemo = page.getByRole("link", { name: "新規メモ" });
+    const brand = page.getByRole("link", { name: "Turf Notes" });
 
     await expect.element(menu).toBeVisible();
-    await expect.element(page.getByText("Turf Notes")).toBeVisible();
+    await expect.element(brand).toBeVisible();
+    await expect.element(brand).toHaveAttribute("href", "/");
     await expect.element(search).toBeVisible();
     await expect.element(search).toHaveAttribute("aria-haspopup", "dialog");
     await expect.element(newMemo).toHaveAttribute("href", "/memos/new");
@@ -167,6 +169,27 @@ describe("MobileNav", () => {
       .element(page.getByRole("dialog", { name: "メニュー" }))
       .not.toBeInTheDocument();
     await expect.element(menu).toHaveFocus();
+  });
+
+  test("上部バーのブランドを押すとホームへ移動する", async () => {
+    const router = await renderNav({ path: "/tags" });
+
+    await userEvent.click(page.getByRole("link", { name: "Turf Notes" }));
+
+    expect(router.state.location.pathname).toBe("/");
+  });
+
+  test("ドロワーのブランドを押すと閉じてホームへ移動する", async () => {
+    const router = await renderNav({ path: "/tags" });
+
+    await userEvent.click(page.getByRole("button", { name: "メニュー" }));
+
+    const drawer = page.getByRole("dialog", { name: "メニュー" });
+    await expect.element(drawer).toBeVisible();
+    await userEvent.click(drawer.getByRole("link", { name: "Turf Notes" }));
+
+    await expect.element(drawer).not.toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/");
   });
 
   test("リンクを押すとドロワーを閉じて移動する", async () => {

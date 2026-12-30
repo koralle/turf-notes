@@ -1,10 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { MobileHeader } from "@turf-notes/ui";
 import { Tag } from "lucide-react";
 import { startTransition } from "react";
 import { css } from "styled-system/css";
 
 import { MobileBackButton } from "../../../../../../features/mobile-nav/back-button";
+import { MobileHeader } from "../../../../../../features/mobile-nav/mobile-header";
 import { MobileSearchButton } from "../../../../../../features/search";
 
 const missing = css({

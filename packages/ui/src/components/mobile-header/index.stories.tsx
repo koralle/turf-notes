@@ -56,3 +56,14 @@ export const WithoutLeading = meta.story({
     ),
   },
 });
+
+/** 既定のブランドを、画面が渡したリンクなどに差し替える。 */
+export const WithBrand = meta.story({
+  args: {
+    brand: (
+      <a className={css({ color: "textPrimary", fontWeight: "bold" })} href="/">
+        Turf Notes
+      </a>
+    ),
+  },
+});

@@ -5,7 +5,6 @@ import {
   Button,
   DiscardBar,
   ErrorBanner,
-  MobileHeader,
   RaceFields,
   TagSection,
   TitleField,
@@ -30,6 +29,7 @@ import { css, cx } from "styled-system/css";
 import { visuallyHidden } from "styled-system/patterns";
 
 import { MobileBackButton } from "../../mobile-nav/back-button";
+import { MobileHeader } from "../../mobile-nav/mobile-header";
 import { MobileSearchButton } from "../../search";
 import { stampLabel, updatedStampLabel } from "../stamp";
 import { ReferenceSection } from "./components/reference-section";

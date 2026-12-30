@@ -4,7 +4,7 @@ import {
   redirect,
   useNavigate,
 } from "@tanstack/react-router";
-import { MobileHeader, buttonClass } from "@turf-notes/ui";
+import { buttonClass } from "@turf-notes/ui";
 import { ArrowLeft } from "lucide-react";
 import { startTransition } from "react";
 import { css } from "styled-system/css";
@@ -12,6 +12,7 @@ import { visuallyHidden } from "styled-system/patterns";
 
 import { ReadError } from "../../components/query-fallbacks";
 import { MobileBackButton } from "../../features/mobile-nav/back-button";
+import { MobileHeader } from "../../features/mobile-nav/mobile-header";
 import { MobileSearchButton } from "../../features/search";
 import {
   searchStatusText,
