@@ -28,6 +28,7 @@ const config: KnipConfig = {
       ignoreDependencies: [
         "lefthook",
         "@tanstack/intent",
+        "agent-browser",
         "chrome-devtools-mcp",
         // エディタ（Zed）が LSP として起動するだけで、コードからは import しない。
         "tsrs",

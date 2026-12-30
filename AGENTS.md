@@ -97,6 +97,6 @@ UIの変更時には以下のルールを適用する。
   - PCレイアウト
   - タブレットのレイアウト（縦・横）
   - スマホのレイアウト（縦・横）
-- Playwright MCP または Chrome DevTools MCP で検証する
+- agent-browser（`pnpm exec agent-browser`）または Chrome DevTools MCP で検証する
 
 End-to-end tests use e2e; read .agents/skills/e2e/SKILL.md before writing or running one. そのスキルは `pnpm exec e2e init` が配置する生成物なので git 管理外。

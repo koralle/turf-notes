@@ -9,10 +9,10 @@
       "protocolVersion": "auto"
     },
     "chrome-devtools": {
-      "command": "npx",
+      "command": "pnpm",
       "args": [
-        "-y",
-        "chrome-devtools-mcp@1.17.0",
+        "exec",
+        "chrome-devtools-mcp",
         "--headless",
         "--no-usage-statistics",
         "--allowed-url-pattern=http://localhost:*/*",
@@ -41,16 +41,6 @@
         "--silent"
       ],
       "description": "Panda CSS（apps/web）のトークン・レシピ・設定の検索と検証"
-    },
-    "playwright": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@playwright/mcp@0.0.88",
-        "--headless",
-        "--sandbox",
-        "--isolated"
-      ]
     },
     "react-aria": {
       "command": "pnpm",

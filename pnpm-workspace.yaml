@@ -27,6 +27,7 @@ registry: https://npm.flatt.tech/
 
 allowBuilds:
   "@parcel/watcher": true
+  agent-browser: true
   esbuild: true
   lefthook: true
   workerd: true
@@ -129,6 +130,7 @@ catalogs:
   tooling:
     "@hono/cli": 1.0.1
     "@tanstack/intent": 0.5.7
+    agent-browser: 0.45.1
     chrome-devtools-mcp: 1.17.0
     knip: 6.58.0
     lefthook: 2.3.3
