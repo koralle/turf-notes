@@ -44,6 +44,7 @@ export default defineConfig({
             "@tiptap/extensions",
             "@tiptap/markdown",
             "@tiptap/react",
+            "@tiptap/react/menus",
             "@tiptap/starter-kit",
             "lucide-react",
             "markdown-it",

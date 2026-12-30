@@ -34,3 +34,15 @@ export const Body = meta.story({ args: { source: body } });
 
 /** 自動リンク。素のドメインと明示的なリンクの両方がリンクになる。 */
 export const Linkified = meta.story({ args: { source: withLink } });
+
+const withTable = `## 逃げ馬とペースの仮説
+
+| 逃げ馬のパターン | 頭数 | 予想ペース |
+| --- | --- | --- |
+| 内枠先行 | 1頭 | 3F 34.5 |
+| 外枠からハナ | 1頭 | 3F 33.8 |
+
+> 折り合いを欠いた時点で、上がり勝負には持ち込めない。`;
+
+/** 表と引用。表は横に長いときだけ表の内側がスクロールする。 */
+export const Table = meta.story({ args: { source: withTable } });

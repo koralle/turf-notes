@@ -55,6 +55,7 @@ export const useMarkdownEditor = ({
   // 初期値はマウント時に固定する。外部値は setContent で同期するので、ここは変化させない。
   // oxlint-disable-next-line react/hook-use-state -- 初期値だけを持つ state で setter は使わない
   const [initialContent] = useState(value);
+  const [isComposing, setIsComposing] = useState(false);
 
   const editorProps = useMemo(
     () => ({
@@ -142,8 +143,14 @@ export const useMarkdownEditor = ({
     });
   }, [disabled, editor, editorProps]);
 
+  const onCompositionStart = () => {
+    setIsComposing(true);
+  };
+
   // IME の変換中は外部値で置換せず、確定後に保留した値だけを反映する。
   const onCompositionEnd = () => {
+    setIsComposing(false);
+
     if (editor === null) {
       return;
     }
@@ -168,5 +175,5 @@ export const useMarkdownEditor = ({
     });
   };
 
-  return { editor, onCompositionEnd };
+  return { editor, isComposing, onCompositionEnd, onCompositionStart };
 };

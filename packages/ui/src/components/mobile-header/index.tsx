@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { css } from "styled-system/css";
 
 import { Brand } from "../brand";
+import { useMobileHeaderHeight } from "./use-mobile-header-height";
 
 const headerStyle = css({
   alignItems: "center",
@@ -44,12 +45,16 @@ export const MobileHeader = ({
   brand?: ReactNode;
   leading?: ReactNode;
   trailing?: ReactNode;
-}) => (
-  <header className={headerStyle}>
-    {leading}
-    {brand ?? <Brand size={24} />}
-    {trailing === undefined ? null : (
-      <div className={trailingSlot}>{trailing}</div>
-    )}
-  </header>
-);
+}) => {
+  const headerRef = useMobileHeaderHeight();
+
+  return (
+    <header className={headerStyle} ref={headerRef}>
+      {leading}
+      {brand ?? <Brand size={24} />}
+      {trailing === undefined ? null : (
+        <div className={trailingSlot}>{trailing}</div>
+      )}
+    </header>
+  );
+};

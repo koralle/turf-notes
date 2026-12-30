@@ -1,4 +1,5 @@
 import { MarkdownManager } from "@tiptap/markdown";
+import { getSchema } from "@tiptap/react";
 import { describe, expect, test } from "vite-plus/test";
 
 import {
@@ -34,5 +35,14 @@ describe("MarkdownEditor の往復変換", () => {
     expect(serialized).toMatch(/逃げ馬[\s\S]*3F 34\.5/u);
     expect(serialized).toContain("JRA の開催情報");
     expect(serialized).toContain("1行目  \n2行目");
+  });
+
+  test("underline を登録せず、h4 見出しを段落にしない", () => {
+    const schema = getSchema(markdownEditorExtensions);
+    const doc = manager.parse(fixture);
+    const serialized = manager.serialize(doc);
+
+    expect(schema.marks["underline"]).toBeUndefined();
+    expect(serialized).toContain("#### 見出し4");
   });
 });

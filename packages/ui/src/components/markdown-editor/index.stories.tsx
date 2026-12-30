@@ -30,7 +30,9 @@ const meta = preview.meta({
   component: MarkdownEditor,
   decorators: [
     (Story) => (
-      <div className={css({ maxWidth: "720px", px: "3xl", py: "xl" })}>
+      <div
+        className={css({ maxWidth: "720px", px: "3xl", pb: "xl", pt: "5xl" })}
+      >
         <Story />
       </div>
     ),
@@ -48,6 +50,23 @@ export const Default = meta.story({
     id: "body",
     placeholder: "レースの感想、馬の観察、買い方の反省など",
     value: initialValue,
+  },
+});
+
+const linkValue = `## 参考にした開催情報
+
+詳しくは [開催情報のページ](https://www.jra.go.jp/) を見て、次走の開催日程と枠順を確かめておく。
+
+- 次回開催の日程を確認
+- 馬場状態の変化も合わせて記録しておく`;
+
+/** リンクを含む本文。クリックすると小バー、ツールバーと Mod-K で Popover が出る。 */
+export const Link = meta.story({
+  args: {
+    "aria-label": "本文",
+    id: "body-link",
+    placeholder: "レースの感想、馬の観察、買い方の反省など",
+    value: linkValue,
   },
 });
 

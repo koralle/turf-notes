@@ -98,6 +98,34 @@ describe("AppShell", () => {
     expect(getComputedStyle(main).containerType).toBe("inline-size");
   });
 
+  test("モバイルのヘッダー高さを --mobile-header-h に設定する", async () => {
+    await page.viewport(390, 844);
+
+    await renderShell("/");
+
+    const header = document.querySelector("header");
+
+    if (!(header instanceof HTMLElement)) {
+      throw new TypeError("ヘッダーが見つからない");
+    }
+
+    const height = Math.round(header.getBoundingClientRect().height);
+
+    expect(height).toBeGreaterThan(0);
+    await expect
+      .poll(() =>
+        document.documentElement.style.getPropertyValue("--mobile-header-h")
+      )
+      .toBe(`${height}px`);
+
+    await page.viewport(1280, 720);
+    await expect
+      .poll(() =>
+        document.documentElement.style.getPropertyValue("--mobile-header-h")
+      )
+      .toBe("0px");
+  });
+
   test("モバイル幅のトップレベル画面では上部バーのメニューを出す", async () => {
     await page.viewport(390, 844);
 

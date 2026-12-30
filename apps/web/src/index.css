@@ -141,11 +141,50 @@
     padding: 0;
   }
 
+  /* 編集側（packages/ui/src/components/markdown-editor/styles.ts）と対の引用・表スタイル。 */
   :where(.markdown blockquote) {
-    border-inline-start: 3px solid var(--colors-border-subtle);
-    color: var(--colors-text-tertiary);
-    margin: 0 0 1em;
-    padding-inline-start: 14px;
+    border-inline-start: 3px solid var(--colors-border-default);
+    color: var(--colors-text-secondary);
+    margin: 0 0 1rem;
+    padding-inline-start: 12px;
+  }
+
+  :where(.markdown blockquote p) {
+    margin: 0;
+  }
+
+  :where(.markdown .markdown-table) {
+    margin: 0 0 1rem;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  :where(.markdown table) {
+    border-collapse: collapse;
+    border-bottom: 1px solid var(--colors-border-default);
+    border-top: 1px solid var(--colors-border-default);
+    table-layout: auto;
+    width: 100%;
+  }
+
+  :where(.markdown th, .markdown td) {
+    padding: 8px 12px;
+    text-align: start;
+    vertical-align: top;
+  }
+
+  :where(.markdown th) {
+    background: var(--colors-bg-sunken);
+    border-bottom: 1px solid var(--colors-border-default);
+    font-weight: var(--font-weights-bold);
+  }
+
+  :where(.markdown td) {
+    border-bottom: 1px solid var(--colors-border-subtle);
+  }
+
+  :where(.markdown tr:last-child td) {
+    border-bottom: none;
   }
 
   :where(.markdown hr) {

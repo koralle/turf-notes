@@ -22,6 +22,7 @@
     "@turf-notes/domain": "workspace:*",
     "lucide-react": "catalog:ui",
     "markdown-it": "catalog:ui",
+    "react-aria": "3.54.0",
     "react-aria-components": "catalog:ui",
     "valibot": "catalog:validation"
   },
