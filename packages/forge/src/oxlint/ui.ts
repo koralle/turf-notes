@@ -1,6 +1,6 @@
 import { pandaUiConfig } from "./panda.ts";
 import { definePackageLint } from "./profile.ts";
-import { reactConfig } from "./react.ts";
+import { reactConfig, reactOverrides } from "./react.ts";
 import { storybookOverrides } from "./storybook.ts";
 
 export const uiLint = definePackageLint("packages/ui", {
@@ -14,6 +14,7 @@ export const uiLint = definePackageLint("packages/ui", {
     "jsx-a11y/label-has-associated-control": "off",
   },
   overrides: [
+    ...reactOverrides,
     ...storybookOverrides,
     {
       // プロパティベーステストは生成値によって分岐するため、分岐ごとの expect が前提。
