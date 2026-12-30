@@ -123,6 +123,7 @@ components:
   button-ghost:
     textColor: "{colors.ink-secondary}"
     typography: "{typography.ui}"
+    rounded: "{rounded.sm}"
     padding: "8px 16px"
     height: "44px"
   button-danger-solid:
@@ -196,7 +197,7 @@ components:
     backgroundColor: "{colors.turf-wash}"
     textColor: "{colors.turf-green}"
     typography: "{typography.ui}"
-    rounded: "{rounded.sm}"
+    rounded: "{rounded.xs}"
   menu-item:
     textColor: "{colors.ink}"
     typography: "{typography.ui}"
@@ -333,7 +334,7 @@ components:
 
 - **4px**: コード、Kbd のキーとショートカット、日付セグメント、カレンダーの月送りとセル、セグメントの区画。
 - **8px**: ボタン全般（`ghost` / `icon` を含む）、入力欄とセレクト・日付グループ、ナビ行、メニュー項目、一覧の行、候補チップ、閉じるボタン、タグ追加トリガー、検索トリガー、ブランドマーク、本文欄、Markdown の `pre`、エラーバナー。
-- **12px**: カード（メモ一覧の行、メモ詳細、メモ編集の紙、タグ一覧、設定のセクション）と浮く面（ポップオーバー、カレンダー、メニュー面、検索パネル、各ダイアログ、破棄バー、サインイン）。浮きの差は角丸ではなく影（`card` / `lift` / `popover` / `dialog`）が担う。
+- **12px**: カード（メモ一覧の行、メモ詳細、メモ編集の紙、タグ一覧、設定のセクション）と浮く面（ポップオーバー、カレンダー、メニュー面、検索パネル、各ダイアログ、サインイン）。浮きの差は角丸ではなく影（`card` / `lift` / `popover` / `dialog`）が担う。辺に接する帯（サイドバー、上部バー、破棄バー、モバイルの保存バー、右レール、モバイルのドロワー）は面を置くが角丸を持たない。
 - **999px**: タグチップ、レースバッジ、件数バッジ、アバター、ダイアログのアイコン枠、ドット（6px の円）。押せるものには使わない。
 
 線は 1px が既定。フォーカスリングは `2px solid` の `focusRing`（accent.70 / ダーク accent.40）を `outlineOffset: 2px`（内側に載せるときは `-2px`）で描き、塗りの上では `focusRingOnSolid`（accent.0 / accent.100）に差し替える。押下時は `transform: scale(0.97)` で縮める。アイコンの線幅は 1.7。
@@ -348,9 +349,9 @@ components:
 
 落ち着いた塗りと枠で、押せる場所が一目で分かる見た目にする。`buttonClass`（`cva`）が定義元で、リンク（新規メモ）にも同じ見た目を付ける。
 
-- 角丸は 8px（`subtle` / `ghost` / `icon` も同じ）。`inline-flex`、中央揃え（`safe center`）、`white-space: nowrap`、アイコンの `flex-shrink: 0`。
+- 角丸は全 variant・全 size で 8px（`base` が 1 箇所で持つ）。`inline-flex`、中央揃え（`safe center`）、`white-space: nowrap`、アイコンの `flex-shrink: 0`。
 - サイズは `md` が文字 `ui`・余白 `8px 16px`・最小高 44px、`sm` が `6px 12px`、`lg` が文字 `prose`・`12px 16px`・最小高 48px。`pointer: fine` かつ 768px 以上では `minH: auto`。アイコン専用の `icon` は 44px 四方・余白 0・角丸 8px で、モバイルヘッダーの `leading` / `trailing`、ドロワーの閉じるボタン、トップの新規メモに使う。
-- 色は `primary` が `accentSolid` 地 + `accentOnSolid` 文字 + `card` 影、hover が `accentSolidHover`。`outline` が `bgSurface` 地 + 1px `borderDefault` + `textPrimary`（明示なし）、hover が `bgHover` + `borderStrong`。`subtle` が `accentSubtle` 地 + `accentText` 文字、hover が `accentSubtleHover`。`ghost` が透明地 + `textSecondary`、hover が `bgHover` + `textPrimary`。`danger` が透明地 + `dangerText`、hover が `dangerSubtle`。`dangerSolid` が `dangerSolid` 地 + `dangerOnSolid` 文字 + 角丸 8px、hover が `dangerSolidHover`。
+- 色は `primary` が `accentSolid` 地 + `accentOnSolid` 文字 + `card` 影、hover が `accentSolidHover`。`outline` が `bgSurface` 地 + 1px `borderDefault` + `textPrimary`（明示なし）、hover が `bgHover` + `borderStrong`。`subtle` が `accentSubtle` 地 + `accentText` 文字、hover が `accentSubtleHover`。`ghost` が透明地 + `textSecondary`、hover が `bgHover` + `textPrimary`。`danger` が透明地 + `dangerText`、hover が `dangerSubtle`。`dangerSolid` が `dangerSolid` 地 + `dangerOnSolid` 文字、hover が `dangerSolidHover`。
 - 無効時は透明度で薄めず、variant ごとの灰色（`bgDisabled` / `bgSurface` / `textTertiary`）へ寄せてコントラストを保つ。pending は spinner（`LoaderCircle` 14px）と `aria-label` の差し替え、focus は 2px `focusRing` offset 2px、press は `scale(0.97)`。遷移は `faster`（110ms）・`standard` easing。
 
 ### Fields（Text / Select / Date / Textarea）

@@ -36,6 +36,9 @@ export const buttonClass = cva({
     // 無効時は opacity で薄めず、variant ごとの灰色へ寄せてコントラストを保つ。
     "&[data-disabled]": { cursor: "default" },
     "&[data-pending]": { cursor: "wait" },
+    // 角丸は variant でも size でも変えない（全ボタンが同じ段）。variant ごとに書くと、
+    // 地を持たない variant の hover 面だけ四角く出る（ghost / danger で実際に起きた）。
+    borderRadius: "sm",
     _focusVisible: {
       outline: "2px solid",
       outlineColor: "focusRing",
@@ -49,7 +52,6 @@ export const buttonClass = cva({
   variants: {
     size: {
       icon: {
-        borderRadius: "sm",
         flexShrink: 0,
         h: "44px",
         p: 0,
@@ -94,15 +96,12 @@ export const buttonClass = cva({
       dangerSolid: {
         bg: "dangerSolid",
         border: "none",
-        borderRadius: "sm",
         color: "dangerOnSolid",
         _hover: { bg: "dangerSolidHover" },
         "&[data-disabled]": { bg: "bgDisabled", color: "textSecondary" },
         "&[data-disabled]:hover": { bg: "bgDisabled" },
       },
       ghost: {
-        // 地を持たないが、hover の面は四角くしない（隣の outline と同じ段に見せる）。
-        borderRadius: "sm",
         color: "textSecondary",
         _hover: { bg: "bgHover", color: "textPrimary" },
         "&[data-disabled]": { color: "textTertiary" },
@@ -111,7 +110,6 @@ export const buttonClass = cva({
       outline: {
         bg: "bgSurface",
         borderColor: "borderDefault",
-        borderRadius: "sm",
         borderStyle: "solid",
         borderWidth: "1px",
         _hover: { bg: "bgHover", borderColor: "borderStrong" },
@@ -124,7 +122,6 @@ export const buttonClass = cva({
       primary: {
         bg: "accentSolid",
         border: "none",
-        borderRadius: "sm",
         boxShadow: "card",
         color: "accentOnSolid",
         _hover: { bg: "accentSolidHover" },
@@ -134,7 +131,6 @@ export const buttonClass = cva({
       subtle: {
         bg: "accentSubtle",
         border: "none",
-        borderRadius: "sm",
         color: "accentText",
         _hover: { bg: "accentSubtleHover" },
         "&[data-disabled]": { bg: "bgSunken", color: "textSecondary" },

@@ -123,6 +123,7 @@ components:
   button-ghost:
     textColor: "{colors.ink-secondary}"
     typography: "{typography.ui}"
+    rounded: "{rounded.sm}"
     padding: "8px 16px"
     height: "44px"
   button-danger-solid:
@@ -196,7 +197,7 @@ components:
     backgroundColor: "{colors.turf-wash}"
     textColor: "{colors.turf-green}"
     typography: "{typography.ui}"
-    rounded: "{rounded.sm}"
+    rounded: "{rounded.xs}"
   menu-item:
     textColor: "{colors.ink}"
     typography: "{typography.ui}"

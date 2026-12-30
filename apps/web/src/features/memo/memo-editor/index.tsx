@@ -69,7 +69,8 @@ const topbar = css({
   zIndex: 10,
 });
 
-// 本文（editorCol）の左右余白に合わせて、戻る・保存の位置をそろえる。
+// 本文（editorCol）の内側の余白と同じ `5xl` を広い画面で使う。紙には外側の余白
+// （`mx: 4xl`）があるので、行頭とはその分だけ右にずれる（戻る・保存は紙の外に置く）。
 const topbarInner = css({
   alignItems: "center",
   display: "flex",
