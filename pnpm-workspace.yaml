@@ -45,7 +45,7 @@ skills:
 overrides:
   # osv-scanner（code scanning）が medium 以上で報告している依存の下限。
   # 親が修正版を宣言したら、その行は消す。
-  minimatch@10.2.6: 11.0.10
+  minimatch@10.2.6: 11.0.28
   # vite / vitest が 2 つ入らないよう、catalog の実装（vite-plus-core）に寄せる。
   vite@*: catalog:vite
   vitest@*: catalog:vite
