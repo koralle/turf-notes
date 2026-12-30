@@ -16,7 +16,11 @@
       "types": "./src/panda/web.ts",
       "default": "./src/panda/web.ts"
     },
-    "./tsconfig/*.json": "./tsconfig/*.json"
+    "./tsconfig/*.json": "./tsconfig/*.json",
+    "./storybook": {
+      "types": "./src/storybook.ts",
+      "default": "./src/storybook.ts"
+    }
   },
   "scripts": {
     "test": "vp test run"

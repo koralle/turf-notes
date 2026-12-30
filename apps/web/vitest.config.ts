@@ -161,7 +161,7 @@ export default defineConfig({
         test: {
           name: "unit",
           environment: "node",
-          include: ["src/**/*.test.ts", "*.test.ts"],
+          include: ["src/**/*.test.ts", "*.test.ts", ".storybook/**/*.test.ts"],
           exclude: ["src/**/*.browser.test.ts", "src/**/*.worker.test.ts"],
         },
       },
@@ -240,6 +240,7 @@ export default defineConfig({
           // addon は `storybook:<Storybook の configDir>` の名前でプロジェクトを引くので、
           // ここで別名を付けると Storybook のテストパネルがプロジェクトを見つけられない。
           name: `storybook:${storybookConfigDir}`,
+          setupFiles: [path.join(storybookConfigDir, "test-setup.ts")],
           // サイドバーは md 未満で畳まれるので、ストーリーはデスクトップ幅で走らせる。
           browser: {
             ...chromiumBrowser("storybook-chromium"),

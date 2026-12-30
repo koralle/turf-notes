@@ -953,6 +953,9 @@ importers:
       '@pandacss/vite':
         specifier: catalog:ui
         version: 2.8.0(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))
+      '@storybook/addon-a11y':
+        specifier: catalog:storybook
+        version: 11.1.0(storybook@11.1.0(@types/react@19.3.4)(prettier@3.9.10)(react@19.3.1))
       '@storybook/tanstack-react':
         specifier: catalog:storybook
         version: 11.1.0(@tanstack/react-router@1.172.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/react-start@1.170.3(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.7)(supports-color@10.2.2))(@tanstack/router-core@1.173.1)(@tanstack/start-client-core@1.170.42)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.1.0(@types/react@19.3.4)(prettier@3.9.10)(react@19.3.1))(typescript@7.1.2)
