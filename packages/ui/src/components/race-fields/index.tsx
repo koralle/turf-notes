@@ -148,7 +148,7 @@ const RaceFieldsBase = ({
             {/* Popover は role="dialog" を出す。名前がないと支援技術では「ダイアログ」とだけ読まれる。 */}
             <Popover aria-label="日付を選択" className={calendarPopover}>
               <Calendar>
-                <header className={calendarHeader}>
+                <div className={calendarHeader}>
                   <Button
                     aria-label="前月"
                     className={calendarNav}
@@ -160,7 +160,7 @@ const RaceFieldsBase = ({
                   <Button aria-label="次月" className={calendarNav} slot="next">
                     <ChevronRight aria-hidden="true" size={14} />
                   </Button>
-                </header>
+                </div>
                 <CalendarGrid className={calendarGrid}>
                   <CalendarGridHeader>
                     {(day) => (

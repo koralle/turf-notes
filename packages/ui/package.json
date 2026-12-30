@@ -25,6 +25,7 @@
     "@pandacss/preset-base": "catalog:ui",
     "@pandacss/preset-panda": "catalog:ui",
     "@pandacss/vite": "catalog:ui",
+    "@storybook/addon-a11y": "catalog:storybook",
     "@storybook/tanstack-react": "catalog:storybook",
     "@turf-notes/forge": "workspace:*",
     "@turf-notes/panda-preset": "workspace:*",
