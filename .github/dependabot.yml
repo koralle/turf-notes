@@ -141,6 +141,7 @@ updates:
       tooling:
         patterns:
           - "@tanstack/intent"
+          - "agent-browser"
           - "chrome-devtools-mcp"
           - "knip"
           - "lefthook"

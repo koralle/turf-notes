@@ -23,15 +23,6 @@
         "--screenshot-max-width=1280"
       ]
     },
-    "playwright": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@playwright/mcp@0.0.88",
-        "--sandbox",
-        "--isolated"
-      ]
-    },
     "valibot": {
       "url": "https://valibot.dev/mcp"
     }

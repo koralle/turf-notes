@@ -32,6 +32,7 @@
     "@tanstack/intent": "catalog:tooling",
     "@turf-notes/db": "workspace:*",
     "@turf-notes/forge": "workspace:*",
+    "agent-browser": "catalog:tooling",
     "ai": "catalog:e2e",
     "chrome-devtools-mcp": "catalog:tooling",
     "e2e": "catalog:e2e",

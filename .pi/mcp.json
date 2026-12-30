@@ -42,16 +42,6 @@
       ],
       "description": "Panda CSS（apps/web）のトークン・レシピ・設定の検索と検証"
     },
-    "playwright": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@playwright/mcp@0.0.88",
-        "--headless",
-        "--sandbox",
-        "--isolated"
-      ]
-    },
     "react-aria": {
       "command": "pnpm",
       "args": [
