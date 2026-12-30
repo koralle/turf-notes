@@ -9,10 +9,10 @@
       "protocolVersion": "auto"
     },
     "chrome-devtools": {
-      "command": "npx",
+      "command": "pnpm",
       "args": [
-        "-y",
-        "chrome-devtools-mcp@1.17.0",
+        "exec",
+        "chrome-devtools-mcp",
         "--headless",
         "--no-usage-statistics",
         "--allowed-url-pattern=http://localhost:*/*",
