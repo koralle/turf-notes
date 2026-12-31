@@ -131,7 +131,7 @@ export const panel = css({
   borderRadius: "md",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "md",
+  boxShadow: "dialog",
   display: "flex",
   flexDirection: "column",
   gap: "lg",
@@ -254,7 +254,7 @@ export const inlineCreateButton = css({
   px: "lg",
   textAlign: "start",
   _focusVisible: { outline: "2px solid", outlineColor: "focusRing" },
-  _hover: { bg: "accentSolidHover", color: "accentOnSolid" },
+  _hover: { bg: "accentSolid", color: "accentOnSolid" },
 });
 
 /** 作成ボタンの名前。見切れさせず、長い名前は折り返す。 */
@@ -274,7 +274,27 @@ export const candidateKindSlot = css({
   minW: 0,
 });
 
-export const doneButton = css({ flexShrink: 0, w: "100%" });
+export const doneButton = css({
+  alignItems: "center",
+  bg: "accentSolid",
+  border: "none",
+  borderRadius: "sm",
+  color: "accentOnSolid",
+  cursor: "pointer",
+  display: "flex",
+  flexShrink: 0,
+  fontSize: "prose",
+  fontWeight: "bold",
+  h: "48px",
+  justifyContent: "center",
+  w: "100%",
+  _focusVisible: {
+    outline: "2px solid",
+    outlineColor: "focusRing",
+    outlineOffset: "2px",
+  },
+  _hover: { bg: "accentSolidHover" },
+});
 
 /** 本文候補チップの器。付与ボタンと×を内包するので、面の角丸はここが持つ。 */
 export const candidateChip = css({

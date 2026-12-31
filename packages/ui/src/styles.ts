@@ -48,7 +48,6 @@ export const field = css({
   py: "md",
   px: "lg",
   w: "100%",
-  "&[data-disabled]": { bg: "bgDisabled", color: "textSecondary" },
   _focus: { borderColor: "accentBorder" },
   _focusVisible: {
     borderColor: "accentBorder",
@@ -84,11 +83,6 @@ export const selectTrigger = css({
   px: "lg",
   textAlign: "start",
   w: "100%",
-  "&[data-disabled]": {
-    bg: "bgDisabled",
-    color: "textSecondary",
-    cursor: "default",
-  },
   _focus: { borderColor: "accentBorder" },
   // 枠色の差（borderDefault と accentBorder は 1.5:1 前後）だけではフォーカスが見えないので、
   // ほかの操作部品と同じリングを重ねる。
@@ -117,7 +111,7 @@ export const popover = css({
   borderRadius: "md",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "sm",
+  boxShadow: "popover",
   maxH: "240px",
   minW: "var(--trigger-width)",
   overflow: "auto",
@@ -164,7 +158,6 @@ export const dateGroup = css({
   py: "md",
   px: "lg",
   w: "100%",
-  "&[data-disabled]": { bg: "bgDisabled", color: "textSecondary" },
   _focusWithin: { borderColor: "accentBorder", outline: "none" },
   _pointerCoarse: { minH: "44px" },
 });
@@ -214,7 +207,7 @@ export const calendarPopover = css({
   borderRadius: "md",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "sm",
+  boxShadow: "popover",
   overscrollBehavior: "contain",
   p: "md",
   zIndex: 10,
@@ -260,8 +253,6 @@ export const calendarWeekday = css({
 });
 
 export const calendarCell = css({
-  border: "1px solid",
-  borderColor: "transparent",
   borderRadius: "xs",
   cursor: "pointer",
   fontSize: "meta",
@@ -284,7 +275,6 @@ export const calendarCell = css({
   // 同じ段の色になり 1.00:1 で消える。塗りの上専用のリングに差し替える。
   "&[data-selected]": {
     bg: "accentSolid",
-    borderColor: "accentSolidStroke",
     color: "accentOnSolid",
     _focusVisible: { outlineColor: "focusRingOnSolid" },
   },

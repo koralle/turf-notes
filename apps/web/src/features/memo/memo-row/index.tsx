@@ -57,16 +57,17 @@ const row = css({
   borderRadius: "md",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "xs",
+  boxShadow: "card",
   // 画面外の行を描画しない指定は index.css の .memo-row（content-visibility）にある。
   display: "block",
   py: "xl",
   px: { base: "xl", md: "2xl" },
   transitionDuration: "faster",
-  transitionProperty: "border-color",
+  transitionProperty: "box-shadow, border-color",
   transitionTimingFunction: "standard",
   _hover: {
     borderColor: "accentBorder",
+    boxShadow: "lift",
   },
 });
 

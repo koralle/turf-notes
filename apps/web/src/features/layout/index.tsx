@@ -40,7 +40,7 @@ const skipLink = css(visuallyHidden.raw(), {
     borderRadius: "sm",
     borderStyle: "solid",
     borderWidth: "2px",
-    boxShadow: "sm",
+    boxShadow: "lift",
     clip: "auto",
     color: "textPrimary",
     display: "inline-flex",

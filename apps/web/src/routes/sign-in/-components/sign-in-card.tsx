@@ -36,7 +36,7 @@ const card = css({
   borderWidth: { base: "0", md: "1px" },
   boxShadow: {
     base: "none",
-    md: "xs",
+    md: "dialog",
   },
   maxWidth: "400px",
   p: { base: "0", md: "4xl" },

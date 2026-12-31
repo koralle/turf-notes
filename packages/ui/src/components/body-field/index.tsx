@@ -14,6 +14,7 @@ const area = css({
   borderRadius: "sm",
   borderStyle: "solid",
   borderWidth: "1px",
+  boxShadow: "card",
   color: "textPrimary",
   // モバイルの 1rem は iOS の自動ズームの下限（16px）。md 以上は本文の段。
   fontSize: { base: "1rem", md: "prose" },
@@ -25,7 +26,6 @@ const area = css({
   resize: "vertical",
   textStyle: "body",
   w: "100%",
-  "&[data-disabled]": { bg: "bgDisabled", color: "textSecondary" },
   _focus: { borderColor: "accentBorder" },
   _focusVisible: {
     borderColor: "accentBorder",
