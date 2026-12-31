@@ -30,7 +30,7 @@ export const buttonClass = cva({
     "& svg": { flexShrink: 0 },
     transitionDuration: "faster",
     transitionProperty:
-      "transform, opacity, background-color, border-color, filter",
+      "transform, opacity, background-color, border-color, box-shadow, filter",
     transitionTimingFunction: "standard",
     "&[data-pressed]": { transform: "scale(0.97)" },
     // 無効時は opacity で薄めず、variant ごとの灰色へ寄せてコントラストを保つ。
@@ -118,6 +118,10 @@ export const buttonClass = cva({
           bg: "bgSurface",
           borderColor: "borderDefault",
         },
+        // 押下だけ窪ませる（試作）。hover 面より後に置き、pointer の当たったままの
+        // 押下でも bgHover に戻らないようにする。
+        "&[data-pressed]": { bg: "bgSunken", boxShadow: "inset" },
+        "&[data-pressed]:hover": { bg: "bgSunken" },
       },
       primary: {
         bg: "accentSolid",
