@@ -194,7 +194,7 @@ components:
     rounded: "{rounded.sm}"
     padding: "2px"
   segmented-selected:
-    backgroundColor: "{colors.turf-wash}"
+    backgroundColor: "{colors.paper-surface}"
     textColor: "{colors.turf-green}"
     typography: "{typography.ui}"
     rounded: "{rounded.xs}"
@@ -414,7 +414,7 @@ components:
 3 択程度の排他選択を横並びの帯で選ぶ。`role="radio"`。
 
 - **帯**: `bgSunken` + `inset` 影、角丸 8px、`p: hair`（2px）、`gap: hair`。幅はモバイルで 100%、md 以上で内容幅。
-- **区画**: 角丸 4px、`ui` 段、`minH: 36px`（モバイル・coarse は 44px）、未選択は `textSecondary` の 400。選択中は `accentSubtle` 地 + `accentText` bold（色だけでなく太さでも示す）。hover は `bgHover`、focus は内側に 2px `focusRing` offset -2px、press は `scale(0.97)`、遷移は `faster`。
+- **区画**: 角丸 4px、`ui` 段、`minH: 36px`（モバイル・coarse は 44px）、未選択は `textSecondary` の 400。選択中はトレイの上に浮く `bgSurface` のつまみ（`xs` 影）+ `accentText` bold（色だけでなく太さでも示す）。hover は `bgHover`、focus は内側に 2px `focusRing` offset -2px、press は `scale(0.97)`、遷移は `faster`。
 
 ### Feedback（Empty State / Error）
 

@@ -194,7 +194,7 @@ components:
     rounded: "{rounded.sm}"
     padding: "2px"
   segmented-selected:
-    backgroundColor: "{colors.turf-wash}"
+    backgroundColor: "{colors.paper-surface}"
     textColor: "{colors.turf-green}"
     typography: "{typography.ui}"
     rounded: "{rounded.xs}"
