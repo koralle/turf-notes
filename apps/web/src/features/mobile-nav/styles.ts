@@ -43,7 +43,7 @@ export const drawer = css({
   borderInlineEndColor: "borderSubtle",
   borderInlineEndStyle: "solid",
   borderInlineEndWidth: "1px",
-  boxShadow: "dialog",
+  boxShadow: "md",
   display: "flex",
   flexDirection: "column",
   flexShrink: 0,

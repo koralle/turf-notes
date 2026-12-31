@@ -225,7 +225,7 @@ Don't:
 - Don't use `filter: brightness()` or opacity to dim disabled controls; switch to the disabled tokens (`bgDisabled`, `textSecondary`) to keep contrast measurable.
 - Don't use raw spacing numbers (`p="4"` etc.) or half-pixel type steps; both scales are closed.
 - Don't write a raw radius (`borderRadius: "14px"`); use `xs` 4 / `sm` 8 / `md` 12 / `pill`, and `pill` only for things that cannot be pressed. `panda/*/prefer-token` enforces this.
-- Don't use shadows outside `card` / `lift` / `popover` / `dialog`, and don't hardcode shadow colors.
+- Don't use shadows outside `inset` / `xs` / `sm` / `md` (`none` for flat surfaces), don't hardcode shadow values or colors in components, and don't use `bgGradient` or bevel highlights on solid buttons. Solid buttons (`primary` / `dangerSolid`) stay flat (`boxShadow: none`) with solid `bg` tokens.
 - Don't hide interactive controls behind hover-only states; hover styles are wrapped in `@media (hover: hover) and (pointer: fine)`.
 - Don't put disabled or pending styling on links via opacity alone; buttons keep their disabled tokens and links keep their underline / focus ring.
 - Don't use color as the only signal; current location also carries `aria-current="page"` and bold weight, selected segments are bold, selected calendar cells carry the fill.

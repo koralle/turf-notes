@@ -13,6 +13,12 @@ const presetFonts = {
   },
 };
 
+// 影色は sand の色相（H=95）に寄せた暗色を全段で共有する（純黒は使わない）。
+const SHADOW_INK = {
+  base: "oklch(26% 0.014 95",
+  _dark: "oklch(6% 0.006 95",
+};
+
 /**
  * デザインの正本は `design/mockups/` のモックアップ。
  * 色は「無彩色＋深緑1色」に絞り、タグの種類だけ色で区別する。
@@ -146,34 +152,33 @@ const uiPreset = definePreset({
       },
       semanticTokens: {
         colors: semanticColors,
-        // 影は「浮きの高さ」で4段。ライトは暖色の墨を薄く、ダークは黒を濃く敷く
-        // （同じ不透明度では暗い地に影が乗っているように見えない）。
-        // 直値で書くとライト専用の墨が残り、ダークでカードが地に溶ける。
-        // 名前は preset-panda の shadows（sm / md / lg / xl …）と衝突させない。
-        // 色は OKLCH で書く（`rgb(28 27 23)` は sRGB 表記の同じ色）。
+        // 影は「窪み（inset）」と「浮きの高さ（xs / sm / md）」の4トークン。
+        // 落とす影は光源を真上（x=0）に揃えた2〜3層で組み、層ごとの不透明度は
+        // 段が高いほど小さくする。`none` はトークンにせず boxShadow: "none" で扱う。
+        // preset-panda の shadows（sm / md 等）を置き換え、直値はコンポーネントに書かない。
         shadows: {
-          card: {
+          inset: {
             value: {
-              base: "0 1px 3px oklch(22.2% 0.0077 95.41 / 0.06)",
-              _dark: "0 1px 3px oklch(0 0 0 / 0.4)",
+              base: `inset 0 1px 2px ${SHADOW_INK.base} / 0.08), inset 0 1px 1px ${SHADOW_INK.base} / 0.06)`,
+              _dark: `inset 0 1px 2px ${SHADOW_INK._dark} / 0.35)`,
             },
           },
-          lift: {
+          xs: {
             value: {
-              base: "0 4px 14px oklch(22.2% 0.0077 95.41 / 0.10)",
-              _dark: "0 4px 14px oklch(0 0 0 / 0.45)",
+              base: `0 1px 1px ${SHADOW_INK.base} / 0.05), 0 2px 4px ${SHADOW_INK.base} / 0.04)`,
+              _dark: `0 1px 1px ${SHADOW_INK._dark} / 0.35), 0 2px 4px ${SHADOW_INK._dark} / 0.3)`,
             },
           },
-          popover: {
+          sm: {
             value: {
-              base: "0 8px 24px oklch(0 0 0 / 0.14)",
-              _dark: "0 8px 24px oklch(0 0 0 / 0.55)",
+              base: `0 1px 2px ${SHADOW_INK.base} / 0.045), 0 3px 6px ${SHADOW_INK.base} / 0.04), 0 6px 12px ${SHADOW_INK.base} / 0.035)`,
+              _dark: `0 1px 2px ${SHADOW_INK._dark} / 0.4), 0 3px 6px ${SHADOW_INK._dark} / 0.32), 0 6px 12px ${SHADOW_INK._dark} / 0.28)`,
             },
           },
-          dialog: {
+          md: {
             value: {
-              base: "0 12px 32px oklch(0 0 0 / 0.16)",
-              _dark: "0 12px 32px oklch(0 0 0 / 0.65)",
+              base: `0 1px 2px ${SHADOW_INK.base} / 0.04), 0 4px 8px ${SHADOW_INK.base} / 0.035), 0 10px 20px ${SHADOW_INK.base} / 0.03)`,
+              _dark: `0 1px 2px ${SHADOW_INK._dark} / 0.45), 0 4px 8px ${SHADOW_INK._dark} / 0.38), 0 10px 20px ${SHADOW_INK._dark} / 0.32)`,
             },
           },
         },
