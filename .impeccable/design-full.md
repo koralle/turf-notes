@@ -321,7 +321,7 @@ components:
 
 - `inset`（内影・窪み）: `bgSunken` の面と組み合わせて使う。ライト `inset 0 1px 2px oklch(26% 0.014 95 / 0.08), inset 0 1px 1px oklch(26% 0.014 95 / 0.06)`（ダーク `inset 0 1px 2px oklch(6% 0.006 95 / 0.35)`）。用途は入力欄（Text / Select / Date / 本文 textarea）、セグメントの帯（トラック）、outline ボタンの押下状態。Comeau の落とす影の層構造を内側へ転用したもので、外側へ広がる光沢（ベベルハイライト）は持たない。
 - `none`（影なし）: 地（`bgPage`）、サイドバー、エディタ右レール、通常時のパネル、ボタン全般（solid / outline / subtle / ghost）、チップ、バッジ、ブランドマーク。サイドバーと地の分離は 1px `borderSubtle` と `bgSurface` / `bgPage` の明度差で行う。
-- `xs`（低い浮き）: ライト `0 1px 1px oklch(26% 0.014 95 / 0.05), 0 2px 4px oklch(26% 0.014 95 / 0.04)`（ダーク `0 1px 1px oklch(6% 0.006 95 / 0.35), 0 2px 4px oklch(6% 0.006 95 / 0.3)`）。用途は静止カード（メモ行、メモ詳細・編集の紙、設定セクション、タグループ）、スクロールに追従する sticky ヘッダー（モバイル上部バー・エディタ上部バー）と `DiscardBar`。
+- `xs`（低い浮き）: ライト `0 1px 1px oklch(26% 0.014 95 / 0.05), 0 2px 4px oklch(26% 0.014 95 / 0.04)`（ダーク `0 1px 1px oklch(6% 0.006 95 / 0.35), 0 2px 4px oklch(6% 0.006 95 / 0.3)`）。用途は静止カード（メモ行、メモ詳細・編集の紙、設定セクション、タグループ）、スクロールに追従する sticky ヘッダー（モバイル上部バー・エディタ上部バー）と `DiscardBar`。エディタのモバイル保存バーは下端 sticky で下向き影がスクロール容器の下端にクリップされるため `none` のまま（上向き影はトークンを持たない）。
 - `sm`（中程度の浮き）: ライト `0 1px 2px oklch(26% 0.014 95 / 0.045), 0 3px 6px oklch(26% 0.014 95 / 0.04), 0 6px 12px oklch(26% 0.014 95 / 0.035)`（ダーク `0 1px 2px oklch(6% 0.006 95 / 0.4), 0 3px 6px oklch(6% 0.006 95 / 0.32), 0 6px 12px oklch(6% 0.006 95 / 0.28)`）。用途はメニュー、セレクト／カレンダーのポップオーバー、ツールチップ、**検索モーダル**、フォーカス時のスキップリンク。
 - `md`（最も高い浮き）: ライト `0 1px 2px oklch(26% 0.014 95 / 0.04), 0 4px 8px oklch(26% 0.014 95 / 0.035), 0 10px 20px oklch(26% 0.014 95 / 0.03)`（ダーク `0 1px 2px oklch(6% 0.006 95 / 0.45), 0 4px 8px oklch(6% 0.006 95 / 0.38), 0 10px 20px oklch(6% 0.006 95 / 0.32)`）。用途は確認・タグ編集・タグ追加のダイアログ、モバイルのドロワー。
 
@@ -338,7 +338,7 @@ components:
 - **12px**: カード（メモ一覧の行、メモ詳細、メモ編集の紙、タグ一覧、設定のセクション）と浮く面（ポップオーバー、カレンダー、メニュー面、検索パネル、各ダイアログ、サインイン）。浮きの差は角丸ではなく影（`xs` / `sm` / `md`）が担う。辺に接する帯（サイドバー、上部バー、破棄バー、モバイルの保存バー、右レール、モバイルのドロワー）は面を置くが角丸を持たない。
 - **999px**: タグチップ、レースバッジ、件数バッジ、アバター、ダイアログのアイコン枠、ドット（6px の円）。押せるものには使わない。
 
-線は 1px が既定。フォーカスリングは `2px solid` の `focusRing`（accent.70 / ダーク accent.40）を `outlineOffset: 2px`（内側に載せるときは `-2px`）で描き、塗りの上では `focusRingOnSolid`（accent.0 / accent.100）に差し替える。押下時は `transform: scale(0.97)` で縮める。アイコンの線幅は 1.7。
+線は 1px が既定。フォーカスリングは `2px solid` の `focusRing`（accent.70 / ダーク accent.40）を `outlineOffset: 2px`（内側に載せるときは `-2px`、1px の `accentBorder` を持つカードの上では border と融合しないようその内側へ 1px の余白を置く `-4px`）で描き、塗りの上では `focusRingOnSolid`（accent.0 / accent.100）に差し替える。押下時は `transform: scale(0.97)` で縮める。アイコンの線幅は 1.7。
 
 ### Named Rules
 
@@ -369,7 +369,7 @@ components:
 タグの種類は色だけに頼らず面・アイコン・読み上げで示す。チップは一覧・詳細・エディタで同じ形を使う。
 
 - **TagChip**: 完全なピル（999px）、`meta` 段 bold、`gap: sm`、余白 `px: md` / `py: xs`。色は種類ごとに `horseSubtle` + `horseText`、`personSubtle` + `personText`、`themeSubtle` + `themeText`。先頭に `TagKindIcon`（ChessKnight / User / Hash、14px、線幅 1.7）と読み上げ用の種類名を添える。外すボタンは 24px 角・`textTertiary`・`ml: 1px`。候補チップは `bgSunken` 地 + 1px `borderDefault`、最小高 32/44px、hover で `accentSubtle` / `accentBorder`。
-- **RaceBadge**: ピル、`accentSubtle` 地 + `accentText` 文字、`meta` 段 bold、`tabular-nums`、余白 `px: md` / `py: xs`。リンクとして振る舞う場合は `RaceBadgeLink` が同じ見た目に遷移を足す。
+- **RaceBadge**: ピル、`accentSubtle` 地 + 1px `accentBorder` + `accentText` 文字、`meta` 段 bold、`tabular-nums`、余白 `px: md` / `py: xs`。フォーカス中の候補（`accentSubtle` 地）でも形が消えないよう hairline を持つ。リンクとして振る舞う場合は `RaceBadgeLink` が同じ見た目に遷移を足す。
 - **タグ追加トリガー**: 透明地 + 1px `accentBorder` + `accentText`、角丸 8px、`flex-basis: 100%`、最小高 44/36px。タグ自身と見分けが付くように塗らない。
 
 ### Cards & Memo List
@@ -398,7 +398,7 @@ components:
 - **パネル**: `bgSurface`、1px `borderSubtle`、角丸 12px、`sm` 影、`h: 100%`、`maxW: 60vi`（md 以上）、入場 `moderate`（240ms）・退場 `faster`（110ms）で `enter` / `exit` keyframe。幕は `bgOverlay` + セーフエリア込みの余白。
 - **検索行**: 下端 1px `borderSubtle`、余白 `px: xl` / `py: lg`。入力欄は `bgSunken` 地 + `inset` 影 + 角丸 8px + 1px `borderDefault`、高さ 52px、文字 `subhead`（16–18px）、`focusWithin` で `accentBorder` の 1px と 2px `focusRing` offset 1px。閉じるボタンは 52px 角の ghost。
 - **検索トリガー（SearchTrigger）**: `bgSurface` + 1px `borderDefault`、角丸 8px、最小高 36/44px、`textTertiary` の文字と `Search` アイコン、hover で `accentBorder` + `textSecondary`。ショートカット `Mod+K` を `Kbd` で添える。
-- idle / loading / results / more / error を `role="status"` / `role="alert"` の live region で告知する。候補行は高さ 44px、フォーカスで `accentSubtle`、フッターは `meta` 段。
+- idle / loading / results / more / error を `role="status"` / `role="alert"` の live region で告知する。状態のアイコン円は `none`（影なし）。候補行は `MemoRowCard` そのまま（高さは内容依存、推定 132px）、フォーカスで `accentSubtle` と `accentBorder`、キーボード時はカードの内側に 2px `focusRing`（offset -4px、1px の `accentBorder` と融合しない位置）のリング、フッターは `meta` 段。
 
 ### Dialogs
 

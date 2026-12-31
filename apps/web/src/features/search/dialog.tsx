@@ -42,7 +42,7 @@ const panel = css({
   borderRadius: "md",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "md",
+  boxShadow: "sm",
   display: "flex",
   flexDirection: "column",
   // 初期状態や0件でも、幕の余白とセーフエリアを引いた高さまで Viewport いっぱいを使う。

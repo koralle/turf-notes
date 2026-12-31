@@ -67,7 +67,12 @@ const stateScroll = css({
   overscrollBehavior: "contain",
 });
 
-// 一覧の行をそのまま入れる器。選択状態は中身のカードを一覧のホバーと同じ面へ寄せる。
+// 一覧の行をそのまま入れる器。フォーカスは影を昇格させず（カードの boxShadow は
+// xs のまま）、カードの内側に重ねる 2px の outline リングと accentBorder で示す
+// （accentSubtle と bgSurface の差は 1.05〜1.15:1 で補助）。リングを外側に
+// 描くとスクロール容器の端で切れるので、角丸のカード側に内側で描く。カードの 1px
+// accentBorder と融合しないよう、その内側に 1px の余白を置く（-4px）。
+// リングは keyboard のときだけ出す（ポインタ押下では data-focus-visible が外れる）。
 // 角丸は持たない（塗らないので角が丸くなる瞬間がない。丸めると中身のカードと
 // 同じ値になり、入れ子の式（内側 = 外側 − 余白）が破れる）。
 const option = css({
@@ -79,16 +84,13 @@ const option = css({
   p: 0,
   textAlign: "left",
   "&[data-focused] > *": {
-    bg: "bgHover",
+    bg: "accentSubtle",
     borderColor: "accentBorder",
-    boxShadow: "xs",
   },
-  "@media (forced-colors: active)": {
-    "&[data-focused]": {
-      outlineColor: "[CanvasText]",
-      outlineStyle: "solid",
-      outlineWidth: "2px",
-    },
+  "&[data-focused][data-focus-visible] > *": {
+    outline: "2px solid",
+    outlineColor: "focusRing",
+    outlineOffset: "-4px",
   },
 });
 
