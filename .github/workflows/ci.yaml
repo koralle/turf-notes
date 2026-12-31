@@ -30,7 +30,7 @@ jobs:
       # jactionlint の後継。v3 から arbitre に改名されたため、v3.1.0 の action を使う。
       - name: Lint workflows
         if: github.event_name == 'pull_request'
-        uses: jdx/arbitre@e96132ce6c8d7f0053b56b652f86d8b5ae3e8ef5 # v3.1.0
+        uses: jdx/arbitre@5af0583c9b2d2fa84da88c0fa459e941abdee12b # v3.2.0
       - name: 既存マイグレーションの変更を禁止する
         env:
           # PR はターゲットブランチ、main への push（デプロイ）はその直前の main。
