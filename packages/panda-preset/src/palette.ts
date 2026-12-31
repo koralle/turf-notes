@@ -53,7 +53,7 @@ export const colorRamps = {
   },
   accent: {
     0: { value: "oklch(99.5% 0.0002 151.33)" },
-    10: { value: "oklch(94.6% 0.0106 151.33)" },
+    10: { value: "oklch(93% 0.025 151.33)" },
     20: { value: "oklch(87.5% 0.0461 151.33)" },
     30: { value: "oklch(77.7% 0.0818 151.33)" },
     40: { value: "oklch(66.6% 0.1031 151.33)" },
@@ -61,37 +61,34 @@ export const colorRamps = {
     60: { value: "oklch(49.7% 0.1160 151.33)" },
     70: { value: "oklch(44.8% 0.1083 151.33)" },
     80: { value: "oklch(37.6% 0.0849 151.33)" },
-    90: { value: "oklch(25.7% 0.0442 151.33)" },
-    100: { value: "oklch(18.5% 0.0158 151.33)" },
+    90: { value: "oklch(29% 0.045 151.33)" },
   },
   danger: {
     0: { value: "oklch(99.5% 0.0001 29.5)" },
-    10: { value: "oklch(95.1% 0.0029 29.5)" },
+    10: { value: "oklch(93.5% 0.018 29.5)" },
     30: { value: "oklch(79.8% 0.0460 29.5)" },
-    40: { value: "oklch(69.7% 0.1121 29.5)" },
     50: { value: "oklch(60.9% 0.1867 29.5)" },
     60: { value: "oklch(54.4% 0.1937 29.5)" },
     70: { value: "oklch(50.0% 0.1823 29.5)" },
     80: { value: "oklch(40.9% 0.1411 29.5)" },
-    90: { value: "oklch(26.1% 0.0683 29.5)" },
-    100: { value: "oklch(17.0% 0.0224 29.5)" },
+    90: { value: "oklch(29.5% 0.035 29.5)" },
   },
   horse: {
-    0: { value: "oklch(95.2% 0.0021 196)" },
+    0: { value: "oklch(94.5% 0.02 196)" },
     10: { value: "oklch(83.1% 0.0419 196)" },
     20: { value: "oklch(61.8% 0.0793 196)" },
     30: { value: "oklch(40.6% 0.0619 196)" },
     40: { value: "oklch(28.5% 0.0147 196)" },
   },
   person: {
-    0: { value: "oklch(95.2% 0.0007 264)" },
+    0: { value: "oklch(94.5% 0.018 264)" },
     10: { value: "oklch(83.1% 0.0248 264)" },
-    20: { value: "oklch(61.8% 0.1542 264)" },
-    30: { value: "oklch(40.6% 0.2476 264)" },
+    20: { value: "oklch(61.8% 0.11 264)" },
+    30: { value: "oklch(40.6% 0.12 264)" },
     40: { value: "oklch(28.5% 0.0589 264)" },
   },
   theme: {
-    0: { value: "oklch(95.2% 0.0011 72)" },
+    0: { value: "oklch(94.5% 0.025 72)" },
     10: { value: "oklch(83.1% 0.0412 72)" },
     20: { value: "oklch(61.8% 0.0998 72)" },
     30: { value: "oklch(40.6% 0.0779 72)" },
@@ -120,7 +117,7 @@ export const semanticColors = {
     value: { base: "{colors.sand.30}", _dark: "{colors.sand.90}" },
   },
   bgDisabled: {
-    value: { base: "{colors.sand.30}", _dark: "{colors.sand.80}" },
+    value: { base: "{colors.sand.20}", _dark: "{colors.sand.100}" },
   },
   // モーダルの後ろに敷く幕。段ではなく不透明度を持つ唯一の色なので、oklch の alpha を直接書く。
   // ダークは地がすでに暗く、同じ不透明度では幕が掛かっているように見えないため濃くする。
@@ -128,7 +125,7 @@ export const semanticColors = {
     value: { base: "oklch(0 0 0 / 0.2)", _dark: "oklch(0 0 0 / 0.45)" },
   },
   borderSubtle: {
-    value: { base: "{colors.sand.20}", _dark: "{colors.sand.90}" },
+    value: { base: "{colors.sand.30}", _dark: "{colors.sand.90}" },
   },
   borderDefault: {
     value: { base: "{colors.sand.60}", _dark: "{colors.sand.50}" },
@@ -155,16 +152,23 @@ export const semanticColors = {
     value: { base: "{colors.accent.60}", _dark: "{colors.accent.50}" },
   },
   accentSolid: {
-    value: { base: "{colors.accent.70}", _dark: "{colors.accent.40}" },
+    value: { base: "{colors.accent.70}", _dark: "{colors.accent.60}" },
+  },
+  // グラデーションの下端。塗りボタン専用で、単色の accentSolid と対で使う。
+  accentSolidTo: {
+    value: { base: "{colors.accent.80}", _dark: "{colors.accent.70}" },
   },
   accentSolidHover: {
-    value: { base: "{colors.accent.80}", _dark: "{colors.accent.30}" },
+    value: { base: "{colors.accent.80}", _dark: "{colors.accent.70}" },
+  },
+  accentSolidStroke: {
+    value: { base: "{colors.accent.80}", _dark: "{colors.accent.50}" },
   },
   accentText: {
     value: { base: "{colors.accent.70}", _dark: "{colors.accent.30}" },
   },
   accentOnSolid: {
-    value: { base: "{colors.accent.0}", _dark: "{colors.accent.100}" },
+    value: { base: "{colors.accent.0}", _dark: "{colors.accent.0}" },
   },
   focusRing: {
     value: { base: "{colors.accent.70}", _dark: "{colors.accent.40}" },
@@ -172,7 +176,7 @@ export const semanticColors = {
   // 塗りの内側に描くリング専用。focusRing を accentSolid の上に重ねると同じ段なので
   // 1.00:1 になり、選択済みのセルにフォーカスがあることが見えなくなる。
   focusRingOnSolid: {
-    value: { base: "{colors.accent.0}", _dark: "{colors.accent.100}" },
+    value: { base: "{colors.accent.0}", _dark: "{colors.accent.0}" },
   },
   dangerSubtle: {
     value: { base: "{colors.danger.10}", _dark: "{colors.danger.90}" },
@@ -181,16 +185,22 @@ export const semanticColors = {
     value: { base: "{colors.danger.60}", _dark: "{colors.danger.50}" },
   },
   dangerSolid: {
-    value: { base: "{colors.danger.70}", _dark: "{colors.danger.40}" },
+    value: { base: "{colors.danger.70}", _dark: "{colors.danger.60}" },
+  },
+  dangerSolidTo: {
+    value: { base: "{colors.danger.80}", _dark: "{colors.danger.70}" },
   },
   dangerSolidHover: {
-    value: { base: "{colors.danger.80}", _dark: "{colors.danger.30}" },
+    value: { base: "{colors.danger.80}", _dark: "{colors.danger.80}" },
+  },
+  dangerSolidStroke: {
+    value: { base: "{colors.danger.80}", _dark: "{colors.danger.50}" },
   },
   dangerText: {
     value: { base: "{colors.danger.80}", _dark: "{colors.danger.30}" },
   },
   dangerOnSolid: {
-    value: { base: "{colors.danger.0}", _dark: "{colors.danger.100}" },
+    value: { base: "{colors.danger.0}", _dark: "{colors.danger.0}" },
   },
   horseSubtle: {
     value: { base: "{colors.horse.0}", _dark: "{colors.horse.40}" },

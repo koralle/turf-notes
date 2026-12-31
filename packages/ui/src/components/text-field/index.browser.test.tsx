@@ -4,6 +4,7 @@ import { userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
 import { TextField } from ".";
+import { expectSameColor } from "../../lib/test-color";
 
 const Harness = ({ error }: { error?: string }) => {
   const [value, setValue] = useState("");
@@ -111,6 +112,27 @@ describe("TextField", () => {
 
     await expect.element(input).toBeDisabled();
     expect(input.element().closest(".tf-custom")).not.toBeNull();
+  });
+
+  test("無効時は bgDisabled の面になり、有効時の bgSurface と違う", async () => {
+    const screen = await render(
+      <>
+        <TextField isDisabled label="無効" name="disabled" />
+        <TextField label="有効" name="enabled" />
+      </>
+    );
+
+    const disabledStyle = getComputedStyle(
+      screen.getByRole("textbox", { name: "無効" }).element()
+    );
+
+    const enabledStyle = getComputedStyle(
+      screen.getByRole("textbox", { name: "有効" }).element()
+    );
+
+    expectSameColor(disabledStyle.backgroundColor, "bg-disabled");
+    expectSameColor(enabledStyle.backgroundColor, "bg-surface");
+    expectSameColor(disabledStyle.color, "text-secondary");
   });
 
   test("inputMode・spellCheck・autoFocus・onBlur を素通しする", async () => {

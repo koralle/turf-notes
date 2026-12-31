@@ -32,7 +32,7 @@ const card = css({
   borderRadius: "md",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "card",
+  boxShadow: "xs",
   // md では戻りリンクが上に来て間隔を持つので、カード側の余白は落とす。
   mt: { base: "xl", md: "0" },
   py: { base: "2xl", md: "4xl" },
