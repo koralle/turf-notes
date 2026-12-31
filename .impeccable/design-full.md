@@ -134,7 +134,7 @@ components:
     padding: "8px 16px"
     height: "44px"
   field:
-    backgroundColor: "{colors.paper-surface}"
+    backgroundColor: "{colors.paper-sunken}"
     textColor: "{colors.ink}"
     typography: "{typography.ui}"
     rounded: "{rounded.sm}"
@@ -223,7 +223,7 @@ components:
 **Key Characteristics:**
 
 - 無彩色の暖かい紙と深緑 1 色。彩度はタグ 3 種と danger にだけ許す
-- フラット寄り。浮きは 4 段の影と `bgPage` / `bgSurface` の明度差で示す
+- フラット寄り。窪みは `inset` 影、浮きは `xs` / `sm` / `md` の浅い 2〜3 層の影と `bgPage` / `bgSurface` / `bgSunken` の明度差で示す
 - 角丸は 4 段（文字の内側 4px、操作と行 8px、容器と浮く面 12px、押せない丸 999px）
 - 文字はシステムの sans-serif。下限を 12px にした流体の 5 段
 - タッチ端末は 44px の触れる高さを守り、実際のポインタのときだけ詰める
@@ -243,8 +243,8 @@ components:
 ### Neutral: Warm Paper
 
 - **Warm Paper** (`oklch(95.6% 0.0073 95)`, sand.10): ページの地 `bgPage`。色相 95 のクリームで、モックアップから決まった値。
-- **Paper Surface** (`oklch(99.5% 0.0002 95)`, sand.0): カード、サイドバー、入力欄、ダイアログの面 `bgSurface`。
-- **Paper Sunken** (`oklch(91.0% 0.0090 95)`, sand.20): 沈んだ面 `bgSunken`（コード、プレースホルダー、セグメントの帯の地、件数バッジ）。
+- **Paper Surface** (`oklch(99.5% 0.0002 95)`, sand.0): カード、サイドバー、ダイアログの面 `bgSurface`。
+- **Paper Sunken** (`oklch(91.0% 0.0090 95)`, sand.20): 沈んだ面 `bgSunken`（コード、プレースホルダー、入力欄、セグメントの帯の地、件数バッジ）。
 - **Paper Hover** (`oklch(85.1% 0.0090 95)`, sand.30): hover の面 `bgHover` と無効時の塗り `bgDisabled`。
 - **Ink** (`oklch(20.5% 0.0090 95)`, sand.120): 本文の主文字 `textPrimary`。
 - **Ink Secondary** (`oklch(34.9% 0.0090 95)`, sand.90): 補助文字と ghost ボタンの文字 `textSecondary`。
@@ -396,7 +396,7 @@ components:
 コマンドパレット型の検索。画面の上寄りに置き、背景と候補の両方を動かさない。
 
 - **パネル**: `bgSurface`、1px `borderSubtle`、角丸 12px、`sm` 影、`h: 100%`、`maxW: 60vi`（md 以上）、入場 `moderate`（240ms）・退場 `faster`（110ms）で `enter` / `exit` keyframe。幕は `bgOverlay` + セーフエリア込みの余白。
-- **検索行**: 下端 1px `borderSubtle`、余白 `px: xl` / `py: lg`。入力欄は `bgPage` 地 + 角丸 8px + 1px `borderDefault`、高さ 52px、文字 `subhead`（16–18px）、`focusWithin` で `accentBorder` の 1px と 2px `focusRing` offset 1px。閉じるボタンは 52px 角の ghost。
+- **検索行**: 下端 1px `borderSubtle`、余白 `px: xl` / `py: lg`。入力欄は `bgSunken` 地 + `inset` 影 + 角丸 8px + 1px `borderDefault`、高さ 52px、文字 `subhead`（16–18px）、`focusWithin` で `accentBorder` の 1px と 2px `focusRing` offset 1px。閉じるボタンは 52px 角の ghost。
 - **検索トリガー（SearchTrigger）**: `bgSurface` + 1px `borderDefault`、角丸 8px、最小高 36/44px、`textTertiary` の文字と `Search` アイコン、hover で `accentBorder` + `textSecondary`。ショートカット `Mod+K` を `Kbd` で添える。
 - idle / loading / results / more / error を `role="status"` / `role="alert"` の live region で告知する。候補行は高さ 44px、フォーカスで `accentSubtle`、フッターは `meta` 段。
 

@@ -134,7 +134,7 @@ components:
     padding: "8px 16px"
     height: "44px"
   field:
-    backgroundColor: "{colors.paper-surface}"
+    backgroundColor: "{colors.paper-sunken}"
     textColor: "{colors.ink}"
     typography: "{typography.ui}"
     rounded: "{rounded.sm}"
