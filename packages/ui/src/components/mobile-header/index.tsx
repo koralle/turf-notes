@@ -9,6 +9,7 @@ const headerStyle = css({
   borderBottomColor: "borderSubtle",
   borderBottomStyle: "solid",
   borderBottomWidth: "1px",
+  boxShadow: "xs",
   display: "flex",
   _sidebar: { display: "none" },
   flex: "0 0 auto",

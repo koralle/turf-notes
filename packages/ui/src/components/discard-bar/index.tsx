@@ -11,7 +11,7 @@ const bar = css({
   borderBottomColor: "borderSubtle",
   borderBottomStyle: "solid",
   borderBottomWidth: "1px",
-  boxShadow: "sm",
+  boxShadow: "xs",
   display: "flex",
   flexWrap: "wrap",
   gap: "lg",

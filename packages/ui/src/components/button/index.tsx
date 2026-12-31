@@ -122,7 +122,6 @@ export const buttonClass = cva({
       primary: {
         bg: "accentSolid",
         border: "none",
-        boxShadow: "xs",
         color: "accentOnSolid",
         _hover: { bg: "accentSolidHover" },
         "&[data-disabled]": { bg: "bgDisabled", color: "textSecondary" },

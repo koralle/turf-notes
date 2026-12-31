@@ -12,7 +12,11 @@ export const raceLabel = (race: Race) =>
 export const raceBadgeClass = css({
   alignSelf: "flex-start",
   bg: "accentSubtle",
+  // フォーカス中の検索候補（bg: accentSubtle）でも形が見えるよう hairline を足す。
+  borderColor: "accentBorder",
   borderRadius: "pill",
+  borderStyle: "solid",
+  borderWidth: "1px",
   color: "accentText",
   fontSize: "meta",
   fontVariantNumeric: "tabular-nums",

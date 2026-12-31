@@ -24,7 +24,7 @@ const stateIcon = css({
   borderRadius: "pill",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "xs",
+  boxShadow: "none",
   color: "textTertiary",
   display: "flex",
   flexShrink: 0,

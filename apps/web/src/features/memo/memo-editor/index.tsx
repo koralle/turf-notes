@@ -60,6 +60,7 @@ const topbar = css({
   borderBottomColor: "borderSubtle",
   borderBottomStyle: "solid",
   borderBottomWidth: "1px",
+  boxShadow: "xs",
   display: "none",
   // 2カラムのときだけ。横向きスマホは下のモバイル用バーに切り替える（二重に出さない）。
   _sidebar: { display: "flex" },

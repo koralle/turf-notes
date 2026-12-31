@@ -22,6 +22,51 @@ const overlayElement = () => document.querySelector(".bg_bgOverlay");
 const resultOf = (heading: RegExp) =>
   page.getByRole("option", { name: heading });
 
+/** トークンの計算値を解決して返す。テストに色・影のリテラルを書かないため。 */
+const tokenValue = (property: "boxShadow" | "color", value: string) => {
+  const probe = document.createElement("div");
+
+  probe.style[property] = value;
+  document.body.append(probe);
+
+  const computed = getComputedStyle(probe)[property];
+
+  probe.remove();
+
+  return computed;
+};
+
+const cardOf = (option: Element) => {
+  const card = option.firstElementChild;
+
+  if (!(card instanceof HTMLElement)) {
+    throw new TypeError("候補のカードが見つからない");
+  }
+
+  return card;
+};
+
+const expectInnerFocusRing = (option: Element) => {
+  const style = getComputedStyle(cardOf(option));
+
+  expect([
+    style.outlineStyle,
+    style.outlineWidth,
+    style.outlineOffset,
+  ]).toStrictEqual(["solid", "2px", "-4px"]);
+  expect(style.outlineColor).toBe(
+    tokenValue("color", "var(--colors-focus-ring)")
+  );
+  expect(style.boxShadow).toBe(tokenValue("boxShadow", "var(--shadows-xs)"));
+};
+
+const expectNoFocusRing = async (option: Element) => {
+  await expect.poll(() => getComputedStyle(option).outlineStyle).toBe("none");
+  await expect
+    .poll(() => getComputedStyle(cardOf(option)).outlineStyle)
+    .toBe("none");
+};
+
 /** TanStack Hotkeys の Mod は macOS では Meta、それ以外は Control。 */
 const isMac = /mac/iu.test(navigator.platform || navigator.userAgent);
 
@@ -208,7 +253,7 @@ describe("検索モーダル", () => {
     await expect.element(input()).toHaveValue("");
   });
 
-  test("上下キーで候補を移動する", async () => {
+  test("上下キーで候補を移動し、フォーカスリングはキーボード時だけカードの内側に描く", async () => {
     await renderApp("/");
     await userEvent.click(trigger());
     await userEvent.type(input(), "ソダシ");
@@ -221,6 +266,13 @@ describe("検索モーダル", () => {
 
     await userEvent.keyboard("{ArrowDown}");
     expect(second.element().dataset["focused"]).toBe("true");
+    expectInnerFocusRing(second.element());
+
+    await userEvent.pointer({
+      keys: "[MouseLeft>]",
+      target: second.element(),
+    });
+    await expectNoFocusRing(second.element());
   });
 
   test("クリアで入力を空にし、入力欄へフォーカスを戻す", async () => {
