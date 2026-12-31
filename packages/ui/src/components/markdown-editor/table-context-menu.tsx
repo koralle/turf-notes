@@ -8,6 +8,7 @@ import {
 } from "react-aria-components";
 import { cx } from "styled-system/css";
 
+import { hiddenLabel } from "../../styles";
 import { commandDisabled, runTableContextAction } from "./commands";
 import {
   menuCheckSlot,
@@ -26,12 +27,14 @@ export const TableContextMenu = ({
   control,
   editor,
   locked,
+  onRequestDeleteTable,
   onRun,
   state,
 }: {
   control: TableContextMenuControl;
   editor: Editor;
   locked: boolean;
+  onRequestDeleteTable: () => void;
   onRun: (command: () => void) => void;
   state: ToolbarState;
 }) => {
@@ -58,6 +61,13 @@ export const TableContextMenu = ({
         autoFocus="first"
         className={toolbarMenuList}
         onAction={(key) => {
+          if (key === "delete-table") {
+            closeMenu(true);
+            onRequestDeleteTable();
+
+            return;
+          }
+
           onRun(() => {
             runTableContextAction(editor, String(key));
           });
@@ -132,6 +142,9 @@ export const TableContextMenu = ({
             ) : null}
           </span>
           ヘッダー行の切り替え
+          {state.inTableHeader ? (
+            <span className={hiddenLabel}>（有効）</span>
+          ) : null}
         </MenuItem>
         <MenuItem
           className={cx(toolbarMenuItem, toolbarMenuItemDanger)}

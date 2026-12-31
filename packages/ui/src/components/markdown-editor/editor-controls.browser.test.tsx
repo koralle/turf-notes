@@ -106,6 +106,21 @@ const tableTextMatrix = (container: ParentNode): string[][] =>
     [...row.children].map((cell) => cell.textContent?.trim() ?? "")
   );
 
+const openTableMenu = async () => {
+  await userEvent.click(page.getByRole("button", { name: "表の操作" }));
+  await expect
+    .element(page.getByRole("menu", { name: "表の操作" }))
+    .toBeVisible();
+};
+
+const confirmTableDelete = async () => {
+  const dialog = page.getByRole("alertdialog", { name: "表を削除" });
+
+  await expect.element(dialog).toBeVisible();
+  await userEvent.click(dialog.getByRole("button", { name: "表を削除" }));
+  await expect.element(dialog).not.toBeInTheDocument();
+};
+
 const dispatchContextMenu = (
   target: Element,
   x?: number,
@@ -303,20 +318,20 @@ describe("MarkdownEditor の書式ツールバー（PC）", () => {
     ).toHaveLength(3);
   });
 
-  test("表の中ではツールバーが表操作に切り替わる", async () => {
+  test("表の中でも書式は残り、表の操作メニューが増える", async () => {
     await page.viewport(1280, 720);
     await renderEditor("前の段落\n\n| A | B |\n| --- | --- |\n| 1 | 2 |");
 
     await userEvent.click(page.getByRole("cell", { name: "1" }));
     await expect
-      .element(page.getByRole("button", { name: "行を追加" }))
-      .toBeVisible();
-    await expect
       .element(page.getByRole("button", { name: "表の操作" }))
       .toBeVisible();
     await expect
       .element(page.getByRole("button", { name: "その他の書式" }))
-      .not.toBeInTheDocument();
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "太字" }))
+      .toBeVisible();
   });
 
   test("表の行・列を追加削除できる", async () => {
@@ -327,13 +342,17 @@ describe("MarkdownEditor の書式ツールバー（PC）", () => {
     );
 
     await userEvent.click(page.getByRole("cell", { name: "1" }));
-    await userEvent.click(page.getByRole("button", { name: "行を追加" }));
+    await openTableMenu();
+    await userEvent.click(page.getByRole("menuitem", { name: "行を下に追加" }));
     expect(page.getByRole("row").elements()).toHaveLength(3);
-    await userEvent.click(page.getByRole("button", { name: "列を追加" }));
+    await openTableMenu();
+    await userEvent.click(page.getByRole("menuitem", { name: "列を右に追加" }));
     expect(screen.container.querySelectorAll("th")).toHaveLength(3);
-    await userEvent.click(page.getByRole("button", { name: "行を削除" }));
+    await openTableMenu();
+    await userEvent.click(page.getByRole("menuitem", { name: "行を削除" }));
     expect(screen.container.querySelectorAll("tr")).toHaveLength(2);
-    await userEvent.click(page.getByRole("button", { name: "列を削除" }));
+    await openTableMenu();
+    await userEvent.click(page.getByRole("menuitem", { name: "列を削除" }));
     expect(screen.container.querySelectorAll("th")).toHaveLength(2);
   });
 
@@ -345,14 +364,15 @@ describe("MarkdownEditor の書式ツールバー（PC）", () => {
     );
 
     await userEvent.click(page.getByRole("cell", { name: "1" }));
-    await userEvent.click(page.getByRole("button", { name: "表の操作" }));
+    await openTableMenu();
     await userEvent.click(
-      page.getByRole("menuitem", { name: "ヘッダー行の切り替え" })
+      page.getByRole("menuitem", { name: /ヘッダー行の切り替え/u })
     );
     expect(screen.container.querySelectorAll("th")).toHaveLength(0);
 
-    await userEvent.click(page.getByRole("button", { name: "表の操作" }));
+    await openTableMenu();
     await userEvent.click(page.getByRole("menuitem", { name: "表を削除" }));
+    await confirmTableDelete();
     expect(screen.container.querySelector("table")).toBeNull();
     await expect
       .element(page.getByRole("button", { name: "本文" }))
@@ -576,6 +596,9 @@ describe("MarkdownEditor の書式ツールバー（PC）", () => {
 
     await expect.element(bold).toBeDisabled();
     await expect
+      .element(page.getByText("変換中は書式を変更できません"))
+      .toBeVisible();
+    await expect
       .element(page.getByRole("button", { name: "開く" }))
       .not.toBeInTheDocument();
 
@@ -584,6 +607,9 @@ describe("MarkdownEditor の書式ツールバー（PC）", () => {
       .dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
 
     await expect.element(bold).toBeEnabled();
+    await expect
+      .element(page.getByText("変換中は書式を変更できません"))
+      .not.toBeInTheDocument();
   });
 
   test("disabled のエディタでは書式ボタンが無効になる", async () => {
@@ -605,7 +631,7 @@ describe("MarkdownEditor の書式ツールバー（PC）", () => {
 });
 
 describe("MarkdownEditor の書式バー（モバイル）", () => {
-  test("390px では直接トグルと固定枠が出て、44px のボタンが並ぶ", async () => {
+  test("390px では全ボタンが 44px で並び、横スクロールに隠れない", async () => {
     await page.viewport(390, 844);
     const screen = await renderEditor("本文");
 
@@ -613,20 +639,27 @@ describe("MarkdownEditor の書式バー（モバイル）", () => {
       '[role="toolbar"][aria-label="書式"]'
     );
 
-    const labels = [...(toolbar?.querySelectorAll("button") ?? [])].map(
-      (button) => button.getAttribute("aria-label")
+    if (!(toolbar instanceof HTMLElement)) {
+      throw new TypeError("ツールバーが見つからない");
+    }
+
+    const labels = [...toolbar.querySelectorAll("button")].map(
+      (button) =>
+        button.getAttribute("aria-label") ?? button.textContent?.trim()
     );
 
     expect(labels).toStrictEqual([
-      "見出し",
+      "見出しレベル: 本文",
       "太字",
-      "箇条書き",
       "斜体",
+      "リンク",
+      "元に戻す",
+      "やり直す",
+      "箇条書き",
       "番号付きリスト",
       "引用",
       "インラインコード",
-      "リンク",
-      "元に戻す",
+      "その他の書式",
     ]);
 
     const box = page
@@ -636,26 +669,33 @@ describe("MarkdownEditor の書式バー（モバイル）", () => {
 
     expect(box.width).toBe(44);
     expect(box.height).toBe(44);
-    const scrollGroup = toolbar?.firstElementChild;
-
-    expect(scrollGroup instanceof HTMLElement).toBe(true);
+    expect(toolbar.scrollWidth).toBeLessThanOrEqual(toolbar.clientWidth);
+    expect(toolbar.getBoundingClientRect().height).toBeGreaterThan(44);
   });
 
-  test("モバイルでは横スクロール帯が横に送れる", async () => {
+  test("モバイルでは番号付きリスト・引用・インラインコードも直接押せる", async () => {
     await page.viewport(390, 844);
     const screen = await renderEditor("本文");
 
-    const scrollGroup = screen.container.querySelector(
+    const toolbar = screen.container.querySelector(
       '[role="toolbar"][aria-label="書式"]'
-    )?.firstElementChild;
+    );
 
-    if (!(scrollGroup instanceof HTMLElement)) {
-      throw new TypeError("スクロール帯が見つからない");
+    if (!(toolbar instanceof HTMLElement)) {
+      throw new TypeError("ツールバーが見つからない");
     }
 
-    expect(scrollGroup.scrollWidth).toBeGreaterThan(scrollGroup.clientWidth);
-    scrollGroup.scrollLeft = 80;
-    expect(scrollGroup.scrollLeft).toBeGreaterThan(0);
+    expect(toolbar.scrollWidth).toBeLessThanOrEqual(toolbar.clientWidth);
+
+    await selectAllInEditor();
+    await userEvent.click(page.getByRole("button", { name: "番号付きリスト" }));
+    expect(screen.container.querySelector("ol")).not.toBeNull();
+    await userEvent.click(page.getByRole("button", { name: "引用" }));
+    expect(screen.container.querySelector("blockquote")).not.toBeNull();
+    await userEvent.click(
+      page.getByRole("button", { name: "インラインコード" })
+    );
+    expect(screen.container.querySelector("code")).not.toBeNull();
   });
 
   test("モバイルの直接トグルで太字と見出しを切り替えられる", async () => {
@@ -669,9 +709,15 @@ describe("MarkdownEditor の書式バー（モバイル）", () => {
     await expect
       .element(screen.getByRole("status"))
       .toHaveTextContent("**本文**");
-    await userEvent.click(page.getByRole("button", { name: "見出し" }));
+    await userEvent.click(
+      page.getByRole("button", { name: "見出しレベル: 本文" })
+    );
+    await userEvent.click(page.getByRole("menuitemradio", { name: "見出し2" }));
     await expect
       .element(screen.getByRole("heading", { level: 2 }))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "見出しレベル: 見出し2" }))
       .toBeVisible();
   });
 
@@ -694,7 +740,7 @@ describe("MarkdownEditor の書式バー（モバイル）", () => {
       .toHaveAttribute("href", "https://example.com");
   });
 
-  test("表の中では直下の 44px 帯に表操作が出て、段落に移ると消える", async () => {
+  test("表の中では表メニューが出て、段落に移ると消える", async () => {
     await page.viewport(390, 844);
 
     const screen = await renderEditor(
@@ -702,16 +748,16 @@ describe("MarkdownEditor の書式バー（モバイル）", () => {
     );
 
     await userEvent.click(page.getByRole("cell", { name: "1" }));
-    await expect
-      .element(page.getByRole("button", { name: "行を追加" }))
-      .toBeVisible();
-    await userEvent.click(page.getByRole("button", { name: "行を追加" }));
+    await openTableMenu();
+    await userEvent.click(page.getByRole("menuitem", { name: "行を下に追加" }));
     expect(screen.container.querySelectorAll("tr")).toHaveLength(3);
-    await userEvent.click(page.getByRole("button", { name: "表を削除" }));
+    await openTableMenu();
+    await userEvent.click(page.getByRole("menuitem", { name: "表を削除" }));
+    await confirmTableDelete();
     expect(screen.container.querySelector("table")).toBeNull();
   });
 
-  test("表の外へ移ると表操作の帯は消える", async () => {
+  test("表の外へ移ると表メニューは消える", async () => {
     await page.viewport(390, 844);
 
     const screen = await renderEditor(
@@ -720,11 +766,11 @@ describe("MarkdownEditor の書式バー（モバイル）", () => {
 
     await userEvent.click(page.getByRole("cell", { name: "1" }));
     await expect
-      .element(page.getByRole("button", { name: "行を追加" }))
+      .element(page.getByRole("button", { name: "表の操作" }))
       .toBeVisible();
     await userEvent.click(page.getByText("前の段落"));
     await expect
-      .element(page.getByRole("button", { name: "行を追加" }))
+      .element(page.getByRole("button", { name: "表の操作" }))
       .not.toBeInTheDocument();
     expect(screen.container.querySelector("table")).not.toBeNull();
   });
@@ -845,6 +891,40 @@ describe("MarkdownEditor のその他の操作", () => {
     );
   });
 
+  test("Popover の開くを isDirty で押すと Popover を閉じて確認ダイアログを前に出す", async () => {
+    await page.viewport(1280, 720);
+    const open = vi.spyOn(window, "open");
+
+    await render(
+      <MarkdownEditor
+        aria-label="本文"
+        isDirty
+        value="詳しくは [JRA](https://www.jra.go.jp/) を見る。"
+      />
+    );
+
+    await userEvent.click(page.getByRole("link", { name: "JRA" }));
+    await userEvent.click(page.getByRole("button", { name: "編集" }));
+    await expect
+      .element(page.getByRole("dialog", { name: "リンクを編集" }))
+      .toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "開く" }).last());
+
+    expect(
+      page.getByRole("alertdialog", { name: "別タブで開きますか？" }).elements()
+    ).toHaveLength(1);
+    expect(
+      page.getByRole("dialog", { name: "リンクを編集" }).elements()
+    ).toHaveLength(0);
+    expect(open).not.toHaveBeenCalled();
+
+    await userEvent.click(
+      page
+        .getByRole("alertdialog", { name: "別タブで開きますか？" })
+        .getByRole("button", { name: "キャンセル" })
+    );
+  });
+
   test("小バーは Escape と外側の押下で閉じる", async () => {
     await page.viewport(1280, 720);
     await renderEditor(linkMarkdown);
@@ -934,13 +1014,17 @@ describe("MarkdownEditor のその他の操作", () => {
     );
 
     await userEvent.click(page.getByRole("cell", { name: "1" }));
-    await userEvent.click(page.getByRole("button", { name: "列を追加" }));
+    await openTableMenu();
+    await userEvent.click(page.getByRole("menuitem", { name: "列を右に追加" }));
     expect(screen.container.querySelectorAll("th")).toHaveLength(3);
-    await userEvent.click(page.getByRole("button", { name: "列を削除" }));
+    await openTableMenu();
+    await userEvent.click(page.getByRole("menuitem", { name: "列を削除" }));
     expect(screen.container.querySelectorAll("th")).toHaveLength(2);
-    await userEvent.click(page.getByRole("button", { name: "行を追加" }));
+    await openTableMenu();
+    await userEvent.click(page.getByRole("menuitem", { name: "行を下に追加" }));
     expect(screen.container.querySelectorAll("tr")).toHaveLength(4);
-    await userEvent.click(page.getByRole("button", { name: "行を削除" }));
+    await openTableMenu();
+    await userEvent.click(page.getByRole("menuitem", { name: "行を削除" }));
     expect(screen.container.querySelectorAll("tr")).toHaveLength(3);
   });
 
@@ -1014,7 +1098,9 @@ describe("レビュー指摘の修正", () => {
 
     await expect.element(openButton).toBeVisible();
 
-    const pill = openButton.element().parentElement;
+    const pill = openButton
+      .element()
+      .closest('[role="toolbar"]')?.parentElement;
 
     if (!(pill instanceof HTMLElement)) {
       throw new TypeError("小バーのコンテナが見つからない");
@@ -1234,21 +1320,31 @@ describe("レビュー指摘の修正", () => {
     await expect.element(trigger).toHaveFocus();
   });
 
-  test("PC の表操作ボタンは押してもエディタのフォーカスを保つ", async () => {
+  test("PC の表操作メニューは押してもエディタのフォーカスを保つ", async () => {
     await page.viewport(1280, 720);
     await renderEditor("| A | B |\n| --- | --- |\n| 1 | 2 |\n| 3 | 4 |");
+
+    const textbox = page.getByRole("textbox", { name: "本文" });
 
     await userEvent.click(page.getByRole("cell", { name: "1" }));
 
     const results: boolean[] = [];
 
-    await userEvent.click(page.getByRole("button", { name: "行を追加" }));
+    await openTableMenu();
+    await userEvent.click(page.getByRole("menuitem", { name: "行を下に追加" }));
+    await expect.element(textbox).toHaveFocus();
     results.push(isEditorFocused());
-    await userEvent.click(page.getByRole("button", { name: "列を追加" }));
+    await openTableMenu();
+    await userEvent.click(page.getByRole("menuitem", { name: "列を右に追加" }));
+    await expect.element(textbox).toHaveFocus();
     results.push(isEditorFocused());
-    await userEvent.click(page.getByRole("button", { name: "行を削除" }));
+    await openTableMenu();
+    await userEvent.click(page.getByRole("menuitem", { name: "行を削除" }));
+    await expect.element(textbox).toHaveFocus();
     results.push(isEditorFocused());
-    await userEvent.click(page.getByRole("button", { name: "列を削除" }));
+    await openTableMenu();
+    await userEvent.click(page.getByRole("menuitem", { name: "列を削除" }));
+    await expect.element(textbox).toHaveFocus();
     results.push(isEditorFocused());
 
     expect(results).toStrictEqual([true, true, true, true]);
@@ -1668,6 +1764,7 @@ describe("表の見た目と右クリックメニュー", () => {
       .element(page.getByRole("menu", { name: "表の操作" }))
       .toBeVisible();
     await userEvent.click(page.getByRole("menuitem", { name: "表を削除" }));
+    await confirmTableDelete();
     expect(screen.container.querySelector("table")).toBeNull();
     await expect
       .element(page.getByRole("textbox", { name: "本文" }))
@@ -1684,12 +1781,12 @@ describe("表の見た目と右クリックメニュー", () => {
       .toBeVisible();
     expect(
       page
-        .getByRole("menuitem", { name: "ヘッダー行の切り替え" })
+        .getByRole("menuitem", { name: /ヘッダー行の切り替え/u })
         .element()
         .querySelector("svg")
     ).not.toBeNull();
     await userEvent.click(
-      page.getByRole("menuitem", { name: "ヘッダー行の切り替え" })
+      page.getByRole("menuitem", { name: /ヘッダー行の切り替え/u })
     );
     expect(screen.container.querySelectorAll("th")).toHaveLength(0);
   });
@@ -1993,6 +2090,7 @@ describe("表の見た目と右クリックメニュー", () => {
     await render(
       <TableContextMenu
         control={control}
+        onRequestDeleteTable={() => {}}
         editor={editor}
         locked={false}
         onRun={(command) => {
@@ -2156,7 +2254,7 @@ describe("ツールバーの polish", () => {
       outlineWidth: getComputedStyle(trigger.element()).outlineWidth,
     }).toStrictEqual({
       focusVisible: true,
-      outlineOffset: "1px",
+      outlineOffset: "2px",
       outlineStyle: "solid",
       outlineWidth: "2px",
     });
@@ -2203,10 +2301,416 @@ describe("ツールバーの polish", () => {
       borderStyle: "solid",
       borderWidth: "1px",
       boxShadow: "none",
-      radius: "6px",
+      radius: "8px",
       shortcutBg: transparentColor,
       shortcutBorder: "none",
       shortcutColor: cssValue("color", "--colors-text-secondary"),
+    });
+  });
+});
+
+describe("アクセシビリティと検証", () => {
+  test("不正な URL はインラインで理由を出し、適用できない", async () => {
+    await page.viewport(1280, 720);
+    await renderEditor("本文です");
+
+    await userEvent.click(page.getByRole("textbox", { name: "本文" }));
+    await userEvent.click(page.getByRole("button", { name: "リンク" }));
+
+    const dialog = page.getByRole("dialog", { name: "リンクを挿入" });
+
+    await expect.element(dialog).toBeVisible();
+
+    const input = page.getByLabelText("URL");
+    const apply = page.getByRole("button", { name: "適用" });
+
+    await input.fill("ftp://example.com");
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("http(s) または mailto の URL を入力してください");
+    await expect.element(apply).toBeDisabled();
+    expect(input.element().getAttribute("aria-invalid")).toBe("true");
+    expect(input.element().getAttribute("aria-describedby")).not.toBeNull();
+    expect(getComputedStyle(input.element()).borderTopColor).toBe(
+      cssValue("color", "--colors-danger-border")
+    );
+    expect(getComputedStyle(input.element()).backgroundColor).toBe(
+      cssValue("color", "--colors-danger-subtle")
+    );
+
+    await input.fill("example.com");
+    await expect.element(page.getByRole("alert")).not.toBeInTheDocument();
+    await expect.element(apply).toBeEnabled();
+  });
+
+  test("リンク編集はキャンセルで閉じ、リンクを変えない", async () => {
+    await page.viewport(1280, 720);
+    const screen = await renderEditor(linkMarkdown);
+
+    await userEvent.click(page.getByRole("link", { name: "JRA" }));
+    await userEvent.click(page.getByRole("button", { name: "編集" }));
+
+    const dialog = page.getByRole("dialog", { name: "リンクを編集" });
+
+    await expect.element(dialog).toBeVisible();
+    await page.getByLabelText("URL").fill("https://example.com");
+    await userEvent.click(page.getByRole("button", { name: "キャンセル" }));
+    await expect.element(dialog).not.toBeInTheDocument();
+    expect(screen.container.querySelector("a")?.getAttribute("href")).toBe(
+      "https://www.jra.go.jp/"
+    );
+    await expect
+      .element(page.getByRole("textbox", { name: "本文" }))
+      .toHaveFocus();
+  });
+
+  test("キーボードでリンク内にキャレットを置くと小バーが出て、リンクボタンが押下状態になる", async () => {
+    await page.viewport(1280, 720);
+    await renderEditor(linkMarkdown);
+
+    const textbox = page.getByRole("textbox", { name: "本文" });
+
+    await userEvent.click(textbox);
+    await userEvent.keyboard("{End}");
+    await userEvent.keyboard("{ArrowLeft}".repeat(6));
+
+    await expect
+      .element(page.getByRole("button", { name: "開く" }))
+      .toBeVisible();
+    expect(
+      page
+        .getByRole("toolbar", { name: "リンク操作" })
+        .element()
+        .getAttribute("aria-label")
+    ).toBe("リンク操作");
+    await expect
+      .element(page.getByRole("button", { name: "リンク" }))
+      .toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("未保存の変更があるときはリンクを開く前に確認する", async () => {
+    await page.viewport(1280, 720);
+    const open = vi.spyOn(window, "open");
+
+    await render(
+      <MarkdownEditor aria-label="本文" isDirty value={linkMarkdown} />
+    );
+
+    await expect
+      .element(page.getByRole("textbox", { name: "本文" }))
+      .toBeVisible();
+    await userEvent.click(page.getByRole("link", { name: "JRA" }));
+    await userEvent.click(page.getByRole("button", { name: "開く" }));
+
+    const dialog = page.getByRole("alertdialog", {
+      name: "別タブで開きますか？",
+    });
+
+    await expect.element(dialog).toBeVisible();
+    expect(open).not.toHaveBeenCalled();
+
+    await userEvent.click(dialog.getByRole("button", { name: "別タブで開く" }));
+    await expect.element(dialog).not.toBeInTheDocument();
+    expect(open).toHaveBeenCalledWith(
+      "https://www.jra.go.jp/",
+      "_blank",
+      "noopener,noreferrer"
+    );
+  });
+
+  test("表を削除の確認でキャンセルすると表は残る", async () => {
+    await page.viewport(1280, 720);
+    const screen = await renderEditor("| A | B |\n| --- | --- |\n| 1 | 2 |");
+
+    await userEvent.click(page.getByRole("cell", { name: "1" }));
+    await openTableMenu();
+    await userEvent.click(page.getByRole("menuitem", { name: "表を削除" }));
+
+    const dialog = page.getByRole("alertdialog", { name: "表を削除" });
+
+    await expect.element(dialog).toBeVisible();
+    await userEvent.click(dialog.getByRole("button", { name: "キャンセル" }));
+    await expect.element(dialog).not.toBeInTheDocument();
+    expect(screen.container.querySelector("table")).not.toBeNull();
+  });
+
+  test("エラーを渡すと本文が invalid になり、エラー文と結びつく", async () => {
+    await page.viewport(1280, 720);
+
+    const screen = await render(
+      <MarkdownEditor error="本文を入力してください" value="" />
+    );
+
+    const textbox = screen.getByRole("textbox", { name: "本文" });
+
+    await expect.element(textbox).toBeVisible();
+    expect(textbox.element().getAttribute("aria-invalid")).toBe("true");
+    const describedBy = textbox.element().getAttribute("aria-describedby");
+
+    expect(describedBy).not.toBeNull();
+    expect(
+      screen.container.querySelector(`[id="${describedBy ?? ""}"]`)?.textContent
+    ).toBe("本文を入力してください");
+
+    const root = textbox.element().closest("[data-invalid]");
+
+    if (!(root instanceof HTMLElement)) {
+      throw new TypeError("invalid の外枠が見つからない");
+    }
+
+    expect(getComputedStyle(root).borderTopColor).toBe(
+      cssValue("color", "--colors-danger-border")
+    );
+    expect(getComputedStyle(root).backgroundColor).toBe(
+      cssValue("color", "--colors-danger-subtle")
+    );
+  });
+
+  test("小バーに Tab で入り矢印キーで移動し、Escape で本文へフォーカスが戻る", async () => {
+    await page.viewport(1280, 720);
+    await renderEditor(linkMarkdown);
+
+    const textbox = page.getByRole("textbox", { name: "本文" });
+
+    await userEvent.click(textbox);
+    await userEvent.keyboard("{End}");
+    await userEvent.keyboard("{ArrowLeft}".repeat(6));
+
+    await expect
+      .element(page.getByRole("button", { name: "開く" }))
+      .toBeVisible();
+
+    await userEvent.keyboard("{Tab}");
+    expect(page.getByRole("button", { name: "開く" }).element()).toBe(
+      document.activeElement
+    );
+
+    await userEvent.keyboard("{ArrowRight}");
+    expect(page.getByRole("button", { name: "編集" }).element()).toBe(
+      document.activeElement
+    );
+
+    await userEvent.keyboard("{ArrowLeft}");
+    expect(page.getByRole("button", { name: "開く" }).element()).toBe(
+      document.activeElement
+    );
+
+    await userEvent.keyboard("{Escape}");
+    await expect
+      .element(page.getByRole("button", { name: "開く" }))
+      .not.toBeInTheDocument();
+    await expect.element(textbox).toHaveFocus();
+  });
+
+  test("小バーの解除をキーボードで押すとリンクが外れフォーカスが本文へ戻る", async () => {
+    await page.viewport(1280, 720);
+    const screen = await renderEditor(linkMarkdown);
+
+    const textbox = page.getByRole("textbox", { name: "本文" });
+
+    await userEvent.click(textbox);
+    await userEvent.keyboard("{End}");
+    await userEvent.keyboard("{ArrowLeft}".repeat(6));
+    await expect
+      .element(page.getByRole("button", { name: "解除" }))
+      .toBeVisible();
+
+    await userEvent.keyboard("{Tab}");
+    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
+    expect(page.getByRole("button", { name: "解除" }).element()).toBe(
+      document.activeElement
+    );
+
+    await userEvent.keyboard("{Enter}");
+    expect(screen.container.querySelector("a")).toBeNull();
+    await expect.element(textbox).toHaveFocus();
+  });
+
+  test("モバイルの書式行は狭い幅でもボタンを潰さず横スクロールで届く", async () => {
+    await page.viewport(320, 720);
+
+    const screen = await render(
+      <div style={{ padding: "16px" }}>
+        <MarkdownEditor aria-label="本文" value="本文です" />
+      </div>
+    );
+
+    const [mobileToolbar] = screen.container.querySelectorAll(
+      '[role="toolbar"][aria-label="書式"]'
+    );
+
+    if (!(mobileToolbar instanceof HTMLElement)) {
+      throw new TypeError("モバイルのツールバーが見つからない");
+    }
+
+    const row = mobileToolbar.firstElementChild;
+
+    if (!(row instanceof HTMLElement)) {
+      throw new TypeError("書式の1行目が見つからない");
+    }
+
+    expect(getComputedStyle(row).overflowX).toBe("auto");
+    expect(row.scrollWidth).toBeGreaterThan(row.clientWidth);
+
+    const redo = [...row.querySelectorAll("button")].at(-1);
+
+    if (!(redo instanceof HTMLElement)) {
+      throw new TypeError("やり直すボタンが見つからない");
+    }
+
+    expect(redo.getBoundingClientRect().width).toBe(44);
+
+    row.scrollLeft = row.scrollWidth;
+    const rowRect = row.getBoundingClientRect();
+    const redoRect = redo.getBoundingClientRect();
+
+    expect(redoRect.right).toBeLessThanOrEqual(rowRect.right + 1);
+  });
+
+  test("下端の保存バーがある画面ではドックの下端オフセットでバーに隠れない", async () => {
+    await page.viewport(390, 844);
+
+    const screen = await render(
+      <div
+        style={{ height: "500px", overflowY: "auto" }}
+        data-testid="scroll-box"
+      >
+        <div
+          ref={(el) => {
+            el?.style.setProperty("--markdown-editor-dock-bottom", "76px");
+          }}
+        >
+          <MarkdownEditor
+            aria-label="本文"
+            value={Array.from({ length: 30 }, (_, i) => `本文 ${i + 1}`).join(
+              "\n\n"
+            )}
+          />
+          <div
+            data-testid="save-bar"
+            style={{
+              background: "white",
+              bottom: 0,
+              height: "76px",
+              position: "sticky",
+              zIndex: 10,
+            }}
+          >
+            保存
+          </div>
+        </div>
+      </div>
+    );
+
+    const scrollBox = screen.container.querySelector(
+      '[data-testid="scroll-box"]'
+    );
+
+    if (!(scrollBox instanceof HTMLElement)) {
+      throw new TypeError("スクロール容器が見つからない");
+    }
+
+    scrollBox.scrollTop = 120;
+
+    const toolbars = [
+      ...screen.container.querySelectorAll(
+        '[role="toolbar"][aria-label="書式"]'
+      ),
+    ];
+
+    const mobilePanel = toolbars.find(
+      (el) => getComputedStyle(el).display !== "none"
+    );
+
+    const dock = mobilePanel?.parentElement;
+    const bar = screen.container.querySelector('[data-testid="save-bar"]');
+
+    if (!(dock instanceof HTMLElement) || !(bar instanceof HTMLElement)) {
+      throw new TypeError("ドックまたは保存バーが見つからない");
+    }
+
+    expect(getComputedStyle(dock).bottom).toBe("76px");
+    expect(dock.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      bar.getBoundingClientRect().top + 1
+    );
+  });
+
+  test("モバイルの見出しメニューは見出し1・2・3を選べる", async () => {
+    await page.viewport(390, 844);
+    const screen = await renderEditor("本文です");
+
+    await userEvent.click(
+      page.getByRole("button", { name: "見出しレベル: 本文" })
+    );
+    await userEvent.click(page.getByRole("menuitemradio", { name: "見出し3" }));
+    await expect
+      .element(screen.getByRole("heading", { level: 3 }))
+      .toBeVisible();
+  });
+
+  test("モバイルの書式ドックはカードの角に触れず、紙面の内側に収まる", async () => {
+    await page.viewport(390, 844);
+    const screen = await renderEditor("本文です");
+
+    const toolbar = screen.container.querySelector(
+      '[role="toolbar"][aria-label="書式"]'
+    );
+
+    if (!(toolbar instanceof HTMLElement)) {
+      throw new TypeError("ツールバーが見つからない");
+    }
+
+    const dockWrap = toolbar.parentElement;
+
+    if (!(dockWrap instanceof HTMLElement)) {
+      throw new TypeError("ドックの外枠が見つからない");
+    }
+
+    const root = dockWrap.parentElement;
+
+    if (!(root instanceof HTMLElement)) {
+      throw new TypeError("エディタの外枠が見つからない");
+    }
+
+    const panel = toolbar.getBoundingClientRect();
+    const card = root.getBoundingClientRect();
+
+    expect(getComputedStyle(root).overflow).toBe("clip");
+    expect(panel.left - card.left).toBeGreaterThanOrEqual(4);
+    expect(card.right - panel.right).toBeGreaterThanOrEqual(4);
+    expect(card.bottom - panel.bottom).toBeGreaterThanOrEqual(4);
+  });
+
+  test("モバイルの書式バーは下端に貼り付き、デスクトップのボタンも 44px になる", async () => {
+    await page.viewport(390, 844);
+    const screen = await renderEditor("本文");
+
+    const mobileWrap = screen.container.querySelector(
+      '[role="toolbar"][aria-label="書式"]'
+    )?.parentElement;
+
+    if (!(mobileWrap instanceof HTMLElement)) {
+      throw new TypeError("モバイルバーが見つからない");
+    }
+
+    const style = getComputedStyle(mobileWrap);
+
+    expect(style.position).toBe("sticky");
+    expect(style.bottom).toBe("0px");
+
+    await page.viewport(1280, 720);
+
+    const desktopButton = page
+      .getByRole("button", { name: "太字" })
+      .element()
+      .getBoundingClientRect();
+
+    expect({
+      height: desktopButton.height,
+      width: desktopButton.width,
+    }).toStrictEqual({
+      height: 44,
+      width: 44,
     });
   });
 });

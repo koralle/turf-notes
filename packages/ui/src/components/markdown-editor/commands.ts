@@ -89,6 +89,12 @@ export const runMoreMenuAction = (editor: Editor, key: string): void => {
     editor.chain().setHorizontalRule().run();
   } else if (key === "table") {
     editor.chain().insertTable({ cols: 3, rows: 4, withHeaderRow: true }).run();
+  } else if (key === "orderedList") {
+    editor.chain().toggleOrderedList().run();
+  } else if (key === "blockquote") {
+    editor.chain().toggleBlockquote().run();
+  } else if (key === "inlineCode") {
+    editor.chain().toggleCode().run();
   }
 };
 
@@ -108,14 +114,6 @@ export const runTableContextAction = (editor: Editor, key: string): void => {
   } else if (key === "header") {
     editor.chain().toggleHeaderRow().run();
   } else if (key === "delete-table") {
-    editor.chain().deleteTable().run();
-  }
-};
-
-export const runTableMenuAction = (editor: Editor, key: string): void => {
-  if (key === "header") {
-    editor.chain().toggleHeaderRow().run();
-  } else if (key === "delete") {
     editor.chain().deleteTable().run();
   }
 };

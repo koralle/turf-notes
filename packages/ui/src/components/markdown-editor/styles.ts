@@ -7,17 +7,32 @@ import { css } from "styled-system/css";
 export const root = css({
   bg: "bgSurface",
   borderColor: "borderDefault",
-  borderRadius: "12px",
+  borderRadius: "md",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "card",
+  boxShadow: "xs",
   color: "textPrimary",
+  display: "flex",
+  flexDirection: "column",
+  overflow: "clip",
   fontSize: { base: "1rem", md: "prose" },
   letterSpacing: "0.02em",
   lineHeight: "loose",
   minHeight: { base: "320px", md: "360px" },
+  position: "relative",
   w: "100%",
   _focusWithin: { borderColor: "accentBorder" },
+  // 外枠に data-disabled を付けるとアプリの :not(button) 向け opacity 0.45 が乗って
+  // 文字まで薄くなるため、外枠の無効表現は data-readonly だけで行う。
+  "&[data-invalid]:not([data-readonly])": {
+    bg: "dangerSubtle",
+    borderColor: "dangerBorder",
+  },
+  "&[data-invalid]:not([data-readonly]):focus-within": {
+    borderColor: "dangerBorder",
+  },
+  "&[data-readonly]": { bg: "bgDisabled" },
+  "&[data-readonly] [role='toolbar'][role='toolbar']": { bg: "bgDisabled" },
   "&:has(.ProseMirror:focus-visible)": {
     outline: "2px solid",
     outlineColor: "focusRing",
@@ -34,7 +49,8 @@ export const root = css({
     lineHeight: "inherit",
     minHeight: { base: "320px", md: "360px" },
     outline: "none",
-    p: "xl",
+    px: { base: "xl", md: "3xl" },
+    py: { base: "xl", md: "2xl" },
     position: "relative",
     whiteSpace: "pre-wrap",
     wordBreak: "break-word",
@@ -51,11 +67,11 @@ export const root = css({
     {
       color: "textTertiary",
       content: "attr(data-placeholder)",
-      left: "xl",
+      left: { base: "xl", md: "3xl" },
       pointerEvents: "none",
       position: "absolute",
-      right: "xl",
-      top: "xl",
+      right: { base: "xl", md: "3xl" },
+      top: { base: "xl", md: "2xl" },
       whiteSpace: "pre-wrap",
     },
 
@@ -99,7 +115,7 @@ export const root = css({
 
   "& .ProseMirror code": {
     bg: "bgSunken",
-    borderRadius: "4px",
+    borderRadius: "xs",
     fontFamily: "mono",
     fontSize: "0.92em",
     p: "1px 5px",
@@ -107,7 +123,7 @@ export const root = css({
 
   "& .ProseMirror pre": {
     bg: "bgSunken",
-    borderRadius: "8px",
+    borderRadius: "sm",
     fontFamily: "mono",
     overflowX: "auto",
     p: "lg",
@@ -125,7 +141,7 @@ export const root = css({
     borderInlineStartStyle: "solid",
     borderInlineStartWidth: "3px",
     color: "textSecondary",
-    ps: "lg",
+    ps: "sm",
   },
 
   "& .ProseMirror blockquote, & .ProseMirror pre": { mb: "xl" },
@@ -148,17 +164,17 @@ export const root = css({
   },
 
   "& .ProseMirror table": {
-    borderBottomColor: "borderDefault",
+    borderBottomColor: "borderSubtle",
     borderBottomStyle: "solid",
     borderBottomWidth: "1px",
     borderCollapse: "collapse",
-    borderInlineEndColor: "borderDefault",
+    borderInlineEndColor: "borderSubtle",
     borderInlineEndStyle: "solid",
     borderInlineEndWidth: "1px",
-    borderInlineStartColor: "borderDefault",
+    borderInlineStartColor: "borderSubtle",
     borderInlineStartStyle: "solid",
     borderInlineStartWidth: "1px",
-    borderTopColor: "borderDefault",
+    borderTopColor: "borderSubtle",
     borderTopStyle: "solid",
     borderTopWidth: "1px",
     mb: 0,
@@ -179,7 +195,7 @@ export const root = css({
   },
 
   "& .ProseMirror :where(th, td):not(:last-child)": {
-    borderInlineEndColor: "borderDefault",
+    borderInlineEndColor: "borderSubtle",
     borderInlineEndStyle: "solid",
     borderInlineEndWidth: "1px",
   },
@@ -205,22 +221,21 @@ export const root = css({
   "& .ProseMirror td p, & .ProseMirror th p": { margin: 0 },
 });
 
-/** PC のツールバー。エディタカードの上端に接続し、スクロールに追従しない。 */
+/** PC のツールバー。紙面に直に置き、内側の余白ぶんだけ罫線を引く。 */
 export const desktopToolbar = css({
   alignItems: "center",
-  bg: "bgSurface",
-  borderBottomColor: "borderDefault",
+  bg: "transparent",
+  borderBottomColor: "borderSubtle",
   borderBottomStyle: "solid",
   borderBottomWidth: "1px",
-  borderTopLeftRadius: "12px",
-  borderTopRightRadius: "12px",
   display: "none",
-  gap: "hair",
-  overflowX: "auto",
-  overscrollBehavior: "contain",
-  px: "md",
-  py: "xs",
+  flexWrap: "wrap",
+  gap: "md",
+  mx: "lg",
+  px: "xs",
+  py: "sm",
   position: "relative",
+  rowGap: "xs",
   zIndex: 10,
   _sidebar: { display: "flex" },
 });
@@ -234,19 +249,11 @@ export const toolbarGroup = css({
 
 export const toolbarSpacer = css({ ml: "auto" });
 
-export const toolbarSeparator = css({
-  bg: "borderSubtle",
-  flexShrink: 0,
-  h: "20px",
-  mx: "sm",
-  w: "1px",
-});
-
 const toolbarInteractive = css.raw({
   alignItems: "center",
   bg: "transparent",
   border: "none",
-  borderRadius: "8px",
+  borderRadius: "sm",
   color: "textSecondary",
   cursor: "pointer",
   display: "inline-flex",
@@ -255,16 +262,16 @@ const toolbarInteractive = css.raw({
   fontSize: "ui",
   justifyContent: "center",
   p: 0,
+  position: "relative",
   transitionDuration: "faster",
   transitionProperty: "transform, background-color, color",
   transitionTimingFunction: "standard",
   _focusVisible: {
     outline: "2px solid",
     outlineColor: "focusRing",
-    outlineOffset: "1px",
+    outlineOffset: "2px",
   },
   _hover: { bg: "bgHover", color: "textPrimary" },
-  _pointerCoarse: { h: "44px", w: "44px" },
   "&[data-pressed]": { transform: "scale(0.97)" },
   "&[data-selected], &[aria-pressed='true']": {
     bg: "accentSubtle",
@@ -284,8 +291,8 @@ const toolbarInteractive = css.raw({
 });
 
 export const toolbarButton = css(toolbarInteractive, {
-  h: "36px",
-  w: "36px",
+  h: "44px",
+  w: "44px",
 });
 
 export const toolbarButtonSelected = css({
@@ -295,14 +302,24 @@ export const toolbarButtonSelected = css({
   _hover: { bg: "accentSubtleHover", color: "accentText" },
 });
 
-export const blockTrigger = css(toolbarInteractive, {
+const blockTriggerRaw = css.raw({
   color: "textPrimary",
   fontWeight: "medium",
   gap: "xs",
-  h: "36px",
+  h: "44px",
   justifyContent: "space-between",
   px: "md",
   w: "96px",
+});
+
+export const blockTrigger = css(toolbarInteractive, blockTriggerRaw);
+
+export const mobileBlockTrigger = css(toolbarInteractive, {
+  gap: "hair",
+  h: "44px",
+  justifyContent: "center",
+  p: 0,
+  w: "44px",
 });
 
 export const blockChevron = css({
@@ -312,15 +329,18 @@ export const blockChevron = css({
 
 export const tableContextButton = css(toolbarInteractive, {
   gap: "xs",
-  h: "36px",
+  h: "44px",
   px: "md",
   whiteSpace: "nowrap",
 });
 
 export const toolbarMenuPopover = css({
   bg: "bgSurface",
-  borderRadius: "12px",
-  boxShadow: "lift",
+  borderColor: "borderSubtle",
+  borderRadius: "md",
+  borderStyle: "solid",
+  borderWidth: "1px",
+  boxShadow: "sm",
   minW: "168px",
   overflow: "auto",
   overscrollBehavior: "contain",
@@ -356,14 +376,15 @@ export const toolbarMenuSeparator = css({
 
 export const toolbarMenuItem = css({
   alignItems: "center",
-  borderRadius: "8px",
+  borderRadius: "sm",
   color: "textPrimary",
   cursor: "pointer",
   display: "flex",
   fontSize: "ui",
   fontWeight: "normal",
   gap: "sm",
-  minH: "44px",
+  minH: { base: "44px", md: "36px" },
+  _pointerCoarse: { minH: "44px" },
   opacity: 1,
   outline: "none",
   px: "lg",
@@ -375,7 +396,6 @@ export const toolbarMenuItem = css({
     outlineColor: "focusRing",
     outlineOffset: "-2px",
   },
-  "@media (pointer: fine)": { minH: "32px" },
   "&[data-disabled]": { color: "textTertiary", cursor: "default" },
 });
 
@@ -398,7 +418,7 @@ export const toolbarTooltip = css({
   alignItems: "center",
   bg: "bgSurface",
   borderColor: "borderDefault",
-  borderRadius: "6px",
+  borderRadius: "sm",
   borderStyle: "solid",
   borderWidth: "1px",
   color: "textPrimary",
@@ -406,7 +426,7 @@ export const toolbarTooltip = css({
   fontSize: "meta",
   gap: "xs",
   px: "sm",
-  py: "hair",
+  py: "xs",
   whiteSpace: "nowrap",
   zIndex: 60,
 });
@@ -418,59 +438,59 @@ export const toolbarTooltipShortcut = css({
   _empty: { display: "none" },
 });
 
-/** モバイルの書式バー。MobileHeader の直下に貼り付く。 */
-export const mobileBarWrap = css({
-  bg: "bgSurface",
-  borderBottomColor: "borderDefault",
-  borderBottomStyle: "solid",
-  borderBottomWidth: "1px",
-  borderTopLeftRadius: "11px",
-  borderTopRightRadius: "11px",
+/**
+ * モバイルの書式ドック。紙面の下端に浮かび、スクロールに追従する。
+ * 画面に下端固定の保存バーがあるときは、埋め込む側が祖先に
+ * `--markdown-editor-dock-bottom`（そのバーの高さ）を渡して下端をずらす。
+ */
+export const mobileDock = css({
+  bottom: "var(--markdown-editor-dock-bottom, 0px)",
+  order: 2,
+  pb: "md",
+  px: "md",
   position: "sticky",
-  top: "var(--mobile-header-h, 0px)",
   zIndex: 5,
   _sidebar: { display: "none" },
 });
 
-export const mobileBar = css({
-  alignItems: "center",
+export const mobileDockPanel = css({
   bg: "bgSurface",
+  borderColor: "borderSubtle",
+  borderRadius: "md",
+  borderStyle: "solid",
+  borderWidth: "1px",
+  boxShadow: "sm",
   display: "flex",
-  minW: 0,
-  px: "xs",
-  py: "xs",
+  flexDirection: "column",
+  overflow: "clip",
 });
 
-export const mobileScrollGroup = css({
+// 狭い端末では 44px 対象を潰さず、行を横スクロールして端の操作に届かせる。
+export const mobileRow = css({
   alignItems: "center",
   display: "flex",
-  flex: 1,
-  gap: "1px",
+  gap: "hair",
   minW: 0,
   overflowX: "auto",
-  overscrollBehavior: "contain",
+  overflowY: "hidden",
+  overscrollBehaviorX: "contain",
+  px: "xs",
+  py: "xs",
+  scrollbarWidth: "none",
+  "&::-webkit-scrollbar": { display: "none" },
 });
 
-export const mobileFixedGroup = css({
-  alignItems: "center",
-  bg: "bgSurface",
-  borderLeftColor: "borderSubtle",
-  borderLeftStyle: "solid",
-  borderLeftWidth: "1px",
-  display: "flex",
-  flexShrink: 0,
-  gap: "1px",
-  ml: "auto",
-  pl: "xs",
-  position: "relative",
-  zIndex: 2,
+export const mobileRowDivider = css({
+  borderTopColor: "borderSubtle",
+  borderTopStyle: "solid",
+  borderTopWidth: "1px",
 });
 
 const mobileInteractive = css.raw({
   alignItems: "center",
   bg: "transparent",
   border: "none",
-  borderRadius: "8px",
+  borderRadius: "sm",
   color: "textSecondary",
   cursor: "pointer",
   display: "inline-flex",
@@ -481,6 +501,7 @@ const mobileInteractive = css.raw({
   h: "44px",
   justifyContent: "center",
   p: 0,
+  position: "relative",
   transitionDuration: "faster",
   transitionProperty: "transform, background-color, color",
   transitionTimingFunction: "standard",
@@ -488,10 +509,9 @@ const mobileInteractive = css.raw({
   _focusVisible: {
     outline: "2px solid",
     outlineColor: "focusRing",
-    outlineOffset: "1px",
+    outlineOffset: "-2px",
   },
   _hover: { bg: "bgHover", color: "textPrimary" },
-  _pointerCoarse: { h: "44px", w: "44px" },
   "&[data-pressed]": { transform: "scale(0.97)" },
   "&[data-selected], &[aria-pressed='true']": {
     bg: "accentSubtle",
@@ -512,112 +532,33 @@ const mobileInteractive = css.raw({
 
 export const mobileButton = css(mobileInteractive);
 
-export const mobileTextButton = css(mobileInteractive, {
-  fontWeight: "bold",
-  px: "md",
-  w: "auto",
-});
-
-export const mobileTableBand = css({
+export const linkPillToolbar = css({
   alignItems: "center",
-  bg: "bgSurface",
-  borderTopColor: "borderSubtle",
-  borderTopStyle: "solid",
-  borderTopWidth: "1px",
   display: "flex",
-  gap: "xs",
-  minH: "44px",
-  overflowX: "auto",
-  overscrollBehavior: "contain",
-  px: "md",
-});
-
-export const mobileTableLabel = css({
-  color: "textTertiary",
-  flexShrink: 0,
-  fontSize: "meta",
-  fontWeight: "bold",
-  px: "xs",
-});
-
-const mobileTableButtonRaw = css.raw({
-  alignItems: "center",
-  bg: "bgSurface",
-  borderColor: "borderDefault",
-  borderRadius: "8px",
-  borderStyle: "solid",
-  borderWidth: "1px",
-  color: "textPrimary",
-  cursor: "pointer",
-  display: "inline-flex",
-  flexShrink: 0,
-  fontFamily: "inherit",
-  fontSize: "ui",
-  fontWeight: "medium",
-  h: "44px",
-  px: "lg",
-  whiteSpace: "nowrap",
-  _focusVisible: {
-    outline: "2px solid",
-    outlineColor: "focusRing",
-    outlineOffset: "-2px",
-  },
-  _hover: { bg: "bgHover" },
-  "&[data-disabled]": {
-    bg: "transparent",
-    color: "textTertiary",
-    cursor: "default",
-  },
-  "&[data-disabled]:hover": { bg: "transparent", color: "textTertiary" },
-});
-
-export const mobileTableButton = css(mobileTableButtonRaw);
-
-export const mobileTableDangerButton = css(mobileTableButtonRaw, {
-  borderColor: "dangerBorder",
-  color: "dangerText",
-  _hover: { bg: "dangerSubtle" },
+  gap: "hair",
 });
 
 export const linkPill = css({
   alignItems: "center",
   bg: "bgSurface",
-  borderRadius: "12px",
-  boxShadow: "lift",
+  borderColor: "borderSubtle",
+  borderRadius: "md",
+  borderStyle: "solid",
+  borderWidth: "1px",
+  boxShadow: "sm",
   display: "flex",
   gap: "hair",
   p: "xs",
   zIndex: 30,
 });
 
-export const linkPillButton = css({
-  alignItems: "center",
-  bg: "transparent",
-  border: "none",
-  borderRadius: "8px",
-  color: "textPrimary",
-  cursor: "pointer",
-  display: "inline-flex",
-  fontFamily: "inherit",
-  fontSize: "ui",
-  fontWeight: "medium",
-  h: "36px",
-  justifyContent: "center",
-  px: "lg",
-  whiteSpace: "nowrap",
-  _focusVisible: {
-    outline: "2px solid",
-    outlineColor: "focusRing",
-    outlineOffset: "-2px",
-  },
-  _hover: { bg: "bgHover" },
-  _pointerCoarse: { h: "44px", px: "xl" },
-});
-
 export const urlPopover = css({
   bg: "bgSurface",
-  borderRadius: "12px",
-  boxShadow: "lift",
+  borderColor: "borderSubtle",
+  borderRadius: "md",
+  borderStyle: "solid",
+  borderWidth: "1px",
+  boxShadow: "sm",
   maxW: "calc(100vw - 32px)",
   p: "xl",
   w: "324px",
@@ -653,7 +594,7 @@ export const urlLabel = css({
 export const urlInput = css({
   bg: "bgSurface",
   borderColor: "borderDefault",
-  borderRadius: "10px",
+  borderRadius: "sm",
   borderStyle: "solid",
   borderWidth: "1px",
   color: "textPrimary",
@@ -672,6 +613,15 @@ export const urlInput = css({
   },
 });
 
+// field の _focus が同じ詳細度で後に効くため、フォーカス中でも赤枠を保つ。
+export const urlInputInvalid = css({
+  "&[class][class]": {
+    bg: "dangerSubtle",
+    borderColor: "dangerBorder",
+    mb: "xs",
+  },
+});
+
 export const urlActions = css({
   alignItems: "center",
   display: "flex",
@@ -683,54 +633,61 @@ export const urlActionsLeft = css({
   alignItems: "center",
   display: "flex",
   gap: "xs",
+  flexWrap: "wrap",
 });
 
-const urlButtonBase = css.raw({
-  alignItems: "center",
-  borderRadius: "8px",
-  cursor: "pointer",
-  display: "inline-flex",
-  fontFamily: "inherit",
-  fontSize: "ui",
-  fontWeight: "medium",
-  h: "32px",
-  justifyContent: "center",
-  px: "lg",
-  whiteSpace: "nowrap",
-  _focusVisible: {
-    outline: "2px solid",
-    outlineColor: "focusRing",
-    outlineOffset: "-2px",
-  },
-  _pointerCoarse: { h: "44px" },
+/** 無効状態の理由を一行で示す。 */
+export const readonlyNote = css({
+  color: "textSecondary",
+  fontSize: "meta",
+  m: 0,
+  px: { base: "xl", md: "3xl" },
+  pt: "md",
 });
 
-export const urlButtonOutline = css(urlButtonBase, {
+/** 本文欄の外に出す検証エラー。 */
+export const editorError = css({
+  mb: "md",
+  mt: "sm",
+  px: { base: "xl", md: "3xl" },
+});
+
+/** IME 変換中に書式を変更できないことを示す。ツールバー右上に重ねる。 */
+export const composingNotice = css({
   bg: "bgSurface",
   borderColor: "borderDefault",
+  borderRadius: "sm",
   borderStyle: "solid",
   borderWidth: "1px",
-  color: "textPrimary",
-  _hover: { bg: "bgHover" },
-});
-
-export const urlButtonGhost = css(urlButtonBase, {
-  bg: "transparent",
-  border: "none",
+  boxShadow: "sm",
   color: "textSecondary",
-  _hover: { bg: "bgHover", color: "textPrimary" },
+  fontSize: "meta",
+  lineHeight: "normal",
+  px: "sm",
+  py: "xs",
+  position: "absolute",
+  right: "xl",
+  // PC のツールバー（高さ 57px・右上に Undo/Redo）は _sidebar で出るので、その下に置く。
+  // モバイルは下端のドックに隠れない本文上端の右側（ドックは下端のみ）。
+  top: {
+    base: "var(--spacing-xl)",
+    _sidebar: "calc(3.5rem + var(--spacing-md))",
+  },
+  zIndex: 20,
 });
 
-export const urlButtonPrimary = css(urlButtonBase, {
-  bg: "accentSolid",
-  border: "none",
-  color: "accentOnSolid",
-  fontWeight: "bold",
-  _hover: { bg: "accentSolidHover" },
-  "&:disabled": {
-    bg: "bgDisabled",
-    color: "textSecondary",
-    cursor: "default",
-  },
-  "&:disabled:hover": { bg: "bgDisabled" },
+/** URL 入力の検証エラー。 */
+export const urlError = css({
+  color: "dangerText",
+  fontSize: "meta",
+  mb: "xl",
+  mt: 0,
+});
+
+/** SSR 時の静的な placeholder。 */
+export const ssrFallback = css({
+  color: "textTertiary",
+  flex: 1,
+  p: "xl",
+  whiteSpace: "pre-wrap",
 });

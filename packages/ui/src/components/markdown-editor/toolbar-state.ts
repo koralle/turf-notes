@@ -57,27 +57,63 @@ export const moreItemChecked = (state: ToolbarState, id: string): boolean => {
     return state.codeBlock;
   }
 
+  if (id === "orderedList") {
+    return state.orderedList;
+  }
+
+  if (id === "blockquote") {
+    return state.blockquote;
+  }
+
+  if (id === "inlineCode") {
+    return state.code;
+  }
+
   return false;
 };
 
+const blockNodeOf = (editor: Editor) => {
+  const { selection } = editor.state;
+  const { $from } = selection;
+
+  if ($from.parent.isTextblock) {
+    return $from.parent;
+  }
+
+  const candidate = $from.nodeAfter ?? $from.nodeBefore;
+
+  if (candidate?.isTextblock === true) {
+    return candidate;
+  }
+
+  const { $to } = selection;
+
+  return $to.parent.isTextblock ? $to.parent : null;
+};
+
+/** 全体選択でも本文の先頭ブロックになり、編集中の見出し段を正しく返す。 */
 const blockTypeOf = (editor: Editor): BlockType => {
-  if (editor.isActive("heading", { level: 1 })) {
+  const node = blockNodeOf(editor);
+
+  if (node?.type.name !== "heading") {
+    return "paragraph";
+  }
+
+  const { level } = node.attrs;
+
+  if (level === 1) {
     return "h1";
   }
 
-  if (editor.isActive("heading", { level: 2 })) {
+  if (level === 2) {
     return "h2";
   }
 
-  if (editor.isActive("heading", { level: 3 })) {
+  if (level === 3) {
     return "h3";
   }
 
-  if (editor.isActive("heading")) {
-    return "heading";
-  }
-
-  return "paragraph";
+  return "heading";
 };
 
 /**

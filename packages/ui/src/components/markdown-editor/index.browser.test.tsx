@@ -172,6 +172,9 @@ describe("MarkdownEditor", () => {
     await expect
       .poll(() => textbox.element().dataset["placeholder"])
       .toBe("レースの感想");
+    expect(textbox.element().getAttribute("aria-placeholder")).toBe(
+      "レースの感想"
+    );
     expect(
       textbox
         .element()

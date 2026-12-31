@@ -5,24 +5,34 @@ import { markdownEditorExtensions } from "./extensions";
 import type { MarkdownEditorProps } from "./markdown-editor";
 
 const attributesOf = ({
+  ariaDescribedBy,
   ariaLabel,
   disabled,
+  error,
   id,
   placeholder,
 }: {
-  ariaLabel: string | undefined;
+  ariaDescribedBy: string | undefined;
+  ariaLabel: string;
   disabled: boolean;
+  error: string | undefined;
   id: string | undefined;
   placeholder: string | undefined;
 }) => {
   const attributes: Record<string, string> = {};
 
-  if (ariaLabel !== undefined) {
-    attributes["aria-label"] = ariaLabel;
+  attributes["aria-label"] = ariaLabel;
+
+  if (ariaDescribedBy !== undefined) {
+    attributes["aria-describedby"] = ariaDescribedBy;
   }
 
   if (disabled) {
     attributes["aria-disabled"] = "true";
+  }
+
+  if (error !== undefined) {
+    attributes["aria-invalid"] = "true";
   }
 
   if (id !== undefined) {
@@ -30,6 +40,7 @@ const attributesOf = ({
   }
 
   if (placeholder !== undefined && placeholder !== "") {
+    attributes["aria-placeholder"] = placeholder;
     attributes["data-placeholder"] = placeholder;
   }
 
@@ -41,8 +52,10 @@ const attributesOf = ({
  * ユーザー編集のときだけ onChange を呼ぶことをここで担う。
  */
 export const useMarkdownEditor = ({
+  "aria-describedby": ariaDescribedBy,
   "aria-label": ariaLabel,
   disabled = false,
+  error,
   id,
   onChange,
   placeholder,
@@ -59,9 +72,16 @@ export const useMarkdownEditor = ({
 
   const editorProps = useMemo(
     () => ({
-      attributes: attributesOf({ ariaLabel, disabled, id, placeholder }),
+      attributes: attributesOf({
+        ariaDescribedBy,
+        ariaLabel: ariaLabel ?? "本文",
+        disabled,
+        error,
+        id,
+        placeholder,
+      }),
     }),
-    [ariaLabel, disabled, id, placeholder]
+    [ariaDescribedBy, ariaLabel, disabled, error, id, placeholder]
   );
 
   const editor = useEditor({
