@@ -81,7 +81,7 @@ const option = css({
   "&[data-focused] > *": {
     bg: "bgHover",
     borderColor: "accentBorder",
-    boxShadow: "lift",
+    boxShadow: "xs",
   },
   "@media (forced-colors: active)": {
     "&[data-focused]": {

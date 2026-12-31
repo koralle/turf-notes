@@ -43,7 +43,7 @@ export const drawer = css({
   borderInlineEndColor: "borderSubtle",
   borderInlineEndStyle: "solid",
   borderInlineEndWidth: "1px",
-  boxShadow: "dialog",
+  boxShadow: "md",
   display: "flex",
   flexDirection: "column",
   flexShrink: 0,
@@ -63,7 +63,7 @@ export const drawer = css({
   transitionProperty: "transform",
   transitionTimingFunction: "drawer",
   w: "min(304px, 86vi)",
-  // 影（blur 32px）ごと画面外へ抜ける距離を稼ぐ。-100% だけだと最後に影と端が
+  // 影（最大 blur 20px）ごと画面外へ抜ける距離を稼ぐ。-100% だけだと最後に影と端が
   // 画面に残ったままアンマウントされて、ちらっと残って消えるように見える。
   "&[data-entering]": { transform: "translateX(calc(-100% - 40px))" },
   "&[data-exiting]": {

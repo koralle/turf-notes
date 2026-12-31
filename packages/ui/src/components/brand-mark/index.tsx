@@ -8,7 +8,7 @@ import { css } from "styled-system/css";
 const mark = css({
   bg: "accentSolid",
   borderRadius: "sm",
-  boxShadow: "card",
+  boxShadow: "xs",
   color: "accentOnSolid",
   flexShrink: 0,
 });

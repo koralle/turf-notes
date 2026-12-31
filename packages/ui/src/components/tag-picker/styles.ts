@@ -131,7 +131,7 @@ export const panel = css({
   borderRadius: "md",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "dialog",
+  boxShadow: "md",
   display: "flex",
   flexDirection: "column",
   gap: "lg",

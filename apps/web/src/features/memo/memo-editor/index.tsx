@@ -112,7 +112,7 @@ const editorCol = css({
   borderRadius: "md",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "card",
+  boxShadow: "xs",
   flex: "none",
   m: "page",
   minWidth: 0,
