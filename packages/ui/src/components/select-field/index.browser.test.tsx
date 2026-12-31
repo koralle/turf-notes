@@ -4,6 +4,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
 import { SelectField } from ".";
+import { expectSameColor } from "../../lib/test-color";
 
 const options = [
   { id: "東京", label: "東京" },
@@ -87,6 +88,27 @@ describe("SelectField", () => {
     const screen = await render(<Harness initialValue="阪神" />);
 
     await expect.element(screen.getByRole("button")).toHaveTextContent("阪神");
+  });
+
+  test("無効時はトリガーが bgDisabled の面になる", async () => {
+    const screen = await render(
+      <SelectField
+        id="venue"
+        isDisabled
+        label="競馬場"
+        onChange={() => {}}
+        options={options}
+        placeholder="競馬場を選ぶ"
+        value=""
+      />
+    );
+
+    const trigger = screen.getByRole("button").element();
+
+    const style = getComputedStyle(trigger);
+    expectSameColor(style.backgroundColor, "bg-disabled");
+    expectSameColor(style.color, "text-secondary");
+    expect(style.cursor).toBe("default");
   });
 
   test("↑↓ で移動し、Enter で確定できる", async () => {

@@ -29,8 +29,7 @@ export const buttonClass = cva({
     // ラベルの左右に入る lucide アイコンが、幅が足りないときに潰れないようにする。
     "& svg": { flexShrink: 0 },
     transitionDuration: "faster",
-    transitionProperty:
-      "transform, opacity, background-color, border-color, filter",
+    transitionProperty: "transform, background-color, border-color",
     transitionTimingFunction: "standard",
     "&[data-pressed]": { transform: "scale(0.97)" },
     // 無効時は opacity で薄めず、variant ごとの灰色へ寄せてコントラストを保つ。
@@ -94,12 +93,21 @@ export const buttonClass = cva({
       // 確認ダイアログの「削除」など、押すと取り返しがつかない確定。
       // 赤い文字だけだとキャンセルより弱く見えるので、塗りで押せる場所だと分かる形にする。
       dangerSolid: {
-        bg: "dangerSolid",
-        border: "none",
+        bgGradient: "dangerSolid",
+        borderColor: "dangerSolidStroke",
+        borderStyle: "solid",
+        borderWidth: "1px",
+        boxShadow: "control",
         color: "dangerOnSolid",
-        _hover: { bg: "dangerSolidHover" },
-        "&[data-disabled]": { bg: "bgDisabled", color: "textSecondary" },
-        "&[data-disabled]:hover": { bg: "bgDisabled" },
+        _hover: { bgGradient: "dangerSolidHover" },
+        "&[data-disabled]": {
+          bg: "bgDisabled",
+          backgroundImage: "none",
+          borderColor: "borderDefault",
+          boxShadow: "none",
+          color: "textSecondary",
+        },
+        "&[data-disabled]:hover": { backgroundImage: "none" },
       },
       ghost: {
         color: "textSecondary",
@@ -120,13 +128,21 @@ export const buttonClass = cva({
         },
       },
       primary: {
-        bg: "accentSolid",
-        border: "none",
-        boxShadow: "card",
+        bgGradient: "accentSolid",
+        borderColor: "accentSolidStroke",
+        borderStyle: "solid",
+        borderWidth: "1px",
+        boxShadow: "control",
         color: "accentOnSolid",
-        _hover: { bg: "accentSolidHover" },
-        "&[data-disabled]": { bg: "bgDisabled", color: "textSecondary" },
-        "&[data-disabled]:hover": { bg: "bgDisabled" },
+        _hover: { bgGradient: "accentSolidHover" },
+        "&[data-disabled]": {
+          bg: "bgDisabled",
+          backgroundImage: "none",
+          borderColor: "borderDefault",
+          boxShadow: "none",
+          color: "textSecondary",
+        },
+        "&[data-disabled]:hover": { backgroundImage: "none" },
       },
       subtle: {
         bg: "accentSubtle",

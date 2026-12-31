@@ -7,7 +7,9 @@ import {
   Modal,
   ModalOverlay,
 } from "react-aria-components";
+import { cx } from "styled-system/css";
 
+import { buttonClass } from "../button";
 import {
   closeButton,
   dialogBody,
@@ -49,7 +51,10 @@ export const TagPickerDialogBody = ({
             {children}
             {/* 明示的な締めくくりを置く。 */}
             <Button
-              className={doneButton}
+              className={cx(
+                buttonClass({ size: "lg", variant: "primary" }),
+                doneButton
+              )}
               onPress={() => {
                 onDone();
                 close();
