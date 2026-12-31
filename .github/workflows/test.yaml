@@ -127,7 +127,11 @@ jobs:
       - uses: ./.github/composite-actions/cache-and-install
       # 100% しきい値は shard 単体で強制すると部分カバレッジで落ちるので、
       # 結合ジョブ（web-report）でのみ強制する。Storybook はカバレッジに数えない。
+      # blob だけだと固まったときにどのファイルで止まったか分からないので、進みが
+      # 見える既定のレポーターを併走させる。job の 20 分まで黙って待たずに済むよう、
+      # 固まったらこの step で落とす。
       - name: Run tests (shard ${{ matrix.shard }}/3)
+        timeout-minutes: 12
         env:
           SHARD: ${{ matrix.shard }}/3
           INDEX: ${{ matrix.shard }}
@@ -137,6 +141,7 @@ jobs:
             --coverage \
             --project=unit --project=worker --project=browser \
             --reporter=blob \
+            --reporter=default \
             --outputFile=".vitest/blob/coverage/shard-${INDEX}.json" \
             --coverage.reportsDirectory=".vitest/coverage-shard" \
             --coverage.thresholds.100=false \
@@ -148,6 +153,7 @@ jobs:
             --shard="$SHARD" \
             --project='storybook:*' \
             --reporter=blob \
+            --reporter=default \
             --outputFile=".vitest/blob/storybook/shard-${INDEX}.json"
       - name: Upload blob reports
         if: ${{ !cancelled() }}
@@ -181,7 +187,11 @@ jobs:
           pattern: web-shard-*
           path: apps/web/.vitest/blob
           merge-multiple: true
+      # shard が落ちた回は blob が欠けるので、結合すると 100% しきい値の
+      # エラーになり「テストが落ちた」ことが隠れる。テストの失敗は shard の
+      # job が赤で示すので、ここは結合しない。
       - name: Merge coverage reports
+        if: ${{ !cancelled() && needs.web.result == 'success' }}
         run: >-
           pnpm --filter @turf-notes/web exec vp test run --merge-reports=.vitest/blob/coverage --coverage
       - name: Merge Storybook reports
