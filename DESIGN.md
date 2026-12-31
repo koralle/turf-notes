@@ -9,27 +9,27 @@ colors:
   ink: "oklch(20.5% 0.0090 95)"
   ink-secondary: "oklch(34.9% 0.0090 95)"
   ink-tertiary: "oklch(42.2% 0.0090 95)"
-  hairline: "oklch(85.1% 0.0090 95)"
+  hairline: "oklch(91.0% 0.0090 95)"
   boundary: "oklch(60.0% 0.0090 95)"
   boundary-strong: "oklch(50.7% 0.0090 95)"
   turf-green: "oklch(44.8% 0.1083 151.33)"
   turf-green-hover: "oklch(37.6% 0.0849 151.33)"
-  turf-wash: "oklch(93% 0.025 151.33)"
+  turf-wash: "oklch(94.6% 0.0106 151.33)"
   turf-wash-hover: "oklch(87.5% 0.0461 151.33)"
   turf-border: "oklch(49.7% 0.1160 151.33)"
   on-turf: "oklch(99.5% 0.0002 151.33)"
   brick-red: "oklch(50.0% 0.1823 29.5)"
   brick-red-hover: "oklch(40.9% 0.1411 29.5)"
-  brick-wash: "oklch(93.5% 0.018 29.5)"
+  brick-wash: "oklch(95.1% 0.0029 29.5)"
   brick-border: "oklch(54.4% 0.1937 29.5)"
   on-brick: "oklch(99.5% 0.0001 29.5)"
-  teal-wash: "oklch(94.5% 0.02 196)"
+  teal-wash: "oklch(95.2% 0.0021 196)"
   teal-ink: "oklch(40.6% 0.0619 196)"
   teal-dot: "oklch(61.8% 0.0793 196)"
-  cobalt-wash: "oklch(94.5% 0.018 264)"
-  cobalt-ink: "oklch(40.6% 0.12 264)"
-  cobalt-dot: "oklch(61.8% 0.11 264)"
-  ochre-wash: "oklch(94.5% 0.025 72)"
+  cobalt-wash: "oklch(95.2% 0.0007 264)"
+  cobalt-ink: "oklch(40.6% 0.2476 264)"
+  cobalt-dot: "oklch(61.8% 0.1542 264)"
+  ochre-wash: "oklch(95.2% 0.0011 72)"
   ochre-ink: "oklch(40.6% 0.0779 72)"
   ochre-dot: "oklch(61.8% 0.0998 72)"
   scrim: "oklch(0 0 0 / 0.2)"
@@ -98,7 +98,7 @@ components:
   button-primary-hover:
     backgroundColor: "{colors.turf-green-hover}"
   button-primary-disabled:
-    backgroundColor: "{colors.paper-sunken}"
+    backgroundColor: "{colors.paper-hover}"
     textColor: "{colors.ink-secondary}"
     typography: "{typography.ui}"
     rounded: "{rounded.sm}"
@@ -194,7 +194,7 @@ components:
     rounded: "{rounded.sm}"
     padding: "2px"
   segmented-selected:
-    backgroundColor: "{colors.paper-surface}"
+    backgroundColor: "{colors.turf-wash}"
     textColor: "{colors.turf-green}"
     typography: "{typography.ui}"
     rounded: "{rounded.xs}"
@@ -210,7 +210,7 @@ components:
 
 <!-- impeccable:design-map -->
 Name: Turf Notes
-Colors: primary: turf-green oklch(44.8% 0.1083 151.33); neutral: warm-paper oklch(95.6% 0.0073 95); danger: brick-red oklch(50.0% 0.1823 29.5); tag: teal-wash oklch(94.5% 0.02 196) (+27 more in the sidecar)
+Colors: primary: turf-green oklch(44.8% 0.1083 151.33); neutral: warm-paper oklch(95.6% 0.0073 95); danger: brick-red oklch(50.0% 0.1823 29.5); tag: teal-wash oklch(95.2% 0.0021 196) (+27 more in the sidecar)
 Fonts: sans-serif (display, subhead, prose, ui, meta, label)
 Type sizes: display clamp(1.1875rem, 1.0652rem + 0.5435vw, 1.5rem), subhead clamp(1rem, 0.9511rem + 0.2174vw, 1.125rem), prose clamp(0.9375rem, 0.913rem + 0.1087vw, 1rem) (+3 more in the frontmatter)
 Spacing: page clamp(1rem, 4vw, 2rem), hair 0.125rem, xs 0.25rem, sm 0.375rem, md 0.5rem, lg 0.75rem, xl 1rem, 2xl 1.25rem, 3xl 1.5rem, 4xl 2rem, 5xl 3rem
@@ -225,10 +225,10 @@ Don't:
 - Don't use `filter: brightness()` or opacity to dim disabled controls; switch to the disabled tokens (`bgDisabled`, `textSecondary`) to keep contrast measurable.
 - Don't use raw spacing numbers (`p="4"` etc.) or half-pixel type steps; both scales are closed.
 - Don't write a raw radius (`borderRadius: "14px"`); use `xs` 4 / `sm` 8 / `md` 12 / `pill`, and `pill` only for things that cannot be pressed. `panda/*/prefer-token` enforces this.
-- Don't use shadows outside `xs` / `sm` / `md` / `control`, and don't hardcode shadow colors. Solid buttons (`primary` / `dangerSolid`) use `control` + `bgGradient` + stroke token; static cards use `xs`; popovers use `sm`; modals use `md`.
+- Don't use shadows outside `card` / `lift` / `popover` / `dialog`, and don't hardcode shadow colors.
 - Don't hide interactive controls behind hover-only states; hover styles are wrapped in `@media (hover: hover) and (pointer: fine)`.
 - Don't put disabled or pending styling on links via opacity alone; buttons keep their disabled tokens and links keep their underline / focus ring.
-- Don't use color as the only signal; current location also carries `aria-current="page"` and bold weight, selected segments carry the knob + `accentBorder` + bold text, selected calendar cells carry the fill.
+- Don't use color as the only signal; current location also carries `aria-current="page"` and bold weight, selected segments are bold, selected calendar cells carry the fill.
 - Don't introduce a bundled font or a second font family; typography is the system `sans-serif` and icons are `lucide-react` at stroke 1.7.
 - (+2 more)
 Components (15): Buttons, Navigation, Search Modal（signature）, Dialogs, Segmented Control, Primary Button, Outline Button, Subtle Button, Text Field, Tag Chip, Race Badge, Memo Row Card, Dialog Panel, Sidebar Nav Item, Search Trigger

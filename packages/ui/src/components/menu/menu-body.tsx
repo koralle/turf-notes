@@ -14,7 +14,7 @@ const popover = css({
   borderRadius: "md",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "sm",
+  boxShadow: "popover",
   minW: "168px",
   overscrollBehavior: "contain",
   p: "xs",

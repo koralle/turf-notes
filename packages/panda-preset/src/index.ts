@@ -32,29 +32,6 @@ const uiPreset = definePreset({
     tokens: {
       colors: colorRamps,
       fonts: presetFonts,
-      // preset-panda のデフォルト影（xs / sm / md / lg / inner …）を丸ごと置き換える。
-      // 置き換えないと `boxShadow="2xl"` のような段外の影が型に残り、使えてしまう。
-      shadows: {},
-      // 塗りボタン専用のグラデーション。上下の色は semanticTokens.colors を参照するので、
-      // ライト／ダークの切り替えもセマンティックトークン側に任せられる。
-      gradients: {
-        accentSolid: {
-          value:
-            "linear-gradient(to bottom, {colors.accentSolid}, {colors.accentSolidTo})",
-        },
-        accentSolidHover: {
-          value:
-            "linear-gradient(to bottom, {colors.accentSolidHover}, {colors.accentSolidHover})",
-        },
-        dangerSolid: {
-          value:
-            "linear-gradient(to bottom, {colors.dangerSolid}, {colors.dangerSolidTo})",
-        },
-        dangerSolidHover: {
-          value:
-            "linear-gradient(to bottom, {colors.dangerSolidHover}, {colors.dangerSolidHover})",
-        },
-      },
       // 文字サイズは 360px → 1280px で動く流体の段。最小側は「読める床」、
       // 最大側は「版面に余裕がある」前提で決めている。
       //
@@ -169,38 +146,34 @@ const uiPreset = definePreset({
       },
       semanticTokens: {
         colors: semanticColors,
-        // 影は高さ（elevation）と塗りの質感で4段。
-        // - xs: 静止カードのごく薄い接地影（ダークは無し。面の明度差と 1px border で切る）
-        // - sm: アンカー付きポップオーバーなど非モーダルの浮く面
-        // - md: ダイアログ・ドロワーなどモーダルの浮く面
-        // - control: 塗りボタン専用のベベル＋接地影（inset の上辺ハイライト＋近接影＋環境影）
-        // ダークで影の不透明度を上げて解決しない。色はライトでは暖色の墨に統一し、OKLCH で書く。
+        // 影は「浮きの高さ」で4段。ライトは暖色の墨を薄く、ダークは黒を濃く敷く
+        // （同じ不透明度では暗い地に影が乗っているように見えない）。
+        // 直値で書くとライト専用の墨が残り、ダークでカードが地に溶ける。
+        // 名前は preset-panda の shadows（sm / md / lg / xl …）と衝突させない。
+        // 色は OKLCH で書く（`rgb(28 27 23)` は sRGB 表記の同じ色）。
         shadows: {
-          xs: {
+          card: {
             value: {
-              base: "0 1px 1px oklch(22.2% 0.0077 95.41 / 0.04), 0 2px 4px oklch(22.2% 0.0077 95.41 / 0.03)",
-              _dark: "none",
+              base: "0 1px 3px oklch(22.2% 0.0077 95.41 / 0.06)",
+              _dark: "0 1px 3px oklch(0 0 0 / 0.4)",
             },
           },
-          sm: {
+          lift: {
             value: {
-              base: "0 1px 2px oklch(22.2% 0.0077 95.41 / 0.06), 0 4px 10px oklch(22.2% 0.0077 95.41 / 0.06)",
-              _dark:
-                "0 1px 2px oklch(0 0 0 / 0.24), 0 4px 10px oklch(0 0 0 / 0.14)",
+              base: "0 4px 14px oklch(22.2% 0.0077 95.41 / 0.10)",
+              _dark: "0 4px 14px oklch(0 0 0 / 0.45)",
             },
           },
-          md: {
+          popover: {
             value: {
-              base: "0 2px 4px oklch(22.2% 0.0077 95.41 / 0.08), 0 6px 16px oklch(22.2% 0.0077 95.41 / 0.08)",
-              _dark:
-                "0 2px 4px oklch(0 0 0 / 0.28), 0 6px 16px oklch(0 0 0 / 0.16)",
+              base: "0 8px 24px oklch(0 0 0 / 0.14)",
+              _dark: "0 8px 24px oklch(0 0 0 / 0.55)",
             },
           },
-          control: {
+          dialog: {
             value: {
-              base: "inset 0 2px 3px oklch(100% 0 0 / 0.16), 0 4px 4px -3px oklch(22.2% 0.0077 95.41 / 0.22), 0 2px 4px oklch(22.2% 0.0077 95.41 / 0.14)",
-              _dark:
-                "inset 0 2px 3px oklch(100% 0 0 / 0.18), 0 4px 4px -3px oklch(0 0 0 / 0.24), 0 2px 4px oklch(0 0 0 / 0.16)",
+              base: "0 12px 32px oklch(0 0 0 / 0.16)",
+              _dark: "0 12px 32px oklch(0 0 0 / 0.65)",
             },
           },
         },

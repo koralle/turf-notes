@@ -34,7 +34,7 @@ const panel = css({
   borderRadius: "md",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "md",
+  boxShadow: "dialog",
   display: "flex",
   flexDirection: "column",
   gap: "lg",

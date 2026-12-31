@@ -165,15 +165,12 @@
 }
 
 /* react-aria-components は無効時に data-disabled、保留時に data-pending を付ける。
-   無効時の面と文字色は Panda のユーティリティ（field / selectTrigger 等）で決める。
-   ここ（base レイヤー）に background-color を書くと utilities の bg に負けるため書かない。 */
+   ボタンとリンクは薄めない（ボタンは variant 側で灰色にしてコントラストを保つ）。 */
 @layer base {
-  :where([data-disabled]) {
+  :where([data-disabled]:not(button):not(a)),
+  :where([data-pending]:not(button):not(a)) {
     cursor: not-allowed;
-  }
-
-  :where([data-pending]) {
-    cursor: wait;
+    opacity: 0.45;
   }
 }
 

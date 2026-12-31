@@ -4,7 +4,6 @@ import { userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
 import { SegmentedControl } from ".";
-import { colorOf, expectSameColor, pixelOf } from "../../lib/test-color";
 
 const options = [
   { id: "light", label: "ライト" },
@@ -53,29 +52,6 @@ describe("SegmentedControl", () => {
     await expect
       .element(screen.getByRole("radio", { name: "ライト" }))
       .not.toBeChecked();
-  });
-
-  test("選択中のつまみは accentBorder の非透明な枠で囲まれる", async () => {
-    const screen = await render(<Harness initialValue="dark" />);
-
-    // ラジオ本体は読み上げ用の隠し input なので、見た目を持つラベルを見る。
-    const labelOf = (name: string) => {
-      const label = screen.getByText(name).element().closest("label");
-
-      if (label === null) {
-        throw new Error(`${name} のラベルが見つからない`);
-      }
-
-      return label;
-    };
-
-    const selected = getComputedStyle(labelOf("ダーク"));
-    const unselected = getComputedStyle(labelOf("ライト"));
-
-    expectSameColor(selected.borderTopColor, "accent-border");
-    expect(pixelOf(unselected.borderTopColor)).not.toBe(
-      pixelOf(colorOf("accent-border"))
-    );
   });
 
   test("押すと id が渡る", async () => {

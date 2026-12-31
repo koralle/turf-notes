@@ -21,7 +21,7 @@ const groupCard = css({
   borderRadius: "md",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "xs",
+  boxShadow: "card",
   overflow: "hidden",
 });
 
