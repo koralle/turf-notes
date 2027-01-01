@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Playwright のシステム依存を用意する。
-# 素の ubuntu-24.04 で足りないのはフォント系だけなので、不足時は .deb をキャッシュして
+# 素の ubuntu-24.04 で足りないのはフォント系だけなので、.deb をキャッシュして
 # 次回からは apt のミラー通信（遅い台では 2 分以上かかることがある）を通さずローカルから入れる。
 set -euo pipefail
 
@@ -30,11 +30,16 @@ if [ "${#debs[@]}" -gt 0 ] && sudo apt-get install -y --no-install-recommends "$
   exit 0
 fi
 
-# ミス時はダウンロードした .deb を debs_dir に残してから導入し、次回のキャッシュに載せる。
-mkdir -p "$debs_dir/partial"
-if sudo apt-get -o Dir::Cache::archives="$debs_dir" \
-  install -y --no-install-recommends "${packages[@]}"; then
-  exit 0
+# apt-get install はインストール後に .deb を消すので、非 root の apt-get download で .deb を取得し、
+# runner 所有の .deb だけを debs_dir に残す（apt-get の timeout 超過や失敗時は後段のフォールバックへ）。
+tmp_dir=$(mktemp -d)
+trap 'rm -rf "$tmp_dir"' EXIT
+mkdir -p "$debs_dir"
+if (cd "$tmp_dir" && timeout 90 apt-get download "${packages[@]}"); then
+  cp "$tmp_dir"/*.deb "$debs_dir"/
+  if sudo apt-get install -y --no-install-recommends "${debs_dir}"/*.deb; then
+    exit 0
+  fi
 fi
 
 # 古いパッケージリスト等で入らなければ、apt-get update を含む従来の手順に戻す。
