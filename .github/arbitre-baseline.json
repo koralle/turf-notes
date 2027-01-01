@@ -1,21 +1,4 @@
 {
   "version": 1,
-  "entries": [
-    {
-      "file": ".github/workflows/test.yaml",
-      "rule": "unpinned-images",
-      "fingerprint": "7d173030b3cc3819",
-      "context": "3f153891099da17a",
-      "occurrence": 0,
-      "message": "container image \"mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble\" is not pinned by a digest: it ends with \"-noble\" after the expression, so no value of the expression can add the digest. pin it to a digest like \"image:tag@sha256:{digest}\""
-    },
-    {
-      "file": ".github/workflows/test.yaml",
-      "rule": "unpinned-images",
-      "fingerprint": "eec63e0d57cc2fcd",
-      "context": "7c4cf20c06962d62",
-      "occurrence": 0,
-      "message": "container image \"mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble\" is not pinned by a digest: it ends with \"-noble\" after the expression, so no value of the expression can add the digest. pin it to a digest like \"image:tag@sha256:{digest}\""
-    }
-  ]
+  "entries": []
 }
