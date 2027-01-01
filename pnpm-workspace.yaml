@@ -140,7 +140,7 @@ catalogs:
     lefthook: 2.3.3
     portless: 0.19.0
     react-doctor: 0.9.23
-    skills: 1.12.2
+    skills: 1.13.1
 
   typescript:
     "@tsconfig/strictest": 2.0.9

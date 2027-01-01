@@ -378,8 +378,8 @@ catalogs:
       specifier: 0.9.23
       version: 0.9.23
     skills:
-      specifier: 1.12.2
-      version: 1.12.2
+      specifier: 1.13.1
+      version: 1.13.1
   typescript:
     '@tsconfig/strictest':
       specifier: 2.0.9
@@ -524,7 +524,7 @@ importers:
         version: 0.9.23(@opentelemetry/core@2.12.2(@opentelemetry/api@1.9.1))(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2))(react@19.3.1)(supports-color@10.2.2)(vite-plus@1.12.0(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/browser-playwright@5.1.2)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(msw@3.0.13(@types/node@26.6.12)(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3))(playwright@1.66.1)(typescript@6.0.3)(vitest@5.1.2)(yaml@2.9.1))
       skills:
         specifier: catalog:tooling
-        version: 1.12.2
+        version: 1.13.1
       testcontainers:
         specifier: catalog:test
         version: 12.2.4(bare-buffer@3.7.1)(supports-color@10.2.2)
@@ -7416,8 +7416,8 @@ packages:
     resolution: {integrity: sha512-Xeg0ma58PRiVJnAZKotI4Re8LKcjRIvle3ynYviPguyb7NVYgMqnhCf0zQxxkKj26vxL0ZPsC9cicDyRDeZbwA==}
     engines: {node: '>=20'}
 
-  skills@1.12.2:
-    resolution: {integrity: sha512-pXKuBx29GnNqtZcXRmb8tyHhk+IrV62UCLWG0ADeKcsEmlybkWjyy5LG9Lk+JOHBj8g8DmJDj/pKhh/tNoRbeQ==}
+  skills@1.13.1:
+    resolution: {integrity: sha512-E6Hec/CGgE7Rv/TggzTHpswelEkvJ0zFNdn9iC2StyVfCpYAegJdXu99Ku2DOPrdp7p39A8r4Mx1++I3z9a77A==}
     engines: {node: '>=22.20.0'}
     hasBin: true
 
@@ -13707,7 +13707,7 @@ snapshots:
 
   sisteransi@2.0.1: {}
 
-  skills@1.12.2:
+  skills@1.13.1:
     dependencies:
       nostics: 1.4.0
       tar: 8.2.2
