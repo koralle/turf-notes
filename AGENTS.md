@@ -57,6 +57,7 @@ npm パッケージ同梱のスキルは Intent が読む（`package.json` の `
 | `pnpm db:seed` | 開発用のサンプルデータ（メモ・タグ・参照）を投入 |
 | `pnpm check` / `pnpm fix` | Vite+ の `vp check`（Oxlint + Oxfmt + 型検査。先に `vp run -r panda-codegen` を回す） |
 | `pnpm check:ci` | CI 用の `pnpm check`。`--continue-on-error` で整形・lint・型の失敗を 1 回で出す |
+| `pnpm run doctor` | React Doctor（`doctor.config.ts`。apps/web と packages/ui の React 診断） |
 | `pnpm typecheck` | ルート + 全パッケージの型検査（`vp check --no-fmt --no-lint` 1 回） |
 | `pnpm test` | Vitest |
 | `pnpm test:e2e` | e2e（ブラウザ e2e。使い捨て DB を Testcontainers で立てるので `pnpm db:up` は不要。ポートは自動割り当て。テストは書き直し中で未整備） |
@@ -74,7 +75,7 @@ pnpm --filter @turf-notes/web exec vitest run --since-last-run --project=unit
 pnpm --filter @turf-notes/api exec vitest run --since-last-run
 ```
 
-コードを変更したら、完了前に `pnpm check && pnpm typecheck && pnpm test && pnpm knip && pnpm build` を通す（e2e は Docker とモデルのログインが要るため任意: `pnpm test:e2e`）。CI はこれに Storybook のビルドとマイグレーションの追記チェックを足したものを回す。
+コードを変更したら、完了前に `pnpm check && pnpm typecheck && pnpm test && pnpm knip && pnpm run doctor && pnpm build` を通す（e2e は Docker とモデルのログインが要るため任意: `pnpm test:e2e`）。CI はこれに Storybook のビルドとマイグレーションの追記チェックを足したものを回す。ネットワークが無い環境では、Socket への問い合わせをする供給網スコアだけ `pnpm run doctor --no-supply-chain` で切る。
 
 ## 認証の復旧
 
