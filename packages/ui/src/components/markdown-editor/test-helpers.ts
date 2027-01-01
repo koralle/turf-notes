@@ -13,6 +13,7 @@ const Harness = ({
   onChange?: (value: string) => void;
 }) => {
   const [value, setValue] = useState(initialValue);
+  const [host, setHost] = useState<HTMLElement | null>(null);
 
   return createElement(
     Fragment,
@@ -20,6 +21,7 @@ const Harness = ({
     createElement(MarkdownEditor, {
       "aria-label": "本文",
       id: "body",
+      mobileToolbarContainer: host ?? undefined,
       onChange: (next: string) => {
         setValue(next);
         onChange?.(next);
@@ -27,7 +29,8 @@ const Harness = ({
       placeholder: "レースの感想",
       value,
     }),
-    createElement("output", null, value)
+    createElement("output", null, value),
+    createElement("div", { ref: setHost })
   );
 };
 

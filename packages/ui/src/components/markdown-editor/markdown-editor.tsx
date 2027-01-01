@@ -6,7 +6,7 @@ import { InlineError } from "../inline-error";
 import { LinkEditorPopover } from "./link/link-editor-popover";
 import { LinkPill } from "./link/link-pill";
 import { useLinkControls } from "./link/use-link-controls";
-import { root } from "./styles/editor";
+import { contentArea, contentShell, root } from "./styles/editor";
 import { editorError, readonlyNote, ssrFallback } from "./styles/status";
 import { useTableContextMenu } from "./table/use-table-context-menu";
 import { EditorControls } from "./toolbar/editor-controls";
@@ -24,6 +24,8 @@ export interface MarkdownEditorProps {
   /** 未保存の変更があるか。リンクを別タブで開く前に確認を挟む。 */
   isDirty?: boolean | undefined;
   id?: string | undefined;
+  /** モバイル書式バーのポータル先。未指定ならエディタ内に描く。 */
+  mobileToolbarContainer?: HTMLElement | undefined;
   "aria-label"?: string | undefined;
   "aria-describedby"?: string | undefined;
 }
@@ -93,6 +95,7 @@ export const MarkdownEditor = (props: MarkdownEditorProps) => {
             disabled={disabled}
             editor={editor}
             isComposing={isComposing}
+            mobileToolbarContainer={props.mobileToolbarContainer}
             onOpenLink={openLinkEditorForSelection}
             onRequestDeleteTable={handleRequestDeleteTable}
             tableMenu={tableMenu}
@@ -126,10 +129,11 @@ export const MarkdownEditor = (props: MarkdownEditorProps) => {
         </>
       )}
       <div
+        className={contentShell}
         {...tableContextMenuProps}
         onContextMenuCapture={handleContextMenuCapture}
       >
-        <EditorContent editor={editor} />
+        <EditorContent className={contentArea} editor={editor} />
       </div>
       <ConfirmDialog
         action={() => {

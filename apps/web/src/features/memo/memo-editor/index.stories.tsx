@@ -5,9 +5,14 @@ import {
   createRoute,
   createRouter,
   RouterProvider,
+  useLocation,
+  useNavigate,
 } from "@tanstack/react-router";
 import type { MemoDetail } from "@turf-notes/api-contract/schemas";
 import { memoId, raceOf, tagId } from "@turf-notes/domain";
+import { Button } from "@turf-notes/ui";
+import type { ReactElement } from "react";
+import { expect, userEvent } from "storybook/test";
 import { css } from "styled-system/css";
 
 import { MemoEditor } from ".";
@@ -64,6 +69,58 @@ const minimal: MemoDetail = {
 // AppShell の main と同じく、2 カラムの切り替えはこの器の幅で決まる。
 const stage = css({ containerType: "inline-size", w: "100%" });
 
+const narrowStage = css({
+  containerType: "inline-size",
+  maxW: "768px",
+  w: "100%",
+});
+
+const narrow = [
+  (Story: () => ReactElement) => (
+    <div className={narrowStage}>
+      <Story />
+    </div>
+  ),
+];
+
+const SavedTestPage = () => {
+  const location = useLocation();
+  const savedId = location.pathname.split("/")[2] ?? "";
+
+  const created = "created" in location.search && location.search.created;
+
+  const navigate = useNavigate();
+
+  return (
+    <div>
+      <h1>保存しました</h1>
+      <span>{savedId}</span>
+      <Button
+        onPress={() => {
+          void navigate({
+            params: { memoId: savedId },
+            replace: true,
+            to: "/memos/$memoId",
+          });
+        }}
+        type="button"
+      >
+        メモを見る
+      </Button>
+      {created ? (
+        <Button
+          onPress={() => {
+            void navigate({ replace: true, to: "/memos/new" });
+          }}
+          type="button"
+        >
+          新規メモ
+        </Button>
+      ) : null}
+    </div>
+  );
+};
+
 const withRouter = (memo: MemoDetail | undefined) => {
   const rootRoute = createRootRoute();
 
@@ -84,7 +141,7 @@ const withRouter = (memo: MemoDetail | undefined) => {
 
       return (
         <div>
-          <span>保存しました</span>
+          <span>メモ詳細 </span>
           <span>{targetMemoId}</span>
         </div>
       );
@@ -99,9 +156,24 @@ const withRouter = (memo: MemoDetail | undefined) => {
     path: "/",
   });
 
+  const savedTestRoute = createRoute({
+    component: SavedTestPage,
+    getParentRoute: () => rootRoute,
+    path: "/memos/$memoId/saved",
+    validateSearch: (search: { created?: unknown }) =>
+      search.created === true || search.created === "true"
+        ? { created: true }
+        : {},
+  });
+
   const router = createRouter({
     history: createMemoryHistory({ initialEntries: ["/memos/new"] }),
-    routeTree: rootRoute.addChildren([homeRoute, editorRoute, detailRoute]),
+    routeTree: rootRoute.addChildren([
+      homeRoute,
+      editorRoute,
+      detailRoute,
+      savedTestRoute,
+    ]),
   });
 
   return <RouterProvider router={router} />;
@@ -147,15 +219,34 @@ export const EditedSameMinute = meta.story({
 });
 
 /** 本文が空のまま保存した状態。本文の見出しのすぐ下に理由が出て、本文にフォーカスが移る。 */
-export const BodyRequired = meta.story({});
+export const BodyRequired = meta.story({
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "保存" }));
+    await expect(canvas.getByText("本文を入力してください")).toBeVisible();
+  },
+});
 
 /** 3つ組がそろっていない状態で保存したとき。黙って捨てず、最初に空の欄へフォーカスが移る。 */
-export const RaceIncomplete = meta.story({});
+export const RaceIncomplete = meta.story({
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByLabelText("本文"));
+    await userEvent.keyboard("道中で力みが出た。");
+    const year = canvas.getByRole("spinbutton", { name: /^年/u });
+
+    await userEvent.click(year);
+    await userEvent.type(year, "20261102");
+    await userEvent.click(canvas.getByRole("button", { name: "保存" }));
+    await expect(
+      canvas.getByText("開催日・競馬場・レース番号は3つそろえてください")
+    ).toBeVisible();
+    await expect(canvas.getByLabelText("競馬場")).toHaveFocus();
+  },
+});
 
 /** ＋ タグから作ったタグは下書きとして積む。保存するまでサーバーには作らない。 */
 export const PendingTag = meta.story({});
 
-/** 保存がサーバーで失敗した状態。項目エラーとは分けて、保存バーの側に出す。 */
+/** 保存がサーバーで失敗した状態。項目エラーとは分けて、保存のバーに出す。 */
 export const SaveFailed = meta.story({
   loaders: [
     mswHandlers(
@@ -170,8 +261,45 @@ export const SaveFailed = meta.story({
   ],
 });
 
-/** スマホ幅。保存は画面下のバーに移る。 */
+/** スマホ幅。保存は上部バーに置く。 */
 export const Mobile = meta.story({
   args: { memo: existing },
   globals: { viewport: { value: "375-812" } },
+});
+
+/** 狭いコンテナで属性パネルを閉じた状態。チップ行に要約を出す。 */
+export const NarrowClosed = meta.story({
+  args: { memo: existing },
+  decorators: narrow,
+});
+
+/** 狭いコンテナで属性パネルを開いた状態。 */
+export const NarrowPanelOpen = meta.story({
+  args: { memo: existing },
+  decorators: narrow,
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "属性" }));
+    await expect(
+      canvas.getByRole("region", { name: "メモの属性" })
+    ).toBeVisible();
+  },
+});
+
+/** 狭いコンテナでレース未完了のエラーになった状態。パネルが自動で開く。 */
+export const NarrowRaceIncomplete = meta.story({
+  args: { memo: minimal },
+  decorators: narrow,
+  play: async ({ canvas }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "属性" }));
+    const year = canvas.getByRole("spinbutton", { name: /^年/u });
+
+    await userEvent.click(year);
+    await userEvent.type(year, "20261102");
+    await userEvent.click(canvas.getByRole("button", { name: "閉じる" }));
+    await userEvent.click(canvas.getByRole("button", { name: "保存" }));
+    await expect(
+      canvas.getByText("開催日・競馬場・レース番号は3つそろえてください")
+    ).toBeVisible();
+    await expect(canvas.getByLabelText("競馬場")).toHaveFocus();
+  },
 });

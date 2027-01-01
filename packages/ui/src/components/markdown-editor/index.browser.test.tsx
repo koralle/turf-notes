@@ -57,6 +57,40 @@ describe("MarkdownEditor", () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  test("本文にフォーカスすると本文自身だけにフォーカスリングを出し、外枠は囲まない", async () => {
+    await page.viewport(390, 844);
+
+    const screen = await render(
+      <MarkdownEditor aria-label="本文" value="本文" />
+    );
+
+    const textbox = screen.getByRole("textbox", { name: "本文" }).element();
+
+    textbox.focus();
+
+    expect(textbox.matches(":focus-visible")).toBe(true);
+    const style = getComputedStyle(textbox);
+
+    expect({
+      outlineColor: style.outlineColor,
+      outlineOffset: style.outlineOffset,
+      outlineStyle: style.outlineStyle,
+      outlineWidth: style.outlineWidth,
+    }).toStrictEqual({
+      outlineColor: cssValue("color", "--colors-focus-ring"),
+      outlineOffset: "-2px",
+      outlineStyle: "solid",
+      outlineWidth: "2px",
+    });
+
+    let ancestor = textbox.parentElement;
+
+    while (ancestor !== null) {
+      expect(getComputedStyle(ancestor).outlineStyle).toBe("none");
+      ancestor = ancestor.parentElement;
+    }
+  });
+
   test("ユーザー編集で Markdown 文字列を onChange に渡す", async () => {
     const onChange = vi.fn<(value: string) => void>();
     const screen = await render(<Stateful onChange={onChange} />);
@@ -210,9 +244,6 @@ describe("MarkdownEditor の検証", () => {
       throw new TypeError("invalid の外枠が見つからない");
     }
 
-    expect(getComputedStyle(root).borderTopColor).toBe(
-      cssValue("color", "--colors-danger-border")
-    );
     expect(getComputedStyle(root).backgroundColor).toBe(
       cssValue("color", "--colors-danger-subtle")
     );

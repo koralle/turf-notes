@@ -24,6 +24,13 @@ describe("TitleField", () => {
     await expect.element(input).toHaveValue("秋華賞は前残りだった");
   });
 
+  test("入力欄は 44px のタップ高さを持つ", async () => {
+    const screen = await render(<Harness />);
+    const input = screen.getByRole("textbox", { name: "タイトル" }).element();
+
+    expect(input.getBoundingClientRect().height).toBe(44);
+  });
+
   test("空でも保存できることを、任意のプレースホルダで示す", async () => {
     const screen = await render(<Harness />);
 
@@ -32,7 +39,7 @@ describe("TitleField", () => {
       .toBeVisible();
   });
 
-  test("Markdown の説明文が入力欄の説明として読める", async () => {
+  test("タイトルの説明文が入力欄の説明として読める", async () => {
     const screen = await render(<Harness />);
 
     const input = screen.getByRole("textbox", { name: "タイトル" }).element();
@@ -41,7 +48,26 @@ describe("TitleField", () => {
     expect(describedBy).not.toBeNull();
     expect(
       document.querySelector(`[id="${describedBy ?? ""}"]`)?.textContent
-    ).toContain("本文は Markdown");
+    ).toContain("タイトルが空のときは、本文の最初の行が見出しになります");
+  });
+
+  test("エラーがあるときも説明文とエラーの両方が入力欄に関連付く", async () => {
+    const screen = await render(<Harness error="タイトルは60文字までです" />);
+
+    const input = screen.getByRole("textbox", { name: "タイトル" }).element();
+    const describedBy = input.getAttribute("aria-describedby");
+
+    expect(describedBy).not.toBeNull();
+
+    const texts = (describedBy ?? "")
+      .split(" ")
+      .map((id) => document.querySelector(`[id="${id}"]`)?.textContent ?? "")
+      .join(" ");
+
+    expect(texts).toContain(
+      "タイトルが空のときは、本文の最初の行が見出しになります"
+    );
+    expect(texts).toContain("タイトルは60文字までです");
   });
 
   test("エラーを渡すと入力欄の上に出し、欄が invalid になる", async () => {

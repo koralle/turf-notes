@@ -9,7 +9,7 @@ import {
 import { css } from "styled-system/css";
 
 import { preventSubmitOnEnter } from "../../lib/draft";
-import { errorSpacing, hiddenLabel, hint } from "../../styles";
+import { errorSpacing, hiddenLabel } from "../../styles";
 
 const block = css({ display: "block" });
 
@@ -22,6 +22,7 @@ const input = css({
   border: "none",
   color: "textPrimary",
   fontSize: "display",
+  minH: "44px",
   outline: "none",
   p: "0",
   textStyle: "heading",
@@ -63,8 +64,8 @@ const TitleFieldBase = ({
       placeholder="タイトル（任意）"
     />
     <FieldError className={errorSpacing}>{error}</FieldError>
-    <Text className={hint} slot="description">
-      本文は Markdown。タイトルが空なら本文の1行目が見出しになる
+    <Text className={hiddenLabel} slot="description">
+      タイトルが空のときは、本文の最初の行が見出しになります
     </Text>
   </TextField>
 );

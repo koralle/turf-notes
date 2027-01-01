@@ -19,7 +19,7 @@ import type {
   MemoDraftErrors,
   PendingTag,
 } from "@turf-notes/ui";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 
 const withoutKeys = (
   errors: MemoDraftErrors,
@@ -44,45 +44,66 @@ export const useMemoDraft = (memo?: MemoDetail) => {
   const initial = useMemo(() => initialDraft(memo), [memo]);
 
   const [draft, setDraft] = useState(initial);
+  const [savedDraft, setSavedDraft] = useState(initial);
   const [errors, setErrors] = useState<MemoDraftErrors>({});
 
-  const isDirty = isDraftDirty(draft, initial);
+  const draftRef = useRef(initial);
+  const savedBaselineRef = useRef(initial);
+  const dirtyRef = useRef(false);
+  const lastFocusedBeforeBlockRef = useRef<HTMLElement | null>(null);
 
-  const dirty = useRef(false);
-  useEffect(() => {
-    dirty.current = isDirty;
-  }, [isDirty]);
-
-  const savedInThisScreen = useRef(false);
+  const isDirty = isDraftDirty(draft, savedDraft);
 
   const blocker = useBlocker({
-    enableBeforeUnload: () => dirty.current && !savedInThisScreen.current,
-    shouldBlockFn: () => dirty.current && !savedInThisScreen.current,
+    enableBeforeUnload: () => dirtyRef.current,
+    shouldBlockFn: () => {
+      if (!dirtyRef.current) {
+        return false;
+      }
+
+      // DiscardBar の autoFocus より先に、ブロック時点のフォーカス先を記録する。
+      lastFocusedBeforeBlockRef.current =
+        document.activeElement instanceof HTMLElement
+          ? document.activeElement
+          : null;
+
+      return true;
+    },
     withResolver: true,
   });
 
-  const clearErrors = (keys: FieldErrorKey[]) => {
+  const clearErrors = useCallback((keys: FieldErrorKey[]) => {
     setErrors((prev) => withoutKeys(prev, keys));
-  };
+  }, []);
 
-  const update = (patch: Partial<MemoDraft>, cleared: FieldErrorKey[]) => {
-    setDraft((prev) => ({ ...prev, ...patch }));
-    clearErrors(cleared);
-  };
+  const update = useCallback(
+    (patch: Partial<MemoDraft>, cleared: FieldErrorKey[]) => {
+      const prev = draftRef.current;
+      const next = { ...prev, ...patch };
 
-  const tagCount = draft.tagIds.length + draft.pendingTags.length;
+      draftRef.current = next;
+      dirtyRef.current = isDraftDirty(next, savedBaselineRef.current);
+      setDraft(next);
+      clearErrors(cleared);
+    },
+    [clearErrors]
+  );
 
-  return {
-    addLink: (link: MemoRef) => {
-      if (draft.links.length >= linkLimit) {
+  const addLink = useCallback(
+    (link: MemoRef) => {
+      if (draftRef.current.links.length >= linkLimit) {
         setErrors((prev) => ({ ...prev, links: linkLimitMessage }));
 
         return;
       }
 
-      update({ links: addLinkTo(draft.links, link) }, ["links"]);
+      update({ links: addLinkTo(draftRef.current.links, link) }, ["links"]);
     },
-    applyTags: (next: { pendingTags: PendingTag[]; tagIds: TagId[] }) => {
+    [update]
+  );
+
+  const applyTags = useCallback(
+    (next: { pendingTags: PendingTag[]; tagIds: TagId[] }) => {
       // タグは「完了」で一式が届くので、上限はここで見る（保存時の検証と二重に持つ）。
       if (next.tagIds.length + next.pendingTags.length > tagLimit) {
         setErrors((prev) => ({ ...prev, tags: tagLimitMessage }));
@@ -92,45 +113,116 @@ export const useMemoDraft = (memo?: MemoDetail) => {
 
       update({ pendingTags: next.pendingTags, tagIds: next.tagIds }, ["tags"]);
     },
+    [update]
+  );
+
+  const consumeLastFocusedBeforeBlock = useCallback(() => {
+    const el = lastFocusedBeforeBlockRef.current;
+
+    lastFocusedBeforeBlockRef.current = null;
+
+    return el;
+  }, []);
+
+  const markSaved = useCallback(() => {
+    savedBaselineRef.current = draftRef.current;
+    dirtyRef.current = false;
+    setSavedDraft(draftRef.current);
+  }, []);
+
+  const removeLink = useCallback(
+    (id: MemoRef["id"]) => {
+      update({ links: removeLinkFrom(draftRef.current.links, id) }, ["links"]);
+    },
+    [update]
+  );
+
+  const removePendingTag = useCallback(
+    (index: number) => {
+      update(
+        {
+          pendingTags: removePendingTagAt(draftRef.current.pendingTags, index),
+        },
+        ["tags"]
+      );
+    },
+    [update]
+  );
+
+  const removeTag = useCallback(
+    (id: TagId) => {
+      update({ tagIds: removeTagId(draftRef.current.tagIds, id) }, ["tags"]);
+    },
+    [update]
+  );
+
+  const setBody = useCallback(
+    (body: string) => {
+      update({ body }, ["body"]);
+    },
+    [update]
+  );
+
+  const setRaceDate = useCallback(
+    (raceDate: string) => {
+      update({ raceDate }, ["race", "raceDate"]);
+    },
+    [update]
+  );
+
+  const setRaceName = useCallback(
+    (raceName: string) => {
+      update({ raceName }, ["race", "raceName"]);
+    },
+    [update]
+  );
+
+  const setRaceNumber = useCallback(
+    (raceNumber: string) => {
+      update({ raceNumber }, ["race"]);
+    },
+    [update]
+  );
+
+  const setTitle = useCallback(
+    (title: string) => {
+      update({ title }, ["title"]);
+    },
+    [update]
+  );
+
+  const setVenue = useCallback(
+    (venue: string) => {
+      update({ venue }, ["race"]);
+    },
+    [update]
+  );
+
+  const showErrors = useCallback((next: MemoDraftErrors) => {
+    setErrors(next);
+  }, []);
+
+  const tagCount = draft.tagIds.length + draft.pendingTags.length;
+
+  return {
+    addLink,
+    applyTags,
     blocker,
+    consumeLastFocusedBeforeBlock,
     draft,
     errors,
     isDirty,
-    markSaved: () => {
-      savedInThisScreen.current = true;
-    },
-    removeLink: (id: MemoRef["id"]) => {
-      update({ links: removeLinkFrom(draft.links, id) }, ["links"]);
-    },
-    removePendingTag: (index: number) => {
-      update({ pendingTags: removePendingTagAt(draft.pendingTags, index) }, [
-        "tags",
-      ]);
-    },
-    removeTag: (id: TagId) => {
-      update({ tagIds: removeTagId(draft.tagIds, id) }, ["tags"]);
-    },
-    setBody: (body: string) => {
-      update({ body }, ["body"]);
-    },
-    setRaceDate: (raceDate: string) => {
-      update({ raceDate }, ["race", "raceDate"]);
-    },
-    setRaceName: (raceName: string) => {
-      update({ raceName }, ["race", "raceName"]);
-    },
-    setRaceNumber: (raceNumber: string) => {
-      update({ raceNumber }, ["race"]);
-    },
-    setTitle: (title: string) => {
-      update({ title }, ["title"]);
-    },
-    setVenue: (venue: string) => {
-      update({ venue }, ["race"]);
-    },
-    showErrors: (next: MemoDraftErrors) => {
-      setErrors(next);
-    },
+    markSaved,
+    removeLink,
+    removePendingTag,
+    removeTag,
+    setBody,
+    setRaceDate,
+    setRaceName,
+    setRaceNumber,
+    setTitle,
+    setVenue,
+    showErrors,
     tagCount,
   };
 };
