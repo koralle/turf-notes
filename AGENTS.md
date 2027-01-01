@@ -66,6 +66,7 @@ npm パッケージ同梱のスキルは Intent が読む（`package.json` の `
 | `pnpm skills:check` | 配置物が `skills-lock.json` と一致しているか確認する |
 | `pnpm mutate` | mutation test（`@mizchi/mutator`。対象は `packages/domain` だけ。api は Testcontainers と判定の揺れで数字にならないので入れていない）。CI では回さず、手で回す。web は `pnpm --filter @turf-notes/web exec mutator --config vitest.mutate.config.ts --include 'src/features/memo/memo-editor/lib/**'` で範囲を絞って回す（mutator の setup はブラウザのプロジェクトに読み込めないので、ブラウザのテストでしか見ていないソースは対象外） |
 | `pnpm build` | 全パッケージのビルド |
+| `pnpm --filter @turf-notes/web analyze:bundle` | client バンドルの分析レポートを `apps/web/.bundle-report/`（`client.md` と `client.json`）に出す。通常のビルドには影響しない |
 
 書きかけの変更で全件を回さない。Vitest の `--since-last-run` は「前回の実行から変更されたファイルを読むテスト」だけを選ぶ（記録は各パッケージの `node_modules/.vite/vitest`。初回だけ全件）。該当が無ければ api の Testcontainers も起動しない。前回の実行で読まれなかったファイル（新しい `.env` や `__mocks__`）は追えないので、完了前の `pnpm test` は省かない。
 

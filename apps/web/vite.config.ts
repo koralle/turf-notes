@@ -1,3 +1,4 @@
+import fs from "node:fs/promises";
 import path from "node:path";
 
 import { cloudflare } from "@cloudflare/vite-plugin";
@@ -12,6 +13,7 @@ import viteReact from "@vitejs/plugin-react";
 import { bindings } from "cf/config";
 import { defineConfig, lazyPlugins } from "vite-plus";
 import type { Plugin } from "vite-plus";
+import { bundleAnalyzerPlugin } from "vite/rolldown/experimental";
 
 import apiConfig from "../api/cloudflare.config.ts";
 
@@ -59,9 +61,57 @@ const apiAuxiliaryWorker = (vars: Record<string, string>) => ({
   },
 });
 
+/**
+ * 分析ビルドはブラウザに届くコードだけを対象にする。SSR（Workers）側の出力は
+ * ユーザーがダウンロードしないので、client 環境にだけプラグインを渡す。
+ * 普段のビルドに影響させないため、環境変数で明示的にオンにしたときだけ返す。
+ */
+const analyzeBundle = process.env["ANALYZE_BUNDLE"] === "1";
+
+const bundleAnalyzers = () =>
+  analyzeBundle
+    ? {
+        client: {
+          build: {
+            rolldownOptions: {
+              plugins: [
+                bundleAnalyzerPlugin({ fileName: "bundle-report/client.json" }),
+                bundleAnalyzerPlugin({
+                  fileName: "bundle-report/client.md",
+                  format: "md",
+                }),
+              ],
+            },
+          },
+        },
+      }
+    : {};
+
+/**
+ * `bundleAnalyzerPlugin` は outDir の中にしか書けない（`..` を含む fileName を拒否
+ * する）。レポートがデプロイ対象の outDir に残らないよう、ビルド後に移す。
+ */
+const moveBundleReports = (): Plugin => ({
+  apply: "build",
+  async closeBundle() {
+    if (this.environment.name !== "client") {
+      return;
+    }
+
+    const { outDir } = this.environment.config.build;
+    const target = path.resolve(import.meta.dirname, ".bundle-report");
+
+    await fs.rm(target, { force: true, recursive: true });
+    await fs.rename(path.join(outDir, "bundle-report"), target);
+  },
+  name: "turf-notes:move-bundle-reports",
+});
+
 /** 出力先や生成物を入力に数えると、置いてあるだけでキャッシュが落ちるので除く。 */
 const buildInputs = [
   { auto: true },
+  "!.bundle-report",
+  "!.bundle-report/**",
   "!.cloudflare",
   "!.cloudflare/**",
   // vite.config.ts が ../api/cloudflare.config.ts を読むので、api の出力も数えない。
@@ -93,6 +143,7 @@ export default defineConfig(({ command }) => {
       : cloudflare({ inspectorPort: 0, viteEnvironment: { name: "ssr" } });
 
   return {
+    environments: bundleAnalyzers(),
     plugins: lazyPlugins(() => [
       pandacss({ transform: true }),
       devDbUrlPlugin(),
@@ -104,6 +155,7 @@ export default defineConfig(({ command }) => {
         },
       }),
       viteReact(),
+      ...(analyzeBundle ? [moveBundleReports()] : []),
     ]),
     resolve: {
       alias: {
@@ -119,6 +171,8 @@ export default defineConfig(({ command }) => {
             // ビルドや実行の出力で、codegen の入力ではない。置いてあるだけでキャッシュが落ちるのを防ぐ。
             input: [
               { auto: true },
+              "!.bundle-report",
+              "!.bundle-report/**",
               "!.cloudflare",
               "!.cloudflare/**",
               "!.tanstack",

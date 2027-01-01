@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "analyze:bundle": "ANALYZE_BUNDLE=1 cf build",
     "deploy": "cf deploy",
     "dev": "vp run panda-codegen && PORTLESS_PREFIX=$(node scripts/portless-prefix.ts) portless run vp dev",
     "prepare": "panda codegen --max-warnings=0",
