@@ -347,6 +347,24 @@ describe("MemoEditor のフォーム", () => {
     expect(createCalls).toBe(1);
   });
 
+  test("修飾キーの無い S では保存せず、既定動作も止めない", async () => {
+    useCountingCreate();
+    await renderEditor();
+    await replaceBody("道中で力みが出た。");
+
+    const event = new KeyboardEvent("keydown", {
+      bubbles: true,
+      cancelable: true,
+      key: "s",
+    });
+
+    window.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(createCalls).toBe(0);
+    expect(page.getByText("保存しました").elements()).toStrictEqual([]);
+  });
+
   test("Mod+S の長押し（repeat）では保存せず、既定動作だけ止める", async () => {
     useCountingCreate();
     await renderEditor();

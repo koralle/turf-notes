@@ -298,6 +298,7 @@ export const EditorControlsView = ({
   );
 };
 
+/* v8 ignore next -- @preserve 無効状態のツールバーからは操作が起きない */
 const noop = (): void => {
   // エディタ生成前は操作しない。
 };

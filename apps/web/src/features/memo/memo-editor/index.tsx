@@ -329,6 +329,7 @@ const raceChipLabel = (date: string, venue: string, number: string) => {
   if (date !== "") {
     const [, month, day] = date.split("-");
 
+    /* v8 ignore else -- @preserve 開催日は契約で YYYY-MM-DD に検証済みで、月日は必ず取れる */
     if (month !== undefined && day !== undefined) {
       parts.push(`${Number(month)}/${Number(day)}`);
     } else {
@@ -866,28 +867,23 @@ const useIsWide = (rootRef: RefObject<HTMLElement | null>) => {
       setIsWide((prev) => (prev === next ? prev : next));
     };
 
+    const observer = new ResizeObserver((entries) => {
+      const [entry] = entries;
+
+      /* v8 ignore else -- @preserve ResizeObserver の通知には必ず1件以上の entry が入る */
+      if (entry !== undefined) {
+        apply(entry.contentRect.width);
+      }
+    });
+
+    /* v8 ignore else -- @preserve マウント後の effect で ref は必ず要素を指す */
     if (node !== null) {
       apply(node.clientWidth);
-
-      if (typeof ResizeObserver !== "undefined") {
-        const observer = new ResizeObserver((entries) => {
-          const [entry] = entries;
-
-          if (entry !== undefined) {
-            apply(entry.contentRect.width);
-          }
-        });
-
-        observer.observe(node);
-
-        return () => {
-          observer.disconnect();
-        };
-      }
+      observer.observe(node);
     }
 
     return () => {
-      // 計測できない環境では監視しない。
+      observer.disconnect();
     };
   }, [rootRef]);
 
@@ -941,6 +937,7 @@ const useAttrPanel = ({
 
   const focusAfterValidation = useCallback(
     (target: FocusTarget | null) => {
+      /* v8 ignore if -- @preserve 検証に失敗したときは必ずエラー欄のフォーカス先が決まる */
       if (target === null) {
         return;
       }
@@ -1117,6 +1114,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
       if (node !== null) {
         const focusable = firstFocusableInside(node);
 
+        /* v8 ignore else -- @preserve 検証で指す欄は必ずフォーカス可能な要素を含む */
         if (focusable !== null) {
           focusable.focus();
           focusable.scrollIntoView({ block: "nearest" });

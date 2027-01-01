@@ -3,6 +3,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
 import { MarkdownEditor, MarkdownEditorFallback } from ".";
+import { MobileToolbarFallback } from "./fallback";
 import {
   buttonVisual,
   clearEditor,
@@ -13,6 +14,9 @@ import {
   selectAllInEditor,
   transparentColor,
 } from "./test-helpers";
+import { MORE_MENU_ITEMS } from "./toolbar/toolbar-items";
+import { BlockMenu, MoreMenu, TableMenu } from "./toolbar/toolbar-menus";
+import { defaultToolbarState } from "./toolbar/toolbar-state";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -622,5 +626,71 @@ describe("ツールバーの到達性", () => {
       expect(rect.left).toBeGreaterThanOrEqual(barRect.left - 1);
       expect(rect.right).toBeLessThanOrEqual(barRect.right + 1);
     }
+  });
+});
+
+describe("書式ツールバーのフォールバックとメニューの未接続状態", () => {
+  test("受け皿が null のときはモバイル用ツールバーを描かず、フォールバック単体は描ける", async () => {
+    const fallback = await render(
+      <MarkdownEditorFallback
+        mobileToolbarContainer={null}
+        placeholder="レースの感想"
+      />
+    );
+
+    expect(
+      fallback.container.querySelector('[aria-label^="見出しレベル:"]')
+    ).toBeNull();
+    await fallback.unmount();
+
+    const mobile = await render(<MobileToolbarFallback />);
+
+    expect(
+      mobile.container.querySelector('[aria-label^="見出しレベル:"]')
+    ).not.toBeNull();
+  });
+
+  test("エディタ未生成のメニュー項目を押しても操作を実行しない", async () => {
+    const onRun = vi.fn<() => void>();
+    const onRequestDeleteTable = vi.fn<() => void>();
+    const state = { ...defaultToolbarState, canToggleHeader: true };
+
+    await render(
+      <>
+        <BlockMenu
+          className=""
+          editor={null}
+          locked={false}
+          onRun={onRun}
+          state={state}
+        />
+        <MoreMenu
+          editor={null}
+          items={MORE_MENU_ITEMS}
+          locked={false}
+          onRun={onRun}
+          state={state}
+        />
+        <TableMenu
+          editor={null}
+          locked={false}
+          onRequestDeleteTable={onRequestDeleteTable}
+          onRun={onRun}
+          state={state}
+        />
+      </>
+    );
+
+    await userEvent.click(page.getByRole("button", { name: "本文" }));
+    await userEvent.click(page.getByRole("menuitemradio", { name: "見出し1" }));
+    await userEvent.click(page.getByRole("button", { name: "その他の書式" }));
+    await userEvent.click(page.getByRole("menuitem", { name: /^斜体/u }));
+    await userEvent.click(page.getByRole("button", { name: "表の操作" }));
+    await userEvent.click(
+      page.getByRole("menuitem", { name: "ヘッダー行の切り替え" })
+    );
+
+    expect(onRun).not.toHaveBeenCalled();
+    expect(onRequestDeleteTable).not.toHaveBeenCalled();
   });
 });

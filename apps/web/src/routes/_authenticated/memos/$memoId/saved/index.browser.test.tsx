@@ -1,9 +1,15 @@
+import { ORPCError } from "@orpc/client";
 import { memoId } from "@turf-notes/domain";
+import { network } from "virtual:msw";
 import { describe, expect, test } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
 import { renderApp } from "../../../../../mocks/route.test-utils";
-import { defaultMemoDetail } from "../../../../../mocks/rpc";
+import {
+  defaultMemoDetail,
+  mockImpl,
+  rpcMockHandler,
+} from "../../../../../mocks/rpc";
 import "./";
 import "../index";
 import "../edit";
@@ -93,6 +99,71 @@ describe("メモ保存完了画面", () => {
     await expect
       .element(page.getByRole("button", { name: "新規メモ" }))
       .toBeVisible();
+  });
+
+  test("取得が想定外の理由で失敗したら読み込み失敗を出す", async () => {
+    network.use(
+      rpcMockHandler({
+        memos: {
+          detail: mockImpl.memos.detail.handler(() => {
+            throw new ORPCError("INTERNAL_SERVER_ERROR");
+          }),
+        },
+      })
+    );
+
+    await renderApp(`/memos/${validMemoId}/saved`);
+
+    await expect
+      .element(page.getByText(/読み込みに失敗しました。/u))
+      .toBeVisible();
+  });
+
+  test("レース情報が無いメモでも保存内容を出せる", async () => {
+    network.use(
+      rpcMockHandler({
+        memos: {
+          detail: mockImpl.memos.detail.handler(() => ({
+            ...defaultMemoDetail,
+            race: null,
+          })),
+        },
+      })
+    );
+
+    await renderApp(`/memos/${validMemoId}/saved`);
+
+    await expect
+      .element(page.getByText(defaultMemoDetail.heading))
+      .toBeVisible();
+    expect(page.getByText("東京", { exact: true }).elements()).toStrictEqual(
+      []
+    );
+  });
+
+  test("既に別の要素にフォーカスしていれば主ボタンへ移さない", async () => {
+    const outside = document.createElement("button");
+
+    document.body.append(outside);
+    outside.focus();
+
+    try {
+      await renderApp(`/memos/${validMemoId}/saved`);
+      await expect
+        .element(page.getByRole("button", { name: "メモを見る" }))
+        .toBeVisible();
+
+      const { promise, resolve } = Promise.withResolvers<undefined>();
+
+      window.requestAnimationFrame(() => {
+        resolve(undefined);
+      });
+      await promise;
+
+      expect(document.activeElement).toBe(outside);
+    } finally {
+      outside.remove();
+    }
   });
 
   test("存在しないメモと uuid でない id は見つかりませんを出す", async () => {

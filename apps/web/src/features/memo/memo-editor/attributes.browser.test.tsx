@@ -63,7 +63,7 @@ describe("狭いコンテナの属性パネル", () => {
     await expect.element(attrsButton).toHaveAttribute("aria-expanded", "false");
     await expect.element(attrsButton).toHaveFocus();
 
-    await userEvent.click(page.getByRole("button", { name: /ソダシ/u }));
+    await userEvent.click(page.getByRole("button", { name: /^馬 ソダシ/u }));
     await expect
       .element(page.getByRole("button", { name: "タグを追加" }))
       .toHaveFocus();
@@ -71,6 +71,44 @@ describe("狭いコンテナの属性パネル", () => {
     await userEvent.click(page.getByRole("button", { name: "参照 1" }));
     await expect
       .element(page.getByLabelText("参照するメモを検索"))
+      .toHaveFocus();
+  });
+
+  test("パネルを開いたまま別のチップを押すと、その欄へすぐフォーカスする", async () => {
+    await renderEditor(memoWithAttributes(), 800);
+
+    await userEvent.click(
+      page.getByRole("button", { name: /11\/2 東京 11R/u })
+    );
+    await expect.element(page.getByRole("spinbutton").first()).toHaveFocus();
+
+    await userEvent.click(page.getByRole("button", { name: /^馬 ソダシ/u }));
+
+    await expect
+      .element(page.getByRole("button", { name: "タグを追加" }))
+      .toHaveFocus();
+  });
+
+  test("まだ保存していない仮タグのチップからも属性パネルのタグ欄を開く", async () => {
+    await renderEditor(undefined, 800);
+
+    await userEvent.click(page.getByRole("button", { name: "属性" }));
+    await userEvent.click(page.getByRole("button", { name: "タグを追加" }));
+    await userEvent.type(
+      page.getByLabelText("タグを検索・追加"),
+      "イクイノックス{Enter}"
+    );
+    await userEvent.click(page.getByRole("button", { name: "完了" }));
+    await userEvent.click(page.getByRole("button", { name: "属性" }));
+    await userEvent.click(
+      page.getByRole("button", { name: /イクイノックス$/u })
+    );
+
+    await expect
+      .element(page.getByRole("button", { name: "属性" }))
+      .toHaveAttribute("aria-expanded", "true");
+    await expect
+      .element(page.getByRole("button", { name: "タグを追加" }))
       .toHaveFocus();
   });
 

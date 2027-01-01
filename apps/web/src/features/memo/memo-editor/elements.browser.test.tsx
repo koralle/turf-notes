@@ -240,6 +240,33 @@ describe("保存していない変更があるときの離脱", () => {
     await expect.element(page.getByLabelText("本文")).toHaveFocus();
   });
 
+  test("ブロック前にフォーカスしていた要素が消えていたら、編集を続けるでタイトルに戻る", async () => {
+    await renderEditor();
+
+    await replaceBody("道中で力みが出た。");
+    const back = page.getByRole("button", { name: "戻る" }).element();
+
+    if (!(back instanceof HTMLElement)) {
+      throw new TypeError("戻るボタンが見つからない");
+    }
+
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+
+    svg.setAttribute("tabindex", "0");
+    document.body.append(svg);
+    svg.focus();
+    // click() はフォーカスを移さないので、SVG にフォーカスがある状態で遷移が起きる。
+    back.click();
+
+    await expect
+      .element(page.getByText("保存していない変更があります。"))
+      .toBeVisible();
+    svg.remove();
+    await userEvent.click(page.getByRole("button", { name: "編集を続ける" }));
+
+    await expect.element(page.getByLabelText("タイトル")).toHaveFocus();
+  });
+
   test("何も変えていなければ、戻るでそのまま移動する", async () => {
     await renderEditor();
 
