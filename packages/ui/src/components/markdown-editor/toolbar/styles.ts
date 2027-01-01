@@ -1,6 +1,6 @@
 import { css } from "styled-system/css";
 
-/** PC のツールバー。紙面に直に置き、内側の余白ぶんだけ罫線を引く。 */
+/** PC のツールバー。紙面に直に置き、罫線は紙面いっぱいに引く（字頭は内側の余白で揃える）。 */
 export const desktopToolbar = css({
   alignItems: "center",
   bg: "bgSurface",
@@ -10,10 +10,9 @@ export const desktopToolbar = css({
   display: "none",
   flexWrap: "nowrap",
   gap: "md",
-  mx: "lg",
   overflowX: "auto",
   overscrollBehaviorX: "contain",
-  px: "xs",
+  px: "xl",
   py: "sm",
   position: "sticky",
   top: 0,
