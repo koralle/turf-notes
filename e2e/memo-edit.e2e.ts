@@ -56,6 +56,9 @@ editorTest.describe("メモを編集する", { session: "me" }, () => {
       await browser.reload();
       await screen.getByRole("heading", editedTitle).waitFor();
       await screen.getByRole("button", "メモを見る").tap();
+      await screen
+        .getByRole("button", "その他の操作", { visible: true })
+        .waitFor();
       await screen.getByRole("heading", editedTitle).waitFor();
 
       await expect(screen.getByRole("heading", editedTitle)).toBeVisible();
