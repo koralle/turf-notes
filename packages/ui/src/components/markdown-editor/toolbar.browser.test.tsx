@@ -273,7 +273,9 @@ describe("MarkdownEditor のその他のツールバー操作", () => {
     // RAC の Tooltip はポインタ操作のモダリティが必要なので、先にクリックしてから hover する。
     await userEvent.click(page.getByRole("textbox", { name: "本文" }));
     await userEvent.hover(page.getByRole("button", { name: "太字" }));
-    await expect.element(page.getByText("⌘B")).toBeVisible();
+    await expect
+      .element(page.getByRole("tooltip", { name: /^太字 (?:⌘B|Ctrl\+B)$/u }))
+      .toBeVisible();
   });
 
   test("メニューを閉じると本文へフォーカスが戻り、トリガーにリングが残らない", async () => {
