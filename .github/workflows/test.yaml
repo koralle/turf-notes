@@ -70,15 +70,22 @@ jobs:
           path: ~/.cache/ms-playwright
           # yamllint disable-line rule:line-length
           key: playwright-vitest-shell-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Restore Playwright apt font cache
+        id: apt-fonts
+        # yamllint disable-line rule:line-length
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/turf-notes-apt-fonts
+          key: apt-fonts-${{ runner.os }}-${{ runner.arch }}-noble
       - name: Install Playwright system dependencies
-        # 素の ubuntu-24.04 で足りないのはフォント系だけなので apt-get update（8秒前後）を省き、
-        # 古いリスト等で入らなければ従来の install-deps にフォールバックする。
-        run: |
-          sudo apt-get install -y --no-install-recommends \
-            fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf \
-            fonts-unifont fonts-wqy-zenhei xfonts-cyrillic \
-            xfonts-encodings xfonts-scalable xfonts-utils ||
-            pnpm --filter @turf-notes/ui exec playwright install-deps chromium
+        run: bash .github/scripts/install-playwright-deps.sh
+      - name: Save Playwright apt font cache
+        if: steps.apt-fonts.outputs.cache-hit != 'true'
+        # yamllint disable-line rule:line-length
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/turf-notes-apt-fonts
+          key: ${{ steps.apt-fonts.outputs.cache-primary-key }}
       - name: Install Playwright browser
         if: steps.playwright-browsers.outputs.cache-hit != 'true'
         # yamllint disable-line rule:line-length
@@ -126,12 +133,7 @@ jobs:
           # yamllint disable-line rule:line-length
           key: playwright-vitest-shell-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Install Playwright system dependencies
-        run: |
-          sudo apt-get install -y --no-install-recommends \
-            fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf \
-            fonts-unifont fonts-wqy-zenhei xfonts-cyrillic \
-            xfonts-encodings xfonts-scalable xfonts-utils ||
-            pnpm --filter @turf-notes/web exec playwright install-deps chromium
+        run: bash .github/scripts/install-playwright-deps.sh
       - name: Install Playwright browser
         if: steps.playwright-browsers.outputs.cache-hit != 'true'
         # yamllint disable-line rule:line-length
@@ -264,7 +266,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
       # e2e エンジンはブラウザを初回実行時に取得するため、同じ lockfile なら
-      # 再取得しないようキャッシュする。システムライブラリはキャッシュできない。
+      # 再取得しないようキャッシュする。
       - name: Restore Playwright browser cache
         id: playwright-browsers
         # yamllint disable-line rule:line-length
@@ -273,13 +275,15 @@ jobs:
           path: ~/.cache/ms-playwright
           # yamllint disable-line rule:line-length
           key: playwright-browsers-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Restore Playwright apt font cache
+        # フォントの .deb キャッシュの保存は ui ジョブだけが行う。
+        # yamllint disable-line rule:line-length
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/turf-notes-apt-fonts
+          key: apt-fonts-${{ runner.os }}-${{ runner.arch }}-noble
       - name: Install Playwright system dependencies
-        run: |
-          sudo apt-get install -y --no-install-recommends \
-            fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf \
-            fonts-unifont fonts-wqy-zenhei xfonts-cyrillic \
-            xfonts-encodings xfonts-scalable xfonts-utils ||
-            pnpm --filter @turf-notes/web exec playwright install-deps chromium
+        run: bash .github/scripts/install-playwright-deps.sh
       - name: Install Playwright browser
         if: steps.playwright-browsers.outputs.cache-hit != 'true'
         run: pnpm exec e2e-web install chromium
