@@ -132,6 +132,13 @@ jobs:
           path: ~/.cache/ms-playwright
           # yamllint disable-line rule:line-length
           key: playwright-vitest-shell-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Restore Playwright apt font cache
+        # フォントの .deb キャッシュの保存は ui ジョブだけが行う。
+        # yamllint disable-line rule:line-length
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/turf-notes-apt-fonts
+          key: apt-fonts-${{ runner.os }}-${{ runner.arch }}-noble-v3
       - name: Install Playwright system dependencies
         run: bash .github/scripts/install-playwright-deps.sh
       - name: Install Playwright browser

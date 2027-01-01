@@ -23,10 +23,11 @@ if [ "$missing" -eq 0 ]; then
   exit 0
 fi
 
-# キャッシュした .deb があればローカルから入れる（ネットワーク不要）。失敗したら取得に戻る。
+# キャッシュした .deb があれば dpkg -i でローカルから入れる（apt-get とは違いネットワークを一切使わない）。
+# 依存順は一括指定で解決される。失敗したら取得に戻る。
 shopt -s nullglob
 debs=("$debs_dir"/*.deb)
-if [ "${#debs[@]}" -gt 0 ] && sudo apt-get install -y --no-install-recommends "${debs[@]}"; then
+if [ "${#debs[@]}" -gt 0 ] && sudo dpkg -i "${debs[@]}"; then
   exit 0
 fi
 
