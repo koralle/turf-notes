@@ -311,8 +311,8 @@ describe("Button", () => {
     const labelRect = range.getBoundingClientRect();
     const buttonRect = button.getBoundingClientRect();
 
-    const labelCenterX = (labelRect?.left ?? 0) + (labelRect?.width ?? 0) / 2;
-    const labelCenterY = (labelRect?.top ?? 0) + (labelRect?.height ?? 0) / 2;
+    const labelCenterX = labelRect.left + labelRect.width / 2;
+    const labelCenterY = labelRect.top + labelRect.height / 2;
     const buttonCenterX = buttonRect.left + buttonRect.width / 2;
     const buttonCenterY = buttonRect.top + buttonRect.height / 2;
 

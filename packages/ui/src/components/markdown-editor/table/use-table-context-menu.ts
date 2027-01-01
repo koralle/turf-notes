@@ -116,7 +116,7 @@ export const useTableContextMenu = (
       const rect = target.getBoundingClientRect();
       const pointerX = rect.left + x;
       const pointerY = rect.top + y;
-      let cell: HTMLElement | null = null;
+      let cell: HTMLElement | null;
       let clientX = pointerX;
       let clientY = pointerY;
 

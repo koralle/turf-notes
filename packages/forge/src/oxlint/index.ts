@@ -74,22 +74,44 @@ const sharedConfig = defineConfig({
 });
 
 export const lintConfig = defineConfig({
-  // Oxlint の既定は correctness を warning で有効にする。warning は `pnpm check` を落とさないので、
-  // プリセットが名前で指定していない correctness ルール（新しい版で増える分を含む）も error にする。
-  categories: { correctness: "deny" },
+  // 全カテゴリ（nursery・restriction を含む）を deny にする。プリセットで明示的に off な
+  // ルールと、各 override で理由を書いて外したものだけを個別ルール指定で除外する。
+  categories: {
+    correctness: "deny",
+    suspicious: "deny",
+    pedantic: "deny",
+    perf: "deny",
+    style: "deny",
+    restriction: "deny",
+    nursery: "deny",
+  },
   extends: [sharedConfig],
   // Oxlint は extends した設定の ignorePatterns を継承しない。
   ignorePatterns: [
-    ...(core.ignorePatterns ?? []),
+    ...core.ignorePatterns,
     "**/.agents/skills/**",
     "**/styled-system/**",
   ],
   jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
-  options: { typeAware: true, typeCheck: true },
+  options: {
+    typeAware: true,
+    typeCheck: true,
+    // warn のまま残っているルールやプラグインの warning も `pnpm check` を落とす。
+    denyWarnings: true,
+    // 効いていない oxlint-disable は error にする。eslint-disable は信用しない。
+    reportUnusedDisableDirectives: "deny",
+    respectEslintDisableDirectives: false,
+  },
   rules: {
     "vite-plus/prefer-vite-plus-imports": "error",
   },
   overrides: [
+    {
+      // TS の名前解決は typeCheck が担う。no-undef は型宣言を誤検出するため TS では切る
+      // （JS ファイルでは nursery カテゴリとして有効のまま）。
+      files: ["**/*.{ts,tsx,mts,cts}"],
+      rules: { "no-undef": "off" },
+    },
     {
       files: ["apps/web/**"],
       plugins: reactConfig.plugins,
@@ -114,7 +136,7 @@ export const lintConfig = defineConfig({
         // 型情報（parserServices）を要るので oxlint では何も見ない。oxlint の jsPlugin に
         // 型が渡るようになったら戻す。
         "@tanstack/query/no-void-query-fn": "off",
-        // React Doctor の TanStack Query ルール。doctor は advisory で回しているので、
+        // React Doctor の TanStack Query ルール。二重に指摘しないよう
         // doctor.config.ts 側を off にしてここで error として止める。rest destructuring と
         // stable QueryClient は @tanstack/query 側と同じなのでそちらに任せる。
         "react-doctor/query-destructure-result": "error",
@@ -153,7 +175,7 @@ export const lintConfig = defineConfig({
       },
     },
     ...reactOverrides,
-    ...(tanstack.overrides ?? []),
+    ...tanstack.overrides,
     {
       // readonly は型にしか現れず実行時の値は入力と同一なので、valibot の検証では示せない。
       files: ["packages/domain/src/readonly.ts"],

@@ -4,7 +4,7 @@ import ultracite from "ultracite/oxfmt";
 export const fmtConfig = defineConfig({
   ...ultracite,
   ignorePatterns: [
-    ...(ultracite.ignorePatterns ?? []),
+    ...ultracite.ignorePatterns,
     // エージェントの実行時状態とスキル配置物。リポジトリの整形対象ではない
     "**/.agents/**",
     "**/.pi/**",

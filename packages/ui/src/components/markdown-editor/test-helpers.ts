@@ -99,7 +99,7 @@ export const buttonVisual = (element: Element) => {
 
 export const tableTextMatrix = (container: ParentNode): string[][] =>
   [...container.querySelectorAll("tr")].map((row) =>
-    [...row.children].map((cell) => cell.textContent?.trim() ?? "")
+    [...row.children].map((cell) => cell.textContent.trim())
   );
 
 export const openTableMenu = async () => {

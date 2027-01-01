@@ -32,7 +32,11 @@ jobs:
       - uses: ./.github/composite-actions/cache-and-install
       # 設定は apps/web と packages/ui を指すが、Action は既定で
       # `--project "*"` を渡してしまうので明示する。
+      # Action の既定は advisory（blocking: none）かつ差分のみ（scope: changed）で、
+      # doctor.config.ts の厳格な設定を上書きするため、ここで明示的に締める。
       # yamllint disable-line rule:line-length
       - uses: millionco/react-doctor@695e46eee203a5d1855020191aa7e9c010a1250e # v2.4.0
         with:
+          blocking: warning
           project: apps/web,packages/ui
+          scope: full

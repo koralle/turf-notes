@@ -57,8 +57,8 @@ describe("MarkdownEditor のリンク編集後のキャレット・範囲選択�
     const anchor = screen.container.querySelector("a");
 
     expect({
-      hasA: paragraph?.textContent?.includes("A") === true,
-      hasX: paragraph?.textContent?.includes("x") === true,
+      hasA: paragraph?.textContent.includes("A") === true,
+      hasX: paragraph?.textContent.includes("x") === true,
       href: anchor?.getAttribute("href"),
     }).toStrictEqual({
       hasA: true,

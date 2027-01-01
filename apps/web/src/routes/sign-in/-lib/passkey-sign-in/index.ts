@@ -18,7 +18,7 @@ export async function signInWithPasskey(): Promise<PasskeySignInOutcome> {
 
   const { error } = result;
 
-  if (error === null || error === undefined) {
+  if (error === null) {
     return "signed-in";
   }
 

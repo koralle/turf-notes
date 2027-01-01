@@ -1,4 +1,4 @@
-import type { FocusEvent, ReactNode } from "react";
+import type { ComponentProps, FocusEvent, ReactNode } from "react";
 import {
   FieldError,
   Input,
@@ -60,6 +60,56 @@ export interface TextFieldProps {
   value?: string | undefined;
 }
 
+type RootAttributes = Pick<
+  ComponentProps<typeof AriaTextField>,
+  | "autoFocus"
+  | "defaultValue"
+  | "id"
+  | "isDisabled"
+  | "isRequired"
+  | "onBlur"
+  | "onChange"
+  | "value"
+>;
+
+const rootAttributesOf = (props: TextFieldProps): RootAttributes => {
+  const result: RootAttributes = {};
+
+  if (props.autoFocus !== undefined) {
+    result.autoFocus = props.autoFocus;
+  }
+
+  if (props.defaultValue !== undefined) {
+    result.defaultValue = props.defaultValue;
+  }
+
+  if (props.id !== undefined) {
+    result.id = props.id;
+  }
+
+  if (props.isDisabled !== undefined) {
+    result.isDisabled = props.isDisabled;
+  }
+
+  if (props.onBlur !== undefined) {
+    result.onBlur = props.onBlur;
+  }
+
+  if (props.required !== undefined) {
+    result.isRequired = props.required;
+  }
+
+  if (props.onChange !== undefined) {
+    result.onChange = props.onChange;
+  }
+
+  if (props.value !== undefined) {
+    result.value = props.value;
+  }
+
+  return result;
+};
+
 const FieldInput = (props: TextFieldProps) => (
   <Input
     {...(props.ariaDescribedBy === undefined
@@ -92,6 +142,26 @@ const FieldInput = (props: TextFieldProps) => (
   />
 );
 
+const FieldLabel = ({
+  label,
+  name,
+  ariaLabel,
+}: {
+  label: string | undefined;
+  name: string | undefined;
+  ariaLabel: string | undefined;
+}) => {
+  if (label !== undefined) {
+    return <Label className={visibleLabel}>{label}</Label>;
+  }
+
+  if (ariaLabel === undefined) {
+    return <Label className={hiddenLabel}>{name ?? "入力欄"}</Label>;
+  }
+
+  return null;
+};
+
 /**
  * 1行入力の土台。ラベル・エラー・ヒントの並びと入力欄の見た目をここに寄せ、
  * 値と制御はアプリ側に残す。タイトル／本文欄もこの土台の上に立つ。
@@ -101,26 +171,14 @@ export const TextField = (props: TextFieldProps) => (
     className={
       props.className === undefined ? block : cx(block, props.className)
     }
-    {...(props.autoFocus === undefined ? {} : { autoFocus: props.autoFocus })}
-    {...(props.defaultValue === undefined
-      ? {}
-      : { defaultValue: props.defaultValue })}
-    {...(props.id === undefined ? {} : { id: props.id })}
-    {...(props.isDisabled === undefined
-      ? {}
-      : { isDisabled: props.isDisabled })}
     isInvalid={props.error !== undefined}
-    {...(props.onBlur === undefined ? {} : { onBlur: props.onBlur })}
-    {...(props.required === undefined ? {} : { isRequired: props.required })}
-    {...(props.onChange === undefined ? {} : { onChange: props.onChange })}
-    {...(props.value === undefined ? {} : { value: props.value })}
+    {...rootAttributesOf(props)}
   >
-    {props.label === undefined ? null : (
-      <Label className={visibleLabel}>{props.label}</Label>
-    )}
-    {props.label === undefined && props["aria-label"] === undefined ? (
-      <Label className={hiddenLabel}>{props.name ?? "入力欄"}</Label>
-    ) : null}
+    <FieldLabel
+      ariaLabel={props["aria-label"]}
+      label={props.label}
+      name={props.name}
+    />
     <FieldInput {...props} />
     {props.error === undefined ? null : (
       <FieldError

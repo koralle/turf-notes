@@ -199,7 +199,7 @@ describe("表の見た目と右クリックメニュー", () => {
       page
         .getByRole("menuitem")
         .elements()
-        .map((item) => item.textContent?.trim())
+        .map((item) => item.textContent.trim())
     ).toStrictEqual([
       "行を上に追加",
       "行を下に追加",
