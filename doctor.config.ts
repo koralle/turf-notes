@@ -39,5 +39,16 @@ export default defineConfig({
     "react-doctor/activity-wraps-effect-heavy-subtree": "error",
     "react-doctor/forwarded-set-state-in-effect": "error",
     "react-doctor/no-controlled-selection-focus-effect": "error",
+    // TanStack Query の 9 ルールは Oxlint（jsPlugin）側が正。doctor は advisory で
+    // 回していて落とせないので、二重に指摘しないようここでは切る。
+    "react-doctor/query-destructure-result": "off",
+    "react-doctor/query-floating-mutate-async": "off",
+    "react-doctor/query-mutation-missing-invalidation": "off",
+    "react-doctor/query-no-mutation-in-effect-as-read": "off",
+    "react-doctor/query-no-query-in-effect": "off",
+    "react-doctor/query-no-rest-destructuring": "off",
+    "react-doctor/query-no-usequery-for-mutation": "off",
+    "react-doctor/query-no-void-query-fn": "off",
+    "react-doctor/query-stable-query-client": "off",
   },
 });

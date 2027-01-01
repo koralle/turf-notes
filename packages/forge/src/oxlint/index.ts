@@ -96,6 +96,7 @@ export const lintConfig = defineConfig({
       jsPlugins: [
         ...pandaWebConfig.jsPlugins,
         { name: "@tanstack/query", specifier: "@tanstack/eslint-plugin-query" },
+        { name: "react-doctor", specifier: "oxlint-plugin-react-doctor" },
       ],
       rules: {
         ...reactConfig.rules,
@@ -113,6 +114,17 @@ export const lintConfig = defineConfig({
         // 型情報（parserServices）を要るので oxlint では何も見ない。oxlint の jsPlugin に
         // 型が渡るようになったら戻す。
         "@tanstack/query/no-void-query-fn": "off",
+        // React Doctor の TanStack Query ルール。doctor は advisory で回しているので、
+        // doctor.config.ts 側を off にしてここで error として止める。
+        "react-doctor/query-destructure-result": "error",
+        "react-doctor/query-floating-mutate-async": "error",
+        "react-doctor/query-mutation-missing-invalidation": "error",
+        "react-doctor/query-no-mutation-in-effect-as-read": "error",
+        "react-doctor/query-no-query-in-effect": "error",
+        "react-doctor/query-no-rest-destructuring": "error",
+        "react-doctor/query-no-usequery-for-mutation": "error",
+        "react-doctor/query-no-void-query-fn": "error",
+        "react-doctor/query-stable-query-client": "error",
       },
     },
     {
