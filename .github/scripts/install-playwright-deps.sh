@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Playwright のシステム依存を用意する。
 # 素の ubuntu-24.04 で足りないのはフォント系だけなので、.deb をキャッシュして
-# 次回からは apt のミラー通信（遅い台では 2 分以上かかることがある）を通さずローカルから入れる。
+# 次回からは apt のミラー通信（priority:1 の Azure ミラーが台によって停滞する）を通さずローカルから入れる。
 set -euo pipefail
 
 debs_dir="$HOME/.cache/turf-notes-apt-fonts"
@@ -30,17 +30,29 @@ if [ "${#debs[@]}" -gt 0 ] && sudo apt-get install -y --no-install-recommends "$
   exit 0
 fi
 
-# apt-get install はインストール後に .deb を消すので、非 root の apt-get download で .deb を取得し、
-# runner 所有の .deb だけを debs_dir に残す（apt-get の timeout 超過や失敗時は後段のフォールバックへ）。
+# apt-mirrors.txt の priority:1（azure.archive.ubuntu.com）を避け、公式 HTTPS ミラーだけを指定する。
+# 非 root の apt-get download で .deb を取得し、runner 所有の .deb だけを debs_dir に残してキャッシュに載せる。
 tmp_dir=$(mktemp -d)
 trap 'rm -rf "$tmp_dir"' EXIT
-mkdir -p "$debs_dir"
-if (cd "$tmp_dir" && timeout 90 apt-get download "${packages[@]}"); then
-  cp "$tmp_dir"/*.deb "$debs_dir"/
-  if sudo apt-get install -y --no-install-recommends "${debs_dir}"/*.deb; then
-    exit 0
-  fi
+sources_file="$tmp_dir/sources.list"
+lists_dir="$tmp_dir/lists"
+mkdir -p "$lists_dir/partial" "$tmp_dir/debs/partial" "$debs_dir"
+printf 'deb https://archive.ubuntu.com/ubuntu noble main universe\n' > "$sources_file"
+printf 'deb https://archive.ubuntu.com/ubuntu noble-updates main universe\n' >> "$sources_file"
+
+apt_opts=(
+  -o "Dir::Etc::sourcelist=$sources_file"
+  -o "Dir::Etc::sourceparts=-"
+  -o "Dir::State::lists=$lists_dir"
+  -o "APT::Sandboxes::User=root"
+)
+
+if sudo apt-get "${apt_opts[@]}" update &&
+  (cd "$tmp_dir/debs" && timeout -k 10 60 apt-get "${apt_opts[@]}" download "${packages[@]}") &&
+  cp "$tmp_dir"/debs/*.deb "$debs_dir"/ &&
+  sudo apt-get install -y --no-install-recommends "${debs_dir}"/*.deb; then
+  exit 0
 fi
 
-# 古いパッケージリスト等で入らなければ、apt-get update を含む従来の手順に戻す。
+# それでも入らなければ、従来の install-deps に戻す。
 pnpm --filter @turf-notes/web exec playwright install-deps chromium
