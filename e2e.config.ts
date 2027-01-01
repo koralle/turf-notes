@@ -1,16 +1,15 @@
 import { web } from "@e2e-dev/web";
+import { gateway } from "ai";
 import { defineConfig } from "e2e";
-import { opencodeConsole } from "e2e/oauth/opencode-console";
 
 import { codegen } from "./e2e/services/codegen";
 import { db, e2eUser } from "./e2e/services/db";
 
 export default defineConfig({
-  // OpenCode Console のサブスクで動かす（`pnpm exec e2e login opencode-console`）。
-  // Go のサブスクなら `go/deepseek-v4.1-flash` のように `go/` を付ける。
+  // Vercel AI Gateway 経由で動かす（`AI_GATEWAY_API_KEY` か Vercel OIDC が要る）。
   agents: {
     default: {
-      model: opencodeConsole("deepseek-v4.1-flash"),
+      model: gateway("deepseek/deepseek-v4.1-flash-1214"),
     },
   },
   tests: "e2e/**/*.e2e.ts",

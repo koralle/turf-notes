@@ -62,6 +62,8 @@ describe("サイドバー", { session: "me" }, () => {
     await expect(screen.getByText("最近のタグ", { visible: true })).toHaveCount(
       0
     );
-    await expect(screen.getByRole("link", "新規メモ")).toBeVisible();
+    await expect(
+      screen.getByRole("banner").getByRole("link", "新規メモ")
+    ).toBeVisible();
   });
 });
