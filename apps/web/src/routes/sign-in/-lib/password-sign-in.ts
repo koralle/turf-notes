@@ -12,7 +12,7 @@ export async function signInWithPassword(value: SignInFormSchema) {
       throw new Error(resolveTransportErrorMessage(error), { cause: error });
     });
 
-  if (result.error !== null && result.error !== undefined) {
+  if (result.error !== null) {
     throw new Error(resolvePasswordErrorMessage(result.error), {
       cause: result.error,
     });

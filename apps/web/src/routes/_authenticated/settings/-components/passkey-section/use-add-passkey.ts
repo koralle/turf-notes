@@ -16,7 +16,7 @@ export const useAddPasskey = () => {
       );
 
       // Better Auth は失敗を返り値で返すので、他の mutation と同じく例外に揃える。
-      if (result.error !== null && result.error !== undefined) {
+      if (result.error !== null) {
         throw new Error("passkey-add-failed");
       }
 

@@ -105,11 +105,11 @@ describe("TagPickerInlineCore", () => {
     await expect.element(page.getByText("最近使ったタグ")).toBeVisible();
 
     const names = [...document.querySelectorAll("button")].map((button) =>
-      button.textContent?.trim()
+      button.textContent.trim()
     );
 
     const at = (label: string) =>
-      names.findIndex((name) => name?.includes(label));
+      names.findIndex((name) => name.includes(label));
 
     // 展開(950) の方が イクイノックス(900) より前。
     expect(at("展開")).toBeLessThan(at("イクイノックス"));
@@ -381,11 +381,11 @@ describe("TagPickerInlineCore", () => {
     );
 
     const names = [...document.querySelectorAll("button")].map((button) =>
-      button.textContent?.trim()
+      button.textContent.trim()
     );
 
-    expect(names.findIndex((name) => name?.includes("展開"))).toBeGreaterThan(
-      names.findIndex((name) => name?.includes("ソダシ"))
+    expect(names.findIndex((name) => name.includes("展開"))).toBeGreaterThan(
+      names.findIndex((name) => name.includes("ソダシ"))
     );
   });
 

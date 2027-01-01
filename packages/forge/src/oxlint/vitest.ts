@@ -4,7 +4,7 @@ import vitest from "ultracite/oxlint/vitest";
 // ultracite/oxlint/vitest は overrides でルールを有効にするため、extends 側からは
 // 上書きできない（プリセットの error が勝つ）。
 export const vitestConfig = defineConfig({
-  overrides: (vitest.overrides ?? []).map((override) => ({
+  overrides: vitest.overrides.map((override) => ({
     ...override,
     rules: {
       ...override.rules,

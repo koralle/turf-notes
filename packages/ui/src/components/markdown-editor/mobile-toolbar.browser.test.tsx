@@ -23,8 +23,7 @@ describe("MarkdownEditor の書式バー（モバイル）", () => {
     }
 
     const labels = [...toolbar.querySelectorAll("button")].map(
-      (button) =>
-        button.getAttribute("aria-label") ?? button.textContent?.trim()
+      (button) => button.getAttribute("aria-label") ?? button.textContent.trim()
     );
 
     expect(labels).toStrictEqual([

@@ -9,38 +9,17 @@ export default defineConfig({
   },
   // スコア API へ診断（ファイルパスと指摘文）を送らない。CI でも同じ設定で走らせる。
   noScore: true,
-  // いまは指摘を直さず advisory で回す。落ち着いたら warning / error に締める。
-  blocking: "none",
-  // oxlint 由来（ported）のルールは Oxlint 側の設定が正。既定で外し、
-  // Oxlint で拾えないものだけ rules で戻す。
-  // rules list は customRulesOnly を反映しない（port 元ルールは既定値のまま出る）。
-  customRulesOnly: true,
+  // warning でも CI を落とす。
+  blocking: "warning",
+  // インラインの disable コメントで指摘を消させない。
+  respectInlineDisables: false,
+  // 既定で有効なルールに加え、個別に指定したルールを有効にする（Oxlint 側と被るものは off）。
+  customRulesOnly: false,
   rules: {
-    // Oxlint では off / nursery のままにしているルール。
-    "react-doctor/no-autofocus": "warn",
-    "react-doctor/no-unknown-property": "warn",
-    "react-doctor/only-export-components": "warn",
-    "react-doctor/forward-ref-uses-ref": "warn",
-    "react-doctor/require-render-return": "error",
-    "react-doctor/jsx-no-jsx-as-prop": "warn",
-    "react-doctor/jsx-no-new-array-as-prop": "warn",
-    "react-doctor/jsx-no-new-function-as-prop": "warn",
-    "react-doctor/jsx-no-new-object-as-prop": "warn",
-    // Oxlint に同じルールが無い状態・購読系。
-    "react-doctor/no-adjust-state-on-prop-change": "warn",
-    "react-doctor/no-chain-state-updates": "warn",
-    "react-doctor/no-derived-state": "warn",
-    "react-doctor/no-event-handler": "warn",
-    "react-doctor/no-initialize-state": "warn",
-    "react-doctor/no-pass-data-to-parent": "warn",
-    "react-doctor/no-pass-live-state-to-parent": "warn",
-    "react-doctor/no-reset-all-state-on-prop-change": "warn",
-    // useEffect の非理想的な使い方を絞る既定 off のルール。
-    "react-doctor/activity-wraps-effect-heavy-subtree": "error",
+    // 既定で off のルールのうち、有効にする 2 つ。
     "react-doctor/forwarded-set-state-in-effect": "error",
     "react-doctor/no-controlled-selection-focus-effect": "error",
-    // TanStack Query の 9 ルールは Oxlint（jsPlugin）側が正。doctor は advisory で
-    // 回していて落とせないので、二重に指摘しないようここでは切る。
+    // TanStack Query の 9 ルールは Oxlint（jsPlugin）側が正。ここでは二重に指摘しない。
     "react-doctor/query-destructure-result": "off",
     "react-doctor/query-floating-mutate-async": "off",
     "react-doctor/query-mutation-missing-invalidation": "off",
@@ -68,5 +47,12 @@ export default defineConfig({
     "react-doctor/tanstack-start-missing-scripts": "error",
     // 上流で廃止済み（recommendation が "Retired:"）。動かす先が無いので切る。
     "react-doctor/tanstack-start-no-direct-fetch-in-loader": "off",
+  },
+  // design タグと test / story ファイルも既定では CI ゲートから外れるので、対象に含める。
+  surfaces: {
+    ciFailure: {
+      includeTags: ["design"],
+      includeFileContexts: ["test", "story"],
+    },
   },
 });

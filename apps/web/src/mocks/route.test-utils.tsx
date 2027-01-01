@@ -12,15 +12,8 @@ import { routeTree } from "../routeTree.gen";
 const TestShell = ({ children }: { children: ReactNode }) =>
   createElement(Fragment, null, children);
 
-const queryClientOf = (router: ReturnType<typeof getRouter>): QueryClient => {
-  const queryClient = router.options.context?.queryClient;
-
-  if (queryClient === undefined) {
-    throw new Error("ルーターに QueryClient がありません");
-  }
-
-  return queryClient;
-};
+const queryClientOf = (router: ReturnType<typeof getRouter>): QueryClient =>
+  router.options.context.queryClient;
 
 /**
  * 実際の routeTree と同じ router で画面を描く。

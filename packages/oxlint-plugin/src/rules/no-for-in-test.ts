@@ -15,7 +15,7 @@ const message =
   "test() を for 文で回さない。パラメータ化には test.for（フィクスチャなしなら test.each）を使う。";
 
 const isDescribeCallee = (callee: AstParent | undefined): boolean => {
-  if (callee === undefined || callee === null) {
+  if (callee === undefined) {
     return false;
   }
 

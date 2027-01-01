@@ -106,7 +106,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
   // 上部バーを出す画面はルート側の宣言を正本にする（経路の追加でここを直し忘れない）。
   const isTopLevel = useRouterState({
     select: (state) =>
-      state.matches.some((match) => match.staticData?.topBar === true),
+      state.matches.some((match) => match.staticData.topBar === true),
   });
 
   return (
