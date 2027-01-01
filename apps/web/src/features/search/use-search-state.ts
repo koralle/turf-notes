@@ -54,7 +54,12 @@ export const useSearchState = (search: string): SearchState => {
 
   const subscribe = useCallback(
     (onChange: () => void) =>
-      queryClient.getQueryCache().subscribe(() => {
+      queryClient.getQueryCache().subscribe((event) => {
+        // 読むのは query の状態だけなので、observer の出入りでは通知しない。
+        if (event.type !== "updated") {
+          return;
+        }
+
         // 取得の開始・完了は描画中にも起きるので、通知を次のタスクへ逃がす。
         notifyManager.schedule(onChange);
       }),

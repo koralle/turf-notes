@@ -1,3 +1,4 @@
+import pluginQuery from "@tanstack/eslint-plugin-query";
 import { defineConfig } from "oxlint";
 import antiSlop from "ultracite/oxlint/anti-slop";
 import core from "ultracite/oxlint/core";
@@ -92,10 +93,26 @@ export const lintConfig = defineConfig({
     {
       files: ["apps/web/**"],
       plugins: reactConfig.plugins,
-      jsPlugins: pandaWebConfig.jsPlugins,
+      jsPlugins: [
+        ...pandaWebConfig.jsPlugins,
+        { name: "@tanstack/query", specifier: "@tanstack/eslint-plugin-query" },
+      ],
       rules: {
         ...reactConfig.rules,
         ...pandaWebConfig.rules,
+        ...pluginQuery.configs.recommended.rules,
+        // warning は `pnpm check` を落とさないので error に揃える。
+        "@tanstack/query/no-rest-destructuring": "error",
+        "@tanstack/query/no-unfiltered-cache-subscribe": "error",
+        // recommended 外だが、query の定義を hook と同居させない規約として使う。
+        "@tanstack/query/prefer-query-options": "error",
+        // 順序を揃えるだけでバグは捕まえない。fix が他のルールの fix と重なると
+        // 余分な空白が残るため使わない。
+        "@tanstack/query/infinite-query-property-order": "off",
+        "@tanstack/query/mutation-property-order": "off",
+        // 型情報（parserServices）を要るので oxlint では何も見ない。oxlint の jsPlugin に
+        // 型が渡るようになったら戻す。
+        "@tanstack/query/no-void-query-fn": "off",
       },
     },
     {
