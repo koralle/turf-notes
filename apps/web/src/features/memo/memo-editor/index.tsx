@@ -40,6 +40,7 @@ import {
   startTransition,
   useCallback,
   useEffect,
+  useEffectEvent,
   useId,
   useMemo,
   useRef,
@@ -1014,10 +1015,8 @@ const useDraftSubmission = ({
     });
   };
 
-  const submitDraftRef = useRef(submitDraft);
-
-  useEffect(() => {
-    submitDraftRef.current = submitDraft;
+  const submitDraftOnShortcut = useEffectEvent(() => {
+    submitDraft();
   });
 
   useEffect(() => {
@@ -1040,7 +1039,7 @@ const useDraftSubmission = ({
         return;
       }
 
-      submitDraftRef.current();
+      submitDraftOnShortcut();
     };
 
     window.addEventListener("keydown", onKeyDown);
