@@ -50,5 +50,23 @@ export default defineConfig({
     "react-doctor/query-no-usequery-for-mutation": "off",
     "react-doctor/query-no-void-query-fn": "off",
     "react-doctor/query-stable-query-client": "off",
+    // TanStack Start は Oxlint の jsPlugin で発火する 11 ルールだけ切る。
+    // 残りの 3 つは Oxlint 側では動かないのでここで error にする。
+    "react-doctor/tanstack-start-loader-parallel-fetch": "off",
+    "react-doctor/tanstack-start-no-anchor-element": "off",
+    "react-doctor/tanstack-start-no-dynamic-server-fn-import": "off",
+    "react-doctor/tanstack-start-no-navigate-in-render": "off",
+    "react-doctor/tanstack-start-no-secrets-in-loader": "off",
+    "react-doctor/tanstack-start-no-use-server-in-handler": "off",
+    "react-doctor/tanstack-start-no-useeffect-fetch": "off",
+    "react-doctor/tanstack-start-redirect-in-try-catch": "off",
+    "react-doctor/tanstack-start-route-property-order": "off",
+    "react-doctor/tanstack-start-server-fn-method-order": "off",
+    "react-doctor/tanstack-start-server-fn-validate-input": "off",
+    "react-doctor/tanstack-start-get-mutation": "error",
+    "react-doctor/tanstack-start-missing-head-content": "error",
+    "react-doctor/tanstack-start-missing-scripts": "error",
+    // 上流で廃止済み（recommendation が "Retired:"）。動かす先が無いので切る。
+    "react-doctor/tanstack-start-no-direct-fetch-in-loader": "off",
   },
 });

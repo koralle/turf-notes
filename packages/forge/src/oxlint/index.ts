@@ -115,16 +115,29 @@ export const lintConfig = defineConfig({
         // 型が渡るようになったら戻す。
         "@tanstack/query/no-void-query-fn": "off",
         // React Doctor の TanStack Query ルール。doctor は advisory で回しているので、
-        // doctor.config.ts 側を off にしてここで error として止める。
+        // doctor.config.ts 側を off にしてここで error として止める。rest destructuring と
+        // stable QueryClient は @tanstack/query 側と同じなのでそちらに任せる。
         "react-doctor/query-destructure-result": "error",
         "react-doctor/query-floating-mutate-async": "error",
         "react-doctor/query-mutation-missing-invalidation": "error",
         "react-doctor/query-no-mutation-in-effect-as-read": "error",
         "react-doctor/query-no-query-in-effect": "error",
-        "react-doctor/query-no-rest-destructuring": "error",
         "react-doctor/query-no-usequery-for-mutation": "error",
         "react-doctor/query-no-void-query-fn": "error",
-        "react-doctor/query-stable-query-client": "error",
+        // React Doctor の TanStack Start ルールのうち、oxlint の jsPlugin で発火する
+        // 11 個。残り（get-mutation / missing-head-content / missing-scripts）は
+        // doctor 側で error にする。
+        "react-doctor/tanstack-start-loader-parallel-fetch": "error",
+        "react-doctor/tanstack-start-no-anchor-element": "error",
+        "react-doctor/tanstack-start-no-dynamic-server-fn-import": "error",
+        "react-doctor/tanstack-start-no-navigate-in-render": "error",
+        "react-doctor/tanstack-start-no-secrets-in-loader": "error",
+        "react-doctor/tanstack-start-no-use-server-in-handler": "error",
+        "react-doctor/tanstack-start-no-useeffect-fetch": "error",
+        "react-doctor/tanstack-start-redirect-in-try-catch": "error",
+        "react-doctor/tanstack-start-route-property-order": "error",
+        "react-doctor/tanstack-start-server-fn-method-order": "error",
+        "react-doctor/tanstack-start-server-fn-validate-input": "error",
       },
     },
     {
