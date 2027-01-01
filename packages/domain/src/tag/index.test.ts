@@ -24,6 +24,17 @@ const KNOWN_TAG_KINDS = ["horse", "person", "theme"] as const;
 const nameAccepted = (name: unknown) =>
   v.safeParse(tagNameSchema, name).success;
 
+/**
+ * 表示用の名前の独立オラクル。要件 §4.2 の文言を、実装関数を呼ばずにそのまま書いたもの。
+ * 実装を期待値に使うと、正規化が壊れてもテストが一緒に緩んで通ってしまう。
+ */
+const displayNameFromSpec = (name: string): string =>
+  name.normalize("NFC").trim().replaceAll(/\s+/gu, " ");
+
+/** 検索・比較用の正規化名の独立オラクル（表示形を NFKC で畳んでから小文字化する）。 */
+const normalizedFromSpec = (name: string): string =>
+  displayNameFromSpec(name).normalize("NFKC").toLowerCase();
+
 describe("tagIdSchema / tagId", () => {
   test("正の整数のみ TagId として受け付ける", () => {
     expect(v.safeParse(tagIdSchema, 1).success).toBe(true);
@@ -101,9 +112,7 @@ describe("タグ名の正規化", () => {
       const normalized = normalizeTagName(raw);
 
       // Assert
-      expect(normalized).toBe(
-        tagDisplayName(raw).normalize("NFKC").toLowerCase()
-      );
+      expect(normalized).toBe(normalizedFromSpec(raw));
     }
   );
 
@@ -148,7 +157,7 @@ describe("tagNameSchema", () => {
     "文字数は正規化後の表示用の名前で判定し、1〜32文字の範囲のみ受け付ける",
     (raw) => {
       // Arrange
-      const display = tagDisplayName(raw);
+      const display = displayNameFromSpec(raw);
 
       // Act
       const acceptedName = nameAccepted(raw);
