@@ -1209,7 +1209,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
 
     const el = editor.consumeLastFocusedBeforeBlock();
 
-    if (el !== null && el.isConnected) {
+    if (el?.isConnected === true) {
       el.focus();
     } else {
       focusField("title");

@@ -9,6 +9,7 @@ import {
 import { css } from "styled-system/css";
 
 import { preventSubmitOnEnter } from "../../lib/draft";
+import { useFocusModality } from "../../lib/focus-modality";
 import { errorSpacing, hiddenLabel } from "../../styles";
 
 const block = css({ display: "block" });
@@ -32,6 +33,9 @@ const input = css({
     outlineColor: "focusRing",
     outlineOffset: "4px",
   },
+  "html[data-focus-modality=pointer] &": {
+    "&:focus-visible": { outline: "none" },
+  },
   _placeholder: { color: "textTertiary" },
 });
 
@@ -48,27 +52,31 @@ const TitleFieldBase = ({
   id: string;
   onChange: (value: string) => void;
   value: string;
-}) => (
-  <TextField
-    className={block}
-    id={id}
-    isInvalid={error !== undefined}
-    onChange={onChange}
-    value={value}
-  >
-    <Label className={hiddenLabel}>タイトル</Label>
-    <Input
-      className={input}
-      name="title"
-      onKeyDown={preventSubmitOnEnter}
-      placeholder="タイトル（任意）"
-    />
-    <FieldError className={errorSpacing}>{error}</FieldError>
-    <Text className={hiddenLabel} slot="description">
-      タイトルが空のときは、本文の最初の行が見出しになります
-    </Text>
-  </TextField>
-);
+}) => {
+  useFocusModality();
+
+  return (
+    <TextField
+      className={block}
+      id={id}
+      isInvalid={error !== undefined}
+      onChange={onChange}
+      value={value}
+    >
+      <Label className={hiddenLabel}>タイトル</Label>
+      <Input
+        className={input}
+        name="title"
+        onKeyDown={preventSubmitOnEnter}
+        placeholder="タイトル（任意）"
+      />
+      <FieldError className={errorSpacing}>{error}</FieldError>
+      <Text className={hiddenLabel} slot="description">
+        タイトルが空のときは、本文の最初の行が見出しになります
+      </Text>
+    </TextField>
+  );
+};
 
 export const TitleField = memo(TitleFieldBase);
 

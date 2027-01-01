@@ -31,6 +31,23 @@ describe("TitleField", () => {
     expect(input.getBoundingClientRect().height).toBe(44);
   });
 
+  test("ポインタ操作ではリングを出さず、Tab で入ったときは出す", async () => {
+    const screen = await render(<Harness />);
+    const input = screen.getByRole("textbox", { name: "タイトル" }).element();
+
+    document.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    input.focus();
+
+    expect(getComputedStyle(input).outlineStyle).toBe("none");
+
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { bubbles: true, key: "Tab" })
+    );
+    input.focus();
+
+    expect(getComputedStyle(input).outlineStyle).toBe("solid");
+  });
+
   test("空でも保存できることを、任意のプレースホルダで示す", async () => {
     const screen = await render(<Harness />);
 
