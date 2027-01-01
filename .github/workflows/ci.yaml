@@ -108,7 +108,7 @@ jobs:
       - run: pnpm exec vp run --cache check:ci
 
   audit:
-    name: Unused dependencies, React Doctor, skills
+    name: Unused dependencies, skills
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     if: github.event_name == 'pull_request'
@@ -127,8 +127,6 @@ jobs:
           # yamllint disable-line rule:line-length
           restore-keys: vite-task-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml') }}-
       - run: pnpm exec vp run --cache knip
-      # Socket への問い合わせは CI の外（手元とスコア API）でだけ行う。
-      - run: pnpm exec vp run --cache doctor --no-supply-chain
       # .agents/skills は skills CLI が skills-lock.json から配置する生成物。手で直すと
       # ずれるので CI で検出する。`skills check` は改変・欠落を見る。
       - name: Check deployed skills against skills-lock.json

@@ -87,7 +87,7 @@ pnpm dev
 
 | ワークフロー | トリガー | 内容 |
 | --- | --- | --- |
-| `ci.yaml` | PR / デプロイからの呼び出し | PR のみ: workflows の lint / knip / React Doctor / skills。PR とデプロイ: lint+format+型検査 / build / build-storybook（成果物を deploy に渡す）/ マイグレーションが追記のみか / lockfile の供給網ポリシー |
+| `ci.yaml` | PR / デプロイからの呼び出し | PR のみ: workflows の lint / knip / skills。PR とデプロイ: lint+format+型検査 / build / build-storybook（成果物を deploy に渡す）/ マイグレーションが追記のみか / lockfile の供給網ポリシー |
 | `test.yaml` | PR / デプロイからの呼び出し | 単体テスト（domain / db / forge / oxlint-plugin / panda-preset / ui / api / web / e2e）。web と e2e は shard 並列で、web のカバレッジは blob を結合して 100% を強制。PR へカバレッジを投稿 |
 | `security.yaml` | PR / デプロイからの呼び出し | betterleaks によるコミット履歴の秘密スキャン（除外は `.betterleaks.toml`）と、依存の既知脆弱性。PR は新規分だけで失敗、`main` は全件を見て、脆弱性があればデプロイを止める |
 | `deploy.yaml` | `main` への push・手動 | CI・テスト・セキュリティの前提を通してから、マイグレーション → API → Web の順で、CI が作ったビルド成果物（`--prebuilt`）でデプロイ |
