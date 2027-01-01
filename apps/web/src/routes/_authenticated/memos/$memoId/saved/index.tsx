@@ -58,12 +58,12 @@ function SavedMemoPage() {
 }
 
 const wrap = css({
-  maxWidth: { base: "46rem", _sidebar: "none" },
+  maxWidth: { base: "measure", _sidebar: "none" },
   mx: { base: "auto", _sidebar: "0" },
   pt: { base: "xl", md: "4xl" },
   pb: { base: "3xl", md: "4xl" },
   px: "page",
-  w: "100%",
+  w: "full",
 });
 
 const card = css({
@@ -88,9 +88,9 @@ const iconWrap = css({
   borderRadius: "pill",
   color: "accentText",
   display: "flex",
-  h: "48px",
+  h: "controlXl",
   justifyContent: "center",
-  w: "48px",
+  w: "controlXl",
 });
 
 const heading = css({
@@ -132,7 +132,7 @@ const actions = css({
   flexDirection: "column",
   gap: "sm",
   mt: "xl",
-  w: "100%",
+  w: "full",
 });
 
 const SavedMemo = ({ memoId }: { memoId: string }) => {

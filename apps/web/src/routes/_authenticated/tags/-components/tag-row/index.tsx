@@ -23,22 +23,23 @@ const row = css({
   flex: 1,
   fontSize: "prose",
   gap: "md",
+  // oxlint-disable-next-line panda-web/prefer-token -- 単発の固有寸法・光学調整（トークンを増やすと選び分けられないため局所許可）
   minH: "50px",
   minWidth: 0,
   pl: "xl",
   textDecoration: "none",
   _focusVisible: {
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
-    outlineOffset: "-2px",
+    outlineOffset: "-hair",
   },
 });
 
 const dot = css({
   borderRadius: "pill",
   flex: "0 0 6px",
-  h: "6px",
-  w: "6px",
+  h: "dotSm",
+  w: "dotSm",
 });
 
 const name = css({

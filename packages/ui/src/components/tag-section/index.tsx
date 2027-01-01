@@ -39,13 +39,13 @@ const removeButton = css({
   display: "inline-flex",
   fontSize: "meta",
   justifyContent: "center",
-  minH: "24px",
-  minW: "24px",
+  minH: "controlXs",
+  minW: "controlXs",
   ml: "1px",
   _focusVisible: {
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
-    outlineOffset: "-2px",
+    outlineOffset: "-hair",
   },
 });
 

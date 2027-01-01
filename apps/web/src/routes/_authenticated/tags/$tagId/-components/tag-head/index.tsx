@@ -10,7 +10,7 @@ const head = css({
   mx: { base: "auto", _sidebar: "0" },
   px: "page",
   pt: { base: "lg", md: "2xl" },
-  w: "100%",
+  w: "full",
 });
 
 const titleRow = css({
@@ -45,7 +45,7 @@ const kindLine = css({
   _sidebar: { display: "none" },
 });
 
-const kindDot = css({ borderRadius: "pill", h: "6px", w: "6px" });
+const kindDot = css({ borderRadius: "pill", h: "dotSm", w: "dotSm" });
 
 const eyebrow = css({
   alignItems: "center",
@@ -53,7 +53,7 @@ const eyebrow = css({
   display: "none",
   fontSize: "meta",
   gap: "xs",
-  letterSpacing: "0.08em",
+  letterSpacing: "eyebrow",
   mb: "xs",
   _sidebar: { display: "flex" },
 });

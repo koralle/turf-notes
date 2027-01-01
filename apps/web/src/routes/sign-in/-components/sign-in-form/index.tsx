@@ -10,7 +10,7 @@ import { signInFormSchema } from "../../-lib/schema";
 
 const bannerSpacing = css({ mt: "xl" });
 
-const buttonSpacing = css({ mt: "xl", w: "100%" });
+const buttonSpacing = css({ mt: "xl", w: "full" });
 
 interface SignInFormProps {
   onSignIn: (value: SignInFormSchema) => Promise<void>;

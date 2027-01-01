@@ -18,9 +18,9 @@ const toolbarInteractive = css.raw({
   transitionProperty: "transform, background-color, color",
   transitionTimingFunction: "standard",
   _focusVisible: {
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
-    outlineOffset: "2px",
+    outlineOffset: "hair",
   },
   _hover: { bg: "bgHover", color: "textPrimary" },
   "&[data-pressed]": { transform: "scale(0.97)" },
@@ -44,8 +44,8 @@ const toolbarInteractive = css.raw({
 export { toolbarInteractive };
 
 export const toolbarButton = css(toolbarInteractive, {
-  h: "44px",
-  w: "44px",
+  h: "touchTarget",
+  w: "touchTarget",
 });
 
 export const toolbarButtonSelected = css({

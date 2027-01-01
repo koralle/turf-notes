@@ -15,7 +15,7 @@ const hint = css({
 
 const secondary = css({
   mt: "lg",
-  w: "100%",
+  w: "full",
 });
 
 const recoveryNote = css({
@@ -86,7 +86,7 @@ export const PasskeyUI = ({
       <Button
         // 保留に入ると RAC がボタン名を assertive で読み上げるので、名前を進行中の文言に差し替える。
         aria-label={isPending ? `${label}しています` : label}
-        className={css({ w: "100%" })}
+        className={css({ w: "full" })}
         isPending={isPending}
         onPress={() => {
           startSignIn(async () => {

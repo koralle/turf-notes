@@ -20,7 +20,7 @@ import {
   selectValue,
 } from "../../styles";
 
-const root = css({ display: "block", w: "100%" });
+const root = css({ display: "block", w: "full" });
 
 export interface SelectOption {
   id: string;

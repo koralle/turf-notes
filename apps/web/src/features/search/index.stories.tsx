@@ -16,6 +16,7 @@ import {
   sodashiMemo,
 } from "../../mocks/rpc";
 
+// oxlint-disable-next-line panda-web/prefer-token -- Storybook decorator の表示幅
 const stage = css({ p: "xl", w: "244px" });
 
 const meta = preview.meta({

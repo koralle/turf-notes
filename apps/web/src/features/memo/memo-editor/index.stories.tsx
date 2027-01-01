@@ -67,12 +67,13 @@ const minimal: MemoDetail = {
 };
 
 // AppShell の main と同じく、2 カラムの切り替えはこの器の幅で決まる。
-const stage = css({ containerType: "inline-size", w: "100%" });
+const stage = css({ containerType: "inline-size", w: "full" });
 
 const narrowStage = css({
   containerType: "inline-size",
+  // oxlint-disable-next-line panda-web/prefer-token -- Storybook decorator の表示幅
   maxW: "768px",
-  w: "100%",
+  w: "full",
 });
 
 const narrow = [

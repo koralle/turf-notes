@@ -10,11 +10,11 @@ export const root = css({
   display: "flex",
   flex: "1",
   flexDirection: "column",
-  fontSize: { base: "1rem", md: "prose" },
-  letterSpacing: "0.02em",
+  fontSize: { base: "inputFloor", md: "prose" },
+  letterSpacing: "prose",
   lineHeight: "loose",
   position: "relative",
-  w: "100%",
+  w: "full",
   // 外枠に data-disabled を付けるとアプリの :not(button) 向け opacity 0.45 が乗って
   // 文字まで薄くなるため、外枠の無効表現は data-readonly だけで行う。
   "&[data-invalid]:not([data-readonly])": {
@@ -29,12 +29,12 @@ export const root = css({
     cursor: "text",
     fontFamily: "inherit",
     fontSize: "inherit",
-    letterSpacing: "0.02em",
+    letterSpacing: "prose",
     lineHeight: "inherit",
     // 左右の余白はタイトル・ツールバーと同じ字頭（xl）に揃える。
     // フォーカスリングを紙の端で切らずに内側へ描くための余白でもある。
     marginInline: "lg",
-    minHeight: "100%",
+    minHeight: "full",
     outline: "none",
     px: "xs",
     py: "md",
@@ -47,9 +47,9 @@ export const root = css({
   "& .ProseMirror[data-preview]": { whiteSpace: "normal" },
 
   "& .ProseMirror:focus-visible": {
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
-    outlineOffset: "-2px",
+    outlineOffset: "-hair",
   },
   "html[data-focus-modality=pointer] &": {
     "& .ProseMirror:focus-visible": { outline: "none" },
@@ -86,14 +86,15 @@ export const root = css({
 
   "& .ProseMirror :where(h1)": {
     fontSize: "display",
-    letterSpacing: "0.05em",
+    letterSpacing: "wider",
   },
 
   "& .ProseMirror :where(h2)": {
     fontSize: "subhead",
-    letterSpacing: "0.05em",
+    letterSpacing: "wider",
   },
 
+  // oxlint-disable-next-line panda-ui/prefer-token -- Markdown 本文の em 基準リズム・インラインコード微調整
   "& .ProseMirror p": { margin: "0 0 1em" },
 
   "& .ProseMirror :where(ul, ol)": {
@@ -116,7 +117,9 @@ export const root = css({
     bg: "bgSunken",
     borderRadius: "xs",
     fontFamily: "mono",
+    // oxlint-disable-next-line panda-ui/prefer-token -- Markdown 本文の em 基準リズム・インラインコード微調整
     fontSize: "0.92em",
+    // oxlint-disable-next-line panda-ui/prefer-token -- Markdown 本文の em 基準リズム・インラインコード微調整
     p: "1px 5px",
   },
 
@@ -157,7 +160,7 @@ export const root = css({
 
   // 編集側の表は TableView が `.tableWrapper` で包む。横に長い表だけをここでスクロールさせる。
   "& .ProseMirror .tableWrapper, & .ProseMirror .markdown-table": {
-    maxW: "100%",
+    maxW: "full",
     mb: "xl",
     overflowX: "auto",
   },
@@ -178,7 +181,7 @@ export const root = css({
     borderTopWidth: "1px",
     mb: 0,
     tableLayout: "auto",
-    w: "100%",
+    w: "full",
   },
 
   // 編集中は空の列でも境界が分かるよう、最終列以外に縦の区切り線を引く。
@@ -186,6 +189,7 @@ export const root = css({
     borderBottomColor: "borderSubtle",
     borderBottomStyle: "solid",
     borderBottomWidth: "1px",
+    // oxlint-disable-next-line panda-ui/prefer-token -- ADR-0009: 数値 spacing 段は使わず固有値で確保
     minW: "64px",
     px: "lg",
     py: "md",
@@ -209,11 +213,13 @@ export const root = css({
 
   // カーソルがあるセルは白地＋太めの緑枠、ドラッグ選択は薄い緑地＋細い緑枠で区別する。
   "& .ProseMirror .activeCell": {
+    // oxlint-disable-next-line panda-ui/prefer-token -- セル選択の枠線表現（accentBorder 参照済み）
     boxShadow: "inset 0 0 0 2px var(--colors-accent-border)",
   },
 
   "& .ProseMirror .selectedCell": {
     bg: "accentSubtle",
+    // oxlint-disable-next-line panda-ui/prefer-token -- セル選択の枠線表現（accentBorder 参照済み）
     boxShadow: "inset 0 0 0 1px var(--colors-accent-border)",
   },
 

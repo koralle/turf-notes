@@ -27,7 +27,7 @@ const sideLabel = css({
   fontSize: "meta",
   fontWeight: "bold",
   // 字間は見出し（textStyles.heading）と同じ値に寄せる。
-  letterSpacing: "0.05em",
+  letterSpacing: "wider",
 });
 
 // 10件で切った一覧の続きがあることだけを、切った位置に書く。
@@ -38,18 +38,18 @@ const sideMore = css({
   flexShrink: 0,
   fontSize: "meta",
   // 文字だけだと当たり判定が行の高さに負けるので、24px を下限にする（2.5.8）。
-  minH: "24px",
+  minH: "controlXs",
   textDecoration: "none",
   transitionDuration: "fast",
   transitionProperty: "color",
   transitionTimingFunction: "standard",
   _focusVisible: {
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
-    outlineOffset: "2px",
+    outlineOffset: "hair",
   },
   _hover: { color: "textPrimary", textDecoration: "underline" },
-  _pointerCoarse: { minH: "44px" },
+  _pointerCoarse: { minH: "touchTarget" },
 });
 
 const tagsError = css({
@@ -82,8 +82,8 @@ const loadingList = css({
 const loadingRow = css({
   bg: "bgSunken",
   borderRadius: "sm",
-  minH: "28px",
-  _pointerCoarse: { minH: "44px" },
+  minH: "controlSm",
+  _pointerCoarse: { minH: "touchTarget" },
 });
 
 const srLoading = visuallyHidden();
@@ -95,7 +95,7 @@ const tagRow = css({
   display: "flex",
   fontSize: "meta",
   gap: "md",
-  minH: "28px",
+  minH: "controlSm",
   position: "relative",
   px: "md",
   py: "xs",
@@ -110,12 +110,12 @@ const tagRow = css({
     "&[aria-current=page]": { color: "accentText" },
   },
   _focusVisible: {
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
-    outlineOffset: "-2px",
+    outlineOffset: "-hair",
   },
   _currentPage: { color: "accentText", fontWeight: "bold" },
-  _pointerCoarse: { minH: "44px" },
+  _pointerCoarse: { minH: "touchTarget" },
 });
 
 const tagName = css({

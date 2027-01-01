@@ -8,7 +8,7 @@ export const menuPopover = css({
   borderStyle: "solid",
   borderWidth: "1px",
   boxShadow: "sm",
-  minW: "168px",
+  minW: "menuMin",
   overflow: "auto",
   overscrollBehavior: "contain",
   p: "xs",
@@ -38,7 +38,7 @@ export const menuSeparator = css({
   border: "none",
   h: "1px",
   my: "xs",
-  w: "100%",
+  w: "full",
 });
 
 export const menuItem = css({
@@ -50,8 +50,8 @@ export const menuItem = css({
   fontSize: "ui",
   fontWeight: "normal",
   gap: "sm",
-  minH: { base: "44px", md: "36px" },
-  _pointerCoarse: { minH: "44px" },
+  minH: { base: "touchTarget", md: "controlLg" },
+  _pointerCoarse: { minH: "touchTarget" },
   opacity: 1,
   outline: "none",
   px: "lg",
@@ -59,9 +59,9 @@ export const menuItem = css({
   whiteSpace: "nowrap",
   "&[data-focused]": { bg: "accentSubtle" },
   _focusVisible: {
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
-    outlineOffset: "-2px",
+    outlineOffset: "-hair",
   },
   "&[data-disabled]": { color: "textTertiary", cursor: "default" },
 });
@@ -78,5 +78,6 @@ export const menuCheckSlot = css({
   display: "inline-flex",
   flexShrink: 0,
   justifyContent: "center",
+  // oxlint-disable-next-line panda-ui/prefer-token -- 単発の固有寸法・光学調整（トークンを増やすと選び分けられないため局所許可）
   w: "16px",
 });

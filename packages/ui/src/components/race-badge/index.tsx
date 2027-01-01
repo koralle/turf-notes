@@ -21,7 +21,7 @@ export const raceBadgeClass = css({
   fontSize: "meta",
   fontVariantNumeric: "tabular-nums",
   fontWeight: "bold",
-  maxWidth: "100%",
+  maxWidth: "full",
   px: "md",
   py: "xs",
 });

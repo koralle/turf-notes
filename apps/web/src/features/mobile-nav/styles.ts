@@ -47,7 +47,7 @@ export const drawer = css({
   display: "flex",
   flexDirection: "column",
   flexShrink: 0,
-  h: "100%",
+  h: "full",
   position: "relative",
   zIndex: 1,
   // ノッチ・ホームインジケータに重ならないよう、内側の余白にセーフエリアを含める。
@@ -86,9 +86,10 @@ export const drawerHead = css({
   alignItems: "center",
   display: "flex",
   gap: "md",
-  minH: "44px",
+  minH: "touchTarget",
 });
 
+// oxlint-disable-next-line panda-web/prefer-token -- 単発の固有寸法・光学調整（トークンを増やすと選び分けられないため局所許可）
 export const closeButton = css({ me: "-7px", ms: "auto" });
 
 export const drawerScroll = css({

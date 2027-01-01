@@ -33,6 +33,7 @@ const meta = preview.meta({
       <div
         className={css({
           bg: "bgSurface",
+          // oxlint-disable-next-line panda-ui/prefer-token -- Storybook decorator の表示幅
           maxWidth: "720px",
           p: "3xl",
         })}

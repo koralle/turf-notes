@@ -30,7 +30,7 @@ import { StateMessage } from "./state-message";
 const stateIconDanger = css({ color: "dangerText" });
 
 const stateSpinner = css({
-  animationDuration: "1s",
+  animationDuration: "spin",
   animationIterationCount: "infinite",
   animationName: "spin",
   animationTimingFunction: "linear",
@@ -88,9 +88,9 @@ const option = css({
     borderColor: "accentBorder",
   },
   "&[data-focused][data-focus-visible] > *": {
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
-    outlineOffset: "-4px",
+    outlineOffset: "-xs",
   },
 });
 

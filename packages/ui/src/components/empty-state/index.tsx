@@ -11,11 +11,11 @@ const iconStyle = css({
   boxShadow: "none",
   color: "textTertiary",
   display: "flex",
-  h: "56px",
+  h: "emptyIcon",
   justifyContent: "center",
   mx: "auto",
   mb: "xl",
-  w: "56px",
+  w: "emptyIcon",
 });
 
 /** 文言の下に置く導線。中央にそろえる。 */

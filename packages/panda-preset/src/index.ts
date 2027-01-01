@@ -51,7 +51,7 @@ const uiPreset = definePreset({
       //
       // root の font-size は流体にしない——余白の段が rem なので、root を動かすと
       // 余白まで一緒に伸びる（ADR-0009 のスケールが崩れる）。
-      // 入力欄だけは iOS の自動ズームを避けるためにモバイルで 1rem を保つ（呼び出し側）。
+      // 入力欄だけは iOS の自動ズームを避けるためにモバイルで `inputFloor`（1rem）を使う。
       // 角丸は 3 段＋円だけ。値の順序がそのまま階層の順序になる
       // （文字の内側 4 < 操作と行 8 < 容器・浮く面 12）。
       // 8 と 10 のような 2px 差の段は作らない（見る人にも読む人にも選び分けられない）。
@@ -81,6 +81,8 @@ const uiPreset = definePreset({
         display: {
           value: "clamp(1.1875rem, 1.0652rem + 0.5435vw, 1.5rem)",
         },
+        // iOS の自動ズームを避けるための入力欄の最小文字サイズ（16px）
+        inputFloor: { value: "1rem" },
       },
     },
     extend: {
@@ -91,7 +93,7 @@ const uiPreset = definePreset({
           value: {
             fontFamily: "body",
             fontWeight: "normal",
-            letterSpacing: "0.02em",
+            letterSpacing: "prose",
             lineHeight: "loose",
           },
         },
@@ -101,7 +103,7 @@ const uiPreset = definePreset({
           value: {
             fontFamily: "body",
             fontWeight: "bold",
-            letterSpacing: "0.05em",
+            letterSpacing: "wider",
             lineHeight: "snug",
           },
         },
@@ -119,6 +121,37 @@ const uiPreset = definePreset({
           // moderate と slow の間。ドロワーの開く動作のように、減速を目で追える長さ。
           relaxed: { value: "350ms" },
           slow: { value: "400ms" },
+          // ローディングスピナーの 1 回転
+          spin: { value: "1s" },
+        },
+        borders: {
+          // フォーカスリング（_focusVisible の outline 指定）
+          focusRing: { value: "2px solid" },
+        },
+        letterSpacings: {
+          // 本文の字間（textStyles.body と同じ値）
+          prose: { value: "0.02em" },
+          // 小見出し・メタラベルの字間
+          eyebrow: { value: "0.08em" },
+        },
+        sizes: {
+          // 2 回以上繰り返し現れる寸法（タッチ領域・部品・アイコン箱・ダイアログ・本文幅・画面高）
+          // Note: "screen" は Panda 側で tokenCategory を null に落として prefer-token を無効化するため viewport にする。
+          dotSm: { value: "6px" },
+          controlXs: { value: "24px" },
+          controlSm: { value: "28px" },
+          controlMd: { value: "32px" },
+          controlLg: { value: "36px" },
+          touchTarget: { value: "44px" },
+          controlXl: { value: "48px" },
+          rowMin: { value: "52px" },
+          emptyIcon: { value: "56px" },
+          menuMin: { value: "168px" },
+          popoverMaxH: { value: "240px" },
+          dialogWidth: { value: "360px" },
+          measure: { value: "46rem" },
+          viewport: { value: "100vh" },
+          viewportDynamic: { value: "100dvh" },
         },
         easings: {
           standard: { value: "cubic-bezier(0.2, 0, 0, 1)" },

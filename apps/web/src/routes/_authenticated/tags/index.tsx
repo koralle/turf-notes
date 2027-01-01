@@ -11,12 +11,13 @@ export const Route = createFileRoute("/_authenticated/tags/")({
 });
 
 const wrap = css({
+  // oxlint-disable-next-line panda-web/prefer-token -- 単発の固有寸法・光学調整（トークンを増やすと選び分けられないため局所許可）
   maxW: { base: "45rem", _sidebar: "none" },
   mx: { base: "auto", _sidebar: "0" },
   pb: "4xl",
   pt: { base: "xl", md: "2xl" },
   px: "page",
-  w: "100%",
+  w: "full",
 });
 
 const title = css({

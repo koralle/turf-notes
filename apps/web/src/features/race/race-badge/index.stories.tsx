@@ -36,6 +36,7 @@ const withRouter = (race: Race) => {
     history: createMemoryHistory({ initialEntries: ["/"] }),
     routeTree: createRootRoute({
       component: () => (
+        // oxlint-disable-next-line panda-web/prefer-token -- Storybook decorator の表示幅
         <div className={css({ maxWidth: "900px", px: "3xl", py: "xl" })}>
           <RaceBadgeLink race={race} />
         </div>

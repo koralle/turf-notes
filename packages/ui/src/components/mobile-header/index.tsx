@@ -15,6 +15,7 @@ const headerStyle = css({
   _sidebar: { display: "none" },
   flex: "0 0 auto",
   gap: "xs",
+  // oxlint-disable-next-line panda-ui/prefer-token -- 単発の固有寸法・光学調整（トークンを増やすと選び分けられないため局所許可）
   minH: "54px",
   px: "sm",
   py: "sm",

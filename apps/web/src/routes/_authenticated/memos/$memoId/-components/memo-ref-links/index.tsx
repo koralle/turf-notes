@@ -11,7 +11,7 @@ const sectionLabel = css({
   fontSize: "meta",
   fontWeight: "bold",
   gap: "sm",
-  letterSpacing: "0.02em",
+  letterSpacing: "prose",
   mb: "md",
 });
 
@@ -19,9 +19,9 @@ const refIcon = css({ flexShrink: 0 });
 
 const refLink = css({
   _focusVisible: {
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
-    outlineOffset: "-2px",
+    outlineOffset: "-hair",
   },
   alignItems: "center",
   borderBottomColor: "borderSubtle",

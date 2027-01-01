@@ -8,7 +8,7 @@ const page = css({
   bg: "bgPage",
   display: "flex",
   justifyContent: "center",
-  minHeight: "100dvh",
+  minHeight: "viewportDynamic",
   // シェル外なので、ノッチとホームインジケータの逃げを自分で持つ。
   pb: {
     base: "max(var(--spacing-3xl), env(safe-area-inset-bottom, 0px))",
@@ -39,9 +39,10 @@ const card = css({
     base: "none",
     md: "md",
   },
+  // oxlint-disable-next-line panda-web/prefer-token -- 単発の固有寸法・光学調整（トークンを増やすと選び分けられないため局所許可）
   maxWidth: "400px",
   p: { base: "0", md: "4xl" },
-  w: "100%",
+  w: "full",
 });
 
 const title = css({

@@ -16,7 +16,7 @@ const head = css({
   mx: { base: "auto", _sidebar: "0" },
   px: "page",
   pt: { base: "lg", md: "2xl" },
-  w: "100%",
+  w: "full",
 });
 
 const countStyle = css({
@@ -32,7 +32,7 @@ const timeline = css({
   pb: { base: "3xl", md: "lg" },
   pt: { base: "xs", md: "lg" },
   px: "page",
-  w: "100%",
+  w: "full",
 });
 
 interface RaceViewProps {
@@ -69,7 +69,7 @@ export const RaceView = ({ date, venue, raceNumber, items }: RaceViewProps) => {
             display: "none",
             fontSize: "meta",
             gap: "xs",
-            letterSpacing: "0.08em",
+            letterSpacing: "eyebrow",
             _sidebar: { display: "flex" },
           })}
         >

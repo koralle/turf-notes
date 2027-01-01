@@ -44,6 +44,7 @@ const meta = preview.meta({
   component: ReferenceSection,
   decorators: [
     (Story) => (
+      // oxlint-disable-next-line panda-web/prefer-token -- Storybook decorator の表示幅
       <div className={css({ maxWidth: "320px", p: "3xl" })}>
         <Story />
       </div>

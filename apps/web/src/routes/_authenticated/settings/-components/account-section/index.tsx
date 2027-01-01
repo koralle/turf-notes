@@ -26,7 +26,7 @@ export const AccountSection = () => {
             borderStyle: "solid",
             borderWidth: "1px",
             flexShrink: 0,
-            w: { base: "100%", md: "auto" },
+            w: { base: "full", md: "auto" },
           })}
           isDisabled={isSigningOut}
           onPress={signOut}

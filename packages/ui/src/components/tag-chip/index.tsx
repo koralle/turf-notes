@@ -29,8 +29,8 @@ export const TagChip = ({
           display: "inline-flex",
           fontSize: "meta",
           justifyContent: "center",
-          minH: "24px",
-          minW: "24px",
+          minH: "controlXs",
+          minW: "controlXs",
           ml: "1px",
         })}
         onPress={() => {

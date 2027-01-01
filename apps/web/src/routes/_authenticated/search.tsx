@@ -57,13 +57,13 @@ const backWrap = css({
 const frame = css({
   maxW: "5xl",
   mx: { base: "auto", _sidebar: "0" },
-  w: "100%",
+  w: "full",
 });
 
 const heading = css({
   fontSize: "subhead",
   fontWeight: "bold",
-  letterSpacing: "0.02em",
+  letterSpacing: "prose",
   m: 0,
   textStyle: "heading",
 });

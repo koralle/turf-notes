@@ -89,7 +89,7 @@ const longTags: TagWithCount[] = [
 ];
 
 // サイドバーは高さのある親の中でしか足元が下に落ちないので、画面いっぱいの箱に入れる。
-const stage = css({ display: "flex", height: "100vh" });
+const stage = css({ display: "flex", height: "viewport" });
 
 // リンクと現在地の判定にだけ経路が要る。中身は描かない。
 const sidebarPaths = ["/", "/tags", "/tags/$tagId", "/settings"] as const;

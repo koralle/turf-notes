@@ -22,7 +22,7 @@ const shell = css({
   // サイドバーが出るときだけ横並び。条件は preset の `sidebar` が正本。
   _sidebar: { flexDirection: "row" },
   // dvh はブラウザ UI やソフトウェアキーボードの伸縮に追従する。
-  height: "100dvh",
+  height: "viewportDynamic",
   overflow: "hidden",
 });
 
@@ -68,7 +68,9 @@ const mainCol = css({
   minWidth: 0,
   overflow: "auto",
   // sticky なヘッダー（約 57px）とモバイル保存バー（約 99px）にフォーカスが隠れないようにする。
+  // oxlint-disable-next-line panda-web/prefer-token -- ADR-0009: 数値 spacing 段は使わず固有値で確保
   scrollPaddingBottom: "7rem",
+  // oxlint-disable-next-line panda-web/prefer-token -- ADR-0009: 数値 spacing 段は使わず固有値で確保
   scrollPaddingTop: "4rem",
 });
 

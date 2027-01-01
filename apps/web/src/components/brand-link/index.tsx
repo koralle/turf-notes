@@ -12,11 +12,11 @@ const brandLink = css({
   transitionTimingFunction: "standard",
   _active: { transform: "scale(0.97)" },
   _focusVisible: {
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
-    outlineOffset: "2px",
+    outlineOffset: "hair",
   },
-  _pointerCoarse: { minH: "44px" },
+  _pointerCoarse: { minH: "touchTarget" },
 });
 
 /**

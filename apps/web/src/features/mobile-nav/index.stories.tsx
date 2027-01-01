@@ -57,7 +57,7 @@ const stage = css({
   bg: "bgPage",
   display: "flex",
   flexDirection: "column",
-  h: "100vh",
+  h: "viewport",
 });
 
 const content = css({ flex: 1, overflow: "auto", p: "xl" });

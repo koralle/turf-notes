@@ -21,9 +21,9 @@ const searchRow = css({
 const closeButton = css({
   color: "textTertiary",
   flexShrink: 0,
-  h: "52px",
+  h: "rowMin",
   p: 0,
-  w: "52px",
+  w: "rowMin",
 });
 
 export const SearchRow = ({

@@ -17,19 +17,20 @@ const area = css({
   boxShadow: "xs",
   color: "textPrimary",
   // モバイルの 1rem は iOS の自動ズームの下限（16px）。md 以上は本文の段。
-  fontSize: { base: "1rem", md: "prose" },
+  fontSize: { base: "inputFloor", md: "prose" },
   lineHeight: "loose",
   mt: "xl",
+  // oxlint-disable-next-line panda-ui/prefer-token -- 単発の固有寸法・光学調整（トークンを増やすと選び分けられないため局所許可）
   minHeight: { base: "320px", md: "360px" },
   outline: "none",
   p: "xl",
   resize: "vertical",
   textStyle: "body",
-  w: "100%",
+  w: "full",
   _focus: { borderColor: "accentBorder" },
   _focusVisible: {
     borderColor: "accentBorder",
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
     outlineOffset: "1px",
   },

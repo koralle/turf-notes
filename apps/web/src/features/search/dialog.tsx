@@ -46,13 +46,14 @@ const panel = css({
   display: "flex",
   flexDirection: "column",
   // 初期状態や0件でも、幕の余白とセーフエリアを引いた高さまで Viewport いっぱいを使う。
-  h: "100%",
+  h: "full",
   // スマホは幕の内側いっぱい（左右 md）。広い画面では Viewport の 60% を上限にする。
-  maxW: { base: "100%", md: "60vi" },
+  // oxlint-disable-next-line panda-web/prefer-token -- 単発の固有寸法・光学調整（トークンを増やすと選び分けられないため局所許可）
+  maxW: { base: "full", md: "60vi" },
   minHeight: 0,
   overscrollBehavior: "contain",
   overflow: "hidden",
-  w: "100%",
+  w: "full",
   "&[data-entering]": {
     animationDuration: "moderate",
     animationFillMode: "backwards",

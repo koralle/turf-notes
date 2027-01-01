@@ -20,6 +20,7 @@ export const skeletonWrap = css({
 export const skeletonRow = css({
   bg: "bgSunken",
   borderRadius: "md",
+  // oxlint-disable-next-line panda-ui/prefer-token -- 単発の固有寸法・光学調整（トークンを増やすと選び分けられないため局所許可）
   minH: "120px",
 });
 
