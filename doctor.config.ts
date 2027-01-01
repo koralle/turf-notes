@@ -35,5 +35,9 @@ export default defineConfig({
     "react-doctor/no-pass-data-to-parent": "warn",
     "react-doctor/no-pass-live-state-to-parent": "warn",
     "react-doctor/no-reset-all-state-on-prop-change": "warn",
+    // useEffect の非理想的な使い方を絞る既定 off のルール。
+    "react-doctor/activity-wraps-effect-heavy-subtree": "error",
+    "react-doctor/forwarded-set-state-in-effect": "error",
+    "react-doctor/no-controlled-selection-focus-effect": "error",
   },
 });
