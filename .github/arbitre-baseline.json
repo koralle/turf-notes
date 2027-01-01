@@ -2,30 +2,6 @@
   "version": 1,
   "entries": [
     {
-      "file": ".github/dependabot.yml",
-      "rule": "dependabot-cooldown",
-      "fingerprint": "88a7238cd23c97e4",
-      "context": "c72169e0d040d62c",
-      "occurrence": 0,
-      "message": "\"cooldown.default-days\" is 3, which is less than the minimum 7 days. set it to at least 7. set \"default-days\" in the \"dependabot-cooldown\" rule options of the configuration to turn on the --fix fix"
-    },
-    {
-      "file": ".github/dependabot.yml",
-      "rule": "dependabot-cooldown",
-      "fingerprint": "414ab37c24925f50",
-      "context": "56a203d66d3ca17b",
-      "occurrence": 0,
-      "message": "\"cooldown\" is not set in this update, so Dependabot applies its implicit cooldown of 3 days. set \"cooldown.default-days\" to at least 7 to avoid updating to a version right after its release. set \"default-days\" in the \"dependabot-cooldown\" rule options of the configuration to turn on the --fix fix"
-    },
-    {
-      "file": ".github/dependabot.yml",
-      "rule": "dependabot-cooldown",
-      "fingerprint": "66822ec0f3a144bd",
-      "context": "8a981223799c27a1",
-      "occurrence": 0,
-      "message": "\"cooldown\" is not set in this update, so Dependabot applies its implicit cooldown of 3 days. set \"cooldown.default-days\" to at least 7 to avoid updating to a version right after its release. set \"default-days\" in the \"dependabot-cooldown\" rule options of the configuration to turn on the --fix fix"
-    },
-    {
       "file": ".github/workflows/test.yaml",
       "rule": "unpinned-images",
       "fingerprint": "7d173030b3cc3819",
