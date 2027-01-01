@@ -17,6 +17,9 @@ describe("メモを書いて保存する", { session: "me" }, () => {
     await screen.getByRole("heading", title).waitFor();
     // 保存されたことを画面の状態ではなく保存後のページで確かめる。
     await browser.reload();
+    await screen.getByRole("heading", title).waitFor();
+    await screen.getByRole("button", "メモを見る").tap();
+    await screen.getByRole("heading", title).waitFor();
 
     await expect(screen.getByRole("heading", title)).toBeVisible();
     await expect(screen.getByText(body)).toBeVisible();

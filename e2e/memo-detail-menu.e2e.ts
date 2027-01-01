@@ -15,6 +15,10 @@ describe("メモ詳細のその他の操作", { session: "me" }, () => {
     await screen.getByLabel("本文").pressSequentially("メニュー検証の本文。");
     await screen.getByRole("button", "保存", { visible: true }).tap();
     await screen.getByRole("heading", "メニュー検証メモ").waitFor();
+    await screen.getByRole("button", "メモを見る").tap();
+    await screen
+      .getByRole("button", "その他の操作", { visible: true })
+      .waitFor();
   });
 
   test("「その他の操作」メニューはEscapeで閉じられる", async ({

@@ -111,6 +111,8 @@ describe("メモ作成フォームの境界値", { session: "me" }, () => {
     await screen.getByRole("heading", title).waitFor();
     await browser.reload();
     await screen.getByRole("heading", title).waitFor();
+    await screen.getByRole("button", "メモを見る").tap();
+    await screen.getByRole("heading", title).waitFor();
 
     await expect(screen.getByRole("heading", title)).toBeVisible();
     await expect(

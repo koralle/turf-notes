@@ -991,12 +991,13 @@ const useDraftSubmission = ({
 
     submittingRef.current = true;
 
-    const result = validateMemoDraft(editor.draft);
+    const draft = editor.getDraft();
+    const result = validateMemoDraft(draft);
 
     if (!result.ok) {
       submittingRef.current = false;
       editor.showErrors(result.errors);
-      focusAfterValidation(resolveFocusTarget(result.errors, editor.draft));
+      focusAfterValidation(resolveFocusTarget(result.errors, draft));
 
       return;
     }

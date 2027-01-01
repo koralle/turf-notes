@@ -35,9 +35,7 @@ const editorTest = test.extend<{ editor: { body: string; title: string } }>({
     await screen.getByLabel("本文").pressSequentially(body);
     await screen.getByRole("button", "保存", { visible: true }).tap();
     await screen.getByRole("heading", title).waitFor();
-
-    await screen.getByRole("button", "その他の操作", { visible: true }).tap();
-    await screen.getByRole("menuitem", "編集").tap();
+    await screen.getByRole("button", "編集").tap();
     await screen.getByDisplayValue(title).waitFor();
 
     await use({ body, title });
@@ -56,6 +54,9 @@ editorTest.describe("メモを編集する", { session: "me" }, () => {
       await screen.getByRole("button", "保存", { visible: true }).tap();
       await screen.getByRole("heading", editedTitle).waitFor();
       await browser.reload();
+      await screen.getByRole("heading", editedTitle).waitFor();
+      await screen.getByRole("button", "メモを見る").tap();
+      await screen.getByRole("heading", editedTitle).waitFor();
 
       await expect(screen.getByRole("heading", editedTitle)).toBeVisible();
       await expect(screen.getByText(editedBody)).toBeVisible();

@@ -198,6 +198,8 @@ export const useMemoDraft = (memo?: MemoDetail) => {
     [update]
   );
 
+  const getDraft = useCallback(() => draftRef.current, []);
+
   const showErrors = useCallback((next: MemoDraftErrors) => {
     setErrors(next);
   }, []);
@@ -211,6 +213,7 @@ export const useMemoDraft = (memo?: MemoDetail) => {
     consumeLastFocusedBeforeBlock,
     draft,
     errors,
+    getDraft,
     isDirty,
     markSaved,
     removeLink,
