@@ -173,7 +173,7 @@ const SavedMemo = ({ memoId }: { memoId: string }) => {
             <span className={stampLabelClass}>保存した日時</span>
             <p className={stampValue}>{stampLabel(item.updatedAt)}</p>
           </div>
-          <p className={memoHeading}>{item.heading}</p>
+          <h2 className={memoHeading}>{item.heading}</h2>
           <div className={chipRow}>
             {item.race === null ? null : <RaceBadge race={item.race} />}
             {item.tags.map((tag) => (
