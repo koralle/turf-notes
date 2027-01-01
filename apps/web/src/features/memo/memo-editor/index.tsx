@@ -191,6 +191,8 @@ const chipTrack = css({
   flex: 1,
   flexWrap: "nowrap",
   gap: "xs",
+  // プレースホルダーだけの状態でもチップのある行と高さを揃える。
+  minH: "44px",
   minWidth: 0,
   overflowX: "auto",
   overscrollBehaviorX: "contain",
