@@ -91,6 +91,26 @@ describe("MarkdownEditor", () => {
     }
   });
 
+  test("ポインタ操作で本文にフォーカスしたときはリングを出さず、Tab で入ったときは出す", async () => {
+    const screen = await render(
+      <MarkdownEditor aria-label="本文" value="本文" />
+    );
+
+    const textbox = screen.getByRole("textbox", { name: "本文" }).element();
+
+    document.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    textbox.focus();
+
+    expect(getComputedStyle(textbox).outlineStyle).toBe("none");
+
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { bubbles: true, key: "Tab" })
+    );
+    textbox.focus();
+
+    expect(getComputedStyle(textbox).outlineStyle).toBe("solid");
+  });
+
   test("ユーザー編集で Markdown 文字列を onChange に渡す", async () => {
     const onChange = vi.fn<(value: string) => void>();
     const screen = await render(<Stateful onChange={onChange} />);

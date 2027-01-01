@@ -1,6 +1,7 @@
 import { EditorContent } from "@tiptap/react";
 import { useCallback, useId, useState } from "react";
 
+import { useFocusModality } from "../../lib/focus-modality";
 import { ConfirmDialog } from "../confirm-dialog";
 import { InlineError } from "../inline-error";
 import { LinkEditorPopover } from "./link/link-editor-popover";
@@ -32,6 +33,8 @@ export interface MarkdownEditorProps {
 
 /** Markdown 文字列を受け取り、編集された Markdown 文字列を返す本文エディタ。 */
 export const MarkdownEditor = (props: MarkdownEditorProps) => {
+  useFocusModality();
+
   const errorId = useId();
 
   const describedBy =

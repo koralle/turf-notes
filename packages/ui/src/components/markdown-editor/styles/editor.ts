@@ -62,6 +62,9 @@ export const root = css({
     outlineColor: "focusRing",
     outlineOffset: "-2px",
   },
+  "html[data-focus-modality=pointer] &": {
+    "& .ProseMirror:focus-visible": { outline: "none" },
+  },
 
   '& .ProseMirror[contenteditable="false"]': {
     color: "textSecondary",
