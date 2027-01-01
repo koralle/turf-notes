@@ -4,7 +4,8 @@
 # 次回からは apt のミラー通信（priority:1 の Azure ミラーが台によって停滞する）を通さずローカルから入れる。
 set -euo pipefail
 
-debs_dir="$HOME/.cache/turf-notes-apt-fonts"
+# ブラウザと同じキャッシュに同梱する（Playwright の掃除対象プレフィックスとは違う名前）。
+debs_dir="$HOME/.cache/ms-playwright/.font-debs"
 packages=(
   fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf
   fonts-unifont fonts-wqy-zenhei xfonts-cyrillic
