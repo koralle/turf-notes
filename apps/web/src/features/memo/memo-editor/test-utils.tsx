@@ -8,12 +8,32 @@ import {
 } from "@tanstack/react-router";
 import type { MemoDetail } from "@turf-notes/api-contract/schemas";
 import { memoId } from "@turf-notes/domain";
+import { expect } from "vite-plus/test";
+import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
 import { MemoEditor } from ".";
 import { createAppQueryClient } from "../../../rpc/query-client";
 
 export const savedMemoId = memoId("01a175cd-b61e-7992-8d03-54303f56c699");
+
+export const modKey = () =>
+  /mac/iu.test(navigator.platform || navigator.userAgent) ? "Meta" : "Control";
+
+/**
+ * 本文エディタの既存の内容を置き換える。contenteditable への fill は既存の文書を
+ * DOM だけ書き換えて ProseMirror の state に載せないことがあるため、全選択してから打つ。
+ */
+export const replaceBody = async (text: string) => {
+  const body = page.getByLabelText("本文");
+
+  await expect.element(body).toBeVisible();
+  await userEvent.click(body);
+  await userEvent.keyboard(`{${modKey()}>}a{/${modKey()}}`);
+  await userEvent.keyboard(text);
+  // 画面の応答を1往復待ち、startTransition の state 更新を下書きへ反映させる。
+  await expect.element(body).toHaveTextContent(text);
+};
 
 export const renderEditor = async (
   memo?: MemoDetail,

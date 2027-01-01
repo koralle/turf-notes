@@ -17,7 +17,7 @@ import { mockImpl, rpcMockHandler } from "../../../mocks/rpc";
 
 const existing: MemoDetail = {
   backlinks: [],
-  body: "道中で力みが出て、折り合いを欠いた。\n\n- 次走は距離短縮で見直し",
+  body: "道中で力みが出て、折り合いを欠いた。\n\n| 項目 | 内容 |\n| --- | --- |\n| 馬場 | 稍重 |\n| ペース | スロー |\n\n- 次走は距離短縮で見直し\n\n詳しくは [JRA の開催情報](https://www.jra.go.jp/) を見る。",
   createdAt: Date.parse("2026-11-02T18:24:00+09:00"),
   updatedAt: Date.parse("2026-11-02T19:05:00+09:00"),
   excerpt: "道中で力みが出て、折り合いを欠いた。",

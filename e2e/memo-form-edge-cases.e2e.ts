@@ -2,6 +2,8 @@ import type { Screen } from "@e2e-dev/core";
 import { describe, test } from "@e2e-dev/web";
 import { expect } from "e2e";
 
+import { replaceBody } from "./body";
+
 // 却下されたあと未保存の入力を捨ててホームへ戻る（保存されていないことの確認に使う）。
 const discardAndGoHome = async (screen: Screen) => {
   await screen.getByRole("button", "戻る", { visible: true }).tap();
@@ -104,9 +106,7 @@ describe("メモ作成フォームの境界値", { session: "me" }, () => {
     const body = "う".repeat(65_536);
 
     await screen.getByLabel("タイトル").pressSequentially(title);
-    await screen.getByLabel("本文").fill(body);
-    await screen.getByLabel("本文").pressSequentially("x");
-    await screen.getByLabel("本文").press("Backspace");
+    await replaceBody(screen, browser, body);
     await screen.getByRole("button", "保存", { visible: true }).tap();
     await screen.getByRole("heading", title).waitFor();
     await browser.reload();
@@ -118,13 +118,14 @@ describe("メモ作成フォームの境界値", { session: "me" }, () => {
     ).toBeVisible();
   });
 
-  test("本文65,537文字は保存できず、メモも作られない", async ({ screen }) => {
+  test("本文65,537文字は保存できず、メモも作られない", async ({
+    browser,
+    screen,
+  }) => {
     const title = "本文上限超過のタイトル";
 
     await screen.getByLabel("タイトル").pressSequentially(title);
-    await screen.getByLabel("本文").fill("え".repeat(65_537));
-    await screen.getByLabel("本文").pressSequentially("x");
-    await screen.getByLabel("本文").press("Backspace");
+    await replaceBody(screen, browser, "え".repeat(65_537));
     await screen.getByRole("button", "保存", { visible: true }).tap();
     await screen
       .getByText("本文は65,536文字までです", { visible: true })
