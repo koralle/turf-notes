@@ -2,22 +2,23 @@ pre-commit:
   piped: true
   jobs:
     - name: Fix with Ultracite
+      # lefthook の glob は `**/` に 1 段要るので、ルート直下も拾うには `*.ext` で書く。
       glob:
-        - "**/*.js"
-        - "**/*.cjs"
-        - "**/*.mjs"
-        - "**/*.jsx"
-        - "**/*.ts"
-        - "**/*.cts"
-        - "**/*.mts"
-        - "**/*.tsx"
-        - "**/*.json"
-        - "**/*.jsonc"
-        - "**/*.css"
-        - "**/*.md"
-        - "**/*.yaml"
-        - "**/*.yml"
-        - "**/*.html"
+        - "*.js"
+        - "*.cjs"
+        - "*.mjs"
+        - "*.jsx"
+        - "*.ts"
+        - "*.cts"
+        - "*.mts"
+        - "*.tsx"
+        - "*.json"
+        - "*.jsonc"
+        - "*.css"
+        - "*.md"
+        - "*.yaml"
+        - "*.yml"
+        - "*.html"
       exclude:
         - ".agents/**"
         - ".pi/**"
@@ -27,7 +28,7 @@ pre-commit:
 
     - name: Typecheck
       glob:
-        - "**/*.{ts,tsx}"
+        - "*.{ts,tsx}"
       run: |
         pnpm run typecheck
 
