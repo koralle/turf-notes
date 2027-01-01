@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { describe, expect, test, vi } from "vite-plus/test";
-import { userEvent } from "vite-plus/test/browser";
+import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
 import { MarkdownEditor } from ".";
+import { cssValue } from "./test-helpers";
 
 const Stateful = ({
   initialValue = "",
@@ -181,5 +182,39 @@ describe("MarkdownEditor", () => {
         .querySelector("p")
         ?.classList.contains("is-editor-empty")
     ).toBe(true);
+  });
+});
+
+describe("MarkdownEditor の検証", () => {
+  test("エラーを渡すと本文が invalid になり、エラー文と結びつく", async () => {
+    await page.viewport(1280, 720);
+
+    const screen = await render(
+      <MarkdownEditor error="本文を入力してください" value="" />
+    );
+
+    const textbox = screen.getByRole("textbox", { name: "本文" });
+
+    await expect.element(textbox).toBeVisible();
+    expect(textbox.element().getAttribute("aria-invalid")).toBe("true");
+    const describedBy = textbox.element().getAttribute("aria-describedby");
+
+    expect(describedBy).not.toBeNull();
+    expect(
+      screen.container.querySelector(`[id="${describedBy ?? ""}"]`)?.textContent
+    ).toBe("本文を入力してください");
+
+    const root = textbox.element().closest("[data-invalid]");
+
+    if (!(root instanceof HTMLElement)) {
+      throw new TypeError("invalid の外枠が見つからない");
+    }
+
+    expect(getComputedStyle(root).borderTopColor).toBe(
+      cssValue("color", "--colors-danger-border")
+    );
+    expect(getComputedStyle(root).backgroundColor).toBe(
+      cssValue("color", "--colors-danger-subtle")
+    );
   });
 });

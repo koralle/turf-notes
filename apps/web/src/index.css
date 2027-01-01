@@ -141,7 +141,7 @@
     padding: 0;
   }
 
-  /* 編集側（packages/ui/src/components/markdown-editor/styles.ts）と対の引用・表スタイル。 */
+  /* 編集側（packages/ui/src/components/markdown-editor/styles/editor.ts）と対の引用・表スタイル。 */
   :where(.markdown blockquote) {
     border-inline-start: 3px solid var(--colors-border-default);
     color: var(--colors-text-secondary);

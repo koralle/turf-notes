@@ -1,15 +1,10 @@
-import type { Editor } from "@tiptap/react";
-import type { BubbleMenuProps } from "@tiptap/react/menus";
-import { BubbleMenu } from "@tiptap/react/menus";
 import type { RefObject } from "react";
-import { useEffect, useId, useState } from "react";
-import { Input, Label, Popover, Toolbar } from "react-aria-components";
+import { useCallback, useId, useState } from "react";
+import { Dialog, Input, Label, Popover } from "react-aria-components";
 
-import { Button } from "../button";
-import { normalizeLinkUrl } from "./commands";
+import { Button } from "../../button";
+import type { LinkEditorState } from "./link-range";
 import {
-  linkPill,
-  linkPillToolbar,
   urlActions,
   urlActionsLeft,
   urlDialog,
@@ -19,81 +14,9 @@ import {
   urlLabel,
   urlPopover,
 } from "./styles";
-import { LINK_BUBBLE_OPTIONS, LINK_MENU_KEY } from "./use-link-controls";
-import type { LinkEditorState } from "./use-link-controls";
-
-const keepFocus = (event: { preventDefault: () => void }) => {
-  event.preventDefault();
-};
+import { normalizeLinkUrl } from "./url";
 
 const noRestoreFocus = () => null;
-
-export const LinkPill = ({
-  editor,
-  getReferencedVirtualElement,
-  onEdit,
-  onOpen,
-  onRemove,
-  pillElementRef,
-  shouldShow,
-}: {
-  editor: Editor;
-  getReferencedVirtualElement: NonNullable<
-    BubbleMenuProps["getReferencedVirtualElement"]
-  >;
-  onEdit: () => void;
-  onOpen: () => void;
-  onRemove: () => void;
-  pillElementRef: RefObject<HTMLDivElement | null>;
-  shouldShow: NonNullable<BubbleMenuProps["shouldShow"]>;
-}) => {
-  // BubbleMenuPlugin が外側 div に tabIndex=0 を付けるため、Tab の1段目は中の Toolbar に入れる。
-  useEffect(() => {
-    if (pillElementRef.current !== null) {
-      pillElementRef.current.tabIndex = -1;
-    }
-  });
-
-  return (
-    <BubbleMenu
-      className={linkPill}
-      editor={editor}
-      getReferencedVirtualElement={getReferencedVirtualElement}
-      options={LINK_BUBBLE_OPTIONS}
-      pluginKey={LINK_MENU_KEY}
-      ref={pillElementRef}
-      shouldShow={shouldShow}
-      updateDelay={0}
-    >
-      <Toolbar aria-label="リンク操作" className={linkPillToolbar}>
-        <Button
-          onMouseDown={keepFocus}
-          onPress={onOpen}
-          size="sm"
-          variant="ghost"
-        >
-          開く
-        </Button>
-        <Button
-          onMouseDown={keepFocus}
-          onPress={onEdit}
-          size="sm"
-          variant="ghost"
-        >
-          編集
-        </Button>
-        <Button
-          onMouseDown={keepFocus}
-          onPress={onRemove}
-          size="sm"
-          variant="ghost"
-        >
-          解除
-        </Button>
-      </Toolbar>
-    </BubbleMenu>
-  );
-};
 
 export const LinkEditorPopover = ({
   linkEditor,
@@ -120,9 +43,27 @@ export const LinkEditorPopover = ({
   const invalid = trimmed !== "" && normalized === null;
   const canApply = trimmed !== "" && normalized !== null;
 
+  // React 19 の ref クリーンアップで購読を外し、Popover の Escape 閉じる処理に頼らずキャンセルへ流す。
+  const dialogRef = useCallback(
+    (node: HTMLElement | null) => {
+      const onKeyDown = (event: KeyboardEvent) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          onCancel();
+        }
+      };
+
+      node?.addEventListener("keydown", onKeyDown);
+
+      return () => {
+        node?.removeEventListener("keydown", onKeyDown);
+      };
+    },
+    [onCancel]
+  );
+
   return (
     <Popover
-      aria-label={linkEditor.existing ? "リンクを編集" : "リンクを挿入"}
       className={urlPopover}
       isOpen
       offset={8}
@@ -131,7 +72,11 @@ export const LinkEditorPopover = ({
       restoreFocus={noRestoreFocus}
       triggerRef={triggerRef}
     >
-      <div className={urlDialog}>
+      <Dialog
+        aria-label={linkEditor.existing ? "リンクを編集" : "リンクを挿入"}
+        className={urlDialog}
+        ref={dialogRef}
+      >
         <Label className={urlLabel} htmlFor={inputId}>
           URL
         </Label>
@@ -200,7 +145,7 @@ export const LinkEditorPopover = ({
             </Button>
           </div>
         </div>
-      </div>
+      </Dialog>
     </Popover>
   );
 };

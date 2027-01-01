@@ -1,5 +1,6 @@
 import type { Editor } from "@tiptap/react";
 import { Check } from "lucide-react";
+import { memo } from "react";
 import {
   Menu as AriaMenu,
   MenuItem,
@@ -8,8 +9,7 @@ import {
 } from "react-aria-components";
 import { cx } from "styled-system/css";
 
-import { hiddenLabel } from "../../styles";
-import { commandDisabled, runTableContextAction } from "./commands";
+import { hiddenLabel } from "../../../styles";
 import {
   menuCheckSlot,
   toolbarMenuList,
@@ -17,13 +17,15 @@ import {
   toolbarMenuItem,
   toolbarMenuItemDanger,
   toolbarMenuPopover,
-} from "./styles";
-import type { ToolbarState } from "./toolbar-state";
+} from "../styles/menu";
+import { commandDisabled } from "../toolbar/toolbar-commands";
+import type { ToolbarState } from "../toolbar/toolbar-state";
+import { runTableContextAction } from "./table-commands";
 import type { TableContextMenuControl } from "./use-table-context-menu";
 
 const noRestoreFocus = () => null;
 
-export const TableContextMenu = ({
+const TableContextMenuBase = ({
   control,
   editor,
   locked,
@@ -159,3 +161,7 @@ export const TableContextMenu = ({
     </Popover>
   );
 };
+
+export const TableContextMenu = memo(TableContextMenuBase);
+
+TableContextMenu.displayName = "TableContextMenu";

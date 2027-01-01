@@ -1,32 +1,5 @@
 import type { Editor } from "@tiptap/react";
 
-const ALLOWED_URL = /^(?:https?|mailto):/iu;
-const HAS_SCHEME = /^[a-z][a-z\d+.-]*:/iu;
-
-/** 入力値をリンク用の URL に整える。http / https / mailto 以外は null。 */
-export const normalizeLinkUrl = (input: string): string | null => {
-  const trimmed = input.trim();
-
-  if (trimmed === "") {
-    return null;
-  }
-
-  const url = HAS_SCHEME.test(trimmed) ? trimmed : `https://${trimmed}`;
-
-  return ALLOWED_URL.test(url) ? url : null;
-};
-
-const isAllowedLinkUrl = (href: string): boolean => ALLOWED_URL.test(href);
-
-export const openLinkUrl = (href: string): void => {
-  if (!isAllowedLinkUrl(href)) {
-    return;
-  }
-
-  // pi-lens-ignore: no-open-redirect -- http / https / mailto だけを上で通している
-  window.open(href, "_blank", "noopener,noreferrer");
-};
-
 export const isToolbarLocked = (
   editor: Editor,
   disabled: boolean,
@@ -95,25 +68,5 @@ export const runMoreMenuAction = (editor: Editor, key: string): void => {
     editor.chain().toggleBlockquote().run();
   } else if (key === "inlineCode") {
     editor.chain().toggleCode().run();
-  }
-};
-
-export const runTableContextAction = (editor: Editor, key: string): void => {
-  if (key === "add-row-before") {
-    editor.chain().addRowBefore().run();
-  } else if (key === "add-row-after") {
-    editor.chain().addRowAfter().run();
-  } else if (key === "delete-row") {
-    editor.chain().deleteRow().run();
-  } else if (key === "add-column-before") {
-    editor.chain().addColumnBefore().run();
-  } else if (key === "add-column-after") {
-    editor.chain().addColumnAfter().run();
-  } else if (key === "delete-column") {
-    editor.chain().deleteColumn().run();
-  } else if (key === "header") {
-    editor.chain().toggleHeaderRow().run();
-  } else if (key === "delete-table") {
-    editor.chain().deleteTable().run();
   }
 };

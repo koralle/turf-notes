@@ -5,7 +5,7 @@ import type {
   MouseEvent as ReactMouseEvent,
   RefObject,
 } from "react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { startTransition, useCallback, useMemo, useRef, useState } from "react";
 import type { ContextMenuEvent } from "react-aria/useContextMenu";
 import { useContextMenu } from "react-aria/useContextMenu";
 
@@ -167,7 +167,11 @@ export const useTableContextMenu = (
       }
 
       triggerRef.current = cell;
-      setMenu({ x: clientX, y: clientY });
+
+      // セル選択の DOM 更新は同期で行い、メニューのマウントは非緊急更新にする。
+      startTransition(() => {
+        setMenu({ x: clientX, y: clientY });
+      });
     },
     [editor]
   );
@@ -178,9 +182,8 @@ export const useTableContextMenu = (
 
   // macOS の Ctrl+Enter は contextmenu イベントを出さない環境があるため、
   // フックのキーボード経路を「ポインタ位置」ではなく現在の選択セルとして扱う。
-  const contextMenuProps: HTMLAttributes<HTMLElement> = {
-    ...raw.contextMenuProps,
-    onKeyDown: (event: ReactKeyboardEvent<HTMLElement>) => {
+  const onContextMenuKeyDown = useCallback(
+    (event: ReactKeyboardEvent<HTMLElement>) => {
       if (event.ctrlKey && event.key === "Enter") {
         keyboardTriggerRef.current = true;
         window.setTimeout(() => {
@@ -190,7 +193,16 @@ export const useTableContextMenu = (
 
       rawOnKeyDown?.(event);
     },
-  };
+    [rawOnKeyDown]
+  );
+
+  const contextMenuProps: HTMLAttributes<HTMLElement> = useMemo(
+    () => ({
+      ...raw.contextMenuProps,
+      onKeyDown: onContextMenuKeyDown,
+    }),
+    [onContextMenuKeyDown, raw.contextMenuProps]
+  );
 
   const handleContextMenuCapture = useCallback(
     (event: ReactMouseEvent<HTMLDivElement>) => {
@@ -215,20 +227,23 @@ export const useTableContextMenu = (
     [editor]
   );
 
-  useEffect(
-    () => () => {
-      triggerRef.current = null;
-    },
-    []
+  return useMemo(
+    () => ({
+      closeMenu,
+      closeOnOpenChange,
+      contextMenuProps,
+      getTargetRect,
+      menu,
+      handleContextMenuCapture,
+      triggerRef,
+    }),
+    [
+      closeMenu,
+      closeOnOpenChange,
+      contextMenuProps,
+      getTargetRect,
+      handleContextMenuCapture,
+      menu,
+    ]
   );
-
-  return {
-    closeMenu,
-    closeOnOpenChange,
-    contextMenuProps,
-    getTargetRect,
-    menu,
-    handleContextMenuCapture,
-    triggerRef,
-  };
 };

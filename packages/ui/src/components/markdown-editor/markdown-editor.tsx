@@ -1,14 +1,16 @@
 import { EditorContent } from "@tiptap/react";
-import { useId, useState } from "react";
+import { useCallback, useId, useState } from "react";
 
 import { ConfirmDialog } from "../confirm-dialog";
 import { InlineError } from "../inline-error";
-import { LinkEditorPopover, LinkPill } from "./link-ui";
-import { editorError, readonlyNote, root, ssrFallback } from "./styles";
-import { EditorControls } from "./toolbar";
-import { useLinkControls } from "./use-link-controls";
+import { LinkEditorPopover } from "./link/link-editor-popover";
+import { LinkPill } from "./link/link-pill";
+import { useLinkControls } from "./link/use-link-controls";
+import { root } from "./styles/editor";
+import { editorError, readonlyNote, ssrFallback } from "./styles/status";
+import { useTableContextMenu } from "./table/use-table-context-menu";
+import { EditorControls } from "./toolbar/editor-controls";
 import { useMarkdownEditor } from "./use-markdown-editor";
-import { useTableContextMenu } from "./use-table-context-menu";
 
 export interface MarkdownEditorProps {
   /** Markdown 文字列。 */
@@ -40,6 +42,10 @@ export const MarkdownEditor = (props: MarkdownEditorProps) => {
 
   const tableMenu = useTableContextMenu(editor);
   const [pendingDeleteTable, setPendingDeleteTable] = useState(false);
+
+  const handleRequestDeleteTable = useCallback(() => {
+    setPendingDeleteTable(true);
+  }, []);
 
   const linkControls = useLinkControls(editor, props.isDirty === true);
 
@@ -88,9 +94,7 @@ export const MarkdownEditor = (props: MarkdownEditorProps) => {
             editor={editor}
             isComposing={isComposing}
             onOpenLink={openLinkEditorForSelection}
-            onRequestDeleteTable={() => {
-              setPendingDeleteTable(true);
-            }}
+            onRequestDeleteTable={handleRequestDeleteTable}
             tableMenu={tableMenu}
           />
           {disabled ? <p className={readonlyNote}>読み取り専用</p> : null}
@@ -144,11 +148,7 @@ export const MarkdownEditor = (props: MarkdownEditorProps) => {
         confirmLabel="別タブで開く"
         description="未保存の変更があります。下書きは自動保存されないため、タブを閉じると失われます。"
         isOpen={pendingOpenUrl !== null}
-        onOpenChange={(open) => {
-          if (!open) {
-            cancelPendingOpen();
-          }
-        }}
+        onOpenChange={cancelPendingOpen}
         title="別タブで開きますか？"
         variant="primary"
       />
