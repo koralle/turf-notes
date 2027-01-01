@@ -84,15 +84,19 @@ describe("useSaveMemo", () => {
       path: "/",
     });
 
-    const detailRoute = createRoute({
-      component: () => <div>詳細ページ</div>,
+    const savedRoute = createRoute({
+      component: () => <div>保存完了ページ</div>,
       getParentRoute: () => rootRoute,
-      path: "/memos/$memoId",
+      path: "/memos/$memoId/saved",
+      validateSearch: (search: { created?: unknown }) =>
+        search.created === true || search.created === "true"
+          ? { created: true }
+          : {},
     });
 
     const router = createRouter({
       history: createMemoryHistory({ initialEntries: ["/"] }),
-      routeTree: rootRoute.addChildren([probeRoute, detailRoute]),
+      routeTree: rootRoute.addChildren([probeRoute, savedRoute]),
     });
 
     await render(
@@ -109,7 +113,13 @@ describe("useSaveMemo", () => {
 
     await userEvent.click(page.getByRole("button", { name: "保存する" }));
 
-    await expect.element(page.getByText("詳細ページ")).toBeVisible();
+    await expect.element(page.getByText("保存完了ページ")).toBeVisible();
+    expect(router.state.location.pathname).toBe(
+      `/memos/${memoId("01a175cd-b61e-7992-8d03-54303f56c699")}/saved`
+    );
+    expect({ ...router.state.location.search }).toStrictEqual({
+      created: true,
+    });
     expect(createCalls).toBe(1);
   });
 });

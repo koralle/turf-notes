@@ -31,7 +31,11 @@ const meta = preview.meta({
   decorators: [
     (Story) => (
       <div
-        className={css({ maxWidth: "720px", px: "3xl", pb: "xl", pt: "5xl" })}
+        className={css({
+          bg: "bgSurface",
+          maxWidth: "720px",
+          p: "3xl",
+        })}
       >
         <Story />
       </div>

@@ -342,7 +342,7 @@ describe("メモ編集ルート", () => {
     await expect.poll(() => router.state.location.pathname).toBe("/");
   });
 
-  test("編集を直接開いて保存すると詳細へ移動し、詳細の戻るでホームへ帰れる", async () => {
+  test("編集を直接開いて保存すると完了画面へ移動し、メモを見ると詳細へ進める", async () => {
     await page.viewport(390, 844);
 
     const router = await renderApp(`/memos/${validMemoId}/edit`);
@@ -356,14 +356,19 @@ describe("メモ編集ルート", () => {
 
     await expect
       .poll(() => router.state.location.pathname)
+      .toBe(`/memos/${validMemoId}/saved`);
+    await expect
+      .element(page.getByRole("heading", { name: "保存しました" }))
+      .toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: "メモを見る" }));
+
+    await expect
+      .poll(() => router.state.location.pathname)
       .toBe(`/memos/${validMemoId}`);
     await expect
       .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
       .toBeVisible();
-
-    await userEvent.click(page.getByRole("button", { name: "戻る" }));
-
-    await expect.poll(() => router.state.location.pathname).toBe("/");
   });
 
   test("既存メモを未保存で離脱すると確認バーを出し、編集を続けると履歴を保ち、破棄で詳細へ戻る", async () => {
@@ -428,7 +433,7 @@ describe("メモ編集ルート", () => {
       .toBe(`/memos/${validMemoId}`);
   });
 
-  test("既存メモで確認バーを出したまま保存すると詳細へ移動する", async () => {
+  test("既存メモで確認バーを出したまま保存すると完了画面へ移動する", async () => {
     await page.viewport(390, 844);
 
     const router = await renderApp("/");
@@ -446,10 +451,26 @@ describe("メモ編集ルート", () => {
 
     await expect
       .poll(() => router.state.location.pathname)
-      .toBe(`/memos/${validMemoId}`);
+      .toBe(`/memos/${validMemoId}/saved`);
+    await expect
+      .element(page.getByRole("heading", { name: "保存しました" }))
+      .toBeVisible();
     await expect
       .element(page.getByText("保存していない変更があります。"))
       .not.toBeInTheDocument();
+
+    await userEvent.click(page.getByRole("button", { name: "メモを見る" }));
+    await expect
+      .poll(() => router.state.location.pathname)
+      .toBe(`/memos/${validMemoId}`);
+
+    router.history.back();
+    await expect
+      .poll(() => router.state.location.pathname)
+      .not.toBe(`/memos/${validMemoId}/saved`);
+    expect(router.state.location.pathname).not.toBe(
+      `/memos/${validMemoId}/edit`
+    );
   });
 
   test("ブラウザの戻るで確認バーを出した後、アプリの戻るを押して破棄しても詳細へ戻る", async () => {
@@ -479,7 +500,7 @@ describe("メモ編集ルート", () => {
       .toBe(`/memos/${validMemoId}`);
   });
 
-  test("既存メモを保存すると詳細へ戻り、詳細の戻るでホームへ帰れる", async () => {
+  test("既存メモを保存すると完了画面から詳細へ進み、戻るで完了画面や編集画面に戻らない", async () => {
     await page.viewport(390, 844);
 
     const router = await renderApp("/");
@@ -491,17 +512,33 @@ describe("メモ編集ルート", () => {
 
     await expect
       .poll(() => router.state.location.pathname)
+      .toBe(`/memos/${validMemoId}/saved`);
+    await expect
+      .element(page.getByRole("heading", { name: "保存しました" }))
+      .toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: "メモを見る" }));
+
+    await expect
+      .poll(() => router.state.location.pathname)
       .toBe(`/memos/${validMemoId}`);
     await expect
       .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
       .toBeVisible();
 
-    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+    router.history.back();
+    await expect
+      .poll(() => router.state.location.pathname)
+      .not.toBe(`/memos/${validMemoId}/saved`);
+    expect(router.state.location.pathname).not.toBe(
+      `/memos/${validMemoId}/edit`
+    );
 
+    router.history.back();
     await expect.poll(() => router.state.location.pathname).toBe("/");
   });
 
-  test("新規メモを保存すると詳細へ移動し、詳細の戻るでホームへ帰れる", async () => {
+  test("新規メモを保存すると完了画面へ移動し、新規メモボタンから次の作成へ進める", async () => {
     await page.viewport(390, 844);
 
     network.use(
@@ -525,14 +562,14 @@ describe("メモ編集ルート", () => {
 
     await expect
       .poll(() => router.state.location.pathname)
-      .toBe(`/memos/${validMemoId}`);
+      .toBe(`/memos/${validMemoId}/saved`);
     await expect
-      .element(page.getByRole("heading", { name: defaultMemoDetail.heading }))
+      .element(page.getByRole("heading", { name: "保存しました" }))
       .toBeVisible();
 
-    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+    await userEvent.click(page.getByRole("button", { name: "新規メモ" }));
 
-    await expect.poll(() => router.state.location.pathname).toBe("/");
+    await expect.poll(() => router.state.location.pathname).toBe("/memos/new");
   });
 
   test("uuid でない id は問い合わせず「見つかりません」を出す", async () => {
@@ -666,6 +703,15 @@ describe("新規メモルート", () => {
 
     await expect
       .poll(() => router.state.location.pathname)
+      .toBe(`/memos/${validMemoId}/saved`);
+    await expect
+      .element(page.getByRole("heading", { name: "保存しました" }))
+      .toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: "メモを見る" }));
+
+    await expect
+      .poll(() => router.state.location.pathname)
       .toBe(`/memos/${validMemoId}`);
     expect(window.location.pathname).toBe(`/memos/${validMemoId}`);
     await expect
@@ -704,6 +750,15 @@ describe("新規メモルート", () => {
       .toBeVisible();
 
     await userEvent.click(page.getByRole("button", { name: "保存" }));
+
+    await expect
+      .poll(() => router.state.location.pathname)
+      .toBe(`/memos/${validMemoId}/saved`);
+    await expect
+      .element(page.getByRole("heading", { name: "保存しました" }))
+      .toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: "メモを見る" }));
 
     await expect
       .poll(() => router.state.location.pathname)

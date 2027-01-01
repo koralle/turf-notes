@@ -133,7 +133,7 @@ describe("MemoEditor の要素の操作", () => {
 
     await userEvent.click(page.getByRole("button", { name: "戻る" }));
 
-    await expect.element(page.getByText("保存しました")).toBeVisible();
+    await expect.element(page.getByText("メモ詳細")).toBeVisible();
     await expect.element(page.getByText(savedMemoId)).toBeVisible();
   });
 
@@ -142,33 +142,32 @@ describe("MemoEditor の要素の操作", () => {
 
     await userEvent.click(page.getByRole("button", { name: "戻る" }));
 
-    await expect.element(page.getByText("保存しました")).toBeVisible();
+    await expect.element(page.getByText("メモ詳細")).toBeVisible();
     await expect.element(page.getByText(savedMemoId)).toBeVisible();
   });
 
-  test("2 カラムの切り替えは viewport ではなく main の幅で決まる", async () => {
-    // viewport は lg 以上だが、main に相当する幅が 56rem 未満なら 1 カラム。
-    await renderEditor(undefined, 800);
+  test("2 カラムの切り替えは viewport ではなく main の幅（1024px）で決まる", async () => {
+    const screen = await renderEditor(undefined, 1000);
+    const row = screen.container.querySelector("form")?.lastElementChild;
 
-    const narrow = document.querySelector("aside")?.parentElement;
-
-    if (narrow === null || narrow === undefined) {
-      throw new Error("エディタの本文が見つからない");
+    if (!(row instanceof HTMLElement)) {
+      throw new TypeError("エディタの本文が見つからない");
     }
 
-    expect(getComputedStyle(narrow).flexDirection).toBe("column");
+    expect(getComputedStyle(row).flexDirection).toBe("column");
+    expect(screen.container.querySelector("aside")).toBeNull();
   });
 
-  test("main の幅が 56rem 以上なら 2 カラム", async () => {
-    await renderEditor(undefined, 1000);
+  test("main の幅が 1024px 以上なら 2 カラム", async () => {
+    const screen = await renderEditor(undefined, 1024);
+    const row = screen.container.querySelector("form")?.lastElementChild;
 
-    const wide = document.querySelector("aside")?.parentElement;
-
-    if (wide === null || wide === undefined) {
-      throw new Error("エディタの本文が見つからない");
+    if (!(row instanceof HTMLElement)) {
+      throw new TypeError("エディタの本文が見つからない");
     }
 
-    expect(getComputedStyle(wide).flexDirection).toBe("row");
+    expect(getComputedStyle(row).flexDirection).toBe("row");
+    expect(screen.container.querySelector("aside")).not.toBeNull();
   });
 });
 
@@ -189,7 +188,7 @@ describe("保存していない変更があるときの離脱", () => {
     await expect.element(page.getByText("ホーム")).toBeVisible();
   });
 
-  test("確認バーは戻るボタンを隠さず、編集を続けると先頭の欄にフォーカスが戻る", async () => {
+  test("確認バーは戻るボタンを隠さず、編集を続けるとブロック前のフォーカス位置に戻る", async () => {
     await renderEditor();
 
     await replaceBody("道中で力みが出た。");
@@ -211,8 +210,34 @@ describe("保存していない変更があるときの離脱", () => {
 
     await userEvent.click(page.getByRole("button", { name: "編集を続ける" }));
 
-    // バーの削除でフォーカスが body に落ちない（2.4.3）。
-    await expect.element(page.getByLabelText("タイトル")).toHaveFocus();
+    // ブロックした「戻る」ボタンに戻る（バーの削除で body に落ちない）。
+    await expect
+      .element(page.getByRole("button", { name: "戻る" }))
+      .toHaveFocus();
+  });
+
+  test("本文にフォーカスしたまま移動をブロックすると、編集を続けるで本文に戻る", async () => {
+    await renderEditor();
+
+    await replaceBody("道中で力みが出た。");
+    const body = page.getByLabelText("本文").element();
+    const back = page.getByRole("button", { name: "戻る" }).element();
+
+    if (!(back instanceof HTMLElement)) {
+      throw new TypeError("戻るボタンが見つからない");
+    }
+
+    body.focus();
+    // click() はフォーカスを移さないので、本文にフォーカスがある状態で遷移が起きる。
+    back.click();
+
+    await expect
+      .element(page.getByText("保存していない変更があります。"))
+      .toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: "編集を続ける" }));
+
+    await expect.element(page.getByLabelText("本文")).toHaveFocus();
   });
 
   test("何も変えていなければ、戻るでそのまま移動する", async () => {
@@ -255,7 +280,7 @@ describe("保存していない変更があるときの離脱", () => {
 
     await userEvent.click(page.getByRole("button", { name: "破棄して移動" }));
 
-    await expect.element(page.getByText("保存しました")).toBeVisible();
+    await expect.element(page.getByText("メモ詳細")).toBeVisible();
     await expect.element(page.getByText(savedMemoId)).toBeVisible();
   });
 
@@ -267,7 +292,7 @@ describe("保存していない変更があるときの離脱", () => {
       .toHaveTextContent("元の本文");
     await userEvent.click(page.getByRole("button", { name: "戻る" }));
 
-    await expect.element(page.getByText("保存しました")).toBeVisible();
+    await expect.element(page.getByText("メモ詳細")).toBeVisible();
     expect(
       page.getByText("保存していない変更があります。").elements()
     ).toStrictEqual([]);

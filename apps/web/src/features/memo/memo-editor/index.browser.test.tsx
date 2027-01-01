@@ -327,6 +327,138 @@ describe("MemoEditor のフォーム", () => {
       title: null,
     });
   });
+
+  test("Mod+S で保存し、ブラウザの既定動作を止める", async () => {
+    useCountingCreate();
+    await renderEditor();
+    await replaceBody("道中で力みが出た。");
+
+    const event = new KeyboardEvent("keydown", {
+      bubbles: true,
+      cancelable: true,
+      key: "s",
+      ...(modKey() === "Meta" ? { metaKey: true } : { ctrlKey: true }),
+    });
+
+    window.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(true);
+    await expect.element(page.getByText("保存しました")).toBeVisible();
+    expect(createCalls).toBe(1);
+  });
+
+  test("Mod+S の長押し（repeat）では保存せず、既定動作だけ止める", async () => {
+    useCountingCreate();
+    await renderEditor();
+    await replaceBody("道中で力みが出た。");
+
+    const event = new KeyboardEvent("keydown", {
+      bubbles: true,
+      cancelable: true,
+      key: "s",
+      repeat: true,
+      ...(modKey() === "Meta" ? { metaKey: true } : { ctrlKey: true }),
+    });
+
+    window.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(createCalls).toBe(0);
+    expect(page.getByText("保存しました").elements()).toStrictEqual([]);
+  });
+
+  test("IME 変換中（isComposing）の Mod+S では保存しない", async () => {
+    useCountingCreate();
+    await renderEditor();
+    await replaceBody("道中で力みが出た。");
+
+    const event = new KeyboardEvent("keydown", {
+      bubbles: true,
+      cancelable: true,
+      isComposing: true,
+      key: "s",
+      ...(modKey() === "Meta" ? { metaKey: true } : { ctrlKey: true }),
+    });
+
+    window.dispatchEvent(event);
+
+    expect(createCalls).toBe(0);
+    expect(page.getByText("保存しました").elements()).toStrictEqual([]);
+  });
+
+  test("保存の応答待ちに保存ボタンと Mod+S を続けても1回しか送らない", async () => {
+    const gate = Promise.withResolvers<undefined>();
+
+    useCountingCreate(gate.promise);
+    await renderEditor();
+    await replaceBody("道中で力みが出た。");
+
+    await userEvent.click(page.getByRole("button", { name: "保存" }));
+
+    const event = new KeyboardEvent("keydown", {
+      bubbles: true,
+      cancelable: true,
+      key: "s",
+      ...(modKey() === "Meta" ? { metaKey: true } : { ctrlKey: true }),
+    });
+
+    window.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+
+    gate.resolve(undefined);
+
+    await expect.element(page.getByText("保存しました")).toBeVisible();
+    expect(createCalls).toBe(1);
+  });
+
+  test("モバイル上部に検索ボタンはなく、保存ボタンで保存できる", async () => {
+    await page.viewport(390, 844);
+    useCountingCreate();
+    await renderEditor();
+    await replaceBody("道中で力みが出た。");
+
+    expect(page.getByRole("button", { name: "検索" }).elements()).toStrictEqual(
+      []
+    );
+    await userEvent.click(page.getByRole("button", { name: "保存" }));
+
+    await expect.element(page.getByText("保存しました")).toBeVisible();
+    expect(createCalls).toBe(1);
+    await page.viewport(1280, 720);
+  });
+
+  test("モバイルの保存失敗は書式バーの上のフローに出す", async () => {
+    await page.viewport(390, 844);
+    network.use(
+      rpcMockHandler({
+        memos: {
+          create: mockImpl.memos.create.handler(() => {
+            throw new ORPCError("INTERNAL_SERVER_ERROR");
+          }),
+        },
+      })
+    );
+
+    await renderEditor();
+    await replaceBody("道中で力みが出た。");
+    await userEvent.click(page.getByRole("button", { name: "保存" }));
+
+    await expect.element(page.getByRole("alert")).toBeVisible();
+    const alertRect = page.getByRole("alert").element().getBoundingClientRect();
+
+    const formatBar = [
+      ...document.querySelectorAll('[aria-label="書式"]'),
+    ].find((element) => element.getClientRects().length > 0);
+
+    if (!(formatBar instanceof HTMLElement)) {
+      throw new TypeError("書式バーが見つからない");
+    }
+
+    expect(alertRect.bottom).toBeLessThanOrEqual(
+      formatBar.getBoundingClientRect().top + 1
+    );
+    await page.viewport(1280, 720);
+  });
 });
 
 describe("MemoEditor のキーボード", () => {

@@ -18,6 +18,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+const openMore = async () => {
+  await userEvent.click(page.getByRole("button", { name: "その他の書式" }));
+};
+
 describe("MarkdownEditor の書式ツールバー（PC）", () => {
   test("太字のトグル状態がボタンと本文に反映される", async () => {
     await page.viewport(1280, 720);
@@ -197,9 +201,9 @@ describe("MarkdownEditor の書式ツールバー（PC）", () => {
       );
 
     await expect.element(bold).toBeDisabled();
-    await expect
-      .element(page.getByText("変換中は書式を変更できません"))
-      .toBeVisible();
+    expect(
+      page.getByText("変換中は書式を変更できません").elements().length
+    ).toBeGreaterThan(0);
     await expect
       .element(page.getByRole("button", { name: "開く" }))
       .not.toBeInTheDocument();
@@ -209,9 +213,9 @@ describe("MarkdownEditor の書式ツールバー（PC）", () => {
       .dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
 
     await expect.element(bold).toBeEnabled();
-    await expect
-      .element(page.getByText("変換中は書式を変更できません"))
-      .not.toBeInTheDocument();
+    expect(
+      page.getByText("変換中は書式を変更できません").elements()
+    ).toStrictEqual([]);
   });
 
   test("disabled のエディタでは書式ボタンが無効になる", async () => {
@@ -233,18 +237,26 @@ describe("MarkdownEditor の書式ツールバー（PC）", () => {
 });
 
 describe("MarkdownEditor のその他のツールバー操作", () => {
-  test("PC の斜体とインラインコードを切り替えられる", async () => {
+  test("その他の書式メニューから斜体とインラインコードを切り替えられる", async () => {
     await page.viewport(1280, 720);
     const screen = await renderEditor("本文");
 
     await selectAllInEditor();
-    await userEvent.click(page.getByRole("button", { name: "斜体" }));
+    await openMore();
+    await userEvent.click(page.getByRole("menuitem", { name: /^斜体/u }));
     await expect
       .element(screen.getByRole("status"))
       .toHaveTextContent("*本文*");
-    await userEvent.click(page.getByRole("button", { name: "斜体" }));
+
+    await openMore();
+    await expect
+      .element(page.getByRole("menuitem", { name: /^斜体\s*（有効）/u }))
+      .toBeVisible();
+    await userEvent.click(page.getByRole("menuitem", { name: /^斜体/u }));
+
+    await openMore();
     await userEvent.click(
-      page.getByRole("button", { name: "インラインコード" })
+      page.getByRole("menuitem", { name: /^インラインコード/u })
     );
     await expect
       .element(screen.getByRole("status"))
@@ -259,10 +271,20 @@ describe("MarkdownEditor のその他のツールバー操作", () => {
     await userEvent.click(page.getByRole("button", { name: "箇条書き" }));
     expect(screen.container.querySelector("ul")).not.toBeNull();
     await userEvent.click(page.getByRole("button", { name: "箇条書き" }));
-    await userEvent.click(page.getByRole("button", { name: "番号付きリスト" }));
+
+    await openMore();
+    await userEvent.click(
+      page.getByRole("menuitem", { name: /^番号付きリスト/u })
+    );
     expect(screen.container.querySelector("ol")).not.toBeNull();
-    await userEvent.click(page.getByRole("button", { name: "番号付きリスト" }));
-    await userEvent.click(page.getByRole("button", { name: "引用" }));
+
+    await openMore();
+    await userEvent.click(
+      page.getByRole("menuitem", { name: /^番号付きリスト/u })
+    );
+
+    await openMore();
+    await userEvent.click(page.getByRole("menuitem", { name: /^引用/u }));
     expect(screen.container.querySelector("blockquote")).not.toBeNull();
   });
 
@@ -399,11 +421,11 @@ describe("ツールバーの polish", () => {
     await renderEditor("本文");
 
     const bold = page.getByRole("button", { name: "太字" });
-    const italic = page.getByRole("button", { name: "斜体" });
+    const bullet = page.getByRole("button", { name: "箇条書き" });
 
     await userEvent.pointer({ coords: { x: 1, y: 1 } });
     await expect
-      .poll(() => buttonVisual(italic.element()))
+      .poll(() => buttonVisual(bullet.element()))
       .toStrictEqual({
         bg: transparentColor,
         color: cssValue("color", "--colors-text-secondary"),
@@ -516,5 +538,52 @@ describe("ツールバーの polish", () => {
       shortcutBorder: "none",
       shortcutColor: cssValue("color", "--colors-text-secondary"),
     });
+  });
+});
+
+describe("ツールバーの到達性", () => {
+  test("狭い幅でも1行のまま、横スクロールで Undo/Redo に届き、表の操作でも崩れない", async () => {
+    await page.viewport(1280, 720);
+    await render(
+      <div style={{ width: "480px" }}>
+        <MarkdownEditor aria-label="本文" value="本文" />
+      </div>
+    );
+
+    await userEvent.click(page.getByRole("textbox", { name: "本文" }));
+    await openMore();
+    await userEvent.click(page.getByRole("menuitem", { name: /^表を挿入/u }));
+
+    await expect
+      .element(page.getByRole("button", { name: "表の操作" }))
+      .toBeVisible();
+
+    const toolbars = [
+      ...document.querySelectorAll<HTMLElement>(
+        '[role="toolbar"][aria-label="書式"]'
+      ),
+    ].filter((element) => element.getClientRects().length > 0);
+
+    expect(toolbars).toHaveLength(1);
+    const [toolbar] = toolbars;
+
+    if (toolbar === undefined) {
+      throw new TypeError("ツールバーが見つからない");
+    }
+
+    expect(toolbar.getBoundingClientRect().height).toBeLessThanOrEqual(60);
+
+    toolbar.scrollLeft = toolbar.scrollWidth;
+    const barRect = toolbar.getBoundingClientRect();
+
+    for (const name of ["元に戻す", "やり直す"]) {
+      const rect = page
+        .getByRole("button", { name })
+        .element()
+        .getBoundingClientRect();
+
+      expect(rect.left).toBeGreaterThanOrEqual(barRect.left - 1);
+      expect(rect.right).toBeLessThanOrEqual(barRect.right + 1);
+    }
   });
 });

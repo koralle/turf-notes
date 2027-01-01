@@ -3,7 +3,7 @@ import { defaultTagKind, tagIdOf } from "@turf-notes/domain";
 import type { TagId, TagKind } from "@turf-notes/domain";
 import { Tag as TagIcon, X } from "lucide-react";
 import type { ReactNode } from "react";
-import { memo, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { Button, Tag, TagGroup, TagList } from "react-aria-components";
 import type { Key } from "react-aria-components";
 import { css } from "styled-system/css";
@@ -61,6 +61,8 @@ interface ModalDraft {
 interface TagSectionProps {
   errors: MemoDraftErrors;
   initialTags: TagSummary[];
+  /** モーダルで追加したタグの表示情報を親へ知らせる（要約チップの表示に使う）。 */
+  onKnownTagsChange?: ((tags: TagSummary[]) => void) | undefined;
   /** モーダルの下書きを「完了」で確定するときに、タグ一式をまとめて適用する。 */
   onApplyTags: (next: { pendingTags: PendingTag[]; tagIds: TagId[] }) => void;
   onRemove: (id: TagId) => void;
@@ -82,6 +84,7 @@ const TagSectionBase = ({
   errors,
   initialTags,
   onApplyTags,
+  onKnownTagsChange,
   onRemove,
   onRemovePending,
   pendingTags,
@@ -103,6 +106,10 @@ const TagSectionBase = ({
     pendingTags: [...pendingTags],
     tagIds: [...selectedIds],
   });
+
+  useEffect(() => {
+    onKnownTagsChange?.(addedTags);
+  }, [addedTags, onKnownTagsChange]);
 
   const knownTags = [
     ...new Map(

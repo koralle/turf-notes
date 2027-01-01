@@ -49,6 +49,10 @@ export const blockMenuId = (
   blockType === "heading" ? null : blockType;
 
 export const moreItemChecked = (state: ToolbarState, id: string): boolean => {
+  if (id === "italic") {
+    return state.italic;
+  }
+
   if (id === "strike") {
     return state.strike;
   }

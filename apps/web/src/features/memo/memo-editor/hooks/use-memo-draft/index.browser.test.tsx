@@ -141,6 +141,62 @@ describe("useMemoDraft", () => {
     expect(result.current.errors.tags).toBe("タグは20個までです");
   });
 
+  test("変更した直後（effect を待たず）にガードが未保存として止める", async () => {
+    const history = createBrowserHistory();
+
+    onTestFinished(() => {
+      history.destroy();
+    });
+
+    const { result, act } = await renderDraft(undefined, history);
+    let prevented = false;
+
+    await act(() => {
+      result.current.setBody("変更した本文");
+      prevented = beforeUnloadPrevented();
+    });
+
+    expect(prevented).toBe(true);
+  });
+
+  test("保存後は未保存が解け、さらに編集すると再びガードが効く", async () => {
+    const history = createBrowserHistory();
+
+    onTestFinished(() => {
+      history.destroy();
+    });
+
+    const { result, act } = await renderDraft(undefined, history);
+
+    await act(() => {
+      result.current.setBody("変更した本文");
+    });
+    expect({
+      dirty: result.current.isDirty,
+      prevented: beforeUnloadPrevented(),
+    }).toStrictEqual({ dirty: true, prevented: true });
+
+    await act(() => {
+      result.current.markSaved();
+    });
+    expect({
+      dirty: result.current.isDirty,
+      prevented: beforeUnloadPrevented(),
+    }).toStrictEqual({ dirty: false, prevented: false });
+
+    let preventedAfterEdit = false;
+
+    await act(() => {
+      result.current.setBody("さらに変更した本文");
+      preventedAfterEdit = beforeUnloadPrevented();
+    });
+
+    expect({
+      dirty: result.current.isDirty,
+      prevented: preventedAfterEdit,
+    }).toStrictEqual({ dirty: true, prevented: true });
+  });
+
   test("beforeunload は未保存のときだけ止める", async () => {
     const history = createBrowserHistory();
 
