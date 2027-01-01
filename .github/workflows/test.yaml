@@ -69,12 +69,20 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           # yamllint disable-line rule:line-length
-          key: playwright-vitest-browsers-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+          key: playwright-vitest-shell-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Install Playwright system dependencies
-        run: pnpm --filter @turf-notes/ui exec playwright install-deps chromium
+        # 素の ubuntu-24.04 で足りないのはフォント系だけなので apt-get update（8秒前後）を省き、
+        # 古いリスト等で入らなければ従来の install-deps にフォールバックする。
+        run: |
+          sudo apt-get install -y --no-install-recommends \
+            fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf \
+            fonts-unifont fonts-wqy-zenhei xfonts-cyrillic \
+            xfonts-encodings xfonts-scalable xfonts-utils ||
+            pnpm --filter @turf-notes/ui exec playwright install-deps chromium
       - name: Install Playwright browser
         if: steps.playwright-browsers.outputs.cache-hit != 'true'
-        run: pnpm --filter @turf-notes/ui exec playwright install chromium
+        # yamllint disable-line rule:line-length
+        run: pnpm --filter @turf-notes/ui exec playwright install --only-shell chromium
       - name: Save Playwright browser cache
         if: steps.playwright-browsers.outputs.cache-hit != 'true'
         # yamllint disable-line rule:line-length
@@ -116,12 +124,18 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           # yamllint disable-line rule:line-length
-          key: playwright-vitest-browsers-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+          key: playwright-vitest-shell-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Install Playwright system dependencies
-        run: pnpm --filter @turf-notes/web exec playwright install-deps chromium
+        run: |
+          sudo apt-get install -y --no-install-recommends \
+            fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf \
+            fonts-unifont fonts-wqy-zenhei xfonts-cyrillic \
+            xfonts-encodings xfonts-scalable xfonts-utils ||
+            pnpm --filter @turf-notes/web exec playwright install-deps chromium
       - name: Install Playwright browser
         if: steps.playwright-browsers.outputs.cache-hit != 'true'
-        run: pnpm --filter @turf-notes/web exec playwright install chromium
+        # yamllint disable-line rule:line-length
+        run: pnpm --filter @turf-notes/web exec playwright install --only-shell chromium
       # 100% しきい値は shard 単体で強制すると部分カバレッジで落ちるので、
       # 結合ジョブ（web-report）でのみ強制する。Storybook はカバレッジに数えない。
       # blob だけだと固まったときにどのファイルで止まったか分からないので、進みが
@@ -177,6 +191,10 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
+        with:
+          install: false
+      # merge と coverage 計算には web 側の依存だけがあれば足りるため、web とその依存に絞る。
+      - run: pnpm install --frozen-lockfile --filter "@turf-notes/web..."
       - name: Download blob reports
         # yamllint disable-line rule:line-length
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -256,7 +274,12 @@ jobs:
           # yamllint disable-line rule:line-length
           key: playwright-browsers-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Install Playwright system dependencies
-        run: pnpm --filter @turf-notes/web exec playwright install-deps chromium
+        run: |
+          sudo apt-get install -y --no-install-recommends \
+            fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf \
+            fonts-unifont fonts-wqy-zenhei xfonts-cyrillic \
+            xfonts-encodings xfonts-scalable xfonts-utils ||
+            pnpm --filter @turf-notes/web exec playwright install-deps chromium
       - name: Install Playwright browser
         if: steps.playwright-browsers.outputs.cache-hit != 'true'
         run: pnpm exec e2e-web install chromium
