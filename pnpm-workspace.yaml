@@ -131,6 +131,7 @@ catalogs:
   tooling:
     "@hono/cli": 1.0.1
     "@tanstack/intent": 0.5.7
+    "@vitejs/devtools-oxc": 0.9.3
     agent-browser: 0.45.1
     chrome-devtools-mcp: 1.17.0
     knip: 6.58.0
