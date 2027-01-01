@@ -5,14 +5,15 @@ import { network } from "virtual:msw";
 import { afterEach, describe, expect, test } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import { replaceBody } from "../../../../features/memo/memo-editor/test-utils";
 import { renderApp } from "../../../../mocks/route.test-utils";
+import "./";
+import "./edit";
 import {
   defaultMemoDetail,
   mockImpl,
   rpcMockHandler,
 } from "../../../../mocks/rpc";
-import "./";
-import "./edit";
 
 const validMemoId = defaultMemoDetail.id;
 const otherMemoId = memoId("01a175cd-b61e-7992-8d03-54303f56c659");
@@ -76,7 +77,9 @@ describe("メモ詳細", () => {
       .toBeVisible();
     await expect
       .element(page.getByLabelText("本文"))
-      .toHaveValue(defaultMemoDetail.body);
+      .toHaveTextContent(
+        "道中で力みが出て、折り合いを欠いた。次走は距離短縮で見直し"
+      );
     expect(router.state.location.pathname).toBe(`/memos/${validMemoId}/edit`);
   });
 
@@ -348,7 +351,7 @@ describe("メモ編集ルート", () => {
       .element(page.getByRole("form", { name: "メモを編集" }))
       .toBeVisible();
 
-    await userEvent.fill(page.getByLabelText("本文"), "書き直した本文");
+    await replaceBody("書き直した本文");
     await userEvent.click(page.getByRole("button", { name: "保存" }));
 
     await expect
@@ -370,7 +373,7 @@ describe("メモ編集ルート", () => {
 
     await openEditFromHome(router);
 
-    await userEvent.fill(page.getByLabelText("本文"), "書きかけの本文");
+    await replaceBody("書きかけの本文");
     await userEvent.click(page.getByRole("button", { name: "戻る" }));
 
     await expect
@@ -384,7 +387,7 @@ describe("メモ編集ルート", () => {
       .not.toBeInTheDocument();
     await expect
       .element(page.getByLabelText("本文"))
-      .toHaveValue("書きかけの本文");
+      .toHaveTextContent("書きかけの本文");
     expect(router.state.location.pathname).toBe(`/memos/${validMemoId}/edit`);
 
     await userEvent.click(page.getByRole("button", { name: "戻る" }));
@@ -407,7 +410,7 @@ describe("メモ編集ルート", () => {
 
     await openEditFromHome(router);
 
-    await userEvent.fill(page.getByLabelText("本文"), "書きかけの本文");
+    await replaceBody("書きかけの本文");
 
     const back = page.getByRole("button", { name: "戻る" });
 
@@ -432,7 +435,7 @@ describe("メモ編集ルート", () => {
 
     await openEditFromHome(router);
 
-    await userEvent.fill(page.getByLabelText("本文"), "書きかけの本文");
+    await replaceBody("書きかけの本文");
     await userEvent.click(page.getByRole("button", { name: "戻る" }));
 
     await expect
@@ -456,7 +459,7 @@ describe("メモ編集ルート", () => {
 
     await openEditFromHome(router);
 
-    await userEvent.fill(page.getByLabelText("本文"), "書きかけの本文");
+    await replaceBody("書きかけの本文");
     window.history.back();
 
     await expect
@@ -483,7 +486,7 @@ describe("メモ編集ルート", () => {
 
     await openEditFromHome(router);
 
-    await userEvent.fill(page.getByLabelText("本文"), "書き直した本文");
+    await replaceBody("書き直した本文");
     await userEvent.click(page.getByRole("button", { name: "保存" }));
 
     await expect
@@ -517,7 +520,7 @@ describe("メモ編集ルート", () => {
       .element(page.getByRole("form", { name: "新規メモ" }))
       .toBeVisible();
 
-    await userEvent.fill(page.getByLabelText("本文"), "書きかけの本文");
+    await replaceBody("書きかけの本文");
     await userEvent.click(page.getByRole("button", { name: "保存" }));
 
     await expect
@@ -652,7 +655,7 @@ describe("新規メモルート", () => {
       .element(page.getByRole("form", { name: "新規メモ" }))
       .toBeVisible();
 
-    await userEvent.fill(page.getByLabelText("本文"), "書きかけの本文");
+    await replaceBody("書きかけの本文");
     await userEvent.click(page.getByRole("button", { name: "戻る" }));
 
     await expect
@@ -693,7 +696,7 @@ describe("新規メモルート", () => {
       .element(page.getByRole("form", { name: "新規メモ" }))
       .toBeVisible();
 
-    await userEvent.fill(page.getByLabelText("本文"), "書きかけの本文");
+    await replaceBody("書きかけの本文");
     await userEvent.click(page.getByRole("button", { name: "戻る" }));
 
     await expect

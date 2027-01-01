@@ -1,7 +1,6 @@
 import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import type { MemoDetail } from "@turf-notes/api-contract/schemas";
 import {
-  BodyField,
   Button,
   DiscardBar,
   ErrorBanner,
@@ -13,10 +12,12 @@ import {
   validateMemoDraft,
 } from "@turf-notes/ui";
 import type { FocusTarget, TagPickerProps } from "@turf-notes/ui";
+import { MarkdownEditor } from "@turf-notes/ui/markdown-editor";
 import { ChevronLeft, History, Save, Send } from "lucide-react";
 import type { SyntheticEvent } from "react";
 import {
   ViewTransition,
+  memo as reactMemo,
   startTransition,
   useCallback,
   useEffect,
@@ -35,6 +36,7 @@ import { stampLabel, updatedStampLabel } from "../stamp";
 import { ReferenceSection } from "./components/reference-section";
 import { TagPicker } from "./components/tag-picker";
 import { useMemoDraft } from "./hooks/use-memo-draft";
+import { useMobileDockOffset } from "./hooks/use-mobile-dock-offset";
 import { useSaveMemo } from "./hooks/use-save-memo";
 
 const stampBlock = css({
@@ -46,6 +48,9 @@ const stampValue = css({ fontSize: "meta" });
 
 /** タグ追加の中身。一覧を取りに行く器はアプリ側に置く。 */
 const renderTagPicker = (props: TagPickerProps) => <TagPicker {...props} />;
+
+/** 本文以外の項目を編集しても、本文エディタを再描画しない。 */
+const BodyEditor = reactMemo(MarkdownEditor);
 
 const root = css({
   display: "flex",
@@ -324,6 +329,10 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
   const leavingRef = useRef(false);
 
   const editor = useMemoDraft(memo);
+  const editorColRef = useRef<HTMLDivElement>(null);
+  const mobileBarRef = useRef<HTMLDivElement>(null);
+
+  useMobileDockOffset(editorColRef, mobileBarRef);
 
   const { blocker } = editor;
   const pendingNavigation = blocker.status === "blocked" ? blocker : null;
@@ -443,7 +452,9 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
 
     leavingRef.current = true;
 
-    startTransition(async () => {
+    // 遷移の完了を待つと、ブロックした遷移の promise が保留のまま React の
+    // transition を塞ぐため、navigate は await しない（画面の遷移は router が transition で行う）。
+    startTransition(() => {
       if (canGoBack) {
         router.history.back();
 
@@ -451,12 +462,12 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
       }
 
       if (memo === undefined) {
-        await navigate({ replace: true, to: "/" });
+        void navigate({ replace: true, to: "/" });
 
         return;
       }
 
-      await navigate({
+      void navigate({
         params: { memoId: memo.id },
         replace: true,
         to: "/memos/$memoId",
@@ -523,7 +534,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
 
         <div className={scrollArea}>
           <div className={body}>
-            <div className={editorCol}>
+            <div className={editorCol} ref={editorColRef}>
               <TitleField
                 error={editor.errors.title}
                 id={ids.title}
@@ -531,10 +542,13 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
                 value={editor.draft.title}
               />
 
-              <BodyField
+              <BodyEditor
+                aria-label="本文"
                 error={editor.errors.body}
                 id={ids.body}
+                isDirty={editor.isDirty}
                 onChange={setBody}
+                placeholder="レースの感想、馬の観察、買い方の反省など"
                 value={editor.draft.body}
               />
             </div>
@@ -574,7 +588,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
           </div>
         </div>
 
-        <div className={mobileBar}>
+        <div className={mobileBar} ref={mobileBarRef}>
           <div className={saveErrorSlot}>
             {save.saveErrorMessage === null ? null : (
               <ErrorBanner className={saveErrorSpacing}>

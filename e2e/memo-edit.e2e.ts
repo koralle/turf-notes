@@ -2,6 +2,8 @@ import type { Screen } from "@e2e-dev/core";
 import { test } from "@e2e-dev/web";
 import { expect } from "e2e";
 
+import { replaceBody } from "./body";
+
 /**
  * 欄の値を新しい値に置き換える。fill は DOM の値だけを差し替え controlled な draft に
  * 載らないため、1打鍵で同期させて最後の1字を戻す。
@@ -50,7 +52,7 @@ editorTest.describe("メモを編集する", { session: "me" }, () => {
       const editedBody = `${editor.body}次は内を突きたい。`;
 
       await replaceFieldValue(screen, "タイトル", editedTitle);
-      await replaceFieldValue(screen, "本文", editedBody);
+      await replaceBody(screen, browser, editedBody);
       await screen.getByRole("button", "保存", { visible: true }).tap();
       await screen.getByRole("heading", editedTitle).waitFor();
       await browser.reload();
@@ -62,12 +64,8 @@ editorTest.describe("メモを編集する", { session: "me" }, () => {
 
   editorTest(
     "未保存の変更があるまま離れようとすると確認する",
-    async ({ editor, screen }) => {
-      await replaceFieldValue(
-        screen,
-        "本文",
-        `${editor.body}次は内を突きたい。`
-      );
+    async ({ browser, editor, screen }) => {
+      await replaceBody(screen, browser, `${editor.body}次は内を突きたい。`);
       await screen.getByRole("button", "戻る", { visible: true }).tap();
       await screen.getByText("保存していない変更があります。").waitFor();
 
@@ -81,15 +79,15 @@ editorTest.describe("メモを編集する", { session: "me" }, () => {
 
   editorTest(
     "「編集を続ける」を選ぶと変更を残したまま編集画面に留まる",
-    async ({ editor, screen }) => {
+    async ({ browser, editor, screen }) => {
       const editedBody = `${editor.body}次は内を突きたい。`;
 
-      await replaceFieldValue(screen, "本文", editedBody);
+      await replaceBody(screen, browser, editedBody);
       await screen.getByRole("button", "戻る", { visible: true }).tap();
       await screen.getByText("保存していない変更があります。").waitFor();
       await screen.getByRole("button", "編集を続ける").tap();
 
-      await expect(screen.getByLabel("本文")).toHaveValue(editedBody);
+      await expect(screen.getByLabel("本文")).toHaveText(editedBody);
       await expect(
         screen.getByText("保存していない変更があります。")
       ).toBeHidden();

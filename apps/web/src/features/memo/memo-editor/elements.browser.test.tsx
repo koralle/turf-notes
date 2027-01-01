@@ -1,11 +1,12 @@
 import type { MemoDetail } from "@turf-notes/api-contract/schemas";
 import { memoId, tagId } from "@turf-notes/domain";
-import { afterEach, describe, expect, test } from "vite-plus/test";
+import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import { renderEditor, savedMemoId } from "./test-utils";
+import { renderEditor, replaceBody, savedMemoId } from "./test-utils";
 
 afterEach(async () => {
+  vi.restoreAllMocks();
   await page.viewport(1280, 720);
 });
 
@@ -31,6 +32,13 @@ const existingMemo = (): MemoDetail => ({
   ],
   title: "元のタイトル",
   version: 1,
+});
+
+const linkMemo = (): MemoDetail => ({
+  ...existingMemo(),
+  body: "詳しくは [JRA](https://www.jra.go.jp/) を見る。",
+  excerpt: "詳しくは JRA を見る。",
+  heading: "詳しくは JRA を見る。",
 });
 
 describe("MemoEditor の要素の操作", () => {
@@ -168,7 +176,7 @@ describe("保存していない変更があるときの離脱", () => {
   test("戻ろうとすると確認バーが出て、破棄を選ぶまで移動しない", async () => {
     await renderEditor();
 
-    await userEvent.fill(page.getByLabelText("本文"), "道中で力みが出た。");
+    await replaceBody("道中で力みが出た。");
     await userEvent.click(page.getByRole("button", { name: "戻る" }));
 
     await expect
@@ -184,7 +192,7 @@ describe("保存していない変更があるときの離脱", () => {
   test("確認バーは戻るボタンを隠さず、編集を続けると先頭の欄にフォーカスが戻る", async () => {
     await renderEditor();
 
-    await userEvent.fill(page.getByLabelText("本文"), "道中で力みが出た。");
+    await replaceBody("道中で力みが出た。");
     await userEvent.click(page.getByRole("button", { name: "戻る" }));
 
     const back = page.getByRole("button", { name: "戻る" }).element();
@@ -238,7 +246,7 @@ describe("保存していない変更があるときの離脱", () => {
   test("既存メモの変更を破棄すると詳細へ移動する", async () => {
     await renderEditor(existingMemo());
 
-    await userEvent.fill(page.getByLabelText("本文"), "道中で力みが出た。");
+    await replaceBody("道中で力みが出た。");
     await userEvent.click(page.getByRole("button", { name: "戻る" }));
 
     await expect
@@ -249,5 +257,65 @@ describe("保存していない変更があるときの離脱", () => {
 
     await expect.element(page.getByText("保存しました")).toBeVisible();
     await expect.element(page.getByText(savedMemoId)).toBeVisible();
+  });
+
+  test("既存メモを開いただけでは dirty にならず、戻るで確認バーが出ない", async () => {
+    await renderEditor(existingMemo());
+
+    await expect
+      .element(page.getByLabelText("本文"))
+      .toHaveTextContent("元の本文");
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect.element(page.getByText("保存しました")).toBeVisible();
+    expect(
+      page.getByText("保存していない変更があります。").elements()
+    ).toStrictEqual([]);
+  });
+
+  test("既存メモの本文を編集すると dirty になり、戻るで確認バーが出る", async () => {
+    await renderEditor(existingMemo());
+    await replaceBody("道中で力みが出た。");
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect
+      .element(page.getByText("保存していない変更があります。"))
+      .toBeVisible();
+  });
+
+  test("未編集のメモではリンクの確認を出さずに開く", async () => {
+    const open = vi.spyOn(window, "open");
+
+    await renderEditor(linkMemo());
+    await userEvent.click(page.getByRole("link", { name: "JRA" }));
+    await userEvent.click(page.getByRole("button", { name: "開く" }));
+
+    expect(open).toHaveBeenCalledWith(
+      "https://www.jra.go.jp/",
+      "_blank",
+      "noopener,noreferrer"
+    );
+    expect(
+      page.getByRole("alertdialog", { name: "別タブで開きますか？" }).elements()
+    ).toStrictEqual([]);
+  });
+
+  test("本文を編集したメモではリンクを開く前に未保存の確認が出る", async () => {
+    const open = vi.spyOn(window, "open");
+
+    await renderEditor(linkMemo());
+    await userEvent.click(page.getByLabelText("本文"));
+    await userEvent.keyboard("{Control>}End{/Control}");
+    await userEvent.keyboard("追記");
+    await expect
+      .element(page.getByLabelText("本文"))
+      .toHaveTextContent("詳しくは JRA を見る。追記");
+    await userEvent.click(page.getByRole("link", { name: "JRA" }));
+    await userEvent.click(page.getByRole("button", { name: "開く" }));
+
+    await expect
+      .element(page.getByRole("alertdialog", { name: "別タブで開きますか？" }))
+      .toBeVisible();
+    expect(open).not.toHaveBeenCalled();
   });
 });

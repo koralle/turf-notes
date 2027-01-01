@@ -263,6 +263,8 @@ export const useLinkEditor = ({
       }
 
       event.preventDefault();
+      // アプリ全体の検索（Mod+K）と重ならないよう、document のホットキーへ伝播させない。
+      event.stopPropagation();
       openLinkEditorForSelection(dom);
     };
 

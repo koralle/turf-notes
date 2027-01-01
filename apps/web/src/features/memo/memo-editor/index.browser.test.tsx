@@ -8,8 +8,9 @@ import { network } from "virtual:msw";
 import { beforeEach, describe, expect, test } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import { renderApp } from "../../../mocks/route.test-utils";
 import { mockImpl, rpcMockHandler } from "../../../mocks/rpc";
-import { renderEditor, savedMemoId } from "./test-utils";
+import { modKey, renderEditor, replaceBody, savedMemoId } from "./test-utils";
 
 /** 保存が何回サーバーへ届いたか。Enter や連打で増えないことを見る。 */
 let createCalls = 0;
@@ -71,7 +72,7 @@ describe("MemoEditor のフォーム", () => {
     await renderEditor();
 
     // 本文は先に埋めておく（本文のエラーが最優先でフォーカスを取るため）。
-    await userEvent.fill(page.getByLabelText("本文"), "道中で力みが出た。");
+    await replaceBody("道中で力みが出た。");
 
     // 日付は年・月・日のセグメントに分かれている。打ち込むと次の欄へ送られる。
     const year = page.getByRole("spinbutton").first();
@@ -92,7 +93,7 @@ describe("MemoEditor のフォーム", () => {
   test("競馬場とレース番号だけ入れて保存を押すと、開催日の欄にフォーカスが移る", async () => {
     await renderEditor();
 
-    await userEvent.fill(page.getByLabelText("本文"), "道中で力みが出た。");
+    await replaceBody("道中で力みが出た。");
 
     await userEvent.click(page.getByRole("button", { name: /競馬場/u }));
     await userEvent.click(page.getByRole("option", { name: "東京" }));
@@ -142,7 +143,7 @@ describe("MemoEditor のフォーム", () => {
     useCountingCreate(gate.promise);
     await renderEditor();
 
-    await userEvent.fill(page.getByLabelText("本文"), "道中で力みが出た。");
+    await replaceBody("道中で力みが出た。");
 
     await userEvent.click(page.getByRole("button", { name: "保存" }));
 
@@ -204,7 +205,7 @@ describe("MemoEditor のフォーム", () => {
     };
 
     await renderEditor(existing);
-    await userEvent.fill(page.getByLabelText("本文"), "書き直した本文");
+    await replaceBody("書き直した本文");
     await userEvent.click(page.getByRole("button", { name: "保存" }));
 
     await expect
@@ -237,7 +238,7 @@ describe("MemoEditor のフォーム", () => {
 
     await renderEditor();
 
-    await userEvent.fill(page.getByLabelText("本文"), "道中で力みが出た。");
+    await replaceBody("道中で力みが出た。");
     await userEvent.click(page.getByRole("button", { name: "保存" }));
 
     await expect
@@ -272,7 +273,7 @@ describe("MemoEditor のフォーム", () => {
     await renderEditor();
 
     // Act
-    await userEvent.fill(page.getByLabelText("本文"), "道中で力みが出た。");
+    await replaceBody("道中で力みが出た。");
     await userEvent.click(page.getByRole("button", { name: "タグを追加" }));
     await userEvent.type(
       page.getByLabelText("タグを検索・追加"),
@@ -292,5 +293,71 @@ describe("MemoEditor のフォーム", () => {
       tagIds: [createdTagId],
       title: null,
     });
+  });
+
+  test("太字と箇条書きにした本文が Markdown 文字列として保存される", async () => {
+    let sent: MemoCreateInput | null = null;
+
+    network.use(
+      rpcMockHandler({
+        memos: {
+          create: mockImpl.memos.create.handler(({ input }) => {
+            sent = input;
+
+            return { id: savedMemoId };
+          }),
+        },
+      })
+    );
+
+    await renderEditor();
+    await replaceBody("道中で力みが出た。");
+    await userEvent.click(page.getByLabelText("本文"));
+    await userEvent.keyboard(`{${modKey()}>}a{/${modKey()}}`);
+    await userEvent.click(page.getByRole("button", { name: "太字" }));
+    await userEvent.click(page.getByRole("button", { name: "箇条書き" }));
+    await userEvent.click(page.getByRole("button", { name: "保存" }));
+
+    await expect.element(page.getByText("保存しました")).toBeVisible();
+    expect(sent).toStrictEqual({
+      body: "- **道中で力みが出た。**\n\n",
+      linkIds: [],
+      race: null,
+      tagIds: [],
+      title: null,
+    });
+  });
+});
+
+describe("MemoEditor のキーボード", () => {
+  test("本文エディタで Mod+K を押すとリンク編集だけが開く", async () => {
+    await renderApp("/memos/new");
+
+    const body = page.getByLabelText("本文");
+
+    await expect.element(body).toBeVisible();
+    await userEvent.click(body);
+    await userEvent.keyboard(`{${modKey()}>}k{/${modKey()}}`);
+
+    await expect
+      .element(page.getByRole("dialog", { name: "リンクを挿入" }))
+      .toBeVisible();
+    expect(page.getByRole("dialog", { name: "検索" }).elements()).toStrictEqual(
+      []
+    );
+  });
+
+  test("本文エディタの外で Mod+K を押すと検索が開く", async () => {
+    await renderApp("/memos/new");
+
+    const title = page.getByLabelText("タイトル");
+
+    await expect.element(title).toBeVisible();
+    await userEvent.click(title);
+    await userEvent.keyboard(`{${modKey()}>}k{/${modKey()}}`);
+
+    await expect
+      .element(page.getByRole("dialog", { name: "検索" }))
+      .toBeVisible();
   });
 });
