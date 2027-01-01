@@ -99,7 +99,9 @@ jobs:
           # yamllint disable-line rule:line-length
           key: playwright-vitest-browsers-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Install Playwright system dependencies
-        run: pnpm --filter @turf-notes/ui exec playwright install-deps chromium
+        # --dry-run は不足があれば非ゼロを返すので、揃っている runner では apt-get を走らせない。
+        # yamllint disable-line rule:line-length
+        run: pnpm --filter @turf-notes/ui exec playwright install-deps --dry-run chromium || pnpm --filter @turf-notes/ui exec playwright install-deps chromium
       - name: Install Playwright browser
         if: steps.playwright-browsers.outputs.cache-hit != 'true'
         run: pnpm --filter @turf-notes/ui exec playwright install chromium
@@ -146,7 +148,8 @@ jobs:
           # yamllint disable-line rule:line-length
           key: playwright-vitest-browsers-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Install Playwright system dependencies
-        run: pnpm --filter @turf-notes/web exec playwright install-deps chromium
+        # yamllint disable-line rule:line-length
+        run: pnpm --filter @turf-notes/web exec playwright install-deps --dry-run chromium || pnpm --filter @turf-notes/web exec playwright install-deps chromium
       - name: Install Playwright browser
         if: steps.playwright-browsers.outputs.cache-hit != 'true'
         run: pnpm --filter @turf-notes/web exec playwright install chromium
@@ -284,7 +287,8 @@ jobs:
           # yamllint disable-line rule:line-length
           key: playwright-browsers-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
       - name: Install Playwright system dependencies
-        run: pnpm --filter @turf-notes/web exec playwright install-deps chromium
+        # yamllint disable-line rule:line-length
+        run: pnpm --filter @turf-notes/web exec playwright install-deps --dry-run chromium || pnpm --filter @turf-notes/web exec playwright install-deps chromium
       - name: Install Playwright browser
         if: steps.playwright-browsers.outputs.cache-hit != 'true'
         run: pnpm exec e2e-web install chromium
