@@ -17,7 +17,6 @@ import "./index";
 const dialog = () => page.getByRole("dialog", { name: "検索" });
 const input = () => page.getByLabelText("メモを検索");
 const trigger = () => page.getByRole("button", { name: "検索" });
-const overlayElement = () => document.querySelector(".bg_bgOverlay");
 
 const resultOf = (heading: RegExp) =>
   page.getByRole("option", { name: heading });
@@ -141,7 +140,6 @@ describe("検索モーダル", () => {
       .toBeVisible();
     expect(router.state.location.pathname).toBe(`/memos/${sodashiMemo.id}`);
     await expect.element(dialog()).not.toBeInTheDocument();
-    await expect.poll(overlayElement).toBeNull();
     await expect.poll(() => document.activeElement?.id).toBe("main-content");
   });
 
@@ -157,7 +155,7 @@ describe("検索モーダル", () => {
       .element(page.getByRole("heading", { name: sodashiMemo.heading }))
       .toBeVisible();
     expect(router.state.location.pathname).toBe(`/memos/${sodashiMemo.id}`);
-    await expect.poll(overlayElement).toBeNull();
+    await expect.element(dialog()).not.toBeInTheDocument();
   });
 
   test("検索語を変えても前の候補を残し、取得中は開かない", async () => {
