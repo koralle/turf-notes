@@ -3,7 +3,7 @@ import { defaultTagKind, tagIdOf } from "@turf-notes/domain";
 import type { TagId, TagKind } from "@turf-notes/domain";
 import { Tag as TagIcon, X } from "lucide-react";
 import type { ReactNode } from "react";
-import { memo, useEffect, useState } from "react";
+import { memo, useState } from "react";
 import { Button, Tag, TagGroup, TagList } from "react-aria-components";
 import type { Key } from "react-aria-components";
 import { css } from "styled-system/css";
@@ -107,10 +107,6 @@ const TagSectionBase = ({
     tagIds: [...selectedIds],
   });
 
-  useEffect(() => {
-    onKnownTagsChange?.(addedTags);
-  }, [addedTags, onKnownTagsChange]);
-
   const knownTags = [
     ...new Map(
       [...initialTags, ...addedTags].map((tag) => [tag.id, tag])
@@ -135,7 +131,14 @@ const TagSectionBase = ({
     });
 
     // 同じ id は knownTags の Map が畳むので、ここでは足すだけでよい。
-    setAddedTags((prev) => [...prev, ...modalDraft.addedTags]);
+    const nextAddedTags = [
+      ...new Map(
+        [...addedTags, ...modalDraft.addedTags].map((tag) => [tag.id, tag])
+      ).values(),
+    ];
+
+    setAddedTags(nextAddedTags);
+    onKnownTagsChange?.(nextAddedTags);
     beginModalDraft();
   };
 
