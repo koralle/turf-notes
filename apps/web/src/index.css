@@ -30,7 +30,9 @@
     overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
     color: var(--colors-text-primary);
-    background: var(--colors-bg-page);
+    /* セーフエリアと引っ張り時の余白はヘッダーと同じ面で塗る。
+       ページの地は main 側（bgPage）が塗る。 */
+    background: var(--colors-bg-surface);
   }
 }
 

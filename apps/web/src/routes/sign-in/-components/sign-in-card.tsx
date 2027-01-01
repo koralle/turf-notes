@@ -5,6 +5,7 @@ import { BrandRow } from "./brand-row";
 
 const page = css({
   alignItems: "center",
+  bg: "bgPage",
   display: "flex",
   justifyContent: "center",
   minHeight: "100dvh",
