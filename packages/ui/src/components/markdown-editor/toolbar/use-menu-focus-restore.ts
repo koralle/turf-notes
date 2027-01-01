@@ -16,7 +16,9 @@ export interface MenuFocusRestore {
  * メニュー項目のアクションを実行したときだけ、閉じたあとに本文へフォーカスを戻す。
  * Escape・トリガー再押下で閉じたときは RAC のフォーカス復帰に任せる。
  */
-export const useMenuFocusRestore = (editor: Editor): MenuFocusRestore => {
+export const useMenuFocusRestore = (
+  editor: Editor | null
+): MenuFocusRestore => {
   const savedRef = useRef<SavedSelection | null>(null);
   const actedRef = useRef(false);
   const timerRef = useRef<number | null>(null);
@@ -40,6 +42,10 @@ export const useMenuFocusRestore = (editor: Editor): MenuFocusRestore => {
       clearTimer();
 
       if (isOpen) {
+        if (editor === null) {
+          return;
+        }
+
         const { selection } = editor.state;
 
         savedRef.current = {
@@ -58,7 +64,7 @@ export const useMenuFocusRestore = (editor: Editor): MenuFocusRestore => {
       savedRef.current = null;
       actedRef.current = false;
 
-      if (saved === null || !acted) {
+      if (saved === null || !acted || editor === null) {
         return;
       }
 

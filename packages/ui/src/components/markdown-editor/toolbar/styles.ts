@@ -1,20 +1,21 @@
 import { css } from "styled-system/css";
 
-/** PC のツールバー。紙面に直に置き、内側の余白ぶんだけ罫線を引く。 */
+/** PC のツールバー。紙面に直に置き、罫線は紙面いっぱいに引く（字頭は内側の余白で揃える）。 */
 export const desktopToolbar = css({
   alignItems: "center",
-  bg: "transparent",
+  bg: "bgSurface",
   borderBottomColor: "borderSubtle",
   borderBottomStyle: "solid",
   borderBottomWidth: "1px",
   display: "none",
-  flexWrap: "wrap",
+  flexWrap: "nowrap",
   gap: "md",
-  mx: "lg",
-  px: "xs",
+  overflowX: "auto",
+  overscrollBehaviorX: "contain",
+  px: "xl",
   py: "sm",
-  position: "relative",
-  rowGap: "xs",
+  position: "sticky",
+  top: 0,
   zIndex: 10,
   _sidebar: { display: "flex" },
 });
@@ -137,52 +138,55 @@ export const toolbarTooltipShortcut = css({
   _empty: { display: "none" },
 });
 
-/**
- * モバイルの書式ドック。紙面の下端に浮かび、スクロールに追従する。
- * 画面に下端固定の保存バーがあるときは、埋め込む側が祖先に
- * `--markdown-editor-dock-bottom`（そのバーの高さ）を渡して下端をずらす。
- */
-export const mobileDock = css({
-  bottom: "var(--markdown-editor-dock-bottom, 0px)",
-  order: 2,
-  pb: "md",
-  px: "md",
-  position: "sticky",
-  zIndex: 5,
+/** モバイルの書式バー。1行のトラックと、右の IME バッジ枠を横に並べる。 */
+export const mobileToolbarRow = css({
+  alignItems: "center",
+  display: "flex",
+  gap: "xs",
+  w: "100%",
   _sidebar: { display: "none" },
 });
 
-export const mobileDockPanel = css({
-  bg: "bgSurface",
-  borderColor: "borderSubtle",
-  borderRadius: "md",
-  borderStyle: "solid",
-  borderWidth: "1px",
-  boxShadow: "sm",
-  display: "flex",
-  flexDirection: "column",
-  overflow: "clip",
-});
-
-// 狭い端末では 44px 対象を潰さず、行を横スクロールして端の操作に届かせる。
-export const mobileRow = css({
+export const mobileToolbarTrack = css({
   alignItems: "center",
+  bg: "bgSurface",
   display: "flex",
+  flex: 1,
+  flexWrap: "nowrap",
   gap: "hair",
-  minW: 0,
+  minWidth: 0,
   overflowX: "auto",
-  overflowY: "hidden",
   overscrollBehaviorX: "contain",
-  px: "xs",
-  py: "xs",
   scrollbarWidth: "none",
   "&::-webkit-scrollbar": { display: "none" },
 });
 
-export const mobileRowDivider = css({
-  borderTopColor: "borderSubtle",
-  borderTopStyle: "solid",
-  borderTopWidth: "1px",
+export const mobileImeSlot = css({
+  alignItems: "center",
+  display: "flex",
+  flexShrink: 0,
+  justifyContent: "center",
+  w: "72px",
+});
+
+export const pcImeSlot = css({
+  alignItems: "center",
+  display: "inline-flex",
+  flexShrink: 0,
+  justifyContent: "center",
+  w: "72px",
+});
+
+export const imeBadge = css({
+  alignItems: "center",
+  bg: "accentSubtle",
+  borderRadius: "sm",
+  color: "accentText",
+  display: "inline-flex",
+  fontSize: "meta",
+  gap: "xs",
+  px: "sm",
+  py: "hair",
 });
 
 const mobileInteractive = css.raw({

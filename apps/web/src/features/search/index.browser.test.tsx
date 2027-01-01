@@ -753,7 +753,7 @@ describe("検索モーダル", () => {
 
   test("モバイルのサブ画面ではヘッダーの検索から開く", async () => {
     await page.viewport(390, 844);
-    await renderApp("/memos/new");
+    await renderApp(`/memos/${sodashiMemo.id}`);
     await expect.element(trigger()).toBeVisible();
 
     expect(trigger().element().getAttribute("aria-haspopup")).toBe("dialog");

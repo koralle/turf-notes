@@ -9,18 +9,58 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("MarkdownEditor の書式バー（モバイル）", () => {
-  test("390px では全ボタンが 44px で並び、横スクロールに隠れない", async () => {
-    await page.viewport(390, 844);
-    const screen = await renderEditor("本文");
+const openMore = async () => {
+  await userEvent.click(page.getByRole("button", { name: "その他の書式" }));
+};
 
-    const toolbar = screen.container.querySelector(
+const visibleToolbar = () => {
+  const toolbars = [
+    ...document.querySelectorAll<HTMLElement>(
       '[role="toolbar"][aria-label="書式"]'
-    );
+    ),
+  ].filter((element) => element.getClientRects().length > 0);
 
-    if (!(toolbar instanceof HTMLElement)) {
-      throw new TypeError("ツールバーが見つからない");
-    }
+  expect(toolbars).toHaveLength(1);
+
+  const [toolbar] = toolbars;
+
+  if (toolbar === undefined) {
+    throw new TypeError("可視のツールバーが見つからない");
+  }
+
+  return toolbar;
+};
+
+const mobileToolbar = () => {
+  const toolbar = document.querySelector<HTMLElement>(
+    '[role="toolbar"][aria-label="書式"]'
+  );
+
+  if (toolbar === null) {
+    throw new TypeError("ツールバーが見つからない");
+  }
+
+  const mobile = [
+    ...document.querySelectorAll<HTMLElement>(
+      '[role="toolbar"][aria-label="書式"]'
+    ),
+  ].find(
+    (element) => element.querySelector('[aria-label^="見出しレベル:"]') !== null
+  );
+
+  if (mobile === undefined) {
+    throw new TypeError("モバイルのツールバーが見つからない");
+  }
+
+  return mobile;
+};
+
+describe("MarkdownEditor の書式バー（モバイル）", () => {
+  test("390px では全ボタンが 44px で1行に並ぶ", async () => {
+    await page.viewport(390, 844);
+    await renderEditor("本文");
+
+    const toolbar = visibleToolbar();
 
     const labels = [...toolbar.querySelectorAll("button")].map(
       (button) => button.getAttribute("aria-label") ?? button.textContent.trim()
@@ -29,15 +69,11 @@ describe("MarkdownEditor の書式バー（モバイル）", () => {
     expect(labels).toStrictEqual([
       "見出しレベル: 本文",
       "太字",
-      "斜体",
+      "箇条書き",
       "リンク",
+      "その他の書式",
       "元に戻す",
       "やり直す",
-      "箇条書き",
-      "番号付きリスト",
-      "引用",
-      "インラインコード",
-      "その他の書式",
     ]);
 
     const box = page
@@ -47,31 +83,29 @@ describe("MarkdownEditor の書式バー（モバイル）", () => {
 
     expect(box.width).toBe(44);
     expect(box.height).toBe(44);
-    expect(toolbar.scrollWidth).toBeLessThanOrEqual(toolbar.clientWidth);
-    expect(toolbar.getBoundingClientRect().height).toBeGreaterThan(44);
+    expect(toolbar.parentElement?.getBoundingClientRect().height).toBeLessThan(
+      60
+    );
   });
 
-  test("モバイルでは番号付きリスト・引用・インラインコードも直接押せる", async () => {
+  test("モバイルの「その他の書式」から番号付きリスト・引用・インラインコードを実行できる", async () => {
     await page.viewport(390, 844);
     const screen = await renderEditor("本文");
 
-    const toolbar = screen.container.querySelector(
-      '[role="toolbar"][aria-label="書式"]'
-    );
-
-    if (!(toolbar instanceof HTMLElement)) {
-      throw new TypeError("ツールバーが見つからない");
-    }
-
-    expect(toolbar.scrollWidth).toBeLessThanOrEqual(toolbar.clientWidth);
-
     await selectAllInEditor();
-    await userEvent.click(page.getByRole("button", { name: "番号付きリスト" }));
-    expect(screen.container.querySelector("ol")).not.toBeNull();
-    await userEvent.click(page.getByRole("button", { name: "引用" }));
-    expect(screen.container.querySelector("blockquote")).not.toBeNull();
+    await openMore();
     await userEvent.click(
-      page.getByRole("button", { name: "インラインコード" })
+      page.getByRole("menuitem", { name: /^番号付きリスト/u })
+    );
+    expect(screen.container.querySelector("ol")).not.toBeNull();
+
+    await openMore();
+    await userEvent.click(page.getByRole("menuitem", { name: /^引用/u }));
+    expect(screen.container.querySelector("blockquote")).not.toBeNull();
+
+    await openMore();
+    await userEvent.click(
+      page.getByRole("menuitem", { name: /^インラインコード/u })
     );
     expect(screen.container.querySelector("code")).not.toBeNull();
   });
@@ -99,62 +133,53 @@ describe("MarkdownEditor の書式バー（モバイル）", () => {
       .toBeVisible();
   });
 
-  test("横向きスマホ（844x390）でも高さが足りずモバイル用バーになる", async () => {
+  test("横向きスマホ（844x390）でもモバイル用バーだけが見える", async () => {
     await page.viewport(844, 390);
-    const screen = await renderEditor("本文");
-    const toolbars = screen.container.querySelectorAll('[role="toolbar"]');
-    const [mobileToolbar, desktopToolbar] = toolbars;
-    const mobileWrap = mobileToolbar?.parentElement;
+    await renderEditor("本文");
 
-    expect({
-      desktopDisplay:
-        desktopToolbar === undefined
-          ? null
-          : getComputedStyle(desktopToolbar).display,
-      mobileDisplay:
-        mobileWrap === null || mobileWrap === undefined
-          ? null
-          : getComputedStyle(mobileWrap).display,
-    }).toStrictEqual({ desktopDisplay: "none", mobileDisplay: "block" });
+    const visible = visibleToolbar();
+
+    expect(
+      visible.querySelector('[aria-label^="見出しレベル:"]')
+    ).not.toBeNull();
   });
 
-  test("タブレット（768x1024）では PC 用ツールバーになる", async () => {
+  test("タブレット（768x1024）では PC 用ツールバーだけが見える", async () => {
     await page.viewport(768, 1024);
-    const screen = await renderEditor("本文");
-    const toolbars = screen.container.querySelectorAll('[role="toolbar"]');
-    const [mobileToolbar, desktopToolbar] = toolbars;
-    const mobileWrap = mobileToolbar?.parentElement;
+    await renderEditor("本文");
 
-    expect({
-      desktopDisplay:
-        desktopToolbar === undefined
-          ? null
-          : getComputedStyle(desktopToolbar).display,
-      mobileDisplay:
-        mobileWrap === null || mobileWrap === undefined
-          ? null
-          : getComputedStyle(mobileWrap).display,
-    }).toStrictEqual({ desktopDisplay: "flex", mobileDisplay: "none" });
+    const visible = visibleToolbar();
+
+    expect(visible.querySelector('[aria-label^="見出しレベル:"]')).toBeNull();
   });
 
-  test("モバイルの各トグルと元に戻すが動く", async () => {
+  test("モバイルの斜体・箇条書き・番号付きリスト・引用が動く", async () => {
     await page.viewport(390, 844);
     const screen = await renderEditor("本文");
 
     await selectAllInEditor();
-    await userEvent.click(page.getByRole("button", { name: "斜体" }));
+    await openMore();
+    await userEvent.click(page.getByRole("menuitem", { name: /^斜体/u }));
     const italic = screen.container.querySelector("em") !== null;
 
-    await userEvent.click(page.getByRole("button", { name: "斜体" }));
+    await openMore();
+    await userEvent.click(page.getByRole("menuitem", { name: /^斜体/u }));
     await userEvent.click(page.getByRole("button", { name: "箇条書き" }));
     const list = screen.container.querySelector("ul") !== null;
 
     await userEvent.click(page.getByRole("button", { name: "箇条書き" }));
-    await userEvent.click(page.getByRole("button", { name: "番号付きリスト" }));
+    await openMore();
+    await userEvent.click(
+      page.getByRole("menuitem", { name: /^番号付きリスト/u })
+    );
     const ordered = screen.container.querySelector("ol") !== null;
 
-    await userEvent.click(page.getByRole("button", { name: "番号付きリスト" }));
-    await userEvent.click(page.getByRole("button", { name: "引用" }));
+    await openMore();
+    await userEvent.click(
+      page.getByRole("menuitem", { name: /^番号付きリスト/u })
+    );
+    await openMore();
+    await userEvent.click(page.getByRole("menuitem", { name: /^引用/u }));
     const quote = screen.container.querySelector("blockquote") !== null;
 
     expect({ italic, list, ordered, quote }).toStrictEqual({
@@ -170,8 +195,9 @@ describe("MarkdownEditor の書式バー（モバイル）", () => {
     const screen = await renderEditor("本文");
 
     await selectAllInEditor();
+    await openMore();
     await userEvent.click(
-      page.getByRole("button", { name: "インラインコード" })
+      page.getByRole("menuitem", { name: /^インラインコード/u })
     );
     expect(screen.container.querySelector("code")).not.toBeNull();
     await userEvent.click(page.getByRole("button", { name: "元に戻す" }));
@@ -182,34 +208,22 @@ describe("MarkdownEditor の書式バー（モバイル）", () => {
   });
 });
 
-describe("MarkdownEditor のモバイル書式ドックの寸法と配置", () => {
-  test("モバイルの書式行は狭い幅でもボタンを潰さず横スクロールで届く", async () => {
+describe("MarkdownEditor のモバイル書式バーの寸法と配置", () => {
+  test("狭い幅でもボタンを潰さず横スクロールで端まで届く", async () => {
     await page.viewport(320, 720);
 
-    const screen = await render(
+    await render(
       <div style={{ padding: "16px" }}>
         <MarkdownEditor aria-label="本文" value="本文です" />
       </div>
     );
 
-    const [mobileToolbar] = screen.container.querySelectorAll(
-      '[role="toolbar"][aria-label="書式"]'
-    );
+    const toolbar = mobileToolbar();
 
-    if (!(mobileToolbar instanceof HTMLElement)) {
-      throw new TypeError("モバイルのツールバーが見つからない");
-    }
+    expect(getComputedStyle(toolbar).overflowX).toBe("auto");
+    expect(toolbar.scrollWidth).toBeGreaterThan(toolbar.clientWidth);
 
-    const row = mobileToolbar.firstElementChild;
-
-    if (!(row instanceof HTMLElement)) {
-      throw new TypeError("書式の1行目が見つからない");
-    }
-
-    expect(getComputedStyle(row).overflowX).toBe("auto");
-    expect(row.scrollWidth).toBeGreaterThan(row.clientWidth);
-
-    const redo = [...row.querySelectorAll("button")].at(-1);
+    const redo = [...toolbar.querySelectorAll("button")].at(-1);
 
     if (!(redo instanceof HTMLElement)) {
       throw new TypeError("やり直すボタンが見つからない");
@@ -217,79 +231,11 @@ describe("MarkdownEditor のモバイル書式ドックの寸法と配置", () =
 
     expect(redo.getBoundingClientRect().width).toBe(44);
 
-    row.scrollLeft = row.scrollWidth;
-    const rowRect = row.getBoundingClientRect();
+    toolbar.scrollLeft = toolbar.scrollWidth;
+    const rowRect = toolbar.getBoundingClientRect();
     const redoRect = redo.getBoundingClientRect();
 
     expect(redoRect.right).toBeLessThanOrEqual(rowRect.right + 1);
-  });
-
-  test("下端の保存バーがある画面ではドックの下端オフセットでバーに隠れない", async () => {
-    await page.viewport(390, 844);
-
-    const screen = await render(
-      <div
-        style={{ height: "500px", overflowY: "auto" }}
-        data-testid="scroll-box"
-      >
-        <div
-          ref={(el) => {
-            el?.style.setProperty("--markdown-editor-dock-bottom", "76px");
-          }}
-        >
-          <MarkdownEditor
-            aria-label="本文"
-            value={Array.from({ length: 30 }, (_, i) => `本文 ${i + 1}`).join(
-              "\n\n"
-            )}
-          />
-          <div
-            data-testid="save-bar"
-            style={{
-              background: "white",
-              bottom: 0,
-              height: "76px",
-              position: "sticky",
-              zIndex: 10,
-            }}
-          >
-            保存
-          </div>
-        </div>
-      </div>
-    );
-
-    const scrollBox = screen.container.querySelector(
-      '[data-testid="scroll-box"]'
-    );
-
-    if (!(scrollBox instanceof HTMLElement)) {
-      throw new TypeError("スクロール容器が見つからない");
-    }
-
-    scrollBox.scrollTop = 120;
-
-    const toolbars = [
-      ...screen.container.querySelectorAll(
-        '[role="toolbar"][aria-label="書式"]'
-      ),
-    ];
-
-    const mobilePanel = toolbars.find(
-      (el) => getComputedStyle(el).display !== "none"
-    );
-
-    const dock = mobilePanel?.parentElement;
-    const bar = screen.container.querySelector('[data-testid="save-bar"]');
-
-    if (!(dock instanceof HTMLElement) || !(bar instanceof HTMLElement)) {
-      throw new TypeError("ドックまたは保存バーが見つからない");
-    }
-
-    expect(getComputedStyle(dock).bottom).toBe("76px");
-    expect(dock.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-      bar.getBoundingClientRect().top + 1
-    );
   });
 
   test("モバイルの見出しメニューは見出し1・2・3を選べる", async () => {
@@ -305,55 +251,37 @@ describe("MarkdownEditor のモバイル書式ドックの寸法と配置", () =
       .toBeVisible();
   });
 
-  test("モバイルの書式ドックはカードの角に触れず、紙面の内側に収まる", async () => {
+  test("書式バーはエディタの外の受け皿へ出し、エディタは overflow: clip を持たない", async () => {
     await page.viewport(390, 844);
     const screen = await renderEditor("本文です");
 
-    const toolbar = screen.container.querySelector(
-      '[role="toolbar"][aria-label="書式"]'
-    );
+    const toolbar = mobileToolbar();
+    const editorRoot = screen.container.firstElementChild;
 
-    if (!(toolbar instanceof HTMLElement)) {
-      throw new TypeError("ツールバーが見つからない");
-    }
-
-    const dockWrap = toolbar.parentElement;
-
-    if (!(dockWrap instanceof HTMLElement)) {
-      throw new TypeError("ドックの外枠が見つからない");
-    }
-
-    const root = dockWrap.parentElement;
-
-    if (!(root instanceof HTMLElement)) {
+    if (!(editorRoot instanceof HTMLElement)) {
       throw new TypeError("エディタの外枠が見つからない");
     }
 
-    const panel = toolbar.getBoundingClientRect();
-    const card = root.getBoundingClientRect();
-
-    expect(getComputedStyle(root).overflow).toBe("clip");
-    expect(panel.left - card.left).toBeGreaterThanOrEqual(4);
-    expect(card.right - panel.right).toBeGreaterThanOrEqual(4);
-    expect(card.bottom - panel.bottom).toBeGreaterThanOrEqual(4);
+    expect(editorRoot.contains(toolbar)).toBe(false);
+    expect(getComputedStyle(editorRoot).overflow).not.toBe("clip");
   });
 
-  test("モバイルの書式バーは下端に貼り付き、デスクトップのボタンも 44px になる", async () => {
+  test("モバイル・デスクトップのボタンは 44px になる", async () => {
     await page.viewport(390, 844);
-    const screen = await renderEditor("本文");
+    await renderEditor("本文");
 
-    const mobileWrap = screen.container.querySelector(
-      '[role="toolbar"][aria-label="書式"]'
-    )?.parentElement;
+    const mobileButton = page
+      .getByRole("button", { name: "太字" })
+      .element()
+      .getBoundingClientRect();
 
-    if (!(mobileWrap instanceof HTMLElement)) {
-      throw new TypeError("モバイルバーが見つからない");
-    }
-
-    const style = getComputedStyle(mobileWrap);
-
-    expect(style.position).toBe("sticky");
-    expect(style.bottom).toBe("0px");
+    expect({
+      height: mobileButton.height,
+      width: mobileButton.width,
+    }).toStrictEqual({
+      height: 44,
+      width: 44,
+    });
 
     await page.viewport(1280, 720);
 

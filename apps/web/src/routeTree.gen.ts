@@ -19,6 +19,7 @@ import { Route as AuthenticatedMemosMemoIdIndexRouteImport } from './routes/_aut
 import { Route as AuthenticatedMemosNewIndexRouteImport } from './routes/_authenticated/memos/new/index'
 import { Route as AuthenticatedTagsTagIdIndexRouteImport } from './routes/_authenticated/tags/$tagId/index'
 import { Route as AuthenticatedMemosMemoIdEditIndexRouteImport } from './routes/_authenticated/memos/$memoId/edit/index'
+import { Route as AuthenticatedMemosMemoIdSavedIndexRouteImport } from './routes/_authenticated/memos/$memoId/saved/index'
 import { Route as AuthenticatedRacesDateVenueRaceNumberIndexRouteImport } from './routes/_authenticated/races/$date/$venue/$raceNumber/index'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -75,6 +76,12 @@ const AuthenticatedMemosMemoIdEditIndexRoute =
     path: '/memos/$memoId/edit/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedMemosMemoIdSavedIndexRoute =
+  AuthenticatedMemosMemoIdSavedIndexRouteImport.update({
+    id: '/memos/$memoId/saved/',
+    path: '/memos/$memoId/saved/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedRacesDateVenueRaceNumberIndexRoute =
   AuthenticatedRacesDateVenueRaceNumberIndexRouteImport.update({
     id: '/races/$date/$venue/$raceNumber/',
@@ -92,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/memos/new/': typeof AuthenticatedMemosNewIndexRoute
   '/tags/$tagId/': typeof AuthenticatedTagsTagIdIndexRoute
   '/memos/$memoId/edit/': typeof AuthenticatedMemosMemoIdEditIndexRoute
+  '/memos/$memoId/saved/': typeof AuthenticatedMemosMemoIdSavedIndexRoute
   '/races/$date/$venue/$raceNumber/': typeof AuthenticatedRacesDateVenueRaceNumberIndexRoute
 }
 export interface FileRoutesByTo {
@@ -104,6 +112,7 @@ export interface FileRoutesByTo {
   '/memos/new': typeof AuthenticatedMemosNewIndexRoute
   '/tags/$tagId': typeof AuthenticatedTagsTagIdIndexRoute
   '/memos/$memoId/edit': typeof AuthenticatedMemosMemoIdEditIndexRoute
+  '/memos/$memoId/saved': typeof AuthenticatedMemosMemoIdSavedIndexRoute
   '/races/$date/$venue/$raceNumber': typeof AuthenticatedRacesDateVenueRaceNumberIndexRoute
 }
 export interface FileRoutesById {
@@ -118,6 +127,7 @@ export interface FileRoutesById {
   '/_authenticated/memos/new/': typeof AuthenticatedMemosNewIndexRoute
   '/_authenticated/tags/$tagId/': typeof AuthenticatedTagsTagIdIndexRoute
   '/_authenticated/memos/$memoId/edit/': typeof AuthenticatedMemosMemoIdEditIndexRoute
+  '/_authenticated/memos/$memoId/saved/': typeof AuthenticatedMemosMemoIdSavedIndexRoute
   '/_authenticated/races/$date/$venue/$raceNumber/': typeof AuthenticatedRacesDateVenueRaceNumberIndexRoute
 }
 export interface FileRouteTypes {
@@ -132,6 +142,7 @@ export interface FileRouteTypes {
     | '/memos/new/'
     | '/tags/$tagId/'
     | '/memos/$memoId/edit/'
+    | '/memos/$memoId/saved/'
     | '/races/$date/$venue/$raceNumber/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -144,6 +155,7 @@ export interface FileRouteTypes {
     | '/memos/new'
     | '/tags/$tagId'
     | '/memos/$memoId/edit'
+    | '/memos/$memoId/saved'
     | '/races/$date/$venue/$raceNumber'
   id:
     | '__root__'
@@ -157,6 +169,7 @@ export interface FileRouteTypes {
     | '/_authenticated/memos/new/'
     | '/_authenticated/tags/$tagId/'
     | '/_authenticated/memos/$memoId/edit/'
+    | '/_authenticated/memos/$memoId/saved/'
     | '/_authenticated/races/$date/$venue/$raceNumber/'
   fileRoutesById: FileRoutesById
 }
@@ -237,6 +250,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMemosMemoIdEditIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/memos/$memoId/saved/': {
+      id: '/_authenticated/memos/$memoId/saved/'
+      path: '/memos/$memoId/saved'
+      fullPath: '/memos/$memoId/saved/'
+      preLoaderRoute: typeof AuthenticatedMemosMemoIdSavedIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/races/$date/$venue/$raceNumber/': {
       id: '/_authenticated/races/$date/$venue/$raceNumber/'
       path: '/races/$date/$venue/$raceNumber'
@@ -256,6 +276,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMemosNewIndexRoute: typeof AuthenticatedMemosNewIndexRoute
   AuthenticatedTagsTagIdIndexRoute: typeof AuthenticatedTagsTagIdIndexRoute
   AuthenticatedMemosMemoIdEditIndexRoute: typeof AuthenticatedMemosMemoIdEditIndexRoute
+  AuthenticatedMemosMemoIdSavedIndexRoute: typeof AuthenticatedMemosMemoIdSavedIndexRoute
   AuthenticatedRacesDateVenueRaceNumberIndexRoute: typeof AuthenticatedRacesDateVenueRaceNumberIndexRoute
 }
 
@@ -269,6 +290,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTagsTagIdIndexRoute: AuthenticatedTagsTagIdIndexRoute,
   AuthenticatedMemosMemoIdEditIndexRoute:
     AuthenticatedMemosMemoIdEditIndexRoute,
+  AuthenticatedMemosMemoIdSavedIndexRoute:
+    AuthenticatedMemosMemoIdSavedIndexRoute,
   AuthenticatedRacesDateVenueRaceNumberIndexRoute:
     AuthenticatedRacesDateVenueRaceNumberIndexRoute,
 }

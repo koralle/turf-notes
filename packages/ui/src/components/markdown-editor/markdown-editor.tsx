@@ -1,13 +1,15 @@
 import { EditorContent } from "@tiptap/react";
 import { useCallback, useId, useState } from "react";
 
+import { useFocusModality } from "../../lib/focus-modality";
 import { ConfirmDialog } from "../confirm-dialog";
 import { InlineError } from "../inline-error";
+import { MarkdownEditorFallbackContent } from "./fallback";
 import { LinkEditorPopover } from "./link/link-editor-popover";
 import { LinkPill } from "./link/link-pill";
 import { useLinkControls } from "./link/use-link-controls";
-import { root } from "./styles/editor";
-import { editorError, readonlyNote, ssrFallback } from "./styles/status";
+import { contentArea, contentShell, root } from "./styles/editor";
+import { editorError, readonlyNote } from "./styles/status";
 import { useTableContextMenu } from "./table/use-table-context-menu";
 import { EditorControls } from "./toolbar/editor-controls";
 import { useMarkdownEditor } from "./use-markdown-editor";
@@ -24,12 +26,16 @@ export interface MarkdownEditorProps {
   /** 未保存の変更があるか。リンクを別タブで開く前に確認を挟む。 */
   isDirty?: boolean | undefined;
   id?: string | undefined;
+  /** モバイル書式バーのポータル先。未指定ならエディタ内に描き、null なら受け皿の準備待ちで描かない。 */
+  mobileToolbarContainer?: HTMLElement | null | undefined;
   "aria-label"?: string | undefined;
   "aria-describedby"?: string | undefined;
 }
 
 /** Markdown 文字列を受け取り、編集された Markdown 文字列を返す本文エディタ。 */
 export const MarkdownEditor = (props: MarkdownEditorProps) => {
+  useFocusModality();
+
   const errorId = useId();
 
   const describedBy =
@@ -84,15 +90,17 @@ export const MarkdownEditor = (props: MarkdownEditorProps) => {
       onCompositionStart={onCompositionStart}
     >
       {editor === null ? (
-        <div className={ssrFallback} data-placeholder={props.placeholder}>
-          {props.placeholder ?? ""}
-        </div>
+        <MarkdownEditorFallbackContent
+          mobileToolbarContainer={props.mobileToolbarContainer}
+          placeholder={props.placeholder}
+        />
       ) : (
         <>
           <EditorControls
             disabled={disabled}
             editor={editor}
             isComposing={isComposing}
+            mobileToolbarContainer={props.mobileToolbarContainer}
             onOpenLink={openLinkEditorForSelection}
             onRequestDeleteTable={handleRequestDeleteTable}
             tableMenu={tableMenu}
@@ -126,10 +134,11 @@ export const MarkdownEditor = (props: MarkdownEditorProps) => {
         </>
       )}
       <div
+        className={contentShell}
         {...tableContextMenuProps}
         onContextMenuCapture={handleContextMenuCapture}
       >
-        <EditorContent editor={editor} />
+        <EditorContent className={contentArea} editor={editor} />
       </div>
       <ConfirmDialog
         action={() => {

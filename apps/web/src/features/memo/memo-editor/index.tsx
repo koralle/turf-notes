@@ -1,41 +1,65 @@
 import { useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import type { MemoDetail } from "@turf-notes/api-contract/schemas";
 import {
-  BodyField,
   Button,
   DiscardBar,
   ErrorBanner,
   RaceFields,
+  TagChip,
   TagSection,
   TitleField,
   label,
   resolveFocusTarget,
   validateMemoDraft,
 } from "@turf-notes/ui";
-import type { FocusTarget, TagPickerProps } from "@turf-notes/ui";
-import { ChevronLeft, History, Save, Send } from "lucide-react";
-import type { SyntheticEvent } from "react";
+import type {
+  FocusTarget,
+  MemoDraft,
+  MemoDraftErrors,
+  TagPickerProps,
+} from "@turf-notes/ui";
 import {
+  MarkdownEditorFallback,
+  MobileToolbarFallback,
+} from "@turf-notes/ui/markdown-editor-fallback";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronUp,
+  CircleAlert,
+  History,
+  Save,
+  Send,
+} from "lucide-react";
+import type { ReactNode, RefObject, SyntheticEvent } from "react";
+import {
+  Suspense,
   ViewTransition,
+  lazy,
+  memo as reactMemo,
   startTransition,
   useCallback,
   useEffect,
+  useEffectEvent,
   useId,
   useMemo,
   useRef,
+  useState,
   useTransition,
 } from "react";
+import { Button as AriaButton } from "react-aria-components";
 import { css, cx } from "styled-system/css";
 import { visuallyHidden } from "styled-system/patterns";
 
 import { MobileBackButton } from "../../mobile-nav/back-button";
 import { MobileHeader } from "../../mobile-nav/mobile-header";
-import { MobileSearchButton } from "../../search";
 import { stampLabel, updatedStampLabel } from "../stamp";
 import { ReferenceSection } from "./components/reference-section";
 import { TagPicker } from "./components/tag-picker";
 import { useMemoDraft } from "./hooks/use-memo-draft";
 import { useSaveMemo } from "./hooks/use-save-memo";
+
+type MemoTag = MemoDetail["tags"][number];
 
 const stampBlock = css({
   color: "textTertiary",
@@ -47,133 +71,244 @@ const stampValue = css({ fontSize: "meta" });
 /** タグ追加の中身。一覧を取りに行く器はアプリ側に置く。 */
 const renderTagPicker = (props: TagPickerProps) => <TagPicker {...props} />;
 
+/** 本文以外の項目を編集しても、本文エディタを再描画しない。 */
+const BodyEditor = reactMemo(
+  lazy(async () => {
+    const { MarkdownEditor } = await import("@turf-notes/ui/markdown-editor");
+
+    return { default: MarkdownEditor };
+  })
+);
+
 const root = css({
   display: "flex",
-  // main の flex 子なので、内容が画面より高いときに縮まないようにする。
-  flexShrink: 0,
+  flex: 1,
   flexDirection: "column",
-  minHeight: "100%",
+  minHeight: 0,
 });
 
-const topbar = css({
+const pcTopbar = css({
+  alignItems: "center",
   bg: "bgSurface",
   borderBottomColor: "borderSubtle",
   borderBottomStyle: "solid",
   borderBottomWidth: "1px",
-  boxShadow: "xs",
   display: "none",
-  // 2カラムのときだけ。横向きスマホは下のモバイル用バーに切り替える（二重に出さない）。
+  gap: "md",
+  minH: "48px",
+  px: "2xl",
+  py: "xs",
   _sidebar: { display: "flex" },
-  py: "lg",
-  position: "sticky",
-  top: 0,
-  zIndex: 10,
 });
 
-// 本文（editorCol）の内側の余白と同じ `5xl` を広い画面で使う。紙には外側の余白
-// （`mx: 4xl`）があるので、行頭とはその分だけ右にずれる（戻る・保存は紙の外に置く）。
-const topbarInner = css({
+const topbarError = css({ flex: 1, minWidth: 0 });
+
+const pcSaveCluster = css({
   alignItems: "center",
   display: "flex",
-  gap: "lg",
-  px: "2xl",
-  w: "100%",
-  "@container (min-width: 56rem)": {
-    px: "5xl",
-  },
+  gap: "sm",
+  ml: "auto",
+});
+
+const dirtyIndicator = css({
+  color: "textSecondary",
+  fontSize: "meta",
+  whiteSpace: "nowrap",
+});
+
+const mobileHeaderTrailingInner = css({
+  alignItems: "center",
+  display: "flex",
+  gap: "xs",
+});
+
+const mobileDirtyLabel = css({
+  color: "textSecondary",
+  fontSize: "meta",
+  whiteSpace: "nowrap",
 });
 
 const formLayout = css({
   display: "flex",
   flex: 1,
   flexDirection: "column",
+  minHeight: 0,
 });
 
-const scrollArea = css({
-  display: "flex",
-  flex: 1,
-  flexDirection: "column",
-});
-
-// 2カラムは viewport ではなく main の幅で決める（rail 約18rem + 本文の最小幅 + 余白）。
-const body = css({
-  display: "flex",
-  flex: 1,
-  flexDirection: "column",
-  w: "100%",
-  "@container (min-width: 56rem)": { flexDirection: "row" },
-});
-
-// 読む画面（memo-detail）と同じ紙の 1 枚。読む側と書く側で容器が変わらないようにする。
-// 余白は詳細のカードと同型（外側は `page`、内側は `xl`〜`4xl`）にし、
-// 広い画面では右のレールとの境界が地の面で見えるよう外側に余白を取る。
-const editorCol = css({
+const bodyRow = css({
   bg: "bgSurface",
+  display: "flex",
+  flex: 1,
+  flexDirection: "column",
+  minHeight: 0,
+  w: "100%",
+});
+
+const bodyRowWide = css({
   borderColor: "borderSubtle",
   borderRadius: "md",
   borderStyle: "solid",
   borderWidth: "1px",
-  boxShadow: "xs",
-  flex: "none",
-  m: "page",
+  boxShadow: "none",
+  flexDirection: "row",
+  m: "md",
+  w: "auto",
+});
+
+const editorPane = css({
+  display: "flex",
+  flex: 1,
+  flexDirection: "column",
+  minHeight: 0,
   minWidth: 0,
-  p: "xl",
-  "@container (min-width: 56rem)": {
-    flex: 1,
-    my: "4xl",
-    mx: "4xl",
-    py: "4xl",
-    px: "5xl",
-  },
 });
 
 const rail = css({
   bg: "bgSurface",
   borderLeftColor: "borderSubtle",
   borderLeftStyle: "solid",
-  borderLeftWidth: "0",
-  borderTopColor: "borderSubtle",
-  borderTopStyle: "solid",
-  borderTopWidth: "1px",
+  borderLeftWidth: "1px",
   display: "flex",
-  flex: "none",
+  flex: "0 0 clamp(17rem, 20cqi, 18.5rem)",
   flexDirection: "column",
   gap: "xl",
   minWidth: 0,
-  p: "3xl",
-  width: "auto",
-  "@container (min-width: 56rem)": {
-    borderLeftWidth: "1px",
-    borderTopWidth: "0",
-    flex: "0 0 clamp(17rem, 20cqi, 18.5rem)",
+  overflowY: "auto",
+  p: "xl",
+});
+
+const chipStripOuter = css({
+  alignItems: "center",
+  bg: "bgSurface",
+  borderBottomColor: "borderSubtle",
+  borderBottomStyle: "solid",
+  borderBottomWidth: "1px",
+  display: "flex",
+  flexShrink: 0,
+  gap: "xs",
+  px: "xl",
+  py: "xs",
+});
+
+const chipTrack = css({
+  alignItems: "center",
+  display: "flex",
+  flex: 1,
+  flexWrap: "nowrap",
+  gap: "xs",
+  // プレースホルダーだけの状態でもチップのある行と高さを揃える。
+  minH: "44px",
+  minWidth: 0,
+  overflowX: "auto",
+  overscrollBehaviorX: "contain",
+});
+
+const chipPlaceholder = css({
+  color: "textTertiary",
+  fontSize: "ui",
+  whiteSpace: "nowrap",
+});
+
+const chipButton = css({
+  alignItems: "center",
+  bg: "transparent",
+  border: "none",
+  borderRadius: "pill",
+  cursor: "pointer",
+  display: "inline-flex",
+  flexShrink: 0,
+  fontFamily: "inherit",
+  minH: "44px",
+  p: 0,
+  _focusVisible: {
+    outline: "2px solid",
+    outlineColor: "focusRing",
+    outlineOffset: "-2px",
   },
 });
 
-const saveErrorSpacing = css({ mb: "sm" });
-
-// モバイルの保存エラー欄。エラーが無いときは :empty で隠す。
-const saveErrorSlot = css({
-  mb: "sm",
-  minHeight: "20px",
-  // エラーが無いときは高さを空けない（短い画面で保存バーが嵩張るため）。
-  "&:empty": { display: "none" },
+const neutralChip = css({
+  bg: "bgSunken",
+  borderRadius: "pill",
+  color: "textSecondary",
+  fontSize: "meta",
+  fontWeight: "bold",
+  px: "md",
+  py: "xs",
+  whiteSpace: "nowrap",
 });
 
-const topbarError = css({ flex: 1, minWidth: 0 });
+const errorChip = css({
+  color: "dangerText",
+  "& > span": { color: "dangerText" },
+});
 
-const mobileBar = css({
+const chipErrorIcon = css({
+  color: "dangerText",
+  flexShrink: 0,
+});
+
+const attrsToggleButton = css({ flexShrink: 0 });
+
+const editorScrollArea = css({
+  display: "flex",
+  flex: 1,
+  flexDirection: "column",
+  minHeight: 0,
+  overflowY: "auto",
+  scrollPaddingBottom: "xl",
+  scrollPaddingTop: "64px",
+});
+
+const titleWrap = css({
+  flexShrink: 0,
+  px: "xl",
+  pb: "md",
+  pt: "xl",
+});
+
+const hairline = css({
+  borderTopColor: "borderSubtle",
+  borderTopStyle: "solid",
+  borderTopWidth: "1px",
+  flexShrink: 0,
+});
+
+const attrsPanel = css({
+  borderBottomColor: "borderSubtle",
+  borderBottomStyle: "solid",
+  borderBottomWidth: "1px",
+  display: "flex",
+  flexDirection: "column",
+  flexShrink: 0,
+  gap: "xl",
+  px: "xl",
+  py: "xl",
+});
+
+const panelFooter = css({
+  display: "flex",
+  justifyContent: "flex-end",
+});
+
+const BODY_PLACEHOLDER = "レースの感想、馬の観察、買い方の反省など";
+
+const mobileErrorSlot = css({
+  bg: "bgSurface",
+  px: "xl",
+  py: "xs",
+  _sidebar: { display: "none" },
+});
+
+const mobileFormatBarHost = css({
   bg: "bgSurface",
   borderTopColor: "borderSubtle",
   borderTopStyle: "solid",
   borderTopWidth: "1px",
-  bottom: 0,
-  display: "block",
+  boxShadow: "none",
+  flexShrink: 0,
+  py: "xs",
   _sidebar: { display: "none" },
-  position: "sticky",
-  py: "lg",
-  px: "xl",
-  zIndex: 10,
-  "@media (max-height: 30rem)": { py: "md" },
 });
 
 const focusableSelector =
@@ -183,6 +318,170 @@ const firstFocusableInside = (node: HTMLElement) =>
   node.matches(focusableSelector)
     ? node
     : node.querySelector<HTMLElement>(focusableSelector);
+
+const isAttrFocusTarget = (
+  target: FocusTarget
+): target is Exclude<FocusTarget, "title" | "body"> =>
+  target !== "title" && target !== "body";
+
+const raceChipLabel = (date: string, venue: string, number: string) => {
+  const parts: string[] = [];
+
+  if (date !== "") {
+    const [, month, day] = date.split("-");
+
+    /* v8 ignore else -- @preserve 開催日は契約で YYYY-MM-DD に検証済みで、月日は必ず取れる */
+    if (month !== undefined && day !== undefined) {
+      parts.push(`${Number(month)}/${Number(day)}`);
+    } else {
+      parts.push(date);
+    }
+  }
+
+  if (venue !== "") {
+    parts.push(venue);
+  }
+
+  if (number !== "") {
+    parts.push(`${number}R`);
+  }
+
+  return parts.join(" ");
+};
+
+const ChipStrip = ({
+  attrsPanelId,
+  attrsToggleRef,
+  draft,
+  errors,
+  initialTags,
+  addedTags,
+  isAttrsOpen,
+  onOpenAttrs,
+  onToggleAttrs,
+}: {
+  attrsPanelId: string;
+  attrsToggleRef: RefObject<HTMLButtonElement | null>;
+  draft: MemoDraft;
+  errors: MemoDraftErrors;
+  initialTags: MemoTag[];
+  addedTags: MemoTag[];
+  isAttrsOpen: boolean;
+  onOpenAttrs: (target: FocusTarget) => void;
+  onToggleAttrs: () => void;
+}) => {
+  const raceText = raceChipLabel(draft.raceDate, draft.venue, draft.raceNumber);
+  const hasRace = raceText !== "";
+  const selectedSet = new Set(draft.tagIds);
+  const knownTags = new Map<MemoTag["id"], MemoTag>();
+
+  for (const tag of [...initialTags, ...addedTags]) {
+    knownTags.set(tag.id, tag);
+  }
+
+  const selectedTags = [...knownTags.values()].filter((tag) =>
+    selectedSet.has(tag.id)
+  );
+
+  const tagsError = errors.tags !== undefined;
+  const linksError = errors.links !== undefined;
+
+  const raceError =
+    errors.race !== undefined ||
+    errors.raceDate !== undefined ||
+    errors.raceName !== undefined;
+
+  const hasAny =
+    hasRace ||
+    selectedTags.length > 0 ||
+    draft.pendingTags.length > 0 ||
+    draft.links.length > 0;
+
+  return (
+    <div className={chipStripOuter}>
+      <div className={chipTrack}>
+        {raceError || tagsError || linksError ? (
+          <CircleAlert aria-hidden="true" className={chipErrorIcon} size={14} />
+        ) : null}
+        {hasAny ? (
+          <>
+            {hasRace ? (
+              <AriaButton
+                aria-label={
+                  draft.raceName === ""
+                    ? raceText
+                    : `${raceText} ${draft.raceName}`
+                }
+                className={attrChipClass(raceError, neutralChip)}
+                onPress={() => {
+                  onOpenAttrs("raceDate");
+                }}
+                type="button"
+              >
+                {raceText}
+              </AriaButton>
+            ) : null}
+            {selectedTags.map((tag) => (
+              <AriaButton
+                className={attrChipClass(tagsError)}
+                key={tag.id}
+                onPress={() => {
+                  onOpenAttrs("tagName");
+                }}
+                type="button"
+              >
+                <TagChip tag={tag} />
+              </AriaButton>
+            ))}
+            {draft.pendingTags.map((tag) => (
+              <AriaButton
+                className={attrChipClass(tagsError)}
+                key={`${tag.kind}:${tag.name}`}
+                onPress={() => {
+                  onOpenAttrs("tagName");
+                }}
+                type="button"
+              >
+                <TagChip tag={tag} />
+              </AriaButton>
+            ))}
+            {draft.links.length > 0 ? (
+              <AriaButton
+                className={attrChipClass(linksError, neutralChip)}
+                onPress={() => {
+                  onOpenAttrs("refQuery");
+                }}
+                type="button"
+              >
+                {`参照 ${draft.links.length}`}
+              </AriaButton>
+            ) : null}
+          </>
+        ) : (
+          <span className={chipPlaceholder}>レース・タグ・参照</span>
+        )}
+      </div>
+      <Button
+        ref={attrsToggleRef}
+        aria-controls={attrsPanelId}
+        aria-expanded={isAttrsOpen}
+        className={attrsToggleButton}
+        onPress={onToggleAttrs}
+        variant="ghost"
+      >
+        属性
+        {isAttrsOpen ? (
+          <ChevronUp aria-hidden="true" size={14} />
+        ) : (
+          <ChevronDown aria-hidden="true" size={14} />
+        )}
+      </Button>
+    </div>
+  );
+};
+
+const attrChipClass = (hasError: boolean, extra?: string) =>
+  cx(chipButton, extra, hasError ? errorChip : undefined);
 
 /**
  * 本文の入力で右レールまで再描画しないよう、子へ渡す関数は参照を安定させる。
@@ -316,15 +615,519 @@ const MemoStamps = ({ memo }: { memo: MemoDetail }) => {
   );
 };
 
+interface PendingNavigationView {
+  action: string;
+  proceed: () => void;
+  reset: () => void;
+}
+
+const DiscardPrompt = ({
+  onContinue,
+  onDiscard,
+  pendingNavigation,
+}: {
+  onContinue: () => void;
+  onDiscard: () => void;
+  pendingNavigation: PendingNavigationView | null;
+}) =>
+  pendingNavigation === null ? null : (
+    <ViewTransition default="none" enter="auto" exit="auto">
+      <DiscardBar onContinue={onContinue} onDiscard={onDiscard} />
+    </ViewTransition>
+  );
+
+const PcTopbar = ({
+  isDirty,
+  isSaving,
+  onBack,
+  onSave,
+  saveErrorMessage,
+  saveLabel,
+}: {
+  isDirty: boolean;
+  isSaving: boolean;
+  onBack: () => void;
+  onSave: () => void;
+  saveErrorMessage: string | null;
+  saveLabel: string;
+}) => (
+  <div className={pcTopbar}>
+    <Button onPress={onBack} variant="ghost">
+      <ChevronLeft aria-hidden="true" size={14} />
+      戻る
+    </Button>
+    {saveErrorMessage === null ? null : (
+      <div className={topbarError}>
+        <ErrorBanner>{saveErrorMessage}</ErrorBanner>
+      </div>
+    )}
+    <div className={pcSaveCluster}>
+      {isDirty ? <span className={dirtyIndicator}>未保存の変更</span> : null}
+      <Button
+        aria-label={saveLabel}
+        isPending={isSaving}
+        onPress={onSave}
+        type="button"
+      >
+        <Save aria-hidden="true" size={14} />
+        保存
+      </Button>
+    </div>
+  </div>
+);
+
+const MobileHeaderBar = ({
+  isDirty,
+  isSaving,
+  onBack,
+  onSave,
+  saveLabel,
+}: {
+  isDirty: boolean;
+  isSaving: boolean;
+  onBack: () => void;
+  onSave: () => void;
+  saveLabel: string;
+}) => (
+  <MobileHeader
+    leading={<MobileBackButton onBack={onBack} />}
+    trailing={
+      <div className={mobileHeaderTrailingInner}>
+        {isDirty ? (
+          <span
+            aria-label="未保存の変更があります"
+            className={mobileDirtyLabel}
+          >
+            未保存
+          </span>
+        ) : null}
+        <Button
+          aria-label={saveLabel}
+          isPending={isSaving}
+          onPress={onSave}
+          size="sm"
+          type="button"
+        >
+          <Save aria-hidden="true" size={14} />
+          保存
+        </Button>
+      </div>
+    }
+  />
+);
+
+const AttributeFields = ({
+  editor,
+  ids,
+  initialTags,
+  memo,
+  onAddLink,
+  onApplyTags,
+  onDateChange,
+  onKnownTagsChange,
+  onNameChange,
+  onNumberChange,
+  onRemoveLink,
+  onRemovePendingTag,
+  onRemoveTag,
+  onVenueChange,
+  raceValue,
+}: {
+  editor: ReturnType<typeof useMemoDraft>;
+  ids: Record<FocusTarget, string>;
+  initialTags: MemoTag[];
+  memo: MemoDetail | undefined;
+  onAddLink: (link: Parameters<typeof editor.addLink>[0]) => void;
+  onApplyTags: (next: Parameters<typeof editor.applyTags>[0]) => void;
+  onDateChange: (value: string) => void;
+  onKnownTagsChange: (tags: MemoTag[]) => void;
+  onNameChange: (value: string) => void;
+  onNumberChange: (value: string) => void;
+  onRemoveLink: (id: Parameters<typeof editor.removeLink>[0]) => void;
+  onRemovePendingTag: (index: number) => void;
+  onRemoveTag: (id: Parameters<typeof editor.removeTag>[0]) => void;
+  onVenueChange: (value: string) => void;
+  raceValue: { date: string; name: string; number: string; venue: string };
+}) => (
+  <>
+    <RaceFields
+      errors={editor.errors}
+      ids={{
+        date: ids.raceDate,
+        name: ids.raceName,
+        number: ids.raceNumber,
+        venue: ids.venue,
+      }}
+      onDateChange={onDateChange}
+      onNameChange={onNameChange}
+      onNumberChange={onNumberChange}
+      onVenueChange={onVenueChange}
+      value={raceValue}
+    />
+    <TagSection
+      errors={editor.errors}
+      initialTags={initialTags}
+      onApplyTags={onApplyTags}
+      onKnownTagsChange={onKnownTagsChange}
+      onRemove={onRemoveTag}
+      onRemovePending={onRemovePendingTag}
+      pendingTags={editor.draft.pendingTags}
+      renderPicker={renderTagPicker}
+      selectedIds={editor.draft.tagIds}
+      triggerId={ids.tagName}
+    />
+    <ReferenceSection
+      errors={editor.errors}
+      inputId={ids.refQuery}
+      links={editor.draft.links}
+      memoId={memo?.id}
+      onAdd={onAddLink}
+      onRemove={onRemoveLink}
+    />
+    {memo === undefined ? null : <MemoStamps memo={memo} />}
+  </>
+);
+
+const EditorScroll = ({
+  attributeFields,
+  attrsPanelId,
+  editor,
+  ids,
+  isAttrsOpen,
+  isWide,
+  mobileToolbarHost,
+  onBodyChange,
+  onCloseAttrs,
+  onTitleChange,
+}: {
+  attributeFields: ReactNode;
+  attrsPanelId: string;
+  editor: ReturnType<typeof useMemoDraft>;
+  ids: Record<FocusTarget, string>;
+  isAttrsOpen: boolean;
+  isWide: boolean;
+  mobileToolbarHost: HTMLElement | null;
+  onBodyChange: (value: string) => void;
+  onCloseAttrs: () => void;
+  onTitleChange: (value: string) => void;
+}) => (
+  <div className={editorScrollArea}>
+    <div className={titleWrap}>
+      <TitleField
+        error={editor.errors.title}
+        id={ids.title}
+        onChange={onTitleChange}
+        value={editor.draft.title}
+      />
+    </div>
+    <div aria-hidden="true" className={hairline} />
+
+    {!isWide && isAttrsOpen ? (
+      <section aria-label="メモの属性" className={attrsPanel} id={attrsPanelId}>
+        {attributeFields}
+        <div className={panelFooter}>
+          <Button onPress={onCloseAttrs} variant="ghost">
+            <ChevronUp aria-hidden="true" size={14} />
+            閉じる
+          </Button>
+        </div>
+      </section>
+    ) : null}
+
+    <Suspense
+      fallback={
+        <MarkdownEditorFallback
+          mobileToolbarContainer={mobileToolbarHost}
+          placeholder={BODY_PLACEHOLDER}
+        />
+      }
+    >
+      <BodyEditor
+        aria-label="本文"
+        error={editor.errors.body}
+        id={ids.body}
+        isDirty={editor.isDirty}
+        mobileToolbarContainer={mobileToolbarHost}
+        onChange={onBodyChange}
+        placeholder={BODY_PLACEHOLDER}
+        value={editor.draft.body}
+      />
+    </Suspense>
+  </div>
+);
+
+const useIsWide = (rootRef: RefObject<HTMLElement | null>) => {
+  const [isWide, setIsWide] = useState(false);
+
+  useEffect(() => {
+    const node = rootRef.current;
+
+    const apply = (width: number) => {
+      const next = width >= 1024;
+
+      setIsWide((prev) => (prev === next ? prev : next));
+    };
+
+    const observer = new ResizeObserver((entries) => {
+      const [entry] = entries;
+
+      /* v8 ignore else -- @preserve ResizeObserver の通知には必ず1件以上の entry が入る */
+      if (entry !== undefined) {
+        apply(entry.contentRect.width);
+      }
+    });
+
+    /* v8 ignore else -- @preserve マウント後の effect で ref は必ず要素を指す */
+    if (node !== null) {
+      apply(node.clientWidth);
+      observer.observe(node);
+    }
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [rootRef]);
+
+  return isWide;
+};
+
+const useAttrPanel = ({
+  focusField,
+  isWide,
+}: {
+  focusField: (target: FocusTarget) => void;
+  isWide: boolean;
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const attrsPanelId = useId();
+  const attrsToggleRef = useRef<HTMLButtonElement>(null);
+  const pendingFocusTargetRef = useRef<FocusTarget | null>(null);
+
+  useEffect(() => {
+    const target = pendingFocusTargetRef.current;
+
+    if (target === null || !isOpen || isWide) {
+      return;
+    }
+
+    pendingFocusTargetRef.current = null;
+    focusField(target);
+  }, [focusField, isOpen, isWide]);
+
+  const openAndFocus = (target: FocusTarget) => {
+    pendingFocusTargetRef.current = target;
+
+    if (isOpen) {
+      pendingFocusTargetRef.current = null;
+      focusField(target);
+
+      return;
+    }
+
+    setIsOpen(true);
+  };
+
+  const close = () => {
+    setIsOpen(false);
+    attrsToggleRef.current?.focus();
+  };
+
+  const toggle = () => {
+    setIsOpen((prev) => !prev);
+  };
+
+  const focusAfterValidation = useCallback(
+    (target: FocusTarget | null) => {
+      /* v8 ignore if -- @preserve 検証に失敗したときは必ずエラー欄のフォーカス先が決まる */
+      if (target === null) {
+        return;
+      }
+
+      if (!isWide && isAttrFocusTarget(target)) {
+        if (isOpen) {
+          focusField(target);
+        } else {
+          pendingFocusTargetRef.current = target;
+          setIsOpen(true);
+        }
+
+        return;
+      }
+
+      focusField(target);
+    },
+    [focusField, isOpen, isWide]
+  );
+
+  return {
+    attrsPanelId,
+    attrsToggleRef,
+    close,
+    focusAfterValidation,
+    isOpen,
+    openAndFocus,
+    toggle,
+  };
+};
+
+const useDraftSubmission = ({
+  editor,
+  focusAfterValidation,
+  save,
+}: {
+  editor: ReturnType<typeof useMemoDraft>;
+  focusAfterValidation: (target: FocusTarget | null) => void;
+  save: ReturnType<typeof useSaveMemo>;
+}) => {
+  const [isSubmitting, startSubmit] = useTransition();
+  const submittingRef = useRef(false);
+  const isSaving = isSubmitting || save.isPending;
+  const saveLabel = isSaving ? "保存しています" : "保存";
+
+  const submitDraft = () => {
+    if (submittingRef.current) {
+      return;
+    }
+
+    submittingRef.current = true;
+
+    const draft = editor.getDraft();
+    const result = validateMemoDraft(draft);
+
+    if (!result.ok) {
+      submittingRef.current = false;
+      editor.showErrors(result.errors);
+      focusAfterValidation(resolveFocusTarget(result.errors, draft));
+
+      return;
+    }
+
+    editor.showErrors({});
+    const { payload } = result;
+
+    startSubmit(async () => {
+      try {
+        await save.submitAction(payload);
+      } catch {
+        // submitAction は内部で失敗を処理する。ここへ来てもガードを戻す。
+      }
+
+      submittingRef.current = false;
+    });
+  };
+
+  const submitDraftOnShortcut = useEffectEvent(() => {
+    submitDraft();
+  });
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.key === "Process") {
+        return;
+      }
+
+      if (event.key.toLowerCase() !== "s") {
+        return;
+      }
+
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) {
+        return;
+      }
+
+      event.preventDefault();
+
+      if (event.repeat) {
+        return;
+      }
+
+      submitDraftOnShortcut();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
+
+  const onSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    submitDraft();
+  };
+
+  return { isSaving, onSubmit, saveLabel, submitDraft };
+};
+
 export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
   const navigate = useNavigate();
   const router = useRouter();
   const canGoBack = useCanGoBack();
-  // 確認バー表示中の連打で history.back() が二重に走り、破棄先が飛ぶのを防ぐ。
   const leavingRef = useRef(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const editor = useMemoDraft(memo);
+  const isWide = useIsWide(rootRef);
+  const [addedTags, setAddedTags] = useState<MemoTag[]>([]);
 
+  const [mobileToolbarHost, setMobileToolbarHost] =
+    useState<HTMLElement | null>(null);
+
+  const formId = useId();
+
+  const ids = useMemo(
+    () =>
+      ({
+        body: `${formId}-body`,
+        raceDate: `${formId}-race-date`,
+        raceName: `${formId}-race-name`,
+        raceNumber: `${formId}-race-number`,
+        refQuery: `${formId}-ref-query`,
+        tagName: `${formId}-tag-name`,
+        title: `${formId}-title`,
+        venue: `${formId}-venue`,
+      }) satisfies Record<FocusTarget, string>,
+    [formId]
+  );
+
+  const callbacks = useStableEditorCallbacks(editor);
+
+  const {
+    addLink: handleAddLink,
+    applyTags: handleApplyTags,
+    removeLink: handleRemoveLink,
+    removePendingTag: handleRemovePendingTag,
+    removeTag: handleRemoveTag,
+    setBody: handleBodyChange,
+    setRaceDate: handleRaceDateChange,
+    setRaceName: handleRaceNameChange,
+    setRaceNumber: handleRaceNumberChange,
+    setTitle: handleTitleChange,
+    setVenue: handleVenueChange,
+  } = callbacks;
+
+  const focusField = useCallback(
+    (target: FocusTarget) => {
+      const node = document.querySelector<HTMLElement>(`[id="${ids[target]}"]`);
+
+      /* v8 ignore else -- @preserve 検証で指した欄の id は必ず文書内にある */
+      if (node !== null) {
+        const focusable = firstFocusableInside(node);
+
+        /* v8 ignore else -- @preserve 検証で指す欄は必ずフォーカス可能な要素を含む */
+        if (focusable !== null) {
+          focusable.focus();
+          focusable.scrollIntoView({ block: "nearest" });
+        }
+      }
+    },
+    [ids]
+  );
+
+  const attrPanel = useAttrPanel({ focusField, isWide });
+  const handleOpenAttrs = attrPanel.openAndFocus;
+  const handleToggleAttrs = attrPanel.toggle;
+  const handleCloseAttrs = attrPanel.close;
   const { blocker } = editor;
   const pendingNavigation = blocker.status === "blocked" ? blocker : null;
 
@@ -335,32 +1138,14 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
     pendingTags: editor.draft.pendingTags,
   });
 
-  const formId = useId();
+  const submission = useDraftSubmission({
+    editor,
+    focusAfterValidation: attrPanel.focusAfterValidation,
+    save,
+  });
 
-  const ids = {
-    body: `${formId}-body`,
-    raceDate: `${formId}-race-date`,
-    raceName: `${formId}-race-name`,
-    raceNumber: `${formId}-race-number`,
-    refQuery: `${formId}-ref-query`,
-    tagName: `${formId}-tag-name`,
-    title: `${formId}-title`,
-    venue: `${formId}-venue`,
-  } satisfies Record<FocusTarget, string>;
-
-  const {
-    addLink,
-    applyTags,
-    removeLink,
-    removePendingTag,
-    removeTag,
-    setBody,
-    setRaceDate,
-    setRaceName,
-    setRaceNumber,
-    setTitle,
-    setVenue,
-  } = useStableEditorCallbacks(editor);
+  const handleSubmitDraft = submission.submitDraft;
+  const handleFormSubmit = submission.onSubmit;
 
   const raceValue = useMemo(
     () => ({
@@ -377,65 +1162,12 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
     ]
   );
 
-  const raceIds = useMemo(
-    () => ({
-      date: ids.raceDate,
-      name: ids.raceName,
-      number: ids.raceNumber,
-      venue: ids.venue,
-    }),
-    [ids.raceDate, ids.raceName, ids.raceNumber, ids.venue]
-  );
-
   const initialTags = useMemo(() => memo?.tags ?? [], [memo]);
 
-  const focusField = (target: FocusTarget) => {
-    // useId の値は CSS の識別子に使えないので、属性セレクタで引く。
-    const node = document.querySelector<HTMLElement>(`[id="${ids[target]}"]`);
+  const handleKnownTagsChange = useCallback((tags: MemoTag[]) => {
+    setAddedTags(tags);
+  }, []);
 
-    /* v8 ignore else -- @preserve 検証で指した欄の id は必ず文書内にある */
-    if (node !== null) {
-      firstFocusableInside(node)?.focus();
-    }
-  };
-
-  // 送信の保留はフォーム単位で持つ。検証とフォーカス移動は緊急のまま先に済ませる。
-  const [isSubmitting, startSubmit] = useTransition();
-  const isSaving = isSubmitting || save.isPending;
-
-  const onSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    if (isSaving) {
-      return;
-    }
-
-    const result = validateMemoDraft(editor.draft);
-
-    if (!result.ok) {
-      editor.showErrors(result.errors);
-
-      const target = resolveFocusTarget(result.errors, editor.draft);
-
-      /* v8 ignore else -- @preserve 検証エラーは必ずどこかの欄に対応する（それ以外の理由では出ない） */
-      if (target !== null) {
-        focusField(target);
-      }
-
-      return;
-    }
-
-    editor.showErrors({});
-    const { payload } = result;
-
-    startSubmit(async () => {
-      await save.submitAction(payload);
-    });
-  };
-
-  const saveLabel = isSaving ? "保存しています" : "保存";
-
-  // 既存のメモは詳細へ、新規なら履歴があれば前の画面、無ければホームへ戻る。
   const goBack = () => {
     if (leavingRef.current || pendingNavigation !== null) {
       return;
@@ -443,7 +1175,7 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
 
     leavingRef.current = true;
 
-    startTransition(async () => {
+    startTransition(() => {
       if (canGoBack) {
         router.history.back();
 
@@ -451,12 +1183,12 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
       }
 
       if (memo === undefined) {
-        await navigate({ replace: true, to: "/" });
+        void navigate({ replace: true, to: "/" });
 
         return;
       }
 
-      await navigate({
+      void navigate({
         params: { memoId: memo.id },
         replace: true,
         to: "/memos/$memoId",
@@ -464,136 +1196,120 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
     });
   };
 
+  const onContinue = () => {
+    leavingRef.current = false;
+    pendingNavigation?.reset();
+
+    const el = editor.consumeLastFocusedBeforeBlock();
+
+    if (el?.isConnected === true) {
+      el.focus();
+    } else {
+      focusField("title");
+    }
+  };
+
+  const attributeFields = (
+    <AttributeFields
+      editor={editor}
+      ids={ids}
+      initialTags={initialTags}
+      memo={memo}
+      onAddLink={handleAddLink}
+      onApplyTags={handleApplyTags}
+      onDateChange={handleRaceDateChange}
+      onKnownTagsChange={handleKnownTagsChange}
+      onNameChange={handleRaceNameChange}
+      onNumberChange={handleRaceNumberChange}
+      onRemoveLink={handleRemoveLink}
+      onRemovePendingTag={handleRemovePendingTag}
+      onRemoveTag={handleRemoveTag}
+      onVenueChange={handleVenueChange}
+      raceValue={raceValue}
+    />
+  );
+
   return (
-    <div className={root}>
-      {pendingNavigation === null ? null : (
-        <ViewTransition default="none" enter="auto" exit="auto">
-          <DiscardBar
-            onContinue={() => {
-              leavingRef.current = false;
-              pendingNavigation.reset();
-              // バーが消えるとフォーカスが body に落ち、次の Tab が文書の先頭からになる。
-              // 編集の先頭（タイトル欄）に戻す。
-              document
-                .querySelector<HTMLElement>(`[id="${ids.title}"]`)
-                ?.focus();
-            }}
-            onDiscard={() => {
-              pendingNavigation.proceed();
-            }}
-          />
-        </ViewTransition>
-      )}
-      <MobileHeader
-        leading={<MobileBackButton onBack={goBack} />}
-        trailing={<MobileSearchButton />}
+    <div className={root} ref={rootRef}>
+      <DiscardPrompt
+        onContinue={onContinue}
+        onDiscard={() => {
+          pendingNavigation?.proceed();
+        }}
+        pendingNavigation={pendingNavigation}
       />
-      {/* DiscardBar と MobileHeader は form の外に置く（送信に巻き込まない）。 */}
+      <MobileHeaderBar
+        isDirty={editor.isDirty}
+        isSaving={submission.isSaving}
+        onBack={goBack}
+        onSave={handleSubmitDraft}
+        saveLabel={submission.saveLabel}
+      />
       <form
         aria-label={memo === undefined ? "新規メモ" : "メモを編集"}
         className={formLayout}
         noValidate
-        onSubmit={onSubmit}
+        onSubmit={handleFormSubmit}
+        ref={formRef}
       >
         <h1 className={visuallyHidden()}>
           {memo === undefined ? "新規メモ" : "メモを編集"}
         </h1>
-        <div className={topbar}>
-          <div className={topbarInner}>
-            <Button onPress={goBack} variant="ghost">
-              <ChevronLeft aria-hidden="true" size={14} />
-              戻る
-            </Button>
-            {save.saveErrorMessage === null ? null : (
-              <div className={topbarError}>
-                <ErrorBanner>{save.saveErrorMessage}</ErrorBanner>
-              </div>
-            )}
-            <Button
-              aria-label={saveLabel}
-              isPending={isSaving}
-              style={{ marginLeft: "auto" }}
-              type="submit"
-            >
-              <Save aria-hidden="true" size={14} />
-              保存
-            </Button>
-          </div>
-        </div>
+        <PcTopbar
+          isDirty={editor.isDirty}
+          isSaving={submission.isSaving}
+          onBack={goBack}
+          onSave={handleSubmitDraft}
+          saveErrorMessage={save.saveErrorMessage}
+          saveLabel={submission.saveLabel}
+        />
 
-        <div className={scrollArea}>
-          <div className={body}>
-            <div className={editorCol}>
-              <TitleField
-                error={editor.errors.title}
-                id={ids.title}
-                onChange={setTitle}
-                value={editor.draft.title}
-              />
-
-              <BodyField
-                error={editor.errors.body}
-                id={ids.body}
-                onChange={setBody}
-                value={editor.draft.body}
-              />
-            </div>
-
-            <aside aria-label="メモの属性" className={rail}>
-              <RaceFields
-                errors={editor.errors}
-                ids={raceIds}
-                onDateChange={setRaceDate}
-                onNameChange={setRaceName}
-                onNumberChange={setRaceNumber}
-                onVenueChange={setVenue}
-                value={raceValue}
-              />
-              <TagSection
+        <div className={cx(bodyRow, isWide && bodyRowWide)}>
+          <div className={editorPane}>
+            {isWide ? null : (
+              <ChipStrip
+                addedTags={addedTags}
+                attrsPanelId={attrPanel.attrsPanelId}
+                attrsToggleRef={attrPanel.attrsToggleRef}
+                draft={editor.draft}
                 errors={editor.errors}
                 initialTags={initialTags}
-                triggerId={ids.tagName}
-                onApplyTags={applyTags}
-                onRemove={removeTag}
-                onRemovePending={removePendingTag}
-                pendingTags={editor.draft.pendingTags}
-                renderPicker={renderTagPicker}
-                selectedIds={editor.draft.tagIds}
+                isAttrsOpen={attrPanel.isOpen}
+                onOpenAttrs={handleOpenAttrs}
+                onToggleAttrs={handleToggleAttrs}
               />
-              <ReferenceSection
-                errors={editor.errors}
-                inputId={ids.refQuery}
-                links={editor.draft.links}
-                memoId={memo?.id}
-                onAdd={addLink}
-                onRemove={removeLink}
-              />
-
-              {memo === undefined ? null : <MemoStamps memo={memo} />}
-            </aside>
-          </div>
-        </div>
-
-        <div className={mobileBar}>
-          <div className={saveErrorSlot}>
-            {save.saveErrorMessage === null ? null : (
-              <ErrorBanner className={saveErrorSpacing}>
-                {save.saveErrorMessage}
-              </ErrorBanner>
             )}
+            <EditorScroll
+              attributeFields={attributeFields}
+              attrsPanelId={attrPanel.attrsPanelId}
+              editor={editor}
+              ids={ids}
+              isAttrsOpen={attrPanel.isOpen}
+              isWide={isWide}
+              mobileToolbarHost={mobileToolbarHost}
+              onBodyChange={handleBodyChange}
+              onCloseAttrs={handleCloseAttrs}
+              onTitleChange={handleTitleChange}
+            />
           </div>
-          <Button
-            aria-label={saveLabel}
-            className={css({ w: "100%" })}
-            isPending={isSaving}
-            size="lg"
-            type="submit"
-          >
-            <Save aria-hidden="true" size={14} />
-            保存
-          </Button>
+
+          {isWide ? (
+            <aside aria-label="メモの属性" className={rail}>
+              {attributeFields}
+            </aside>
+          ) : null}
         </div>
       </form>
+
+      {save.saveErrorMessage === null ? null : (
+        <div className={mobileErrorSlot}>
+          <ErrorBanner>{save.saveErrorMessage}</ErrorBanner>
+        </div>
+      )}
+
+      <div className={mobileFormatBarHost} ref={setMobileToolbarHost}>
+        {mobileToolbarHost === null ? <MobileToolbarFallback /> : null}
+      </div>
     </div>
   );
 };

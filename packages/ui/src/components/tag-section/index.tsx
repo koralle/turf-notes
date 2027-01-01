@@ -61,6 +61,8 @@ interface ModalDraft {
 interface TagSectionProps {
   errors: MemoDraftErrors;
   initialTags: TagSummary[];
+  /** モーダルで追加したタグの表示情報を親へ知らせる（要約チップの表示に使う）。 */
+  onKnownTagsChange?: ((tags: TagSummary[]) => void) | undefined;
   /** モーダルの下書きを「完了」で確定するときに、タグ一式をまとめて適用する。 */
   onApplyTags: (next: { pendingTags: PendingTag[]; tagIds: TagId[] }) => void;
   onRemove: (id: TagId) => void;
@@ -82,6 +84,7 @@ const TagSectionBase = ({
   errors,
   initialTags,
   onApplyTags,
+  onKnownTagsChange,
   onRemove,
   onRemovePending,
   pendingTags,
@@ -128,7 +131,14 @@ const TagSectionBase = ({
     });
 
     // 同じ id は knownTags の Map が畳むので、ここでは足すだけでよい。
-    setAddedTags((prev) => [...prev, ...modalDraft.addedTags]);
+    const nextAddedTags = [
+      ...new Map(
+        [...addedTags, ...modalDraft.addedTags].map((tag) => [tag.id, tag])
+      ).values(),
+    ];
+
+    setAddedTags(nextAddedTags);
+    onKnownTagsChange?.(nextAddedTags);
     beginModalDraft();
   };
 

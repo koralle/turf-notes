@@ -152,6 +152,7 @@ export default defineConfig({
         "src/types.d.ts",
         "**/*.test.{ts,tsx}",
         "**/*.stories.tsx",
+        "src/features/memo/memo-editor/test-utils.tsx",
       ],
       // 100% を「報告」で終わらせず、下回ったらテストを落とす。
       thresholds: { 100: true },

@@ -1,43 +1,41 @@
 import { css } from "styled-system/css";
 
+/** 本文エディタの内容領域。root の中でツールバーの下の残り高さいっぱいに広げる。 */
+export const contentShell = css({
+  display: "flex",
+  flex: "1",
+  flexDirection: "column",
+  minHeight: 0,
+});
+
+/** TipTap の EditorContent が描くラッパー。ProseMirror を残り高さいっぱいに広げる。 */
+export const contentArea = css({
+  flex: "1",
+  minHeight: 0,
+});
+
 /**
- * 本文欄の外枠。既存の BodyField と同じ面・境界・余白の段を使い、
- * 内部のタイポグラフィは `.ProseMirror` 配下に閉じる。
+ * 紙（`bgSurface`）の上に直に置く裸の本文エディタ。
+ * 枠線は持たず、内部のタイポグラフィとフォーカスリングは `.ProseMirror` 配下に閉じる。
  */
 export const root = css({
-  bg: "bgSurface",
-  borderColor: "borderDefault",
-  borderRadius: "md",
-  borderStyle: "solid",
-  borderWidth: "1px",
-  boxShadow: "xs",
+  bg: "transparent",
   color: "textPrimary",
   display: "flex",
+  flex: "1",
   flexDirection: "column",
-  overflow: "clip",
   fontSize: { base: "1rem", md: "prose" },
   letterSpacing: "0.02em",
   lineHeight: "loose",
-  minHeight: { base: "320px", md: "360px" },
   position: "relative",
   w: "100%",
-  _focusWithin: { borderColor: "accentBorder" },
   // 外枠に data-disabled を付けるとアプリの :not(button) 向け opacity 0.45 が乗って
   // 文字まで薄くなるため、外枠の無効表現は data-readonly だけで行う。
   "&[data-invalid]:not([data-readonly])": {
     bg: "dangerSubtle",
-    borderColor: "dangerBorder",
-  },
-  "&[data-invalid]:not([data-readonly]):focus-within": {
-    borderColor: "dangerBorder",
   },
   "&[data-readonly]": { bg: "bgDisabled" },
   "&[data-readonly] [role='toolbar'][role='toolbar']": { bg: "bgDisabled" },
-  "&:has(.ProseMirror:focus-visible)": {
-    outline: "2px solid",
-    outlineColor: "focusRing",
-    outlineOffset: "1px",
-  },
 
   "& .ProseMirror": {
     boxSizing: "border-box",
@@ -47,13 +45,25 @@ export const root = css({
     fontSize: "inherit",
     letterSpacing: "0.02em",
     lineHeight: "inherit",
-    minHeight: { base: "320px", md: "360px" },
+    // 左右の余白はタイトル・ツールバーと同じ字頭（xl）に揃える。
+    // フォーカスリングを紙の端で切らずに内側へ描くための余白でもある。
+    marginInline: "lg",
+    minHeight: "100%",
     outline: "none",
-    px: { base: "xl", md: "3xl" },
-    py: { base: "xl", md: "2xl" },
+    px: "xs",
+    py: "md",
     position: "relative",
     whiteSpace: "pre-wrap",
     wordBreak: "break-word",
+  },
+
+  "& .ProseMirror:focus-visible": {
+    outline: "2px solid",
+    outlineColor: "focusRing",
+    outlineOffset: "-2px",
+  },
+  "html[data-focus-modality=pointer] &": {
+    "& .ProseMirror:focus-visible": { outline: "none" },
   },
 
   '& .ProseMirror[contenteditable="false"]': {
@@ -67,11 +77,11 @@ export const root = css({
     {
       color: "textTertiary",
       content: "attr(data-placeholder)",
-      left: { base: "xl", md: "3xl" },
+      left: "xs",
       pointerEvents: "none",
       position: "absolute",
-      right: { base: "xl", md: "3xl" },
-      top: { base: "xl", md: "2xl" },
+      right: "xs",
+      top: "md",
       whiteSpace: "pre-wrap",
     },
 

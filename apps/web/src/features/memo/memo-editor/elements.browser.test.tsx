@@ -1,11 +1,12 @@
 import type { MemoDetail } from "@turf-notes/api-contract/schemas";
 import { memoId, tagId } from "@turf-notes/domain";
-import { afterEach, describe, expect, test } from "vite-plus/test";
+import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
-import { renderEditor, savedMemoId } from "./test-utils";
+import { renderEditor, replaceBody, savedMemoId } from "./test-utils";
 
 afterEach(async () => {
+  vi.restoreAllMocks();
   await page.viewport(1280, 720);
 });
 
@@ -31,6 +32,13 @@ const existingMemo = (): MemoDetail => ({
   ],
   title: "元のタイトル",
   version: 1,
+});
+
+const linkMemo = (): MemoDetail => ({
+  ...existingMemo(),
+  body: "詳しくは [JRA](https://www.jra.go.jp/) を見る。",
+  excerpt: "詳しくは JRA を見る。",
+  heading: "詳しくは JRA を見る。",
 });
 
 describe("MemoEditor の要素の操作", () => {
@@ -125,7 +133,7 @@ describe("MemoEditor の要素の操作", () => {
 
     await userEvent.click(page.getByRole("button", { name: "戻る" }));
 
-    await expect.element(page.getByText("保存しました")).toBeVisible();
+    await expect.element(page.getByText("メモ詳細")).toBeVisible();
     await expect.element(page.getByText(savedMemoId)).toBeVisible();
   });
 
@@ -134,33 +142,32 @@ describe("MemoEditor の要素の操作", () => {
 
     await userEvent.click(page.getByRole("button", { name: "戻る" }));
 
-    await expect.element(page.getByText("保存しました")).toBeVisible();
+    await expect.element(page.getByText("メモ詳細")).toBeVisible();
     await expect.element(page.getByText(savedMemoId)).toBeVisible();
   });
 
-  test("2 カラムの切り替えは viewport ではなく main の幅で決まる", async () => {
-    // viewport は lg 以上だが、main に相当する幅が 56rem 未満なら 1 カラム。
-    await renderEditor(undefined, 800);
+  test("2 カラムの切り替えは viewport ではなく main の幅（1024px）で決まる", async () => {
+    const screen = await renderEditor(undefined, 1000);
+    const row = screen.container.querySelector("form")?.lastElementChild;
 
-    const narrow = document.querySelector("aside")?.parentElement;
-
-    if (narrow === null || narrow === undefined) {
-      throw new Error("エディタの本文が見つからない");
+    if (!(row instanceof HTMLElement)) {
+      throw new TypeError("エディタの本文が見つからない");
     }
 
-    expect(getComputedStyle(narrow).flexDirection).toBe("column");
+    expect(getComputedStyle(row).flexDirection).toBe("column");
+    expect(screen.container.querySelector("aside")).toBeNull();
   });
 
-  test("main の幅が 56rem 以上なら 2 カラム", async () => {
-    await renderEditor(undefined, 1000);
+  test("main の幅が 1024px 以上なら 2 カラム", async () => {
+    const screen = await renderEditor(undefined, 1024);
+    const row = screen.container.querySelector("form")?.lastElementChild;
 
-    const wide = document.querySelector("aside")?.parentElement;
-
-    if (wide === null || wide === undefined) {
-      throw new Error("エディタの本文が見つからない");
+    if (!(row instanceof HTMLElement)) {
+      throw new TypeError("エディタの本文が見つからない");
     }
 
-    expect(getComputedStyle(wide).flexDirection).toBe("row");
+    expect(getComputedStyle(row).flexDirection).toBe("row");
+    expect(screen.container.querySelector("aside")).not.toBeNull();
   });
 });
 
@@ -168,7 +175,7 @@ describe("保存していない変更があるときの離脱", () => {
   test("戻ろうとすると確認バーが出て、破棄を選ぶまで移動しない", async () => {
     await renderEditor();
 
-    await userEvent.fill(page.getByLabelText("本文"), "道中で力みが出た。");
+    await replaceBody("道中で力みが出た。");
     await userEvent.click(page.getByRole("button", { name: "戻る" }));
 
     await expect
@@ -181,10 +188,10 @@ describe("保存していない変更があるときの離脱", () => {
     await expect.element(page.getByText("ホーム")).toBeVisible();
   });
 
-  test("確認バーは戻るボタンを隠さず、編集を続けると先頭の欄にフォーカスが戻る", async () => {
+  test("確認バーは戻るボタンを隠さず、編集を続けるとブロック前のフォーカス位置に戻る", async () => {
     await renderEditor();
 
-    await userEvent.fill(page.getByLabelText("本文"), "道中で力みが出た。");
+    await replaceBody("道中で力みが出た。");
     await userEvent.click(page.getByRole("button", { name: "戻る" }));
 
     const back = page.getByRole("button", { name: "戻る" }).element();
@@ -203,7 +210,60 @@ describe("保存していない変更があるときの離脱", () => {
 
     await userEvent.click(page.getByRole("button", { name: "編集を続ける" }));
 
-    // バーの削除でフォーカスが body に落ちない（2.4.3）。
+    // ブロックした「戻る」ボタンに戻る（バーの削除で body に落ちない）。
+    await expect
+      .element(page.getByRole("button", { name: "戻る" }))
+      .toHaveFocus();
+  });
+
+  test("本文にフォーカスしたまま移動をブロックすると、編集を続けるで本文に戻る", async () => {
+    await renderEditor();
+
+    await replaceBody("道中で力みが出た。");
+    const body = page.getByLabelText("本文").element();
+    const back = page.getByRole("button", { name: "戻る" }).element();
+
+    if (!(back instanceof HTMLElement)) {
+      throw new TypeError("戻るボタンが見つからない");
+    }
+
+    body.focus();
+    // click() はフォーカスを移さないので、本文にフォーカスがある状態で遷移が起きる。
+    back.click();
+
+    await expect
+      .element(page.getByText("保存していない変更があります。"))
+      .toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: "編集を続ける" }));
+
+    await expect.element(page.getByLabelText("本文")).toHaveFocus();
+  });
+
+  test("ブロック前にフォーカスしていた要素が消えていたら、編集を続けるでタイトルに戻る", async () => {
+    await renderEditor();
+
+    await replaceBody("道中で力みが出た。");
+    const back = page.getByRole("button", { name: "戻る" }).element();
+
+    if (!(back instanceof HTMLElement)) {
+      throw new TypeError("戻るボタンが見つからない");
+    }
+
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+
+    svg.setAttribute("tabindex", "0");
+    document.body.append(svg);
+    svg.focus();
+    // click() はフォーカスを移さないので、SVG にフォーカスがある状態で遷移が起きる。
+    back.click();
+
+    await expect
+      .element(page.getByText("保存していない変更があります。"))
+      .toBeVisible();
+    svg.remove();
+    await userEvent.click(page.getByRole("button", { name: "編集を続ける" }));
+
     await expect.element(page.getByLabelText("タイトル")).toHaveFocus();
   });
 
@@ -238,7 +298,7 @@ describe("保存していない変更があるときの離脱", () => {
   test("既存メモの変更を破棄すると詳細へ移動する", async () => {
     await renderEditor(existingMemo());
 
-    await userEvent.fill(page.getByLabelText("本文"), "道中で力みが出た。");
+    await replaceBody("道中で力みが出た。");
     await userEvent.click(page.getByRole("button", { name: "戻る" }));
 
     await expect
@@ -247,7 +307,67 @@ describe("保存していない変更があるときの離脱", () => {
 
     await userEvent.click(page.getByRole("button", { name: "破棄して移動" }));
 
-    await expect.element(page.getByText("保存しました")).toBeVisible();
+    await expect.element(page.getByText("メモ詳細")).toBeVisible();
     await expect.element(page.getByText(savedMemoId)).toBeVisible();
+  });
+
+  test("既存メモを開いただけでは dirty にならず、戻るで確認バーが出ない", async () => {
+    await renderEditor(existingMemo());
+
+    await expect
+      .element(page.getByLabelText("本文"))
+      .toHaveTextContent("元の本文");
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect.element(page.getByText("メモ詳細")).toBeVisible();
+    expect(
+      page.getByText("保存していない変更があります。").elements()
+    ).toStrictEqual([]);
+  });
+
+  test("既存メモの本文を編集すると dirty になり、戻るで確認バーが出る", async () => {
+    await renderEditor(existingMemo());
+    await replaceBody("道中で力みが出た。");
+    await userEvent.click(page.getByRole("button", { name: "戻る" }));
+
+    await expect
+      .element(page.getByText("保存していない変更があります。"))
+      .toBeVisible();
+  });
+
+  test("未編集のメモではリンクの確認を出さずに開く", async () => {
+    const open = vi.spyOn(window, "open");
+
+    await renderEditor(linkMemo());
+    await userEvent.click(page.getByRole("link", { name: "JRA" }));
+    await userEvent.click(page.getByRole("button", { name: "開く" }));
+
+    expect(open).toHaveBeenCalledWith(
+      "https://www.jra.go.jp/",
+      "_blank",
+      "noopener,noreferrer"
+    );
+    expect(
+      page.getByRole("alertdialog", { name: "別タブで開きますか？" }).elements()
+    ).toStrictEqual([]);
+  });
+
+  test("本文を編集したメモではリンクを開く前に未保存の確認が出る", async () => {
+    const open = vi.spyOn(window, "open");
+
+    await renderEditor(linkMemo());
+    await userEvent.click(page.getByLabelText("本文"));
+    await userEvent.keyboard("{Control>}End{/Control}");
+    await userEvent.keyboard("追記");
+    await expect
+      .element(page.getByLabelText("本文"))
+      .toHaveTextContent("詳しくは JRA を見る。追記");
+    await userEvent.click(page.getByRole("link", { name: "JRA" }));
+    await userEvent.click(page.getByRole("button", { name: "開く" }));
+
+    await expect
+      .element(page.getByRole("alertdialog", { name: "別タブで開きますか？" }))
+      .toBeVisible();
+    expect(open).not.toHaveBeenCalled();
   });
 });

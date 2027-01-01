@@ -9,7 +9,8 @@ import {
 import { css } from "styled-system/css";
 
 import { preventSubmitOnEnter } from "../../lib/draft";
-import { errorSpacing, hiddenLabel, hint } from "../../styles";
+import { useFocusModality } from "../../lib/focus-modality";
+import { errorSpacing, hiddenLabel } from "../../styles";
 
 const block = css({ display: "block" });
 
@@ -22,6 +23,7 @@ const input = css({
   border: "none",
   color: "textPrimary",
   fontSize: "display",
+  minH: "44px",
   outline: "none",
   p: "0",
   textStyle: "heading",
@@ -30,6 +32,9 @@ const input = css({
     outline: "2px solid",
     outlineColor: "focusRing",
     outlineOffset: "4px",
+  },
+  "html[data-focus-modality=pointer] &": {
+    "&:focus-visible": { outline: "none" },
   },
   _placeholder: { color: "textTertiary" },
 });
@@ -47,27 +52,31 @@ const TitleFieldBase = ({
   id: string;
   onChange: (value: string) => void;
   value: string;
-}) => (
-  <TextField
-    className={block}
-    id={id}
-    isInvalid={error !== undefined}
-    onChange={onChange}
-    value={value}
-  >
-    <Label className={hiddenLabel}>タイトル</Label>
-    <Input
-      className={input}
-      name="title"
-      onKeyDown={preventSubmitOnEnter}
-      placeholder="タイトル（任意）"
-    />
-    <FieldError className={errorSpacing}>{error}</FieldError>
-    <Text className={hint} slot="description">
-      本文は Markdown。タイトルが空なら本文の1行目が見出しになる
-    </Text>
-  </TextField>
-);
+}) => {
+  useFocusModality();
+
+  return (
+    <TextField
+      className={block}
+      id={id}
+      isInvalid={error !== undefined}
+      onChange={onChange}
+      value={value}
+    >
+      <Label className={hiddenLabel}>タイトル</Label>
+      <Input
+        className={input}
+        name="title"
+        onKeyDown={preventSubmitOnEnter}
+        placeholder="タイトル（任意）"
+      />
+      <FieldError className={errorSpacing}>{error}</FieldError>
+      <Text className={hiddenLabel} slot="description">
+        タイトルが空のときは、本文の最初の行が見出しになります
+      </Text>
+    </TextField>
+  );
+};
 
 export const TitleField = memo(TitleFieldBase);
 

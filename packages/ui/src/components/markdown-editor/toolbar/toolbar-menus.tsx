@@ -65,7 +65,7 @@ export const BlockMenu = ({
 }: {
   className: string;
   compact?: boolean;
-  editor: Editor;
+  editor: Editor | null;
   locked: boolean;
   onRun: (command: () => void) => void;
   state: ToolbarState;
@@ -97,6 +97,10 @@ export const BlockMenu = ({
           <AriaMenu
             className={toolbarMenuList}
             onAction={(key) => {
+              if (editor === null) {
+                return;
+              }
+
               runAction(() => {
                 onRun(() => {
                   runBlockMenuAction(editor, String(key));
@@ -138,7 +142,7 @@ export const MoreMenu = ({
   onRun,
   state,
 }: {
-  editor: Editor;
+  editor: Editor | null;
   items: readonly { id: string; label: string }[];
   locked: boolean;
   onRun: (command: () => void) => void;
@@ -161,6 +165,10 @@ export const MoreMenu = ({
           <AriaMenu
             className={toolbarMenuList}
             onAction={(key) => {
+              if (editor === null) {
+                return;
+              }
+
               runAction(() => {
                 onRun(() => {
                   runMoreMenuAction(editor, String(key));
@@ -200,7 +208,7 @@ export const TableMenu = ({
   onRun,
   state,
 }: {
-  editor: Editor;
+  editor: Editor | null;
   locked: boolean;
   onRequestDeleteTable: () => void;
   onRun: (command: () => void) => void;
@@ -227,6 +235,10 @@ export const TableMenu = ({
               if (key === "delete") {
                 onRequestDeleteTable();
 
+                return;
+              }
+
+              if (editor === null) {
                 return;
               }
 

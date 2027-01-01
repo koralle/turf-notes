@@ -54,7 +54,9 @@ export const runBlockMenuAction = (editor: Editor, key: string): void => {
 };
 
 export const runMoreMenuAction = (editor: Editor, key: string): void => {
-  if (key === "strike") {
+  if (key === "italic") {
+    editor.chain().toggleItalic().run();
+  } else if (key === "strike") {
     editor.chain().toggleStrike().run();
   } else if (key === "codeBlock") {
     editor.chain().toggleCodeBlock().run();
