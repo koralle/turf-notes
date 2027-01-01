@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { MarkdownEditor } from ".";
+import { MarkdownEditor, MarkdownEditorFallback } from ".";
 import {
   buttonVisual,
   clearEditor,
@@ -22,7 +22,44 @@ const openMore = async () => {
   await userEvent.click(page.getByRole("button", { name: "その他の書式" }));
 };
 
+const findVisibleToolbar = () => {
+  const toolbar = [
+    ...document.querySelectorAll<HTMLElement>(
+      '[role="toolbar"][aria-label="書式"]'
+    ),
+  ].find((element) => element.getClientRects().length > 0);
+
+  if (toolbar === undefined) {
+    throw new TypeError("ツールバーが見つからない");
+  }
+
+  return toolbar;
+};
+
 describe("MarkdownEditor の書式ツールバー（PC）", () => {
+  test("エディタ生成前も無効状態のツールバーを描き、実物と同じ高さになる", async () => {
+    await page.viewport(1280, 720);
+
+    const fallback = await render(
+      <MarkdownEditorFallback placeholder="レースの感想" />
+    );
+
+    const fallbackToolbar = findVisibleToolbar();
+    const fallbackHeight = fallbackToolbar.getBoundingClientRect().height;
+
+    const bold = fallbackToolbar.querySelector<HTMLButtonElement>(
+      'button[aria-label="太字"]'
+    );
+
+    expect(bold?.disabled).toBe(true);
+    await fallback.unmount();
+    await renderEditor("本文");
+
+    expect(fallbackHeight).toBe(
+      findVisibleToolbar().getBoundingClientRect().height
+    );
+  });
+
   test("太字のトグル状態がボタンと本文に反映される", async () => {
     await page.viewport(1280, 720);
     const screen = await renderEditor("本文");

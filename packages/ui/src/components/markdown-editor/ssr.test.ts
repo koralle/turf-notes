@@ -16,7 +16,8 @@ describe("MarkdownEditor の SSR", () => {
 
     expect(html).toContain('aria-busy="true"');
     expect(html).toContain("レースの感想");
+    expect(html).toContain('aria-label="太字"');
     expect(html).not.toContain('contenteditable="true"');
-    expect(html).not.toContain("見出し");
+    expect(html).not.toContain("<h1");
   });
 });

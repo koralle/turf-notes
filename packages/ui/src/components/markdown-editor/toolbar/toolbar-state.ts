@@ -1,4 +1,3 @@
-import { useEditorState } from "@tiptap/react";
 import type { Editor } from "@tiptap/react";
 
 export type BlockType = "h1" | "h2" | "h3" | "heading" | "paragraph";
@@ -30,6 +29,35 @@ export interface ToolbarState {
   orderedList: boolean;
   strike: boolean;
 }
+
+/** editor 生成前のツールバー表示。本文の段落で、すべての操作が無効。 */
+export const defaultToolbarState: ToolbarState = {
+  blockType: "paragraph",
+  blockquote: false,
+  bold: false,
+  bulletList: false,
+  canAddColumn: false,
+  canAddColumnAfter: false,
+  canAddColumnBefore: false,
+  canAddRow: false,
+  canAddRowAfter: false,
+  canAddRowBefore: false,
+  canDeleteColumn: false,
+  canDeleteRow: false,
+  canDeleteTable: false,
+  canRedo: false,
+  canToggleHeader: false,
+  canUndo: false,
+  code: false,
+  codeBlock: false,
+  heading2: false,
+  inTable: false,
+  inTableHeader: false,
+  italic: false,
+  link: false,
+  orderedList: false,
+  strike: false,
+};
 
 export const blockLabel = (blockType: BlockType): string => {
   if (blockType === "paragraph") {
@@ -96,7 +124,7 @@ const blockNodeOf = (editor: Editor) => {
 };
 
 /** 全体選択でも本文の先頭ブロックになり、編集中の見出し段を正しく返す。 */
-const blockTypeOf = (editor: Editor): BlockType => {
+export const blockTypeOf = (editor: Editor): BlockType => {
   const node = blockNodeOf(editor);
 
   if (node?.type.name !== "heading") {
@@ -119,40 +147,3 @@ const blockTypeOf = (editor: Editor): BlockType => {
 
   return "heading";
 };
-
-/**
- * ツールバーの表示状態。shouldRerenderOnTransaction: false の editor では
- * render 中に isActive() を読むと更新されないので、プリミティブ値のオブジェクトを
- * 1 回の useEditorState で購読する（Tiptap 既定の deep equal で必要なときだけ再描画）。
- */
-export const useToolbarState = (editor: Editor): ToolbarState =>
-  useEditorState({
-    editor,
-    selector: ({ editor: current }): ToolbarState => ({
-      blockType: blockTypeOf(current),
-      blockquote: current.isActive("blockquote"),
-      bold: current.isActive("bold"),
-      bulletList: current.isActive("bulletList"),
-      canAddColumn: current.can().addColumnAfter(),
-      canAddColumnAfter: current.can().addColumnAfter(),
-      canAddColumnBefore: current.can().addColumnBefore(),
-      canAddRow: current.can().addRowAfter(),
-      canAddRowAfter: current.can().addRowAfter(),
-      canAddRowBefore: current.can().addRowBefore(),
-      canDeleteColumn: current.can().deleteColumn(),
-      canDeleteRow: current.can().deleteRow(),
-      canDeleteTable: current.can().deleteTable(),
-      canRedo: current.can().redo(),
-      canToggleHeader: current.can().toggleHeaderRow(),
-      canUndo: current.can().undo(),
-      code: current.isActive("code"),
-      codeBlock: current.isActive("codeBlock"),
-      heading2: current.isActive("heading", { level: 2 }),
-      inTable: current.isActive("table"),
-      inTableHeader: current.isActive("tableHeader"),
-      italic: current.isActive("italic"),
-      link: current.isActive("link"),
-      orderedList: current.isActive("orderedList"),
-      strike: current.isActive("strike"),
-    }),
-  });

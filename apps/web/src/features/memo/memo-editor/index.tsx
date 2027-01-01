@@ -19,6 +19,10 @@ import type {
   TagPickerProps,
 } from "@turf-notes/ui";
 import {
+  MarkdownEditorFallback,
+  MobileToolbarFallback,
+} from "@turf-notes/ui/markdown-editor-fallback";
+import {
   ChevronDown,
   ChevronLeft,
   ChevronUp,
@@ -286,25 +290,7 @@ const panelFooter = css({
   justifyContent: "flex-end",
 });
 
-const bodyFallback = css({
-  color: "textTertiary",
-  flex: "1",
-  fontSize: { base: "1rem", md: "prose" },
-  letterSpacing: "0.02em",
-  lineHeight: "loose",
-  marginInline: "lg",
-  px: "xs",
-  py: "md",
-  whiteSpace: "pre-wrap",
-});
-
 const BODY_PLACEHOLDER = "レースの感想、馬の観察、買い方の反省など";
-
-const BodyEditorFallback = () => (
-  <div aria-busy="true" className={bodyFallback}>
-    {BODY_PLACEHOLDER}
-  </div>
-);
 
 const mobileErrorSlot = css({
   bg: "bgSurface",
@@ -846,13 +832,20 @@ const EditorScroll = ({
       </section>
     ) : null}
 
-    <Suspense fallback={<BodyEditorFallback />}>
+    <Suspense
+      fallback={
+        <MarkdownEditorFallback
+          mobileToolbarContainer={mobileToolbarHost}
+          placeholder={BODY_PLACEHOLDER}
+        />
+      }
+    >
       <BodyEditor
         aria-label="本文"
         error={editor.errors.body}
         id={ids.body}
         isDirty={editor.isDirty}
-        mobileToolbarContainer={mobileToolbarHost ?? undefined}
+        mobileToolbarContainer={mobileToolbarHost}
         onChange={onBodyChange}
         placeholder={BODY_PLACEHOLDER}
         value={editor.draft.body}
@@ -1316,7 +1309,9 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
         </div>
       )}
 
-      <div className={mobileFormatBarHost} ref={setMobileToolbarHost} />
+      <div className={mobileFormatBarHost} ref={setMobileToolbarHost}>
+        {mobileToolbarHost === null ? <MobileToolbarFallback /> : null}
+      </div>
     </div>
   );
 };
