@@ -166,7 +166,7 @@ catalogs:
     "@tiptap/starter-kit": 3.35.3
     kiso.css: 1.2.5
     lucide-react: 1.96.0
-    markdown-it: 15.2.1
+    markdown-it: 15.2.2
     react-aria-components: 1.23.0
 
   validation:
