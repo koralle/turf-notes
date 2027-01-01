@@ -15,34 +15,6 @@ permissions:
 # テストは PR でも main でも全件回す。`vp run` は git 差分でタスクを選べない。
 # 依存グラフを手で辿る絞り込みは、落としたテストに気づけず高くつく。
 jobs:
-  # コンテナを使わなくなったのでジョブの依存には使わないが、main の branch protection が
-  # required check として "Playwright version" を要求しているため残している（消すなら保護設定も更新する）。
-  playwright-version:
-    name: Playwright version
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Resolve the version from the catalog
-        id: resolve
-        run: bash .github/scripts/playwright-version.sh
-      # Playwright のリリース直後は mcr にイメージがまだ無い。pull の
-      # `manifest unknown` ではなく、待てば直ると分かる形で落とす。
-      - name: Check the image exists on mcr
-        env:
-          TAG: v${{ steps.resolve.outputs.version }}-noble
-        run: |
-          tag="mcr.microsoft.com/playwright:$TAG"
-          if ! docker manifest inspect "$tag" >/dev/null; then
-            echo "::error::$tag がまだありません。" \
-              "Playwright のリリース直後はイメージの公開が" \
-              "遅れるので、公開を待つか catalog の playwright を" \
-              "前の版に戻してください。"
-            exit 1
-          fi
-
   unit:
     name: Unit tests (packages)
     runs-on: ubuntu-24.04
