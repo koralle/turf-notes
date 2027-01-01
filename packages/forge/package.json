@@ -22,9 +22,6 @@
       "default": "./src/storybook.ts"
     }
   },
-  "scripts": {
-    "test": "vp test run"
-  },
   "dependencies": {
     "@interfere/landmines": "catalog:lint",
     "@pandacss/eslint-plugin": "catalog:ui",

@@ -1,8 +1,6 @@
 import type { OxlintOverride } from "oxlint";
 import react from "ultracite/oxlint/react";
 
-import type { PackageOverride } from "./profile.ts";
-
 // デザイン済みの部品があるのに素の要素を書く事故を止める。
 // テストと stories は素の要素で振る舞いを確かめる fixture が正当なので除く。
 // ルールはプラグインを登録した同じ override に置く（別の override では効かない）。
@@ -11,7 +9,7 @@ import type { PackageOverride } from "./profile.ts";
 export const reactOverrides = [
   {
     excludeFiles: ["**/*.test.tsx", "**/*.stories.tsx"],
-    files: ["**/*.tsx"],
+    files: ["apps/web/**/*.tsx", "packages/ui/**/*.tsx"],
     plugins: react.plugins,
     rules: {
       "react/forbid-elements": [
@@ -36,7 +34,7 @@ export const reactOverrides = [
       ],
     },
   },
-] satisfies PackageOverride[];
+] satisfies OxlintOverride[];
 
 export const reactConfig = {
   plugins: react.plugins,

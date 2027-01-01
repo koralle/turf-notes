@@ -26,13 +26,13 @@ Use the repository’s installed Intent. If it is unavailable, report the missin
 
 ## ディレクトリ
 
-- `apps/web` — TanStack Start + Panda CSS。DB に触らない。`/rpc/*` と `/api/auth/*` は `src/server.ts` が Service Binding で `apps/api` へ流す。`@turf-notes/db` を import してよいのは `vite.config.ts` の `dev-vars`（開発用ツール）だけで、`src/` からは触らない。lint / fmt は forge の `workspaceConfig` をルートの `vite.config.ts` がそのまま使う。web 固有の lint は forge の `src/oxlint/web.ts`（他のパッケージは `ui.ts` / `domain.ts` にプロファイルを持つ）
+- `apps/web` — TanStack Start + Panda CSS。DB に触らない。`/rpc/*` と `/api/auth/*` は `src/server.ts` が Service Binding で `apps/api` へ流す。`@turf-notes/db` を import してよいのは `vite.config.ts` の `dev-vars`（開発用ツール）だけで、`src/` からは触らない。lint / fmt は forge の `workspaceConfig` をルートの `vite.config.ts` がそのまま使う。パッケージ固有の lint は forge の `src/oxlint/index.ts` にルート相対の glob で書く
 - `apps/api` — Hono + oRPC + Better Auth。`src/rpc/base.ts` の `requireAuth` で認証と DB を注入する。lint / fmt はルート設定をそのまま使う
 - `packages/api-contract` — oRPC contract と Valibot スキーマ。input / output / 型付きエラーはここだけ
 - `packages/db` — Drizzle スキーマとマイグレーション、開発用の DB スクリプト（compose / migrate / seed）とそのテスト。**適用済みのマイグレーションは手で編集しない** （変更は CI の `migrations` ジョブが落とす。スキーマ変更は新しいマイグレーションを足す）
 - `packages/panda-preset` — デザイントークンの正本。`tokens` / `semanticTokens` / `textStyles` / `keyframes` / `conditions` / `globalCss` を持ち、`uiPresets`（preset の並び）を返すだけ。CSS も UI 部品も出さないので `panda codegen` を持たない。色は `src/palette.ts` に分け、`src/palette.test.ts` が段の規則（色相の固定・明度の単調性・間隔・sRGB の内側・使われない段が無いこと）を検査する。`apps/web/panda.config.ts` と `packages/ui/panda.config.ts` は `uiPresets` を `presets` にそのまま渡す
 - `packages/ui` — データ取得もルーティングも持たない React の UI 部品。`vite.config.ts` は `panda-codegen` / `test` のタスク宣言だけを持つ（`panda codegen` は web と ui の `panda-codegen` タスク 1 か所。package.json に同名の script は置けない）。一覧・候補・文言・id は props で受ける（`useQuery` を持つ器はアプリ側）。Storybook はアプリの `.storybook` が `src/**/*.stories.tsx` を拾う
-- `packages/forge` — tsconfig / oxlint / oxfmt の共通設定と、Oxlint の JS プラグイン（`@turf-notes/oxlint-plugin` と Panda CSS のプラグイン）。Oxlint の JS プラグインは 1 プロセス 1 つの Panda プロジェクトしか読めないため、Panda の入口は `src/panda/web.ts` と `src/panda/ui.ts` に分け、`@turf-notes/forge/panda/*` として jsPlugin から読む。全パッケージに効かせたい lint 設定は `src/oxlint/*` に、パッケージ固有分は同じ場所の `web.ts` / `ui.ts` / `domain.ts` に置く
+- `packages/forge` — tsconfig / oxlint / oxfmt の共通設定と、Oxlint の JS プラグイン（`@turf-notes/oxlint-plugin` と Panda CSS のプラグイン）。Oxlint の JS プラグインは 1 プロセス 1 つの Panda プロジェクトしか読めないため、Panda の入口は `src/panda/web.ts` と `src/panda/ui.ts` に分け、`@turf-notes/forge/panda/*` として jsPlugin から読む。lint 設定は `src/oxlint/index.ts` にまとめる（Panda のルール表は `panda.ts`、Vitest プリセットの差し替えは `vitest.ts`）
 
 ## スキル
 

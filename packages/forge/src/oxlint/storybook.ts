@@ -1,7 +1,6 @@
-import type { PackageOverride } from "./profile.ts";
+import type { OxlintOverride } from "oxlint";
 
 // Oxlint の files は ESLint の extglob（`@(ts|tsx)`）を解釈せず黙って無視するため brace で書く。
-// eslint-plugin-storybook の flat/recommended 相当。
 export const storybookOverrides = [
   {
     files: [
@@ -22,4 +21,4 @@ export const storybookOverrides = [
       "storybook/use-storybook-testing-library": "error",
     },
   },
-] satisfies PackageOverride[];
+] satisfies OxlintOverride[];

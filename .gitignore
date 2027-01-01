@@ -71,3 +71,4 @@ storybook-static
 # Impeccable のローカル設定とキャッシュ
 .impeccable/config.local.json
 .impeccable/hook.cache.json
+.devtools-oxc

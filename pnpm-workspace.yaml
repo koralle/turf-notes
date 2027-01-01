@@ -87,7 +87,7 @@ catalogs:
     eslint-plugin-storybook: 11.1.0
     oxfmt: 0.84.0
     oxlint: 1.99.0
-    ultracite: 8.4.1
+    ultracite: 8.4.2
 
   react:
     "@suspensive/react": 3.21.4
@@ -131,6 +131,7 @@ catalogs:
   tooling:
     "@hono/cli": 1.0.1
     "@tanstack/intent": 0.5.7
+    "@vitejs/devtools-oxc": 0.9.3
     agent-browser: 0.45.1
     chrome-devtools-mcp: 1.17.0
     knip: 6.58.0
