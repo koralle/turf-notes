@@ -61,7 +61,6 @@
       "@pandacss/dev",
       "@tanstack/*",
       "agent-browser",
-      "chrome-devtools-mcp",
       "drizzle-kit",
       "ultracite"
     ]
