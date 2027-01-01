@@ -1,0 +1,38 @@
+name: React Doctor
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: react-doctor-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  react-doctor:
+    name: React Doctor
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # PR の変更前と比べるため、浅い clone にしない。
+          fetch-depth: 0
+      - uses: ./.github/composite-actions/cache-and-install
+      # 設定は apps/web と packages/ui を指すが、Action は既定で
+      # `--project "*"` を渡してしまうので明示する。
+      # yamllint disable-line rule:line-length
+      - uses: millionco/react-doctor@695e46eee203a5d1855020191aa7e9c010a1250e # v2.4.0
+        with:
+          project: apps/web,packages/ui

@@ -22,8 +22,8 @@ const config: KnipConfig = {
   },
   workspaces: {
     ".": {
-      // e2e の設定・テスト
-      entry: ["e2e.config.ts", "e2e/**/*.e2e.ts"],
+      // React Doctor の設定（`react-doctor/api` を import する）と e2e の設定・テスト
+      entry: ["doctor.config.ts", "e2e.config.ts", "e2e/**/*.e2e.ts"],
       // エージェントが `pnpm intent` で使う CLI。コードからは import しない。
       ignoreDependencies: [
         "lefthook",
@@ -53,10 +53,12 @@ const config: KnipConfig = {
     },
     "packages/forge": {
       // Oxlint の jsPlugin は specifier 文字列で読み、ここでは直接 import しない。
+      // oxlint-plugin-react-doctor はルールを足すまで設定から参照しない。
       ignoreDependencies: [
         "@interfere/landmines",
         "@turf-notes/oxlint-plugin",
         "eslint-plugin-storybook",
+        "oxlint-plugin-react-doctor",
       ],
     },
     "packages/oxlint-plugin": {

@@ -91,6 +91,7 @@ pnpm dev
 | `test.yaml` | PR / デプロイからの呼び出し | 単体テスト（domain / db / forge / oxlint-plugin / panda-preset / ui / api / web / e2e）。web と e2e は shard 並列で、web のカバレッジは blob を結合して 100% を強制。PR へカバレッジを投稿 |
 | `security.yaml` | PR / デプロイからの呼び出し | betterleaks によるコミット履歴の秘密スキャン（除外は `.betterleaks.toml`）と、依存の既知脆弱性。PR は新規分だけで失敗、`main` は全件を見て、脆弱性があればデプロイを止める |
 | `deploy.yaml` | `main` への push・手動 | CI・テスト・セキュリティの前提を通してから、マイグレーション → API → Web の順で、CI が作ったビルド成果物（`--prebuilt`）でデプロイ |
+| `react-doctor.yml` | PR / `main` への push | React Doctor で `apps/web` と `packages/ui` を診断する。PR は変更で増えた指摘だけ、`main` は全体を見て、PR にコメントと commit status を出す（advisory で落とさない） |
 
 `main` にマージすると、上の前提がすべて通った時点でそのまま本番へ出ます。デプロイは concurrency（`production`）で直列化し、途中で失敗したらそこで止まります（マイグレーションが失敗したらデプロイしない）。
 
