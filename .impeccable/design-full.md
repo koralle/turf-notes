@@ -194,7 +194,7 @@ components:
     rounded: "{rounded.sm}"
     padding: "2px"
   segmented-selected:
-    backgroundColor: "{colors.turf-wash}"
+    backgroundColor: "{colors.paper-surface}"
     textColor: "{colors.turf-green}"
     typography: "{typography.ui}"
     rounded: "{rounded.xs}"
@@ -352,7 +352,7 @@ components:
 
 - 角丸は全 variant・全 size で 8px（`base` が 1 箇所で持つ）。`inline-flex`、中央揃え（`safe center`）、`white-space: nowrap`、アイコンの `flex-shrink: 0`。
 - サイズは `md` が文字 `ui`・余白 `8px 16px`・最小高 44px、`sm` が `6px 12px`、`lg` が文字 `prose`・`12px 16px`・最小高 48px。`pointer: fine` かつ 768px 以上では `minH: auto`。アイコン専用の `icon` は 44px 四方・余白 0・角丸 8px で、モバイルヘッダーの `leading` / `trailing`、ドロワーの閉じるボタン、トップの新規メモに使う。
-- `primary` は `accentSolid` 地 + `accentOnSolid` 文字で影なし（`none`）、hover が `accentSolidHover`（`solid` の押下は `accentSolidHover` + `scale(0.97)`）。`outline` が `bgSurface` 地 + 1px `borderDefault` + `textPrimary`（明示なし）、hover が `bgHover` + `borderStrong`。`subtle` が `accentSubtle` 地 + `accentText` 文字、hover が `accentSubtleHover`。`ghost` が透明地 + `textSecondary`、hover が `bgHover` + `textPrimary`。`danger` が透明地 + `dangerText`、hover が `dangerSubtle`。`dangerSolid` が `dangerSolid` 地 + `dangerOnSolid` 文字、hover が `dangerSolidHover`。
+- `primary` は `accentSolid` 地 + `accentOnSolid` 文字で影なし（`none`）、hover が `accentSolidHover`（`solid` の押下は `accentSolidHover` + `scale(0.97)`）。`outline` が `bgSurface` 地 + 1px `borderDefault` + `textPrimary`（明示なし）、hover が `bgHover` + `borderStrong`、押下（`data-pressed`）が `bgSunken` + `inset` 影（試作・オーナー判定待ち）。`subtle` が `accentSubtle` 地 + `accentText` 文字、hover が `accentSubtleHover`。`ghost` が透明地 + `textSecondary`、hover が `bgHover` + `textPrimary`。`danger` が透明地 + `dangerText`、hover が `dangerSubtle`。`dangerSolid` が `dangerSolid` 地 + `dangerOnSolid` 文字、hover が `dangerSolidHover`。
 - 無効時は透明度で薄めず、variant ごとの灰色（`bgDisabled` / `bgSurface` / `textTertiary`）へ寄せてコントラストを保つ。pending は spinner（`LoaderCircle` 14px）と `aria-label` の差し替え、focus は 2px `focusRing` offset 2px、press は `scale(0.97)`。遷移は `faster`（110ms）・`standard` easing。
 
 ### Fields（Text / Select / Date / Textarea）
@@ -414,7 +414,7 @@ components:
 3 択程度の排他選択を横並びの帯で選ぶ。`role="radio"`。
 
 - **帯**: `bgSunken` + `inset` 影、角丸 8px、`p: hair`（2px）、`gap: hair`。幅はモバイルで 100%、md 以上で内容幅。
-- **区画**: 角丸 4px、`ui` 段、`minH: 36px`（モバイル・coarse は 44px）、未選択は `textSecondary` の 400。選択中は `accentSubtle` 地 + `accentText` bold（色だけでなく太さでも示す）。hover は `bgHover`、focus は内側に 2px `focusRing` offset -2px、press は `scale(0.97)`、遷移は `faster`。
+- **区画**: 角丸 4px、`ui` 段、`minH: 36px`（モバイル・coarse は 44px）、未選択は `textSecondary` の 400。選択中はトレイの上に浮く `bgSurface` のつまみ（`xs` 影）+ `accentText` bold（色だけでなく太さでも示す）。hover は `bgHover`、focus は内側に 2px `focusRing` offset -2px、press は `scale(0.97)`、遷移は `faster`。
 
 ### Feedback（Empty State / Error）
 

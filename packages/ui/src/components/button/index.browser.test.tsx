@@ -97,6 +97,29 @@ describe("Button", () => {
     expect(onPress).toHaveBeenCalledOnce();
   });
 
+  test("outline は押下のときだけ面を沈めて内側に影を敷く", async () => {
+    const screen = await render(<Button variant="outline">もっと見る</Button>);
+    const button = screen.getByRole("button", { name: "もっと見る" }).element();
+
+    // 通常は影なし（分離は borderDefault の 1px が担う）。
+    expect(getComputedStyle(button).boxShadow).toBe("none");
+    expectSameColor(getComputedStyle(button).backgroundColor, "bg-surface");
+
+    // 押下は bgSunken + inset。キーを押したまま（押下中）の状態で読む。
+    // 面は `faster`（110ms）で遷移するので、遷移後を待ってから比べる。
+    button.focus();
+    await userEvent.keyboard("{Space>}");
+    await expect
+      .element(screen.getByRole("button"))
+      .toHaveAttribute("data-pressed", "true");
+    await expect
+      .poll(() => pixelOf(getComputedStyle(button).backgroundColor))
+      .toBe(pixelOf(colorOf("bg-sunken")));
+    expect(getComputedStyle(button).boxShadow).toContain("inset");
+
+    await userEvent.keyboard("{/Space}");
+  });
+
   test("無効時は data-disabled が付き、灰色になっても文字は薄くならない", async () => {
     const screen = await render(<Button isDisabled>保存</Button>);
 

@@ -14,8 +14,10 @@ import { errorSpacing, hiddenLabel, hint } from "../../styles";
 const block = css({ display: "block" });
 
 const input = css({
-  bg: "bgPage",
-  // 塗る面なので角丸は要る。紙（md）の中に余白ぶん浮かせて置くので操作部品の段。
+  // 面の色は持たない（透明）。タイトルは紙（`editorCol` の `bgSurface`）の見出しとして地に溶かす
+  // （`bgPage` を敷くと紙より沈み、余分な段差が増える）。透明を明示するのは、省略すると
+  // ブラウザ既定の入力欄の地（ダークで紙より明るい）が出るため。角丸は操作部品の段のまま。
+  bg: "transparent",
   borderRadius: "sm",
   border: "none",
   color: "textPrimary",

@@ -34,6 +34,50 @@ const Harness = ({
   );
 };
 
+/** トークンの計算値を実際に解決して返す。色のリテラルをテストに書かないため（button と同じ流儀）。 */
+const colorOf = (token: string) => {
+  const probe = document.createElement("div");
+  probe.style.backgroundColor = `var(--colors-${token})`;
+  document.body.append(probe);
+  const value = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+  expect(value).not.toBe("");
+
+  return value;
+};
+
+/** 同じ色かを 1px の画素で比べる（計算値の書式は文脈しだいで変わるため文字列では比べない）。 */
+const pixelOf = (color: string) => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1;
+  canvas.height = 1;
+  const context = canvas.getContext("2d");
+
+  if (context === null) {
+    throw new Error("2D canvas is unavailable");
+  }
+
+  context.fillStyle = color;
+  context.fillRect(0, 0, 1, 1);
+
+  return [...context.getImageData(0, 0, 1, 1).data].join(",");
+};
+
+const expectSameColor = (actual: string, token: string) => {
+  expect(pixelOf(actual)).toBe(pixelOf(colorOf(token)));
+};
+
+/** ラジオ本体（読み上げ用に隠れた input）から、見えている区画（label）を取る。 */
+const labelOf = (radio: { element: () => Element }) => {
+  const label = radio.element().closest("label");
+
+  if (label === null) {
+    throw new Error("区画の label が見つからない");
+  }
+
+  return label;
+};
+
 describe("SegmentedControl", () => {
   test("選択肢がラジオとして並び、帯の名前でまとまる", async () => {
     const screen = await render(<Harness />);
@@ -80,5 +124,29 @@ describe("SegmentedControl", () => {
       .element(screen.getByRole("radio", { name: "ダーク" }))
       .toHaveFocus();
     expect(onChange).toHaveBeenLastCalledWith("dark");
+  });
+
+  test("帯は窪んだトレイで、選択中のつまみは紙の面に浮く", async () => {
+    const screen = await render(<Harness initialValue="dark" />);
+
+    // 区画の見た目は、見えている label（`data-selected` を持つ方）に付く。
+    const knob = labelOf(screen.getByRole("radio", { name: "ダーク" }));
+    const plain = labelOf(screen.getByRole("radio", { name: "ライト" }));
+    const group = screen.getByRole("radiogroup").element();
+
+    // 帯は inset 影のトレイ。未選択の区画は塗らない。
+    expect(getComputedStyle(group).boxShadow).toContain("inset");
+    expect(pixelOf(getComputedStyle(plain).backgroundColor)).toBe(
+      pixelOf("transparent")
+    );
+
+    // 選択中は紙（bgSurface）の面と xs 影。緑の文字と太さで示す。
+    expectSameColor(getComputedStyle(knob).backgroundColor, "bg-surface");
+    expect(getComputedStyle(knob).boxShadow).not.toBe("none");
+    expectSameColor(getComputedStyle(knob).color, "accent-text");
+
+    // hover しても帯の塗り（bgHover）に戻らず、つまみのまま。
+    await userEvent.hover(knob);
+    expectSameColor(getComputedStyle(knob).backgroundColor, "bg-surface");
   });
 });
