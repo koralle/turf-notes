@@ -33,7 +33,6 @@
     "eslint-plugin-storybook": "catalog:lint",
     "oxfmt": "catalog:lint",
     "oxlint": "catalog:lint",
-    "oxlint-plugin-react-doctor": "catalog:lint",
     "ultracite": "catalog:lint"
   },
   "devDependencies": {

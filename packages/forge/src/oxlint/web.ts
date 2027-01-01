@@ -2,19 +2,16 @@ import tanstack from "ultracite/oxlint/tanstack";
 
 import { pandaWebConfig } from "./panda.ts";
 import { definePackageLint } from "./profile.ts";
-import { reactDoctorConfig } from "./react-doctor.ts";
 import { reactConfig, reactOverrides } from "./react.ts";
 import { storybookOverrides } from "./storybook.ts";
 
 export const webLint = definePackageLint("apps/web", {
   plugins: reactConfig.plugins,
-  jsPlugins: [...reactDoctorConfig.jsPlugins, ...pandaWebConfig.jsPlugins],
+  jsPlugins: pandaWebConfig.jsPlugins,
   rules: {
     ...reactConfig.rules,
-    ...reactDoctorConfig.rules,
     ...pandaWebConfig.rules,
   },
-  settings: reactDoctorConfig.settings,
   overrides: [
     ...reactOverrides,
     ...(tanstack.overrides ?? []),
