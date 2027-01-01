@@ -25,6 +25,7 @@
   "dependencies": {
     "@interfere/landmines": "catalog:lint",
     "@pandacss/eslint-plugin": "catalog:ui",
+    "@tanstack/eslint-plugin-query": "catalog:lint",
     "@tsconfig/strictest": "catalog:typescript",
     "@turf-notes/oxlint-plugin": "workspace:*",
     "eslint-plugin-storybook": "catalog:lint",

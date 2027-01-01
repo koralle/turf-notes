@@ -54,7 +54,13 @@ export const useSearchState = (search: string): SearchState => {
 
   const subscribe = useCallback(
     (onChange: () => void) =>
-      queryClient.getQueryCache().subscribe(() => {
+      queryClient.getQueryCache().subscribe((event) => {
+        // 読むのは query の状態だけ。observer の出入りと、状態が変わった後の
+        // 取得完了では通知しない（消えた query は pending に戻るので拾う）。
+        if (event.type !== "updated" && event.type !== "removed") {
+          return;
+        }
+
         // 取得の開始・完了は描画中にも起きるので、通知を次のタスクへ逃がす。
         notifyManager.schedule(onChange);
       }),

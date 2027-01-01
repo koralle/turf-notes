@@ -53,7 +53,8 @@ const config: KnipConfig = {
     },
     "packages/forge": {
       // Oxlint の jsPlugin は specifier 文字列で読み、ここでは直接 import しない。
-      // oxlint-plugin-react-doctor はルールを足すまで設定から参照しない。
+      // oxlint-plugin-react-doctor のルールも名前で指定しているので、knip からは使われて
+      // いないように見える。
       ignoreDependencies: [
         "@interfere/landmines",
         "@turf-notes/oxlint-plugin",

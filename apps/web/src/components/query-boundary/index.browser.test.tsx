@@ -1,6 +1,7 @@
 import {
   QueryClient,
   QueryClientProvider,
+  queryOptions,
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { describe, expect, test } from "vite-plus/test";
@@ -10,18 +11,26 @@ import { render } from "vitest-browser-react";
 import { QueryBoundary } from ".";
 
 const FailingOnce = ({ onCall }: { onCall: () => void }) => {
-  const { data } = useSuspenseQuery({
-    queryFn: () => {
-      onCall();
+  const { data } = useSuspenseQuery(
+    queryOptions({
+      queryFn: () => {
+        onCall();
 
-      return "読み込んだ";
-    },
-    queryKey: ["flaky"],
-    retry: false,
-  });
+        return "読み込んだ";
+      },
+      queryKey: ["flaky"],
+      retry: false,
+    })
+  );
 
   return <div>{data}</div>;
 };
+
+/** 成功済みのキャッシュを混ぜるためのキー。値はこのテストでは読まない。 */
+const alreadyOkQuery = queryOptions({
+  queryFn: () => "ok",
+  queryKey: ["already-ok"],
+});
 
 describe("QueryBoundary", () => {
   test("失敗した取得は再試行で取り直す", async () => {
@@ -32,7 +41,7 @@ describe("QueryBoundary", () => {
     });
 
     // 成功済みの別クエリも混ぜ、resetQueries の predicate が false になる場合も通す。
-    queryClient.setQueryData(["already-ok"], "ok");
+    queryClient.setQueryData(alreadyOkQuery.queryKey, "ok");
 
     await render(
       <QueryClientProvider client={queryClient}>
