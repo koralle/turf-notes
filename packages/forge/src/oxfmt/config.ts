@@ -15,5 +15,7 @@ export const fmtConfig = defineConfig({
     "skills-lock.json",
     // Impeccable が生成する行指向のデザインマップ（整形すると行が連結される）
     "DESIGN.md",
+    // テストの入力フィクスチャ。表の詰め方や単一改行など変換前の Markdown を保つ。
+    "**/fixtures/**/*.md",
   ],
 });

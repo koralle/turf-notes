@@ -63,6 +63,18 @@ describe("Markdown", () => {
     expect(screen.container.textContent).toBe("");
   });
 
+  test("表を横スクロール用のラッパーで包んで組み立てる", async () => {
+    const screen = await render(
+      <Markdown source={"| A | B |\n| --- | --- |\n| 1 | 2 |"} />
+    );
+
+    expect(
+      screen.container.querySelector(".markdown-table > table")
+    ).not.toBeNull();
+    expect(screen.container.querySelectorAll("th")).toHaveLength(2);
+    expect(screen.container.querySelectorAll("td")).toHaveLength(2);
+  });
+
   test("生の HTML はタグとして通さず、文字として出す", async () => {
     const screen = await render(<Markdown source={rawHtml} />);
 

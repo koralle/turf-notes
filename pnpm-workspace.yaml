@@ -157,6 +157,11 @@ catalogs:
     "@pandacss/preset-base": 2.8.0
     "@pandacss/preset-panda": 2.8.0
     "@pandacss/vite": 2.8.0
+    "@tiptap/extension-table": 3.35.3
+    "@tiptap/extensions": 3.35.3
+    "@tiptap/markdown": 3.35.3
+    "@tiptap/react": 3.35.3
+    "@tiptap/starter-kit": 3.35.3
     kiso.css: 1.2.5
     lucide-react: 1.96.0
     markdown-it: 15.2.1

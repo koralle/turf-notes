@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MarkdownEditor リッチエディタ UI モックアップ</title>
+<style>* { box-sizing: border-box; }
+:root {
+  --bg-page: oklch(95.6% 0.0073 95);
+  --bg-surface: oklch(99.5% 0.0002 95);
+  --bg-sunken: oklch(91% 0.009 95);
+  --bg-hover: oklch(85.1% 0.009 95);
+  --bg-disabled: oklch(85.1% 0.009 95);
+  --text-1: oklch(20.5% 0.009 95);
+  --text-2: oklch(34.9% 0.009 95);
+  --text-3: oklch(42.2% 0.009 95);
+  --border-subtle: oklch(91% 0.009 95);
+  --border-default: oklch(60% 0.009 95);
+  --accent-subtle: oklch(94.6% 0.0106 151.33);
+  --accent-border: oklch(49.7% 0.116 151.33);
+  --accent-solid: oklch(44.8% 0.1083 151.33);
+  --accent-text: oklch(44.8% 0.1083 151.33);
+  --accent-on-solid: oklch(99.5% 0.0002 151.33);
+  --danger-text: oklch(50% 0.1823 29.5);
+  --horse-bg: oklch(95.2% 0.0021 196); --horse-fg: oklch(40.6% 0.0619 196);
+  --person-bg: oklch(95.2% 0.0007 264); --person-fg: oklch(40.6% 0.2476 264);
+  --theme-bg: oklch(95.2% 0.0011 72); --theme-fg: oklch(40.6% 0.0779 72);
+  --shadow-card: 0 1px 3px oklch(22.2% 0.0077 95.41 / 0.06);
+  --shadow-popover: 0 8px 24px oklch(0 0 0 / 0.14);
+  --fs-ui: clamp(0.8125rem, 0.788rem + 0.1087vw, 0.875rem);
+  --fs-meta: clamp(0.75rem, 0.7255rem + 0.1087vw, 0.8125rem);
+  --fs-subhead: clamp(1rem, 0.9511rem + 0.2174vw, 1.125rem);
+  --fs-display: clamp(1.1875rem, 1.0652rem + 0.5435vw, 1.5rem);
+}
+html, body { margin: 0; padding: 0; background: var(--bg-page); color: var(--text-1); }
+body {
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-size: 15px;
+}
+.lucide { stroke-width: 1.7; flex-shrink: 0; }
+
+/* ---------- PC shell ---------- */
+.shell { display: flex; width: 1440px; height: 900px; overflow: hidden; }
+.sidenav { width: 224px; flex: 0 0 224px; background: var(--bg-surface); border-right: 1px solid var(--border-subtle); padding: 20px 14px; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 20px; font-size: 15px; font-weight: 700; letter-spacing: 0.02em; }
+.brand svg.mark { border-radius: 8px; background: var(--accent-solid); color: var(--accent-on-solid); box-shadow: var(--shadow-card); }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; font-size: 14px; color: var(--text-2); margin-bottom: 2px; }
+.side-label { margin: 22px 10px 8px; font-size: 12px; font-weight: 700; color: var(--text-3); letter-spacing: 0.04em; }
+.tag-row { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; font-size: 13.5px; color: var(--text-1); }
+.tag-row .cnt { margin-left: auto; font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.tag-row .k-ico { display: inline-flex; color: var(--text-3); }
+
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg-page); }
+.topbar { flex: 0 0 61px; display: flex; align-items: center; gap: 12px; padding: 0 24px; background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle); }
+.btn-ghost { display: inline-flex; align-items: center; gap: 5px; height: 36px; padding: 0 12px; border-radius: 10px; font-size: 14px; color: var(--text-2); font-weight: 400; }
+.btn-primary { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 16px; border-radius: 10px; background: var(--accent-solid); color: var(--accent-on-solid); font-size: 14px; font-weight: 700; }
+.ml-auto { margin-left: auto; }
+
+.workspace { flex: 1; display: flex; min-height: 0; }
+.editor-col { flex: 1; min-width: 0; padding: 24px 36px 28px; display: flex; flex-direction: column; }
+.title-input { font-size: var(--fs-display); font-weight: 700; letter-spacing: 0.04em; line-height: 1.375; color: var(--text-1); margin: 0 0 34px 2px; }
+
+.meta-rail { width: 280px; flex: 0 0 280px; background: var(--bg-surface); border-left: 1px solid var(--border-subtle); padding: 22px 22px; overflow: hidden; }
+.rail-sec { margin-bottom: 24px; }
+.rail-label { font-size: 13px; font-weight: 700; color: var(--text-2); margin-bottom: 10px; }
+.fld { height: 40px; border: 1px solid var(--border-default); border-radius: 10px; background: var(--bg-surface); display: flex; align-items: center; padding: 0 11px; font-size: 14px; color: var(--text-1); margin-bottom: 8px; }
+.fld.ph { color: var(--text-3); }
+.fld-row { display: grid; grid-template-columns: 1fr 64px; gap: 8px; }
+.rail-action { font-size: 12.5px; color: var(--accent-text); font-weight: 700; margin-top: 2px; }
+.chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.tchip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.tchip.horse { background: var(--horse-bg); color: var(--horse-fg); }
+.tchip.theme { background: var(--theme-bg); color: var(--theme-fg); }
+.tchip .x { opacity: 0.7; display: inline-flex; margin-left: 1px; }
+.ref-row { display: flex; align-items: baseline; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border-subtle); font-size: 13px; color: var(--text-1); }
+.ref-row .d { font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+
+/* ---------- Editor card & toolbar ---------- */
+.md-card { background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: 12px; box-shadow: var(--shadow-card); position: relative; }
+.fmt-toolbar { display: flex; align-items: center; gap: 2px; min-height: 45px; padding: 4px 8px; border-bottom: 1px solid var(--border-subtle); position: relative; z-index: 10; background: var(--bg-surface); border-radius: 12px 12px 0 0; }
+.tb-sep { width: 1px; height: 20px; background: var(--border-subtle); margin: 0 6px; flex-shrink: 0; }
+.tb-btn { width: 36px; height: 36px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-2); flex-shrink: 0; position: relative; }
+.tb-btn.active { background: var(--accent-subtle); color: var(--accent-text); }
+.tb-btn.disabled { color: var(--text-3); }
+.tb-text { height: 36px; padding: 0 10px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 13.5px; color: var(--text-1); font-weight: 500; white-space: nowrap; flex-shrink: 0; }
+.tb-ctx { height: 34px; padding: 0 8px; border-radius: 8px; display: inline-flex; align-items: center; font-size: 13px; color: var(--text-2); white-space: nowrap; flex-shrink: 0; font-weight: 500; }
+
+.tooltip { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: var(--text-1); color: var(--bg-surface); font-size: 12px; padding: 5px 9px; border-radius: 8px; box-shadow: var(--shadow-popover); white-space: nowrap; z-index: 50; display: flex; align-items: center; gap: 7px; font-weight: 500; letter-spacing: 0; }
+.tooltip kbd { font-family: inherit; font-size: 11px; color: oklch(85% 0.009 95); border: 1px solid oklch(50.7% 0.009 95); padding: 0 4px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+
+/* ---------- Prose (shared editor & viewer spec) ---------- */
+.prose { padding: 18px 24px 26px; font-size: 16px; line-height: 2; letter-spacing: 0.02em; color: var(--text-1); }
+.prose h1 { font-size: var(--fs-display); font-weight: 700; line-height: 1.375; letter-spacing: 0.05em; margin: 0.4em 0 0.4em; }
+.prose h2 { font-size: var(--fs-subhead); font-weight: 700; line-height: 1.375; letter-spacing: 0.05em; margin: 0 0 0.45em; }
+.prose h2.sp { margin-top: 1.2em; }
+.prose p { margin: 0 0 0.85em; }
+.prose ul, .prose ol { margin: 0 0 0.9em; padding-left: 1.4em; }
+.prose li { margin: 0.12em 0; }
+.prose li p { margin: 0; }
+.prose a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.prose code { background: var(--bg-sunken); border-radius: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; padding: 1px 5px; letter-spacing: 0; }
+.prose blockquote { border-left: 3px solid var(--border-default); padding-left: 12px; color: var(--text-2); margin: 0 0 1em; }
+.prose blockquote p { margin: 0; }
+.caret { display: inline-block; width: 1.5px; height: 1.15em; background: var(--text-1); vertical-align: -0.16em; margin-left: 1px; }
+
+.table-scroll { overflow-x: auto; max-width: 100%; margin-bottom: 1em; }
+.prose table { width: 100%; border-collapse: collapse; table-layout: auto; border-top: 1px solid var(--border-default); border-bottom: 1px solid var(--border-default); font-size: 15px; line-height: 1.6; letter-spacing: 0.01em; }
+.prose th { background: var(--bg-sunken); font-weight: 700; border-bottom: 1px solid var(--border-default); text-align: left; padding: 8px 12px; }
+.prose td { border-bottom: 1px solid var(--border-subtle); text-align: left; padding: 8px 12px; vertical-align: top; }
+.prose tr:last-child td { border-bottom: none; }
+.prose td.sel, .prose th.sel { background: var(--accent-subtle); box-shadow: inset 0 0 0 1px var(--accent-border); }
+
+/* ---------- Menus & popovers ---------- */
+.popover { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; box-shadow: var(--shadow-popover); z-index: 40; }
+.menu-item { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 8px; font-size: 14px; color: var(--text-1); }
+.menu-item.sel { font-weight: 700; }
+.menu-item .m-ico { width: 18px; display: inline-flex; color: var(--text-3); justify-content: center; }
+.menu-item.sel .m-ico { color: var(--accent-text); }
+.menu-item kbd { margin-left: auto; font-family: inherit; font-size: 11.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+.link-pill { display: inline-flex; align-items: center; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; box-shadow: var(--shadow-popover); padding: 2px; z-index: 45; }
+.link-pill button { display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 0; background: transparent; font-family: inherit; font-size: 13.5px; color: var(--text-1); font-weight: 500; padding: 0 12px; height: 36px; border-radius: 10px; white-space: nowrap; }
+.link-pill.m button { height: 44px; font-size: 14px; padding: 0 14px; }
+
+.url-pop { position: absolute; width: 324px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; box-shadow: var(--shadow-popover); padding: 14px; z-index: 45; }
+.url-pop .lbl { font-size: 12px; font-weight: 700; color: var(--text-2); margin-bottom: 6px; }
+.url-inp { height: 40px; border: 1px solid var(--accent-border); border-radius: 10px; display: flex; align-items: center; padding: 0 11px; font-size: 14px; color: var(--text-1); outline: 2px solid var(--accent-text); outline-offset: 1px; margin-bottom: 12px; background: var(--bg-surface); }
+.url-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.url-left { display: flex; align-items: center; gap: 4px; }
+.btn-sm-outline { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 10px; border: 1px solid var(--border-default); border-radius: 8px; font-size: 13px; color: var(--text-1); background: var(--bg-surface); }
+.btn-sm-ghost { display: inline-flex; align-items: center; height: 32px; padding: 0 9px; border-radius: 8px; font-size: 13px; color: var(--text-2); }
+.btn-sm-primary { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 8px; font-size: 13px; font-weight: 700; background: var(--accent-solid); color: var(--accent-on-solid); }
+
+/* ---------- Mobile ---------- */
+.m-device { width: 390px; height: 844px; position: relative; overflow: hidden; background: var(--bg-page); display: flex; flex-direction: column; }
+.m-header { flex: 0 0 57px; background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; padding: 0 6px; z-index: 12; position: relative; }
+.m-icon-btn { width: 44px; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--text-1); flex-shrink: 0; }
+.m-brand { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 700; color: var(--text-1); margin-left: 2px; }
+.m-brand svg.mark { border-radius: 6px; background: var(--accent-solid); color: var(--accent-on-solid); }
+.m-scroll-body { position: relative; flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+.m-col { padding: 14px 20px 0; display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
+.m-title { font-size: 19px; font-weight: 700; line-height: 1.4; letter-spacing: 0.03em; color: var(--text-1); margin-bottom: 12px; }
+
+.m-toolbar { height: 53px; flex-shrink: 0; background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; padding: 0 4px 0 6px; position: relative; z-index: 10; }
+.m-scroll-tools { flex: 1; min-width: 0; display: flex; align-items: center; gap: 1px; overflow: hidden; }
+.m-tb { height: 44px; min-width: 44px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-2); font-size: 14px; flex-shrink: 0; font-weight: 500; }
+.m-tb.txt { padding: 0 8px; font-weight: 700; }
+.m-tb.active { background: var(--accent-subtle); color: var(--accent-text); }
+.m-fixed-tools { flex-shrink: 0; display: flex; align-items: center; background: var(--bg-surface); border-left: 1px solid var(--border-subtle); padding-left: 3px; margin-left: 2px; position: relative; z-index: 2; }
+.m-table-bar { height: 44px; flex-shrink: 0; display: flex; align-items: center; gap: 4px; padding: 0 6px; background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle); position: relative; z-index: 9; }
+.m-table-bar .tlabel { font-size: 12px; font-weight: 700; color: var(--text-3); padding: 0 4px; }
+.m-ctx-btn { height: 34px; padding: 0 8px; border: 1px solid var(--border-default); border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--text-1); display: inline-flex; align-items: center; background: var(--bg-surface); white-space: nowrap; }
+
+.m-prose { padding: 14px 16px 20px; font-size: 16px; line-height: 2; letter-spacing: 0.02em; color: var(--text-1); }
+.m-prose p { margin: 0 0 0.8em; }
+.m-prose ul { margin: 0 0 0.8em; padding-left: 1.3em; }
+.m-prose li { margin: 0.1em 0; }
+.m-prose a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.m-prose blockquote { border-left: 3px solid var(--border-default); padding-left: 12px; color: var(--text-2); margin: 0 0 1em; }
+.m-table-wrap { overflow-x: auto; margin-bottom: 0.8em; position: relative; }
+.m-table-wrap table { width: 470px; border-collapse: collapse; font-size: 14px; line-height: 1.5; border-top: 1px solid var(--border-default); border-bottom: 1px solid var(--border-default); }
+.m-table-wrap th { background: var(--bg-sunken); font-weight: 700; border-bottom: 1px solid var(--border-default); padding: 8px 10px; text-align: left; white-space: nowrap; }
+.m-table-wrap td { border-bottom: 1px solid var(--border-subtle); padding: 8px 10px; white-space: nowrap; }
+.m-table-wrap tr:last-child td { border-bottom: none; }
+
+.scrollbar-ind { position: absolute; right: 2px; top: 210px; width: 3px; height: 68px; border-radius: 3px; background: oklch(60% 0.009 95 / 0.4); z-index: 11; }
+
+/* OS keyboard (iOS JP flick style) */
+.kbd-os { position: absolute; left: 0; right: 0; bottom: 0; height: 340px; background: #c9ccd3; z-index: 25; display: flex; flex-direction: column; border-top: 1px solid #b5b8c0; font-family: -apple-system, "Hiragino Sans", sans-serif; }
+.k-cand { height: 40px; flex: 0 0 40px; display: flex; align-items: center; background: #dfe1e7; border-bottom: 1px solid #c1c4cc; font-size: 14px; color: #1c1c1e; }
+.k-cand span { padding: 0 15px; border-right: 1px solid #cbced6; height: 24px; line-height: 24px; white-space: nowrap; }
+.k-cand span.on { background: #f8f8fa; border-radius: 5px; margin: 0 4px; padding: 0 12px; height: 30px; line-height: 30px; font-weight: 600; color: #166534; }
+.k-rows { padding: 7px 3px 0; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+.k-row { display: flex; gap: 5px; justify-content: space-between; padding: 0 1px; }
+.k-key { flex: 1; height: 46px; background: #f8f9fb; border-radius: 6px; box-shadow: 0 1px 0 rgba(0,0,0,0.25); display: flex; align-items: center; justify-content: center; font-size: 17px; color: #1c1c1e; position: relative; }
+.k-key small { position: absolute; top: 3px; right: 5px; font-size: 9px; color: #8e8e93; }
+.k-key.fn { background: #aeb2bc; font-size: 13px; flex: 1.25; }
+.k-key.space { flex: 4.5; font-size: 13px; }
+.k-key.ret { background: #f8f9fb; font-size: 15px; }
+.k-home { height: 28px; flex: 0 0 28px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 7px; }
+.k-home i { width: 134px; height: 5px; border-radius: 999px; background: #2c2c2e; display: block; }
+
+.kb-url .k-rows { padding-top: 10px; }
+.kb-url .k-key { height: 45px; font-size: 19px; }
+.kb-url .k-key space { flex: 4; }
+
+/* Selection & native callout for compare B */
+.ios-sel { background: rgba(10, 132, 255, 0.2); position: relative; }
+.sel-handle { position: absolute; width: 2px; height: 22px; background: #0a84ff; }
+.native-callout { position: absolute; background: #2c2c2e; color: #fff; border-radius: 10px; height: 40px; display: flex; align-items: center; padding: 0 6px; box-shadow: 0 4px 14px rgba(0,0,0,0.25); font-size: 13px; z-index: 35; }
+.native-callout span { padding: 0 11px; border-right: 1px solid rgba(255,255,255,0.2); white-space: nowrap; }
+.native-callout span:last-child { border-right: none; }
+
+/* Compare board */
+.board { width: 1180px; height: 920px; background: var(--bg-page); padding: 28px 32px; }
+.board-h { font-size: 22px; font-weight: 700; color: var(--text-1); margin: 0 0 6px; letter-spacing: 0.03em; }
+.board-sub { font-size: 13.5px; color: var(--text-2); margin: 0 0 22px; }
+.cols { display: grid; grid-template-columns: repeat(3, 364px); gap: 20px; }
+.col-card { display: flex; flex-direction: column; align-items: center; }
+.col-title { width: 100%; display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.badge-rec { background: var(--accent-subtle); color: var(--accent-text); font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+.badge-alt { background: var(--bg-sunken); color: var(--text-2); font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+.col-title b { font-size: 14.5px; color: var(--text-1); white-space: nowrap; }
+.badge-rec, .badge-alt { white-space: nowrap; flex-shrink: 0; }
+.p-like { margin: 0 0 0.8em; position: relative; }
+.phone-bezel { background: #232326; border-radius: 36px; padding: 6px; box-shadow: 0 12px 28px oklch(0 0 0 / 0.14); width: 292.8px; height: 619.7px; }
+.phone-clip { width: 280.8px; height: 607.7px; border-radius: 30px; overflow: hidden; position: relative; }
+.phone-clip .m-device { transform: scale(0.72); transform-origin: top left; }
+.pros { width: 100%; margin-top: 14px; padding: 0 4px; font-size: 12.8px; line-height: 1.65; color: var(--text-1); display: flex; flex-direction: column; gap: 6px; }
+.pros div { display: flex; gap: 7px; align-items: flex-start; }
+.dot { width: 7px; height: 7px; border-radius: 999px; margin-top: 7px; flex-shrink: 0; background: var(--text-3); }
+.dot.good { background: var(--accent-solid); }
+.dot.bad { background: var(--danger-text); }
+</style>
+</head>
+<body>
+<script>
+  window.__SCENES__ = [{"id":"pc-default","size":[1440,900]},{"id":"pc-table","size":[1440,900]},{"id":"pc-link","size":[1440,900]},{"id":"mobile-sticky","size":[390,844]},{"id":"mobile-link","size":[390,844]},{"id":"mobile-table","size":[390,844]},{"id":"compare-mobile","size":[1120,920]}];
+  window.__RENDER_SCENE__ = null;
+</script>
+<template data-scene="pc-default">
+<div class="shell">
+  
+<aside class="sidenav">
+  <div class="brand"><svg class="mark" width="26" height="26" viewBox="0 0 1024 1024" aria-hidden="true"><path d="M665.4 133.0 L638.2 150.6 L611.8 170.4 L586.2 192.5 L555.4 205.9 L519.2 210.7 L483.4 218.2 L447.8 228.5 L415.2 240.6 L385.4 254.7 L356.3 271.5 L327.8 291.0 L300.2 313.9 L273.3 340.2 L249.8 367.0 L229.6 394.6 L210.1 426.4 L191.2 462.6 L175.4 498.4 L162.6 533.9 L151.4 573.3 L141.8 616.5 L135.2 655.0 L131.7 689.0 L151.8 714.1 L195.7 730.4 L236.3 748.5 L273.8 768.3 L311.4 791.2 L349.1 817.1 L388.3 847.4 L429.0 881.9 L510.6 899.2 L633.1 899.2 L690.6 881.4 L682.9 845.9 L673.6 813.9 L662.7 785.4 L651.0 760.2 L638.6 738.1 L619.4 709.9 L593.4 675.7 L573.9 646.1 L560.8 621.1 L550.6 595.0 L543.2 567.8 L539.7 541.8 L540.0 516.8 L546.2 511.4 L558.4 525.4 L570.4 536.6 L582.2 545.0 L598.7 552.5 L619.8 559.2 L639.8 562.2 L658.7 561.6 L688.8 573.4 L730.1 597.8 L756.3 619.8 L767.5 639.7 L776.2 651.8 L782.2 656.3 L794.4 657.1 L812.6 654.2 L826.7 654.1 L836.6 656.6 L848.0 653.4 L860.8 644.5 L873.8 628.3 L886.9 605.0 L893.3 581.6 L893.0 558.2 L864.2 505.3 L806.9 422.7 L769.3 364.6 L751.4 331.0 L721.6 296.8 L680.0 261.9 L664.2 214.4 L674.1 154.2 Z M259.7 571.0 L346.4 659.7 L338.1 692.2 L234.7 668.5 L186.7 638.2 L194.1 601.4 L202.4 569.0 L211.7 540.8 Z M337.6 418.9 L381.8 528.3 L363.4 554.2 L282.4 496.6 L250.9 453.0 L268.8 423.2 L287.2 397.3 L306.1 375.2 Z M457.9 323.8 L449.6 425.0 L424.8 437.6 L383.5 361.8 L373.8 317.0 L395.5 303.2 L420.3 290.6 L448.2 279.0 Z" fill="currentColor" fill-rule="evenodd"/></svg><span>Turf Notes</span></div>
+  <div class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-house lucide-home" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>ホーム</span></div>
+  <div class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>検索</span></div>
+  <div class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-settings" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></svg><span>設定</span></div>
+  <div class="side-label">馬</div>
+  <div class="tag-row"><span class="k-ico"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chess-knight" aria-hidden="true"><path d="M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"></path><path d="M16.5 18c1-2 2.5-5 2.5-9a7 7 0 0 0-7-7H6.635a1 1 0 0 0-.768 1.64L7 5l-2.32 5.802a2 2 0 0 0 .95 2.526l2.87 1.456"></path><path d="m15 5 1.425-1.425"></path><path d="m17 8 1.53-1.53"></path><path d="M9.713 12.185 7 18"></path></svg></span>ソダシ<span class="cnt">4</span></div>
+  <div class="tag-row"><span class="k-ico"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chess-knight" aria-hidden="true"><path d="M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"></path><path d="M16.5 18c1-2 2.5-5 2.5-9a7 7 0 0 0-7-7H6.635a1 1 0 0 0-.768 1.64L7 5l-2.32 5.802a2 2 0 0 0 .95 2.526l2.87 1.456"></path><path d="m15 5 1.425-1.425"></path><path d="m17 8 1.53-1.53"></path><path d="M9.713 12.185 7 18"></path></svg></span>イクイノックス<span class="cnt">7</span></div>
+  <div class="side-label">人</div>
+  <div class="tag-row"><span class="k-ico"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span>武豊<span class="cnt">5</span></div>
+  <div class="side-label">主題</div>
+  <div class="tag-row"><span class="k-ico"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-hash" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line><line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line></svg></span>展開<span class="cnt">12</span></div>
+  <div class="tag-row"><span class="k-ico"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-hash" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line><line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line></svg></span>馬場<span class="cnt">9</span></div>
+</aside>
+  <main class="main">
+    <div class="topbar">
+      <span class="btn-ghost"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>戻る</span>
+      <span class="btn-primary ml-auto"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-save" aria-hidden="true"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"></path><path d="M7 3v4a1 1 0 0 0 1 1h7"></path></svg>保存</span>
+    </div>
+    <div class="workspace">
+      <div class="editor-col">
+        <div class="title-input">天皇賞(秋) ソダシの折り合い</div>
+        <div class="md-card">
+          <div class="fmt-toolbar">
+  <div class="tb-text">本文 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></div>
+  <div class="tb-sep"></div>
+  <div class="tb-btn active"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-letter-b lucide-bold" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"></path></svg><div class="tooltip">太字 <kbd>⌘B</kbd></div></div>
+  <div class="tb-btn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-italic" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4"></line><line x1="14" x2="5" y1="20" y2="20"></line><line x1="15" x2="9" y1="4" y2="20"></line></svg></div>
+  <div class="tb-btn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-code" aria-hidden="true"><path d="m16 18 6-6-6-6"></path><path d="m8 6-6 6 6 6"></path></svg></div>
+  <div class="tb-btn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link" aria-hidden="true"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"></path><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"></path><path d="m9 15 6-6"></path></svg></div>
+  <div class="tb-sep"></div>
+  <div class="tb-btn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list" aria-hidden="true"><path d="M3 5h.01"></path><path d="M3 12h.01"></path><path d="M3 19h.01"></path><path d="M8 5h13"></path><path d="M8 12h13"></path><path d="M8 19h13"></path></svg></div>
+  <div class="tb-btn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list-ordered" aria-hidden="true"><path d="M11 5h10"></path><path d="M11 12h10"></path><path d="M11 19h10"></path><path d="M4 4h1v5"></path><path d="M4 9h2"></path><path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02"></path></svg></div>
+  <div class="tb-btn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-text-quote" aria-hidden="true"><path d="M17 5H3"></path><path d="M21 12H8"></path><path d="M21 19H8"></path><path d="M3 12v7"></path></svg></div>
+  <div class="tb-btn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-ellipsis lucide-more-horizontal" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></div>
+  <div class="ml-auto" style="display:flex;align-items:center;gap:2px">
+    <div class="tb-btn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-undo-2" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path></svg></div>
+    <div class="tb-btn disabled"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-redo-2" aria-hidden="true"><path d="m15 14 5-5-5-5"></path><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13"></path></svg></div>
+  </div></div>
+          <div class="prose" style="position:relative"><h2>道中の折り合い</h2>
+     <p>スタートで<strong>行き脚</strong>がついてしまい、向正面でも収まらなかった。持ち時計は <code>1:58.4</code> で、実際のペースより速く感じた区間がある。</p>
+     <ul>
+       <li>次走は距離短縮で見直し</li>
+       <li>乗り替わりは想定しない</li>
+       <li>馬場の内有利が続くか確認する<span class="caret"></span></li>
+     </ul>
+     <blockquote><p>折り合いを欠いた時点で、上がり勝負には持ち込めない。</p></blockquote>
+     <h2 class="sp">逃げ馬とペースの仮説</h2>
+     
+<div class="table-scroll"><table>
+  <tr><th>逃げ馬のパターン</th><th>頭数</th><th>予想ペース</th><th>備考</th></tr>
+  <tr><td>内枠先行</td><td>1頭</td><td>3F 34.5</td><td>スローになりにくい</td></tr>
+  <tr><td>外枠からハナ</td><td>1頭</td><td>3F 33.8</td><td>前が崩れれば差し</td></tr>
+  <tr><td>2頭競り合う形</td><td>2頭</td><td>3F 33.2</td><td>後方一気の展開</td></tr>
+</table></div></div>
+          
+        </div>
+      </div>
+      
+<aside class="meta-rail">
+  <div class="rail-sec">
+    <div class="rail-label">レース</div>
+    <div class="fld">2026/11/02</div>
+    <div class="fld-row"><div class="fld">東京</div><div class="fld">11R</div></div>
+    <div class="fld">天皇賞(秋)</div>
+  </div>
+  <div class="rail-sec">
+    <div class="rail-label">タグ</div>
+    <div class="chip-wrap">
+      <span class="tchip horse"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chess-knight" aria-hidden="true"><path d="M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"></path><path d="M16.5 18c1-2 2.5-5 2.5-9a7 7 0 0 0-7-7H6.635a1 1 0 0 0-.768 1.64L7 5l-2.32 5.802a2 2 0 0 0 .95 2.526l2.87 1.456"></path><path d="m15 5 1.425-1.425"></path><path d="m17 8 1.53-1.53"></path><path d="M9.713 12.185 7 18"></path></svg>ソダシ<span class="x"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></span></span>
+      <span class="tchip theme"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-hash" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line><line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line></svg>展開<span class="x"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></span></span>
+    </div>
+    <div class="fld ph">＋ タグを追加</div>
+  </div>
+  <div class="rail-sec">
+    <div class="rail-label">参照</div>
+    <div class="ref-row"><span class="d">10/26</span><span>武豊の騎乗・向正面の坂</span></div>
+    <div class="ref-row"><span class="d">10/19</span><span>東京の芝2000は逃げが…</span></div>
+    <div class="fld ph" style="margin-top:8px">メモを検索して参照を追加</div>
+  </div>
+</aside>
+    </div>
+  </main>
+</div></template>
+<template data-scene="pc-table">
+<div class="shell">
+  
+<aside class="sidenav">
+  <div class="brand"><svg class="mark" width="26" height="26" viewBox="0 0 1024 1024" aria-hidden="true"><path d="M665.4 133.0 L638.2 150.6 L611.8 170.4 L586.2 192.5 L555.4 205.9 L519.2 210.7 L483.4 218.2 L447.8 228.5 L415.2 240.6 L385.4 254.7 L356.3 271.5 L327.8 291.0 L300.2 313.9 L273.3 340.2 L249.8 367.0 L229.6 394.6 L210.1 426.4 L191.2 462.6 L175.4 498.4 L162.6 533.9 L151.4 573.3 L141.8 616.5 L135.2 655.0 L131.7 689.0 L151.8 714.1 L195.7 730.4 L236.3 748.5 L273.8 768.3 L311.4 791.2 L349.1 817.1 L388.3 847.4 L429.0 881.9 L510.6 899.2 L633.1 899.2 L690.6 881.4 L682.9 845.9 L673.6 813.9 L662.7 785.4 L651.0 760.2 L638.6 738.1 L619.4 709.9 L593.4 675.7 L573.9 646.1 L560.8 621.1 L550.6 595.0 L543.2 567.8 L539.7 541.8 L540.0 516.8 L546.2 511.4 L558.4 525.4 L570.4 536.6 L582.2 545.0 L598.7 552.5 L619.8 559.2 L639.8 562.2 L658.7 561.6 L688.8 573.4 L730.1 597.8 L756.3 619.8 L767.5 639.7 L776.2 651.8 L782.2 656.3 L794.4 657.1 L812.6 654.2 L826.7 654.1 L836.6 656.6 L848.0 653.4 L860.8 644.5 L873.8 628.3 L886.9 605.0 L893.3 581.6 L893.0 558.2 L864.2 505.3 L806.9 422.7 L769.3 364.6 L751.4 331.0 L721.6 296.8 L680.0 261.9 L664.2 214.4 L674.1 154.2 Z M259.7 571.0 L346.4 659.7 L338.1 692.2 L234.7 668.5 L186.7 638.2 L194.1 601.4 L202.4 569.0 L211.7 540.8 Z M337.6 418.9 L381.8 528.3 L363.4 554.2 L282.4 496.6 L250.9 453.0 L268.8 423.2 L287.2 397.3 L306.1 375.2 Z M457.9 323.8 L449.6 425.0 L424.8 437.6 L383.5 361.8 L373.8 317.0 L395.5 303.2 L420.3 290.6 L448.2 279.0 Z" fill="currentColor" fill-rule="evenodd"/></svg><span>Turf Notes</span></div>
+  <div class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-house lucide-home" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>ホーム</span></div>
+  <div class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>検索</span></div>
+  <div class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-settings" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></svg><span>設定</span></div>
+  <div class="side-label">馬</div>
+  <div class="tag-row"><span class="k-ico"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chess-knight" aria-hidden="true"><path d="M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"></path><path d="M16.5 18c1-2 2.5-5 2.5-9a7 7 0 0 0-7-7H6.635a1 1 0 0 0-.768 1.64L7 5l-2.32 5.802a2 2 0 0 0 .95 2.526l2.87 1.456"></path><path d="m15 5 1.425-1.425"></path><path d="m17 8 1.53-1.53"></path><path d="M9.713 12.185 7 18"></path></svg></span>ソダシ<span class="cnt">4</span></div>
+  <div class="tag-row"><span class="k-ico"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chess-knight" aria-hidden="true"><path d="M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"></path><path d="M16.5 18c1-2 2.5-5 2.5-9a7 7 0 0 0-7-7H6.635a1 1 0 0 0-.768 1.64L7 5l-2.32 5.802a2 2 0 0 0 .95 2.526l2.87 1.456"></path><path d="m15 5 1.425-1.425"></path><path d="m17 8 1.53-1.53"></path><path d="M9.713 12.185 7 18"></path></svg></span>イクイノックス<span class="cnt">7</span></div>
+  <div class="side-label">人</div>
+  <div class="tag-row"><span class="k-ico"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span>武豊<span class="cnt">5</span></div>
+  <div class="side-label">主題</div>
+  <div class="tag-row"><span class="k-ico"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-hash" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line><line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line></svg></span>展開<span class="cnt">12</span></div>
+  <div class="tag-row"><span class="k-ico"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-hash" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line><line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line></svg></span>馬場<span class="cnt">9</span></div>
+</aside>
+  <main class="main">
+    <div class="topbar">
+      <span class="btn-ghost"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>戻る</span>
+      <span class="btn-primary ml-auto"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-save" aria-hidden="true"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"></path><path d="M7 3v4a1 1 0 0 0 1 1h7"></path></svg>保存</span>
+    </div>
+    <div class="workspace">
+      <div class="editor-col">
+        <div class="title-input">天皇賞(秋) ソダシの折り合い</div>
+        <div class="md-card">
+          <div class="fmt-toolbar">
+  <div class="tb-text">本文 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></div>
+  <div class="tb-sep"></div>
+  <div class="tb-btn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-letter-b lucide-bold" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"></path></svg></div>
+  <div class="tb-btn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-italic" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4"></line><line x1="14" x2="5" y1="20" y2="20"></line><line x1="15" x2="9" y1="4" y2="20"></line></svg></div>
+  <div class="tb-btn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link" aria-hidden="true"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"></path><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"></path><path d="m9 15 6-6"></path></svg></div>
+  <div class="tb-sep"></div>
+  <div style="display:flex;align-items:center;gap:1px;background:var(--bg-sunken);border-radius:10px;padding:1px 3px">
+    <span class="tb-ctx">行を追加</span>
+    <span class="tb-ctx">行を削除</span>
+    <span class="tb-ctx">列を追加</span>
+    <span class="tb-ctx">列を削除</span>
+  </div>
+  <div class="tb-btn" title="表のその他の操作"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-ellipsis lucide-more-horizontal" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></div>
+  <div class="ml-auto" style="display:flex;align-items:center;gap:2px">
+    <div class="tb-btn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-undo-2" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path></svg></div>
+    <div class="tb-btn disabled"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-redo-2" aria-hidden="true"><path d="m15 14 5-5-5-5"></path><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13"></path></svg></div>
+  </div></div>
+          <div class="prose" style="position:relative"><p>予想オッズや人気サイドの偏りは気にせず、<strong>逃げ馬の頭数と質</strong>だけを並べてペースを組み直す。<span class="caret"></span></p>
+     
+<div class="table-scroll"><table>
+  <tr><th>逃げ馬のパターン</th><th>頭数</th><th>予想ペース</th><th>備考</th></tr>
+  <tr><td>内枠先行</td><td>1頭</td><td>3F 34.5</td><td>スローになりにくい</td></tr>
+  <tr><td>外枠からハナ</td><td class="sel">1頭</td><td class="sel">3F 33.8</td><td class="sel">前が崩れれば差し</td></tr>
+  <tr><td>2頭競り合う形</td><td class="sel">2頭</td><td class="sel">3F 33.2</td><td class="sel">後方一気の展開</td></tr>
+</table></div>
+     <p>内枠からハナを切った馬が2頭いるケースは過去5年で少ない。4角での位置取りをもう一度確かめる。</p>
+     <h2>次走の見立て</h2>
+     <p>東京 1600 のマイル戦なら、ペースが落ち着いて折り合いやすい。距離短縮が噛み合う可能性はある。</p></div>
+          
+        </div>
+      </div>
+      
+<aside class="meta-rail">
+  <div class="rail-sec">
+    <div class="rail-label">レース</div>
+    <div class="fld">2026/11/02</div>
+    <div class="fld-row"><div class="fld">東京</div><div class="fld">11R</div></div>
+    <div class="fld">天皇賞(秋)</div>
+  </div>
+  <div class="rail-sec">
+    <div class="rail-label">タグ</div>
+    <div class="chip-wrap">
+      <span class="tchip horse"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chess-knight" aria-hidden="true"><path d="M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"></path><path d="M16.5 18c1-2 2.5-5 2.5-9a7 7 0 0 0-7-7H6.635a1 1 0 0 0-.768 1.64L7 5l-2.32 5.802a2 2 0 0 0 .95 2.526l2.87 1.456"></path><path d="m15 5 1.425-1.425"></path><path d="m17 8 1.53-1.53"></path><path d="M9.713 12.185 7 18"></path></svg>ソダシ<span class="x"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></span></span>
+      <span class="tchip theme"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-hash" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line><line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line></svg>展開<span class="x"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></span></span>
+    </div>
+    <div class="fld ph">＋ タグを追加</div>
+  </div>
+  <div class="rail-sec">
+    <div class="rail-label">参照</div>
+    <div class="ref-row"><span class="d">10/26</span><span>武豊の騎乗・向正面の坂</span></div>
+    <div class="ref-row"><span class="d">10/19</span><span>東京の芝2000は逃げが…</span></div>
+    <div class="fld ph" style="margin-top:8px">メモを検索して参照を追加</div>
+  </div>
+</aside>
+    </div>
+  </main>
+</div></template>
+<template data-scene="pc-link">
+<div class="shell">
+  
+<aside class="sidenav">
+  <div class="brand"><svg class="mark" width="26" height="26" viewBox="0 0 1024 1024" aria-hidden="true"><path d="M665.4 133.0 L638.2 150.6 L611.8 170.4 L586.2 192.5 L555.4 205.9 L519.2 210.7 L483.4 218.2 L447.8 228.5 L415.2 240.6 L385.4 254.7 L356.3 271.5 L327.8 291.0 L300.2 313.9 L273.3 340.2 L249.8 367.0 L229.6 394.6 L210.1 426.4 L191.2 462.6 L175.4 498.4 L162.6 533.9 L151.4 573.3 L141.8 616.5 L135.2 655.0 L131.7 689.0 L151.8 714.1 L195.7 730.4 L236.3 748.5 L273.8 768.3 L311.4 791.2 L349.1 817.1 L388.3 847.4 L429.0 881.9 L510.6 899.2 L633.1 899.2 L690.6 881.4 L682.9 845.9 L673.6 813.9 L662.7 785.4 L651.0 760.2 L638.6 738.1 L619.4 709.9 L593.4 675.7 L573.9 646.1 L560.8 621.1 L550.6 595.0 L543.2 567.8 L539.7 541.8 L540.0 516.8 L546.2 511.4 L558.4 525.4 L570.4 536.6 L582.2 545.0 L598.7 552.5 L619.8 559.2 L639.8 562.2 L658.7 561.6 L688.8 573.4 L730.1 597.8 L756.3 619.8 L767.5 639.7 L776.2 651.8 L782.2 656.3 L794.4 657.1 L812.6 654.2 L826.7 654.1 L836.6 656.6 L848.0 653.4 L860.8 644.5 L873.8 628.3 L886.9 605.0 L893.3 581.6 L893.0 558.2 L864.2 505.3 L806.9 422.7 L769.3 364.6 L751.4 331.0 L721.6 296.8 L680.0 261.9 L664.2 214.4 L674.1 154.2 Z M259.7 571.0 L346.4 659.7 L338.1 692.2 L234.7 668.5 L186.7 638.2 L194.1 601.4 L202.4 569.0 L211.7 540.8 Z M337.6 418.9 L381.8 528.3 L363.4 554.2 L282.4 496.6 L250.9 453.0 L268.8 423.2 L287.2 397.3 L306.1 375.2 Z M457.9 323.8 L449.6 425.0 L424.8 437.6 L383.5 361.8 L373.8 317.0 L395.5 303.2 L420.3 290.6 L448.2 279.0 Z" fill="currentColor" fill-rule="evenodd"/></svg><span>Turf Notes</span></div>
+  <div class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-house lucide-home" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span>ホーム</span></div>
+  <div class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>検索</span></div>
+  <div class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-settings" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></svg><span>設定</span></div>
+  <div class="side-label">馬</div>
+  <div class="tag-row"><span class="k-ico"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chess-knight" aria-hidden="true"><path d="M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"></path><path d="M16.5 18c1-2 2.5-5 2.5-9a7 7 0 0 0-7-7H6.635a1 1 0 0 0-.768 1.64L7 5l-2.32 5.802a2 2 0 0 0 .95 2.526l2.87 1.456"></path><path d="m15 5 1.425-1.425"></path><path d="m17 8 1.53-1.53"></path><path d="M9.713 12.185 7 18"></path></svg></span>ソダシ<span class="cnt">4</span></div>
+  <div class="tag-row"><span class="k-ico"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chess-knight" aria-hidden="true"><path d="M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"></path><path d="M16.5 18c1-2 2.5-5 2.5-9a7 7 0 0 0-7-7H6.635a1 1 0 0 0-.768 1.64L7 5l-2.32 5.802a2 2 0 0 0 .95 2.526l2.87 1.456"></path><path d="m15 5 1.425-1.425"></path><path d="m17 8 1.53-1.53"></path><path d="M9.713 12.185 7 18"></path></svg></span>イクイノックス<span class="cnt">7</span></div>
+  <div class="side-label">人</div>
+  <div class="tag-row"><span class="k-ico"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-user" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span>武豊<span class="cnt">5</span></div>
+  <div class="side-label">主題</div>
+  <div class="tag-row"><span class="k-ico"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-hash" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line><line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line></svg></span>展開<span class="cnt">12</span></div>
+  <div class="tag-row"><span class="k-ico"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-hash" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line><line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line></svg></span>馬場<span class="cnt">9</span></div>
+</aside>
+  <main class="main">
+    <div class="topbar">
+      <span class="btn-ghost"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>戻る</span>
+      <span class="btn-primary ml-auto"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-save" aria-hidden="true"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"></path><path d="M7 3v4a1 1 0 0 0 1 1h7"></path></svg>保存</span>
+    </div>
+    <div class="workspace">
+      <div class="editor-col">
+        <div class="title-input">天皇賞(秋) ソダシの折り合い</div>
+        <div class="md-card">
+          <div class="fmt-toolbar">
+  <div class="tb-text">本文 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></div>
+  <div class="tb-sep"></div>
+  <div class="tb-btn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-letter-b lucide-bold" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"></path></svg></div>
+  <div class="tb-btn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-italic" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4"></line><line x1="14" x2="5" y1="20" y2="20"></line><line x1="15" x2="9" y1="4" y2="20"></line></svg></div>
+  <div class="tb-btn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-code" aria-hidden="true"><path d="m16 18 6-6-6-6"></path><path d="m8 6-6 6 6 6"></path></svg></div>
+  <div class="tb-btn active"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link" aria-hidden="true"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"></path><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"></path><path d="m9 15 6-6"></path></svg></div>
+  <div class="tb-sep"></div>
+  <div class="tb-btn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list" aria-hidden="true"><path d="M3 5h.01"></path><path d="M3 12h.01"></path><path d="M3 19h.01"></path><path d="M8 5h13"></path><path d="M8 12h13"></path><path d="M8 19h13"></path></svg></div>
+  <div class="tb-btn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list-ordered" aria-hidden="true"><path d="M11 5h10"></path><path d="M11 12h10"></path><path d="M11 19h10"></path><path d="M4 4h1v5"></path><path d="M4 9h2"></path><path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02"></path></svg></div>
+  <div class="tb-btn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-text-quote" aria-hidden="true"><path d="M17 5H3"></path><path d="M21 12H8"></path><path d="M21 19H8"></path><path d="M3 12v7"></path></svg></div>
+  <div class="tb-btn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-ellipsis lucide-more-horizontal" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></div>
+  <div class="ml-auto" style="display:flex;align-items:center;gap:2px">
+    <div class="tb-btn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-undo-2" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path></svg></div>
+    <div class="tb-btn disabled"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-redo-2" aria-hidden="true"><path d="m15 14 5-5-5-5"></path><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13"></path></svg></div>
+  </div></div>
+          <div class="prose" style="position:relative"><h2>参考にした開催情報</h2>
+     <p>詳しくは <a>開催情報のページ</a> を見て、次走の開催日程と枠順を確かめておく。同じコースで前走と近い枠を引いたときの走りも照らし合わせる。</p>
+     <p>馬場状態の更新や、同じ開催での追切の変化も合わせてメモしておく。</p>
+     <ul><li>次回開催の日程を確認</li><li>東京の開催曜日を確かめる</li></ul>
+     <div class="url-pop" style="left:100px;top:86px">
+       <div class="lbl">URL</div>
+       <div class="url-inp">https://www.jra.go.jp/</div>
+       <div class="url-actions">
+         <div class="url-left">
+           <span class="btn-sm-outline"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-external-link" aria-hidden="true"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>開く</span>
+           <span class="btn-sm-ghost">解除</span>
+         </div>
+         <span class="btn-sm-primary">適用</span>
+       </div>
+     </div></div>
+          
+        </div>
+      </div>
+      
+<aside class="meta-rail">
+  <div class="rail-sec">
+    <div class="rail-label">レース</div>
+    <div class="fld">2026/11/02</div>
+    <div class="fld-row"><div class="fld">東京</div><div class="fld">11R</div></div>
+    <div class="fld">天皇賞(秋)</div>
+  </div>
+  <div class="rail-sec">
+    <div class="rail-label">タグ</div>
+    <div class="chip-wrap">
+      <span class="tchip horse"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chess-knight" aria-hidden="true"><path d="M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"></path><path d="M16.5 18c1-2 2.5-5 2.5-9a7 7 0 0 0-7-7H6.635a1 1 0 0 0-.768 1.64L7 5l-2.32 5.802a2 2 0 0 0 .95 2.526l2.87 1.456"></path><path d="m15 5 1.425-1.425"></path><path d="m17 8 1.53-1.53"></path><path d="M9.713 12.185 7 18"></path></svg>ソダシ<span class="x"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></span></span>
+      <span class="tchip theme"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-hash" aria-hidden="true"><line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line><line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line></svg>展開<span class="x"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></span></span>
+    </div>
+    <div class="fld ph">＋ タグを追加</div>
+  </div>
+  <div class="rail-sec">
+    <div class="rail-label">参照</div>
+    <div class="ref-row"><span class="d">10/26</span><span>武豊の騎乗・向正面の坂</span></div>
+    <div class="ref-row"><span class="d">10/19</span><span>東京の芝2000は逃げが…</span></div>
+    <div class="fld ph" style="margin-top:8px">メモを検索して参照を追加</div>
+  </div>
+</aside>
+    </div>
+  </main>
+</div></template>
+<template data-scene="mobile-sticky">
+<div class="m-device">
+  
+<header class="m-header">
+  <span class="m-icon-btn"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></span>
+  <span class="m-brand"><svg class="mark" width="24" height="24" viewBox="0 0 1024 1024" aria-hidden="true"><path d="M665.4 133.0 L638.2 150.6 L611.8 170.4 L586.2 192.5 L555.4 205.9 L519.2 210.7 L483.4 218.2 L447.8 228.5 L415.2 240.6 L385.4 254.7 L356.3 271.5 L327.8 291.0 L300.2 313.9 L273.3 340.2 L249.8 367.0 L229.6 394.6 L210.1 426.4 L191.2 462.6 L175.4 498.4 L162.6 533.9 L151.4 573.3 L141.8 616.5 L135.2 655.0 L131.7 689.0 L151.8 714.1 L195.7 730.4 L236.3 748.5 L273.8 768.3 L311.4 791.2 L349.1 817.1 L388.3 847.4 L429.0 881.9 L510.6 899.2 L633.1 899.2 L690.6 881.4 L682.9 845.9 L673.6 813.9 L662.7 785.4 L651.0 760.2 L638.6 738.1 L619.4 709.9 L593.4 675.7 L573.9 646.1 L560.8 621.1 L550.6 595.0 L543.2 567.8 L539.7 541.8 L540.0 516.8 L546.2 511.4 L558.4 525.4 L570.4 536.6 L582.2 545.0 L598.7 552.5 L619.8 559.2 L639.8 562.2 L658.7 561.6 L688.8 573.4 L730.1 597.8 L756.3 619.8 L767.5 639.7 L776.2 651.8 L782.2 656.3 L794.4 657.1 L812.6 654.2 L826.7 654.1 L836.6 656.6 L848.0 653.4 L860.8 644.5 L873.8 628.3 L886.9 605.0 L893.3 581.6 L893.0 558.2 L864.2 505.3 L806.9 422.7 L769.3 364.6 L751.4 331.0 L721.6 296.8 L680.0 261.9 L664.2 214.4 L674.1 154.2 Z M259.7 571.0 L346.4 659.7 L338.1 692.2 L234.7 668.5 L186.7 638.2 L194.1 601.4 L202.4 569.0 L211.7 540.8 Z M337.6 418.9 L381.8 528.3 L363.4 554.2 L282.4 496.6 L250.9 453.0 L268.8 423.2 L287.2 397.3 L306.1 375.2 Z M457.9 323.8 L449.6 425.0 L424.8 437.6 L383.5 361.8 L373.8 317.0 L395.5 303.2 L420.3 290.6 L448.2 279.0 Z" fill="currentColor" fill-rule="evenodd"/></svg><span>Turf Notes</span></span>
+  <span class="m-icon-btn ml-auto"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></span>
+</header>
+  <div class="m-scroll-body">
+    <div class="m-col" style="padding-top:0">
+      <div class="md-card" style="border-top:none;border-radius:0 0 12px 12px;flex:1">
+        
+<div class="m-toolbar">
+  <div class="m-scroll-tools">
+    <span class="m-tb txt">見出し</span>
+    <span class="m-tb "><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-letter-b lucide-bold" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"></path></svg></span>
+    <span class="m-tb active"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list" aria-hidden="true"><path d="M3 5h.01"></path><path d="M3 12h.01"></path><path d="M3 19h.01"></path><path d="M8 5h13"></path><path d="M8 12h13"></path><path d="M8 19h13"></path></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-italic" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4"></line><line x1="14" x2="5" y1="20" y2="20"></line><line x1="15" x2="9" y1="4" y2="20"></line></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list-ordered" aria-hidden="true"><path d="M11 5h10"></path><path d="M11 12h10"></path><path d="M11 19h10"></path><path d="M4 4h1v5"></path><path d="M4 9h2"></path><path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02"></path></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-text-quote" aria-hidden="true"><path d="M17 5H3"></path><path d="M21 12H8"></path><path d="M21 19H8"></path><path d="M3 12v7"></path></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-code" aria-hidden="true"><path d="m16 18 6-6-6-6"></path><path d="m8 6-6 6 6 6"></path></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-strikethrough" aria-hidden="true"><path d="M16 4H9a3 3 0 0 0-2.83 4"></path><path d="M14 12a4 4 0 0 1 0 8H6"></path><line x1="4" x2="20" y1="12" y2="12"></line></svg></span>
+  </div>
+  <div class="m-fixed-tools">
+    <span class="m-tb" style="color:var(--text-1)"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link" aria-hidden="true"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"></path><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"></path><path d="m9 15 6-6"></path></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-undo-2" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path></svg></span>
+  </div>
+</div>
+        <div class="m-prose">
+          <p>向正面で一度抑えたものの、直線で伸びきれなかった。ラップを確かめる。</p>
+          <ul>
+            <li>内枠からの競馬で消耗は小さい</li>
+            <li>向正面で外から持ち上げた分のロス</li>
+            <li><strong>次走は距離短縮で見直し</strong><span class="caret"></span></li>
+          </ul>
+          <blockquote><p>折り合いを欠いた時点で、上がり勝負には持ち込めない。</p></blockquote>
+        </div>
+      </div>
+    </div>
+    <div class="scrollbar-ind"></div>
+    
+<div class="kbd-os ">
+  <div class="k-cand"><span class="on">折り合い</span><span>かぶりあい</span><span>次走</span><span>競馬場</span><span>東京</span></div>
+  <div class="k-rows">
+    <div class="k-row">
+      <div class="k-key"><small>あ</small>あ</div><div class="k-key"><small>い</small>か</div><div class="k-key"><small>う</small>さ</div><div class="k-key"><small>え</small>た</div><div class="k-key"><small>お</small>な</div>
+      <div class="k-key"><small>は</small>は</div><div class="k-key"><small>ひ</small>ま</div><div class="k-key"><small>ふ</small>や</div><div class="k-key"><small>へ</small>ら</div><div class="k-key"><small>ほ</small>わ</div>
+    </div>
+    <div class="k-row" style="padding:0 18px">
+      <div class="k-key">い</div><div class="k-key">き</div><div class="k-key">し</div><div class="k-key">ち</div><div class="k-key">に</div>
+      <div class="k-key">ひ</div><div class="k-key">み</div><div class="k-key">ゆ</div><div class="k-key">り</div>
+    </div>
+    <div class="k-row" style="padding:0 10px">
+      <div class="k-key">う</div><div class="k-key">く</div><div class="k-key">す</div><div class="k-key">つ</div><div class="k-key">ぬ</div>
+      <div class="k-key">ふ</div><div class="k-key">む</div><div class="k-key">る</div><div class="k-key">れ</div><div class="k-key fn">⌫</div>
+    </div>
+    <div class="k-row">
+      <div class="k-key fn">123</div>
+      <div class="k-key space">スペース</div>
+      <div class="k-key ret">改行</div>
+    </div>
+  </div>
+  <div class="k-home"><i></i></div>
+</div>
+  </div>
+</div></template>
+<template data-scene="mobile-link">
+<div class="m-device">
+  
+<header class="m-header">
+  <span class="m-icon-btn"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></span>
+  <span class="m-brand"><svg class="mark" width="24" height="24" viewBox="0 0 1024 1024" aria-hidden="true"><path d="M665.4 133.0 L638.2 150.6 L611.8 170.4 L586.2 192.5 L555.4 205.9 L519.2 210.7 L483.4 218.2 L447.8 228.5 L415.2 240.6 L385.4 254.7 L356.3 271.5 L327.8 291.0 L300.2 313.9 L273.3 340.2 L249.8 367.0 L229.6 394.6 L210.1 426.4 L191.2 462.6 L175.4 498.4 L162.6 533.9 L151.4 573.3 L141.8 616.5 L135.2 655.0 L131.7 689.0 L151.8 714.1 L195.7 730.4 L236.3 748.5 L273.8 768.3 L311.4 791.2 L349.1 817.1 L388.3 847.4 L429.0 881.9 L510.6 899.2 L633.1 899.2 L690.6 881.4 L682.9 845.9 L673.6 813.9 L662.7 785.4 L651.0 760.2 L638.6 738.1 L619.4 709.9 L593.4 675.7 L573.9 646.1 L560.8 621.1 L550.6 595.0 L543.2 567.8 L539.7 541.8 L540.0 516.8 L546.2 511.4 L558.4 525.4 L570.4 536.6 L582.2 545.0 L598.7 552.5 L619.8 559.2 L639.8 562.2 L658.7 561.6 L688.8 573.4 L730.1 597.8 L756.3 619.8 L767.5 639.7 L776.2 651.8 L782.2 656.3 L794.4 657.1 L812.6 654.2 L826.7 654.1 L836.6 656.6 L848.0 653.4 L860.8 644.5 L873.8 628.3 L886.9 605.0 L893.3 581.6 L893.0 558.2 L864.2 505.3 L806.9 422.7 L769.3 364.6 L751.4 331.0 L721.6 296.8 L680.0 261.9 L664.2 214.4 L674.1 154.2 Z M259.7 571.0 L346.4 659.7 L338.1 692.2 L234.7 668.5 L186.7 638.2 L194.1 601.4 L202.4 569.0 L211.7 540.8 Z M337.6 418.9 L381.8 528.3 L363.4 554.2 L282.4 496.6 L250.9 453.0 L268.8 423.2 L287.2 397.3 L306.1 375.2 Z M457.9 323.8 L449.6 425.0 L424.8 437.6 L383.5 361.8 L373.8 317.0 L395.5 303.2 L420.3 290.6 L448.2 279.0 Z" fill="currentColor" fill-rule="evenodd"/></svg><span>Turf Notes</span></span>
+  <span class="m-icon-btn ml-auto"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></span>
+</header>
+  <div class="m-scroll-body">
+    <div class="m-col">
+      <div class="m-title">天皇賞(秋) ソダシの折り合い</div>
+      <div class="md-card" style="flex:1">
+        
+<div class="m-toolbar">
+  <div class="m-scroll-tools">
+    <span class="m-tb txt">見出し</span>
+    <span class="m-tb "><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-letter-b lucide-bold" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"></path></svg></span>
+    <span class="m-tb "><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list" aria-hidden="true"><path d="M3 5h.01"></path><path d="M3 12h.01"></path><path d="M3 19h.01"></path><path d="M8 5h13"></path><path d="M8 12h13"></path><path d="M8 19h13"></path></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-italic" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4"></line><line x1="14" x2="5" y1="20" y2="20"></line><line x1="15" x2="9" y1="4" y2="20"></line></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list-ordered" aria-hidden="true"><path d="M11 5h10"></path><path d="M11 12h10"></path><path d="M11 19h10"></path><path d="M4 4h1v5"></path><path d="M4 9h2"></path><path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02"></path></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-text-quote" aria-hidden="true"><path d="M17 5H3"></path><path d="M21 12H8"></path><path d="M21 19H8"></path><path d="M3 12v7"></path></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-code" aria-hidden="true"><path d="m16 18 6-6-6-6"></path><path d="m8 6-6 6 6 6"></path></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-strikethrough" aria-hidden="true"><path d="M16 4H9a3 3 0 0 0-2.83 4"></path><path d="M14 12a4 4 0 0 1 0 8H6"></path><line x1="4" x2="20" y1="12" y2="12"></line></svg></span>
+  </div>
+  <div class="m-fixed-tools">
+    <span class="m-tb" style="color:var(--text-1)"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link" aria-hidden="true"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"></path><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"></path><path d="m9 15 6-6"></path></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-undo-2" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path></svg></span>
+  </div>
+</div>
+        <div class="m-prose">
+          <p style="margin-bottom:0">向正面のラップを公式サイトで確認する。</p>
+          <div style="height:62px"></div>
+          <div class="p-like" style="position:relative;margin-top:0">詳しくは <a style="background:var(--accent-subtle);border-radius:3px;padding:1px 2px">JRA 開催情報</a> を見る。
+            <div class="link-pill m" style="position:absolute;bottom:calc(100% + 8px);left:0">
+              <button>開く</button><button>編集</button><button>解除</button>
+            </div>
+          </div>
+          <p>馬場状態の変化や、3F の時計も合わせて記録しておく。</p>
+        </div>
+      </div>
+    </div>
+    
+<div class="kbd-os ">
+  <div class="k-cand"><span class="on">折り合い</span><span>かぶりあい</span><span>次走</span><span>競馬場</span><span>東京</span></div>
+  <div class="k-rows">
+    <div class="k-row">
+      <div class="k-key"><small>あ</small>あ</div><div class="k-key"><small>い</small>か</div><div class="k-key"><small>う</small>さ</div><div class="k-key"><small>え</small>た</div><div class="k-key"><small>お</small>な</div>
+      <div class="k-key"><small>は</small>は</div><div class="k-key"><small>ひ</small>ま</div><div class="k-key"><small>ふ</small>や</div><div class="k-key"><small>へ</small>ら</div><div class="k-key"><small>ほ</small>わ</div>
+    </div>
+    <div class="k-row" style="padding:0 18px">
+      <div class="k-key">い</div><div class="k-key">き</div><div class="k-key">し</div><div class="k-key">ち</div><div class="k-key">に</div>
+      <div class="k-key">ひ</div><div class="k-key">み</div><div class="k-key">ゆ</div><div class="k-key">り</div>
+    </div>
+    <div class="k-row" style="padding:0 10px">
+      <div class="k-key">う</div><div class="k-key">く</div><div class="k-key">す</div><div class="k-key">つ</div><div class="k-key">ぬ</div>
+      <div class="k-key">ふ</div><div class="k-key">む</div><div class="k-key">る</div><div class="k-key">れ</div><div class="k-key fn">⌫</div>
+    </div>
+    <div class="k-row">
+      <div class="k-key fn">123</div>
+      <div class="k-key space">スペース</div>
+      <div class="k-key ret">改行</div>
+    </div>
+  </div>
+  <div class="k-home"><i></i></div>
+</div>
+  </div>
+</div></template>
+<template data-scene="mobile-table">
+<div class="m-device">
+  
+<header class="m-header">
+  <span class="m-icon-btn"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></span>
+  <span class="m-brand"><svg class="mark" width="24" height="24" viewBox="0 0 1024 1024" aria-hidden="true"><path d="M665.4 133.0 L638.2 150.6 L611.8 170.4 L586.2 192.5 L555.4 205.9 L519.2 210.7 L483.4 218.2 L447.8 228.5 L415.2 240.6 L385.4 254.7 L356.3 271.5 L327.8 291.0 L300.2 313.9 L273.3 340.2 L249.8 367.0 L229.6 394.6 L210.1 426.4 L191.2 462.6 L175.4 498.4 L162.6 533.9 L151.4 573.3 L141.8 616.5 L135.2 655.0 L131.7 689.0 L151.8 714.1 L195.7 730.4 L236.3 748.5 L273.8 768.3 L311.4 791.2 L349.1 817.1 L388.3 847.4 L429.0 881.9 L510.6 899.2 L633.1 899.2 L690.6 881.4 L682.9 845.9 L673.6 813.9 L662.7 785.4 L651.0 760.2 L638.6 738.1 L619.4 709.9 L593.4 675.7 L573.9 646.1 L560.8 621.1 L550.6 595.0 L543.2 567.8 L539.7 541.8 L540.0 516.8 L546.2 511.4 L558.4 525.4 L570.4 536.6 L582.2 545.0 L598.7 552.5 L619.8 559.2 L639.8 562.2 L658.7 561.6 L688.8 573.4 L730.1 597.8 L756.3 619.8 L767.5 639.7 L776.2 651.8 L782.2 656.3 L794.4 657.1 L812.6 654.2 L826.7 654.1 L836.6 656.6 L848.0 653.4 L860.8 644.5 L873.8 628.3 L886.9 605.0 L893.3 581.6 L893.0 558.2 L864.2 505.3 L806.9 422.7 L769.3 364.6 L751.4 331.0 L721.6 296.8 L680.0 261.9 L664.2 214.4 L674.1 154.2 Z M259.7 571.0 L346.4 659.7 L338.1 692.2 L234.7 668.5 L186.7 638.2 L194.1 601.4 L202.4 569.0 L211.7 540.8 Z M337.6 418.9 L381.8 528.3 L363.4 554.2 L282.4 496.6 L250.9 453.0 L268.8 423.2 L287.2 397.3 L306.1 375.2 Z M457.9 323.8 L449.6 425.0 L424.8 437.6 L383.5 361.8 L373.8 317.0 L395.5 303.2 L420.3 290.6 L448.2 279.0 Z" fill="currentColor" fill-rule="evenodd"/></svg><span>Turf Notes</span></span>
+  <span class="m-icon-btn ml-auto"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></span>
+</header>
+  <div class="m-scroll-body">
+    <div class="m-col">
+      <div class="m-title">天皇賞(秋) ソダシの折り合い</div>
+      <div class="md-card" style="flex:1">
+        
+<div class="m-toolbar">
+  <div class="m-scroll-tools">
+    <span class="m-tb txt">見出し</span>
+    <span class="m-tb "><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-letter-b lucide-bold" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"></path></svg></span>
+    <span class="m-tb "><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list" aria-hidden="true"><path d="M3 5h.01"></path><path d="M3 12h.01"></path><path d="M3 19h.01"></path><path d="M8 5h13"></path><path d="M8 12h13"></path><path d="M8 19h13"></path></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-italic" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4"></line><line x1="14" x2="5" y1="20" y2="20"></line><line x1="15" x2="9" y1="4" y2="20"></line></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list-ordered" aria-hidden="true"><path d="M11 5h10"></path><path d="M11 12h10"></path><path d="M11 19h10"></path><path d="M4 4h1v5"></path><path d="M4 9h2"></path><path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02"></path></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-text-quote" aria-hidden="true"><path d="M17 5H3"></path><path d="M21 12H8"></path><path d="M21 19H8"></path><path d="M3 12v7"></path></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-code" aria-hidden="true"><path d="m16 18 6-6-6-6"></path><path d="m8 6-6 6 6 6"></path></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-strikethrough" aria-hidden="true"><path d="M16 4H9a3 3 0 0 0-2.83 4"></path><path d="M14 12a4 4 0 0 1 0 8H6"></path><line x1="4" x2="20" y1="12" y2="12"></line></svg></span>
+  </div>
+  <div class="m-fixed-tools">
+    <span class="m-tb" style="color:var(--text-1)"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link" aria-hidden="true"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"></path><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"></path><path d="m9 15 6-6"></path></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-undo-2" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path></svg></span>
+  </div>
+</div>
+        
+<div class="m-table-bar">
+  <span class="tlabel">表</span>
+  <span class="m-ctx-btn">行を追加</span>
+  <span class="m-ctx-btn">行を削除</span>
+  <span class="m-ctx-btn">列を追加</span>
+  <span class="m-ctx-btn">列を削除</span>
+</div>
+        <div class="m-prose">
+          <p style="margin-bottom:0.6em">パターン別にペースを並べる。</p>
+          <div class="m-table-wrap">
+            <table style="width:440px">
+              <tr><th>パターン</th><th>頭数</th><th>ペース</th><th>備考</th></tr>
+              <tr><td>内枠先行</td><td>1頭</td><td>3F 34.5</td><td>スロー</td></tr>
+              <tr><td>外枠からハナ</td><td>1頭</td><td>3F 33.8<span class="caret"></span></td><td>差し有利</td></tr>
+              <tr><td>2頭で競り合う</td><td>2頭</td><td>3F 33.2</td><td>後方一気</td></tr>
+            </table>
+          </div>
+          <p>ペースが速い前提なら、差し馬の位置取りも書いておく。</p>
+        </div>
+      </div>
+    </div>
+    
+<div class="kbd-os ">
+  <div class="k-cand"><span class="on">折り合い</span><span>かぶりあい</span><span>次走</span><span>競馬場</span><span>東京</span></div>
+  <div class="k-rows">
+    <div class="k-row">
+      <div class="k-key"><small>あ</small>あ</div><div class="k-key"><small>い</small>か</div><div class="k-key"><small>う</small>さ</div><div class="k-key"><small>え</small>た</div><div class="k-key"><small>お</small>な</div>
+      <div class="k-key"><small>は</small>は</div><div class="k-key"><small>ひ</small>ま</div><div class="k-key"><small>ふ</small>や</div><div class="k-key"><small>へ</small>ら</div><div class="k-key"><small>ほ</small>わ</div>
+    </div>
+    <div class="k-row" style="padding:0 18px">
+      <div class="k-key">い</div><div class="k-key">き</div><div class="k-key">し</div><div class="k-key">ち</div><div class="k-key">に</div>
+      <div class="k-key">ひ</div><div class="k-key">み</div><div class="k-key">ゆ</div><div class="k-key">り</div>
+    </div>
+    <div class="k-row" style="padding:0 10px">
+      <div class="k-key">う</div><div class="k-key">く</div><div class="k-key">す</div><div class="k-key">つ</div><div class="k-key">ぬ</div>
+      <div class="k-key">ふ</div><div class="k-key">む</div><div class="k-key">る</div><div class="k-key">れ</div><div class="k-key fn">⌫</div>
+    </div>
+    <div class="k-row">
+      <div class="k-key fn">123</div>
+      <div class="k-key space">スペース</div>
+      <div class="k-key ret">改行</div>
+    </div>
+  </div>
+  <div class="k-home"><i></i></div>
+</div>
+  </div>
+</div></template>
+<template data-scene="compare-mobile">
+<div class="board">
+  <h1 class="board-h">スマホの書式バー：置き場所の 3 案を比較</h1>
+  <p class="board-sub">条件：390×844 のスマホ、日本語フリック入力・予測候補バーあり。下端の「保存」は既存の保存バー（キーボード背面の扱いは実機確認が必要）。</p>
+  <div class="cols">
+    <div class="col-card">
+      <div class="col-title"><span class="badge-rec">案A（推奨）</span><b>ヘッダー下の sticky 1段バー</b></div>
+      <div class="phone-bezel"><div class="phone-clip">
+<div class="m-device">
+  
+<header class="m-header">
+  <span class="m-icon-btn"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></span>
+  <span class="m-brand"><svg class="mark" width="24" height="24" viewBox="0 0 1024 1024" aria-hidden="true"><path d="M665.4 133.0 L638.2 150.6 L611.8 170.4 L586.2 192.5 L555.4 205.9 L519.2 210.7 L483.4 218.2 L447.8 228.5 L415.2 240.6 L385.4 254.7 L356.3 271.5 L327.8 291.0 L300.2 313.9 L273.3 340.2 L249.8 367.0 L229.6 394.6 L210.1 426.4 L191.2 462.6 L175.4 498.4 L162.6 533.9 L151.4 573.3 L141.8 616.5 L135.2 655.0 L131.7 689.0 L151.8 714.1 L195.7 730.4 L236.3 748.5 L273.8 768.3 L311.4 791.2 L349.1 817.1 L388.3 847.4 L429.0 881.9 L510.6 899.2 L633.1 899.2 L690.6 881.4 L682.9 845.9 L673.6 813.9 L662.7 785.4 L651.0 760.2 L638.6 738.1 L619.4 709.9 L593.4 675.7 L573.9 646.1 L560.8 621.1 L550.6 595.0 L543.2 567.8 L539.7 541.8 L540.0 516.8 L546.2 511.4 L558.4 525.4 L570.4 536.6 L582.2 545.0 L598.7 552.5 L619.8 559.2 L639.8 562.2 L658.7 561.6 L688.8 573.4 L730.1 597.8 L756.3 619.8 L767.5 639.7 L776.2 651.8 L782.2 656.3 L794.4 657.1 L812.6 654.2 L826.7 654.1 L836.6 656.6 L848.0 653.4 L860.8 644.5 L873.8 628.3 L886.9 605.0 L893.3 581.6 L893.0 558.2 L864.2 505.3 L806.9 422.7 L769.3 364.6 L751.4 331.0 L721.6 296.8 L680.0 261.9 L664.2 214.4 L674.1 154.2 Z M259.7 571.0 L346.4 659.7 L338.1 692.2 L234.7 668.5 L186.7 638.2 L194.1 601.4 L202.4 569.0 L211.7 540.8 Z M337.6 418.9 L381.8 528.3 L363.4 554.2 L282.4 496.6 L250.9 453.0 L268.8 423.2 L287.2 397.3 L306.1 375.2 Z M457.9 323.8 L449.6 425.0 L424.8 437.6 L383.5 361.8 L373.8 317.0 L395.5 303.2 L420.3 290.6 L448.2 279.0 Z" fill="currentColor" fill-rule="evenodd"/></svg><span>Turf Notes</span></span>
+  <span class="m-icon-btn ml-auto"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></span>
+</header>
+  <div class="m-scroll-body">
+    <div class="m-col" style="padding-top:0">
+      <div class="md-card" style="border-top:none;border-radius:0 0 12px 12px;flex:1">
+        
+<div class="m-toolbar">
+  <div class="m-scroll-tools">
+    <span class="m-tb txt">見出し</span>
+    <span class="m-tb "><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-letter-b lucide-bold" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"></path></svg></span>
+    <span class="m-tb active"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list" aria-hidden="true"><path d="M3 5h.01"></path><path d="M3 12h.01"></path><path d="M3 19h.01"></path><path d="M8 5h13"></path><path d="M8 12h13"></path><path d="M8 19h13"></path></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-italic" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4"></line><line x1="14" x2="5" y1="20" y2="20"></line><line x1="15" x2="9" y1="4" y2="20"></line></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list-ordered" aria-hidden="true"><path d="M11 5h10"></path><path d="M11 12h10"></path><path d="M11 19h10"></path><path d="M4 4h1v5"></path><path d="M4 9h2"></path><path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02"></path></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-text-quote" aria-hidden="true"><path d="M17 5H3"></path><path d="M21 12H8"></path><path d="M21 19H8"></path><path d="M3 12v7"></path></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-code" aria-hidden="true"><path d="m16 18 6-6-6-6"></path><path d="m8 6-6 6 6 6"></path></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-strikethrough" aria-hidden="true"><path d="M16 4H9a3 3 0 0 0-2.83 4"></path><path d="M14 12a4 4 0 0 1 0 8H6"></path><line x1="4" x2="20" y1="12" y2="12"></line></svg></span>
+  </div>
+  <div class="m-fixed-tools">
+    <span class="m-tb" style="color:var(--text-1)"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link" aria-hidden="true"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"></path><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"></path><path d="m9 15 6-6"></path></svg></span>
+    <span class="m-tb"><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-undo-2" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path></svg></span>
+  </div>
+</div>
+        <div class="m-prose">
+          <p>向正面で一度抑えたものの、直線で伸びきれなかった。ラップを確かめる。</p>
+          <ul>
+            <li>内枠からの競馬で消耗は小さい</li>
+            <li>向正面で外から持ち上げた分のロス</li>
+            <li><strong>次走は距離短縮で見直し</strong><span class="caret"></span></li>
+          </ul>
+          <blockquote><p>折り合いを欠いた時点で、上がり勝負には持ち込めない。</p></blockquote>
+        </div>
+      </div>
+    </div>
+    <div class="scrollbar-ind"></div>
+    
+<div class="kbd-os ">
+  <div class="k-cand"><span class="on">折り合い</span><span>かぶりあい</span><span>次走</span><span>競馬場</span><span>東京</span></div>
+  <div class="k-rows">
+    <div class="k-row">
+      <div class="k-key"><small>あ</small>あ</div><div class="k-key"><small>い</small>か</div><div class="k-key"><small>う</small>さ</div><div class="k-key"><small>え</small>た</div><div class="k-key"><small>お</small>な</div>
+      <div class="k-key"><small>は</small>は</div><div class="k-key"><small>ひ</small>ま</div><div class="k-key"><small>ふ</small>や</div><div class="k-key"><small>へ</small>ら</div><div class="k-key"><small>ほ</small>わ</div>
+    </div>
+    <div class="k-row" style="padding:0 18px">
+      <div class="k-key">い</div><div class="k-key">き</div><div class="k-key">し</div><div class="k-key">ち</div><div class="k-key">に</div>
+      <div class="k-key">ひ</div><div class="k-key">み</div><div class="k-key">ゆ</div><div class="k-key">り</div>
+    </div>
+    <div class="k-row" style="padding:0 10px">
+      <div class="k-key">う</div><div class="k-key">く</div><div class="k-key">す</div><div class="k-key">つ</div><div class="k-key">ぬ</div>
+      <div class="k-key">ふ</div><div class="k-key">む</div><div class="k-key">る</div><div class="k-key">れ</div><div class="k-key fn">⌫</div>
+    </div>
+    <div class="k-row">
+      <div class="k-key fn">123</div>
+      <div class="k-key space">スペース</div>
+      <div class="k-key ret">改行</div>
+    </div>
+  </div>
+  <div class="k-home"><i></i></div>
+</div>
+  </div>
+</div></div></div>
+      <div class="pros">
+        <div><i class="dot good"></i><span>スクロールしても常に同じ場所にある。直接トグルなのでキーボードも閉じない。</span></div>
+        <div><i class="dot good"></i><span>IME 候補バーから離れているため干渉しない。</span></div>
+        <div><i class="dot"></i><span>本文の上からヘッダー＋バーで約 110px を使う。</span></div>
+      </div>
+    </div>
+    <div class="col-card">
+      <div class="col-title"><span class="badge-alt">案B（見送り）</span><b>選択時の BubbleMenu</b></div>
+      <div class="phone-bezel"><div class="phone-clip">
+<div class="m-device">
+  
+<header class="m-header">
+  <span class="m-icon-btn"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></span>
+  <span class="m-brand"><svg class="mark" width="24" height="24" viewBox="0 0 1024 1024" aria-hidden="true"><path d="M665.4 133.0 L638.2 150.6 L611.8 170.4 L586.2 192.5 L555.4 205.9 L519.2 210.7 L483.4 218.2 L447.8 228.5 L415.2 240.6 L385.4 254.7 L356.3 271.5 L327.8 291.0 L300.2 313.9 L273.3 340.2 L249.8 367.0 L229.6 394.6 L210.1 426.4 L191.2 462.6 L175.4 498.4 L162.6 533.9 L151.4 573.3 L141.8 616.5 L135.2 655.0 L131.7 689.0 L151.8 714.1 L195.7 730.4 L236.3 748.5 L273.8 768.3 L311.4 791.2 L349.1 817.1 L388.3 847.4 L429.0 881.9 L510.6 899.2 L633.1 899.2 L690.6 881.4 L682.9 845.9 L673.6 813.9 L662.7 785.4 L651.0 760.2 L638.6 738.1 L619.4 709.9 L593.4 675.7 L573.9 646.1 L560.8 621.1 L550.6 595.0 L543.2 567.8 L539.7 541.8 L540.0 516.8 L546.2 511.4 L558.4 525.4 L570.4 536.6 L582.2 545.0 L598.7 552.5 L619.8 559.2 L639.8 562.2 L658.7 561.6 L688.8 573.4 L730.1 597.8 L756.3 619.8 L767.5 639.7 L776.2 651.8 L782.2 656.3 L794.4 657.1 L812.6 654.2 L826.7 654.1 L836.6 656.6 L848.0 653.4 L860.8 644.5 L873.8 628.3 L886.9 605.0 L893.3 581.6 L893.0 558.2 L864.2 505.3 L806.9 422.7 L769.3 364.6 L751.4 331.0 L721.6 296.8 L680.0 261.9 L664.2 214.4 L674.1 154.2 Z M259.7 571.0 L346.4 659.7 L338.1 692.2 L234.7 668.5 L186.7 638.2 L194.1 601.4 L202.4 569.0 L211.7 540.8 Z M337.6 418.9 L381.8 528.3 L363.4 554.2 L282.4 496.6 L250.9 453.0 L268.8 423.2 L287.2 397.3 L306.1 375.2 Z M457.9 323.8 L449.6 425.0 L424.8 437.6 L383.5 361.8 L373.8 317.0 L395.5 303.2 L420.3 290.6 L448.2 279.0 Z" fill="currentColor" fill-rule="evenodd"/></svg><span>Turf Notes</span></span>
+  <span class="m-icon-btn ml-auto"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></span>
+</header>
+  <div class="m-scroll-body">
+    <div class="m-col">
+      <div class="m-title">天皇賞(秋) ソダシの折り合い</div>
+      <div class="md-card" style="flex:1">
+        <div class="m-prose" style="padding-top:14px">
+          <p>スタート直後の立ち上がりと、その後の位置取りの記録。</p>
+          <div style="position:relative;margin:96px 0 48px">
+            <span class="ios-sel" style="position:relative;display:inline-block;padding:0 1px">行き脚がついてしまい<i style="position:absolute;left:-1px;top:-4px;width:2px;height:30px;background:#0a84ff;display:block"></i><i style="position:absolute;right:-1px;top:-4px;width:2px;height:30px;background:#0a84ff;display:block"></i></span>
+            <div style="position:absolute;left:6px;bottom:calc(100% + 12px);background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:12px;box-shadow:var(--shadow-popover);display:flex;align-items:center;padding:3px;z-index:34;height:50px">
+              <span class="m-tb active" style="height:42px;min-width:42px"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-letter-b lucide-bold" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"></path></svg></span>
+              <span class="m-tb" style="height:42px;min-width:42px"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-italic" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4"></line><line x1="14" x2="5" y1="20" y2="20"></line><line x1="15" x2="9" y1="4" y2="20"></line></svg></span>
+              <span class="m-tb" style="height:42px;min-width:42px"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link" aria-hidden="true"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"></path><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"></path><path d="m9 15 6-6"></path></svg></span>
+            </div>
+            <div class="native-callout" style="left:104px;bottom:calc(100% + 6px)">
+              <span>コピー</span><span>ペースト</span><span>検索</span>
+            </div>
+          </div>
+          <p>選択した文字をそのまま編集しようとすると、どちらかのバーが邪魔になる。</p>
+        </div>
+      </div>
+    </div>
+    
+<div class="kbd-os ">
+  <div class="k-cand"><span class="on">折り合い</span><span>かぶりあい</span><span>次走</span><span>競馬場</span><span>東京</span></div>
+  <div class="k-rows">
+    <div class="k-row">
+      <div class="k-key"><small>あ</small>あ</div><div class="k-key"><small>い</small>か</div><div class="k-key"><small>う</small>さ</div><div class="k-key"><small>え</small>た</div><div class="k-key"><small>お</small>な</div>
+      <div class="k-key"><small>は</small>は</div><div class="k-key"><small>ひ</small>ま</div><div class="k-key"><small>ふ</small>や</div><div class="k-key"><small>へ</small>ら</div><div class="k-key"><small>ほ</small>わ</div>
+    </div>
+    <div class="k-row" style="padding:0 18px">
+      <div class="k-key">い</div><div class="k-key">き</div><div class="k-key">し</div><div class="k-key">ち</div><div class="k-key">に</div>
+      <div class="k-key">ひ</div><div class="k-key">み</div><div class="k-key">ゆ</div><div class="k-key">り</div>
+    </div>
+    <div class="k-row" style="padding:0 10px">
+      <div class="k-key">う</div><div class="k-key">く</div><div class="k-key">す</div><div class="k-key">つ</div><div class="k-key">ぬ</div>
+      <div class="k-key">ふ</div><div class="k-key">む</div><div class="k-key">る</div><div class="k-key">れ</div><div class="k-key fn">⌫</div>
+    </div>
+    <div class="k-row">
+      <div class="k-key fn">123</div>
+      <div class="k-key space">スペース</div>
+      <div class="k-key ret">改行</div>
+    </div>
+  </div>
+  <div class="k-home"><i></i></div>
+</div>
+  </div>
+</div></div></div>
+      <div class="pros">
+        <div><i class="dot good"></i><span>選んだ文字の近くで太字・リンクを押せる。</span></div>
+        <div><i class="dot bad"></i><span>iOS 標準のコピー／ペーストと二重に浮いて操作を妨げる。</span></div>
+        <div><i class="dot bad"></i><span>範囲選択しない「これから書く」場面では出ない。</span></div>
+      </div>
+    </div>
+    <div class="col-card">
+      <div class="col-title"><span class="badge-alt">案C（比較）</span><b>キーボード直上バー</b></div>
+      <div class="phone-bezel"><div class="phone-clip">
+<div class="m-device">
+  
+<header class="m-header">
+  <span class="m-icon-btn"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></span>
+  <span class="m-brand"><svg class="mark" width="24" height="24" viewBox="0 0 1024 1024" aria-hidden="true"><path d="M665.4 133.0 L638.2 150.6 L611.8 170.4 L586.2 192.5 L555.4 205.9 L519.2 210.7 L483.4 218.2 L447.8 228.5 L415.2 240.6 L385.4 254.7 L356.3 271.5 L327.8 291.0 L300.2 313.9 L273.3 340.2 L249.8 367.0 L229.6 394.6 L210.1 426.4 L191.2 462.6 L175.4 498.4 L162.6 533.9 L151.4 573.3 L141.8 616.5 L135.2 655.0 L131.7 689.0 L151.8 714.1 L195.7 730.4 L236.3 748.5 L273.8 768.3 L311.4 791.2 L349.1 817.1 L388.3 847.4 L429.0 881.9 L510.6 899.2 L633.1 899.2 L690.6 881.4 L682.9 845.9 L673.6 813.9 L662.7 785.4 L651.0 760.2 L638.6 738.1 L619.4 709.9 L593.4 675.7 L573.9 646.1 L560.8 621.1 L550.6 595.0 L543.2 567.8 L539.7 541.8 L540.0 516.8 L546.2 511.4 L558.4 525.4 L570.4 536.6 L582.2 545.0 L598.7 552.5 L619.8 559.2 L639.8 562.2 L658.7 561.6 L688.8 573.4 L730.1 597.8 L756.3 619.8 L767.5 639.7 L776.2 651.8 L782.2 656.3 L794.4 657.1 L812.6 654.2 L826.7 654.1 L836.6 656.6 L848.0 653.4 L860.8 644.5 L873.8 628.3 L886.9 605.0 L893.3 581.6 L893.0 558.2 L864.2 505.3 L806.9 422.7 L769.3 364.6 L751.4 331.0 L721.6 296.8 L680.0 261.9 L664.2 214.4 L674.1 154.2 Z M259.7 571.0 L346.4 659.7 L338.1 692.2 L234.7 668.5 L186.7 638.2 L194.1 601.4 L202.4 569.0 L211.7 540.8 Z M337.6 418.9 L381.8 528.3 L363.4 554.2 L282.4 496.6 L250.9 453.0 L268.8 423.2 L287.2 397.3 L306.1 375.2 Z M457.9 323.8 L449.6 425.0 L424.8 437.6 L383.5 361.8 L373.8 317.0 L395.5 303.2 L420.3 290.6 L448.2 279.0 Z" fill="currentColor" fill-rule="evenodd"/></svg><span>Turf Notes</span></span>
+  <span class="m-icon-btn ml-auto"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></span>
+</header>
+  <div class="m-scroll-body">
+    <div class="m-col">
+      <div class="m-title">天皇賞(秋) ソダシの折り合い</div>
+      <div class="md-card" style="flex:1">
+        <div class="m-prose" style="padding-top:14px">
+          <p>向正面で一度抑えたものの、直線の伸びは最後まで戻らなかった。4角手前の位置取りは悪くない。</p>
+          <ul>
+            <li>次走は距離短縮で見直し</li>
+            <li>乗り替わりは想定しない</li>
+          </ul>
+          <p>キーボードの直上にバーが来るので親指には近いが、その分だけ本文の表示領域が下から削られていく。</p>
+          <p>日本語の予測候補バーとももれなく隣接する。</p>
+        </div>
+      </div>
+    </div>
+    <!-- キーボード直上バー -->
+    <div style="position:absolute;left:0;right:0;bottom:340px;height:48px;background:var(--bg-surface);border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;padding:0 8px;gap:4px;z-index:24">
+      <span class="m-tb" style="height:40px;min-width:40px"><b>B</b></span>
+      <span class="m-tb" style="height:40px;min-width:40px"><i>I</i></span>
+      <span class="m-tb" style="height:40px;min-width:40px"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link" aria-hidden="true"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"></path><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"></path><path d="m9 15 6-6"></path></svg></span>
+      <span class="m-tb" style="height:40px;min-width:40px"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list" aria-hidden="true"><path d="M3 5h.01"></path><path d="M3 12h.01"></path><path d="M3 19h.01"></path><path d="M8 5h13"></path><path d="M8 12h13"></path><path d="M8 19h13"></path></svg></span>
+      <span class="m-tb" style="height:40px;min-width:40px"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-text-quote" aria-hidden="true"><path d="M17 5H3"></path><path d="M21 12H8"></path><path d="M21 19H8"></path><path d="M3 12v7"></path></svg></span>
+      <span class="m-tb" style="height:40px;min-width:40px"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-ellipsis lucide-more-horizontal" aria-hidden="true"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg></span>
+    </div>
+    
+<div class="kbd-os ">
+  <div class="k-cand"><span class="on">折り合い</span><span>かぶりあい</span><span>次走</span><span>競馬場</span><span>東京</span></div>
+  <div class="k-rows">
+    <div class="k-row">
+      <div class="k-key"><small>あ</small>あ</div><div class="k-key"><small>い</small>か</div><div class="k-key"><small>う</small>さ</div><div class="k-key"><small>え</small>た</div><div class="k-key"><small>お</small>な</div>
+      <div class="k-key"><small>は</small>は</div><div class="k-key"><small>ひ</small>ま</div><div class="k-key"><small>ふ</small>や</div><div class="k-key"><small>へ</small>ら</div><div class="k-key"><small>ほ</small>わ</div>
+    </div>
+    <div class="k-row" style="padding:0 18px">
+      <div class="k-key">い</div><div class="k-key">き</div><div class="k-key">し</div><div class="k-key">ち</div><div class="k-key">に</div>
+      <div class="k-key">ひ</div><div class="k-key">み</div><div class="k-key">ゆ</div><div class="k-key">り</div>
+    </div>
+    <div class="k-row" style="padding:0 10px">
+      <div class="k-key">う</div><div class="k-key">く</div><div class="k-key">す</div><div class="k-key">つ</div><div class="k-key">ぬ</div>
+      <div class="k-key">ふ</div><div class="k-key">む</div><div class="k-key">る</div><div class="k-key">れ</div><div class="k-key fn">⌫</div>
+    </div>
+    <div class="k-row">
+      <div class="k-key fn">123</div>
+      <div class="k-key space">スペース</div>
+      <div class="k-key ret">改行</div>
+    </div>
+  </div>
+  <div class="k-home"><i></i></div>
+</div>
+  </div>
+</div></div></div>
+      <div class="pros">
+        <div><i class="dot good"></i><span>指の届きやすさは一番良い。</span></div>
+        <div><i class="dot bad"></i><span>予測候補バーともう 1 段で本文をさらに 48px 削る。</span></div>
+        <div><i class="dot bad"></i><span>iOS ではキーボード高さの追従・ズレの保守が要る。</span></div>
+      </div>
+    </div>
+  </div>
+</div></template>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const only = params.get("only");
+  const list = window.__SCENES__;
+  for (const s of list) {
+    const tpl = document.querySelector('template[data-scene="' + s.id + '"]');
+    if (!only || s.id === only) {
+      const div = document.createElement("div");
+      div.id = s.id;
+      div.appendChild(tpl.content.cloneNode(true));
+      document.body.appendChild(div);
+    }
+  }
+  if (only) {
+    document.body.style.margin = "0";
+  } else {
+    document.body.style.padding = "24px";
+    document.body.style.fontFamily = "sans-serif";
+    for (const el of document.body.children) {
+      if (el.id) {
+        const h = document.createElement("h2");
+        h.textContent = el.id;
+        el.parentNode.insertBefore(h, el);
+        el.style.marginBottom = "32px";
+        el.style.border = "1px solid #ccc";
+      }
+    }
+  }
+})();
+</script>
+</body>
+</html>

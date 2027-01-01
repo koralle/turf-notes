@@ -8,6 +8,13 @@ const md = new MarkdownIt({ breaks: true, html: false, linkify: true });
 // markdown-it 15 の linkify-it 6 は素のドメインをリンクにしない。14 までの挙動に戻す。
 md.linkify.set({ fuzzyLink: true });
 
+// 表だけを横スクロールできるように包む（本文やページ全体を横に伸ばさない）。
+md.renderer.rules["table_open"] = (tokens, idx, options, _env, self) =>
+  `<div class="markdown-table">${self.renderToken(tokens, idx, options)}`;
+
+md.renderer.rules["table_close"] = (tokens, idx, options, _env, self) =>
+  `${self.renderToken(tokens, idx, options)}</div>`;
+
 export const Markdown = ({ source }: { source: string }) => {
   const html = useMemo(() => md.render(source), [source]);
 
