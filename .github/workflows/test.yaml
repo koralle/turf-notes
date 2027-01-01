@@ -15,12 +15,12 @@ permissions:
 # テストは PR でも main でも全件回す。`vp run` は git 差分でタスクを選べない。
 # 依存グラフを手で辿る絞り込みは、落としたテストに気づけず高くつく。
 jobs:
+  # コンテナを使わなくなったのでジョブの依存には使わないが、main の branch protection が
+  # required check として "Playwright version" を要求しているため残している（消すなら保護設定も更新する）。
   playwright-version:
     name: Playwright version
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    outputs:
-      version: ${{ steps.resolve.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -78,21 +78,38 @@ jobs:
 
   ui:
     name: UI package
-    needs: playwright-version
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
       pull-requests: write
-    container:
-      # yamllint disable-line rule:line-length
-      image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
-      options: --user 1001 --ipc=host
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
+      # e2e のキー（e2e-web 経由で別版の Chromium を入れる）とは分け、
+      # ここでは ui と同じ playwright 版のブラウザだけを入れる。保存は ui だけが行う。
+      - name: Restore Playwright browser cache
+        id: playwright-browsers
+        # yamllint disable-line rule:line-length
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          # yamllint disable-line rule:line-length
+          key: playwright-vitest-browsers-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install Playwright system dependencies
+        run: pnpm --filter @turf-notes/ui exec playwright install-deps chromium
+      - name: Install Playwright browser
+        if: steps.playwright-browsers.outputs.cache-hit != 'true'
+        run: pnpm --filter @turf-notes/ui exec playwright install chromium
+      - name: Save Playwright browser cache
+        if: steps.playwright-browsers.outputs.cache-hit != 'true'
+        # yamllint disable-line rule:line-length
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.playwright-browsers.outputs.cache-primary-key }}
       # 18 ファイルで shard するより 1 回で回す方が速い。
       - run: pnpm exec vp run --filter=@turf-notes/ui test:coverage
       - name: Report coverage
@@ -106,7 +123,6 @@ jobs:
 
   web:
     name: Web (${{ matrix.shard }}/3)
-    needs: playwright-version
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -115,15 +131,25 @@ jobs:
       fail-fast: false
       matrix:
         shard: [1, 2, 3]
-    container:
-      # yamllint disable-line rule:line-length
-      image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
-      options: --user 1001 --ipc=host
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/composite-actions/cache-and-install
+      # ブラウザのキャッシュ保存は ui ジョブに任せ、shard からは保存しない。
+      - name: Restore Playwright browser cache
+        id: playwright-browsers
+        # yamllint disable-line rule:line-length
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          # yamllint disable-line rule:line-length
+          key: playwright-vitest-browsers-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install Playwright system dependencies
+        run: pnpm --filter @turf-notes/web exec playwright install-deps chromium
+      - name: Install Playwright browser
+        if: steps.playwright-browsers.outputs.cache-hit != 'true'
+        run: pnpm --filter @turf-notes/web exec playwright install chromium
       # 100% しきい値は shard 単体で強制すると部分カバレッジで落ちるので、
       # 結合ジョブ（web-report）でのみ強制する。Storybook はカバレッジに数えない。
       # blob だけだと固まったときにどのファイルで止まったか分からないので、進みが
