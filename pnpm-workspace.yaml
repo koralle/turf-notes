@@ -87,7 +87,7 @@ catalogs:
     eslint-plugin-storybook: 11.1.0
     oxfmt: 0.84.0
     oxlint: 1.99.0
-    ultracite: 8.4.1
+    ultracite: 8.4.2
 
   react:
     "@suspensive/react": 3.21.4
