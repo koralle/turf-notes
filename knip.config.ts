@@ -58,7 +58,6 @@ const config: KnipConfig = {
         "@turf-notes/oxlint-plugin",
         "eslint-plugin-storybook",
       ],
-      vitest: { config: ["vitest.config.ts"] },
     },
     "packages/oxlint-plugin": {
       vitest: { config: ["vitest.config.ts"] },
