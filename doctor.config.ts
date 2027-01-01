@@ -13,6 +13,7 @@ export default defineConfig({
   blocking: "none",
   // oxlint 由来（ported）のルールは Oxlint 側の設定が正。既定で外し、
   // Oxlint で拾えないものだけ rules で戻す。
+  // rules list は customRulesOnly を反映しない（port 元ルールは既定値のまま出る）。
   customRulesOnly: true,
   rules: {
     // Oxlint では off / nursery のままにしているルール。
