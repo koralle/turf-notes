@@ -441,8 +441,8 @@ catalogs:
       version: 1.23.0
   validation:
     '@conform-to/react':
-      specifier: 1.21.5
-      version: 1.21.5
+      specifier: 1.22.0
+      version: 1.22.0
     valibot:
       specifier: 1.6.0
       version: 1.6.0
@@ -618,7 +618,7 @@ importers:
         version: 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.1)(better-call@1.4.6(zod@4.6.7))(jose@6.2.13)(kysely@0.29.7)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(better-auth@1.7.32(3abf38600f81618b59b8bc6b88b59db7))(better-call@1.4.6(zod@4.6.7))(nanostores@1.5.5)
       '@conform-to/react':
         specifier: catalog:validation
-        version: 1.21.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 1.22.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@orpc/client':
         specifier: catalog:rpc
         version: 1.17.4(@opentelemetry/api@1.9.1)
@@ -1411,11 +1411,11 @@ packages:
   '@cloudflare/workers-types@5.20261217.1':
     resolution: {integrity: sha512-0Mav2trcrOoKasQhMZ23WjvmwMMRGfM2obbKsn24dWEq6i/75pZHy/4qNLkqrPQZjNG1N02o3zZokwbw74Zdqg==}
 
-  '@conform-to/dom@1.21.5':
-    resolution: {integrity: sha512-HMQ4Jt0sg7K4puW/JFCDBqahHz3+INAbmyGSMs0BrPDFpzHAfwl6AhbqZztrZjefTopDlTFnXvMFgIHrmfwJyg==}
+  '@conform-to/dom@1.22.0':
+    resolution: {integrity: sha512-H30+08bx0NRQuZ2zbh46ujturPFzmx0WaZoU3nCFGIKufZWizYZkaYKueoViwEtW1KKQrtpQ4QR4mWNyPTzscg==}
 
-  '@conform-to/react@1.21.5':
-    resolution: {integrity: sha512-gRsqCNswfUgFhU28TpV+LSTKbYmWiqCS2u7G+WulZdD4elcaDEyFQxTMk3edsKlHzth0Gf0KEItrNQ1+ac231w==}
+  '@conform-to/react@1.22.0':
+    resolution: {integrity: sha512-I5v8bz0eym92aCRviPRQFVzfR3fL8YUORnTtzZGtS3i6CRyrOV/uSvL7WfKHaIff2cbWnTDB3bnjjpSdjlJwYw==}
     peerDependencies:
       react: '>=18'
       react-dom: '>=18'
@@ -8387,11 +8387,11 @@ snapshots:
 
   '@cloudflare/workers-types@5.20261217.1': {}
 
-  '@conform-to/dom@1.21.5': {}
+  '@conform-to/dom@1.22.0': {}
 
-  '@conform-to/react@1.21.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@conform-to/react@1.22.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@conform-to/dom': 1.21.5
+      '@conform-to/dom': 1.22.0
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
