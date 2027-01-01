@@ -9,8 +9,7 @@ catalogMode: strict
 trustLockfile: true
 saveExact: true
 engineStrict: true
-# Dependabot の cooldown（`.github/dependabot.yml` の 3 日）と同じ幅を、手元の
-# install / update にも効かせる。公開後 3 日未満の版は解決しない。
+# 公開後 3 日未満の版を install / update で解決しない（cooldown）。
 # 単位は分なので 3 日 = 60 × 24 × 3 = 4320。式は書けない（整数のリテラルだけを受ける）。
 minimumReleaseAge: 4320
 # Vite+ 1.12.0（2026-12-24 02:06 UTC 公開）を今回は待たずに入れるための一時的な除外。
