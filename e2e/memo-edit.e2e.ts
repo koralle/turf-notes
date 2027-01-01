@@ -3,6 +3,7 @@ import { test } from "@e2e-dev/web";
 import { expect } from "e2e";
 
 import { replaceBody } from "./body";
+import { waitForHydration } from "./hydration";
 
 /**
  * 欄の値を新しい値に置き換える。fill は DOM の値だけを差し替え controlled な draft に
@@ -55,6 +56,7 @@ editorTest.describe("メモを編集する", { session: "me" }, () => {
       await screen.getByRole("heading", editedTitle).waitFor();
       await browser.reload();
       await screen.getByRole("heading", editedTitle).waitFor();
+      await waitForHydration(browser, "main");
       await screen.getByRole("button", "メモを見る").tap();
       await screen
         .getByRole("button", "その他の操作", { visible: true })

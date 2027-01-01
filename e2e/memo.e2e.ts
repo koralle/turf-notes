@@ -1,6 +1,8 @@
 import { describe, test } from "@e2e-dev/web";
 import { expect } from "e2e";
 
+import { waitForHydration } from "./hydration";
+
 describe("メモを書いて保存する", { session: "me" }, () => {
   // 見出しはタイトル、本文は Markdown の段落として出る（`MemoDetail`）。
   const title = "皐月賞の反省";
@@ -18,6 +20,7 @@ describe("メモを書いて保存する", { session: "me" }, () => {
     // 保存されたことを画面の状態ではなく保存後のページで確かめる。
     await browser.reload();
     await screen.getByRole("heading", title).waitFor();
+    await waitForHydration(browser, "main");
     await screen.getByRole("button", "メモを見る").tap();
     await screen
       .getByRole("button", "その他の操作", { visible: true })

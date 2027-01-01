@@ -3,6 +3,7 @@ import { describe, test } from "@e2e-dev/web";
 import { expect } from "e2e";
 
 import { replaceBody } from "./body";
+import { waitForHydration } from "./hydration";
 
 // 却下されたあと未保存の入力を捨ててホームへ戻る（保存されていないことの確認に使う）。
 const discardAndGoHome = async (screen: Screen) => {
@@ -111,6 +112,7 @@ describe("メモ作成フォームの境界値", { session: "me" }, () => {
     await screen.getByRole("heading", title).waitFor();
     await browser.reload();
     await screen.getByRole("heading", title).waitFor();
+    await waitForHydration(browser, "main");
     await screen.getByRole("button", "メモを見る").tap();
     await screen
       .getByRole("button", "その他の操作", { visible: true })
