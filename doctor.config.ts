@@ -11,4 +11,28 @@ export default defineConfig({
   noScore: true,
   // いまは指摘を直さず advisory で回す。落ち着いたら warning / error に締める。
   blocking: "none",
+  // oxlint 由来（ported）のルールは Oxlint 側の設定が正。既定で外し、
+  // Oxlint で拾えないものだけ rules で戻す。
+  customRulesOnly: true,
+  rules: {
+    // Oxlint では off / nursery のままにしているルール。
+    "react-doctor/no-autofocus": "warn",
+    "react-doctor/no-unknown-property": "warn",
+    "react-doctor/only-export-components": "warn",
+    "react-doctor/forward-ref-uses-ref": "warn",
+    "react-doctor/require-render-return": "error",
+    "react-doctor/jsx-no-jsx-as-prop": "warn",
+    "react-doctor/jsx-no-new-array-as-prop": "warn",
+    "react-doctor/jsx-no-new-function-as-prop": "warn",
+    "react-doctor/jsx-no-new-object-as-prop": "warn",
+    // Oxlint に同じルールが無い状態・購読系。
+    "react-doctor/no-adjust-state-on-prop-change": "warn",
+    "react-doctor/no-chain-state-updates": "warn",
+    "react-doctor/no-derived-state": "warn",
+    "react-doctor/no-event-handler": "warn",
+    "react-doctor/no-initialize-state": "warn",
+    "react-doctor/no-pass-data-to-parent": "warn",
+    "react-doctor/no-pass-live-state-to-parent": "warn",
+    "react-doctor/no-reset-all-state-on-prop-change": "warn",
+  },
 });
