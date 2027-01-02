@@ -14,8 +14,10 @@ import {
   selectAllInEditor,
   transparentColor,
 } from "./test-helpers";
+import { BlockMenu } from "./toolbar/block-menu";
+import { MoreMenu } from "./toolbar/more-menu";
+import { TableMenu } from "./toolbar/table-menu";
 import { MORE_MENU_ITEMS } from "./toolbar/toolbar-items";
-import { BlockMenu, MoreMenu, TableMenu } from "./toolbar/toolbar-menus";
 import { defaultToolbarState } from "./toolbar/toolbar-state";
 
 afterEach(() => {

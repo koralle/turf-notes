@@ -5,14 +5,19 @@ import { useFocusModality } from "../../lib/focus-modality";
 import { ConfirmDialog } from "../confirm-dialog";
 import { InlineError } from "../inline-error";
 import { MarkdownEditorFallbackContent } from "./fallback";
-import { LinkEditorPopover } from "./link/link-editor-popover";
-import { LinkPill } from "./link/link-pill";
-import { useLinkControls } from "./link/use-link-controls";
-import { contentArea, contentShell, root } from "./styles/editor";
-import { editorError, readonlyNote } from "./styles/status";
-import { useTableContextMenu } from "./table/use-table-context-menu";
+import { useMarkdownEditor } from "./hooks/use-markdown-editor";
+import { LinkEditorPopover } from "./link/editor-popover";
+import { useLinkControls } from "./link/hooks/use-link-controls";
+import { LinkPill } from "./link/pill";
+import {
+  contentArea,
+  contentShell,
+  editorError,
+  readonlyNote,
+  root,
+} from "./styles";
+import { useTableContextMenu } from "./table/hooks/use-table-context-menu";
 import { EditorControls } from "./toolbar/editor-controls";
-import { useMarkdownEditor } from "./use-markdown-editor";
 
 export interface MarkdownEditorProps {
   /** Markdown 文字列。 */

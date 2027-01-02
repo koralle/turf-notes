@@ -7,7 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./markdown-editor": "./src/components/markdown-editor/index.ts",
-    "./markdown-editor-fallback": "./src/components/markdown-editor/fallback.tsx"
+    "./markdown-editor-fallback": "./src/components/markdown-editor/fallback/index.tsx"
   },
   "scripts": {
     "prepare": "panda codegen --max-warnings=0"

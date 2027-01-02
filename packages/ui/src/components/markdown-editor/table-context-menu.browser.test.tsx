@@ -4,8 +4,8 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
 import { markdownEditorExtensions } from "./extensions";
-import { TableContextMenu } from "./table/table-context-menu";
-import type { TableContextMenuControl } from "./table/use-table-context-menu";
+import { TableContextMenu } from "./table/context-menu";
+import type { TableContextMenuControl } from "./table/hooks/use-table-context-menu";
 import {
   confirmTableDelete,
   dispatchContextMenu,
