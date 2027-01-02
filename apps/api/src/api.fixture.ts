@@ -18,21 +18,26 @@ export const owner = {
   email: "owner@example.com",
   id: "user-owner",
   name: "Owner",
+  username: "owner",
 };
 
 const stranger = {
   email: "stranger@example.com",
   id: "user-stranger",
   name: "Stranger",
+  username: "stranger",
 };
 
 /** ハッシュは重いので 1 回だけ計算し、各テストは解決済みの Promise を待つ。 */
 const passwordHash = hashPassword(password);
 
 /** 実際のパスワードサインインを通して、セッション Cookie だけを持つヘッダーを得る。 */
-const signInHeaders = async (auth: Auth, email: string): Promise<Headers> => {
-  const { headers } = await auth.api.signInEmail({
-    body: { email, password },
+const signInHeaders = async (
+  auth: Auth,
+  username: string
+): Promise<Headers> => {
+  const { headers } = await auth.api.signInUsername({
+    body: { password, username },
     returnHeaders: true,
   });
 
@@ -99,9 +104,9 @@ export const test = baseTest.extend<{
     await use(testApp(auth));
   },
   ownerHeaders: async ({ auth }, use) => {
-    await use(await signInHeaders(auth, owner.email));
+    await use(await signInHeaders(auth, owner.username));
   },
   strangerHeaders: async ({ auth }, use) => {
-    await use(await signInHeaders(auth, stranger.email));
+    await use(await signInHeaders(auth, stranger.username));
   },
 });

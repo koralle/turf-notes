@@ -16,7 +16,7 @@ export const resolveTransportErrorMessage = (error: unknown) => {
 
 export const resolvePasswordErrorMessage = (error: { status: number }) => {
   if (error.status === 401) {
-    return "メールアドレスかパスワードが違います";
+    return "ユーザー名かパスワードが違います";
   }
 
   if (error.status === 429) {

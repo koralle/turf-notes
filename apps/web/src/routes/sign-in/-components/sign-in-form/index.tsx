@@ -50,19 +50,18 @@ export const SignInForm = ({ onSignIn, onSuccessSignIn }: SignInFormProps) => {
       )}
 
       <TextField
-        ariaDescribedBy={fields.email.ariaDescribedBy}
-        ariaInvalid={fields.email.ariaInvalid}
+        ariaDescribedBy={fields.username.ariaDescribedBy}
+        ariaInvalid={fields.username.ariaInvalid}
         autoComplete="username"
         className={css({ mt: "xl" })}
-        error={fields.email.errors}
-        errorId={fields.email.errorId}
-        id={fields.email.id}
-        inputMode="email"
-        label="メールアドレス"
-        name={fields.email.name}
+        error={fields.username.errors}
+        errorId={fields.username.errorId}
+        id={fields.username.id}
+        label="ユーザー名"
+        name={fields.username.name}
         required
         spellCheck={false}
-        type="email"
+        type="text"
       />
 
       <TextField

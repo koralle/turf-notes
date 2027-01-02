@@ -14,6 +14,20 @@ export type UserId = v.InferOutput<typeof userIdSchema>;
 /** 文字列から UserId を作る。セッションなど外から来た id はこれを通す。 */
 export const userId = (value: string): UserId => v.parse(userIdSchema, value);
 
+/**
+ * パスワードサインインに使うユーザー名（Better Auth の username プラグインと同じ規則）。
+ * 正規化前の値を検証する。大文字小文字は区別しない。
+ */
+export const usernameSchema = v.pipe(
+  v.string(),
+  v.minLength(3),
+  v.maxLength(30),
+  v.regex(/^[a-zA-Z0-9_.]+$/u)
+);
+
+export const isValidUsername = (value: string): boolean =>
+  v.safeParse(usernameSchema, value).success;
+
 /** サインインしているユーザー。名前とメールアドレスはアカウントが必ず持つ（空は作らせない）。 */
 export const userSchema = readonlyValue(
   v.object({

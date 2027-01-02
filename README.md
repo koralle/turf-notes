@@ -40,7 +40,7 @@ pnpm dev:setup
 pnpm dev
 ```
 
-`https://turf-notes.localhost` を開き、作成したユーザーでサインインする（既定は `me@example.com` / `dev-password-1234`。`create-user` の引数を省略したときの値）。linked worktree で作業しているときは、作業ツリーのパスのハッシュ 8 桁が subdomain になる（例: `https://f456b9af.turf-notes.localhost`）ので、複数の worktree を同時に起動できる。
+`https://turf-notes.localhost` を開き、作成したユーザーでサインインする（既定はユーザー名 `koralle` / パスワード `dev-password-1234`。`create-user` の引数を省略したときの値）。linked worktree で作業しているときは、作業ツリーのパスのハッシュ 8 桁が subdomain になる（例: `https://f456b9af.turf-notes.localhost`）ので、複数の worktree を同時に起動できる。
 
 ## コマンド
 
@@ -61,9 +61,10 @@ pnpm dev
 | `pnpm --filter @turf-notes/db generate` | スキーマからマイグレーション生成 |
 | `pnpm --filter @turf-notes/db migrate` | マイグレーション適用 |
 | `pnpm db:seed` | 開発用のサンプルデータを投入（任意のユーザーを対象にできる） |
-| `pnpm --filter @turf-notes/api create-user <email> <name> <password>` | ユーザー作成 |
+| `pnpm --filter @turf-notes/api create-user <email> <username> <name> <password>` | ユーザー作成 |
 | `pnpm --filter @turf-notes/api enable-password` | パスワードサインインを再有効化（復旧用） |
-| `pnpm --filter @turf-notes/api set-password <email> <password>` | パスワードを差し替える（セッション不要） |
+| `pnpm --filter @turf-notes/api set-password <username> <password>` | パスワードを差し替える（セッション不要） |
+| `pnpm --filter @turf-notes/api set-username <email> <username>` | 既存ユーザーのユーザー名を設定する |
 | `pnpm --filter @turf-notes/web storybook` | Storybook（URL は起動時のログ） |
 | `pnpm run build-storybook` | Storybook の静的ビルド |
 
@@ -128,7 +129,7 @@ TURSO_CONNECTION_URL='libsql://...' TURSO_AUTH_TOKEN='...' \
 
 # 2) 本番ユーザーを作る（サインアップは無い）
 TURSO_CONNECTION_URL='libsql://...' TURSO_AUTH_TOKEN='...' \
-  pnpm --filter @turf-notes/api create-user <email> <name> <password>
+  pnpm --filter @turf-notes/api create-user <email> <username> <name> <password>
 
 # 3) 本番のシークレットを .env 形式で用意する（git 管理外）
 cat > apps/api/.secrets.env <<'DOTENV'
@@ -142,7 +143,7 @@ DOTENV
 pnpm run deploy
 ```
 
-初回サインイン後に**パスキーを登録し、パスワードサインインを無効化**するのが想定運用。パスキーを全失したときは `enable-password` を本番 DB に対して実行して復旧する。
+既存ユーザーは `set-username` でユーザー名を設定してからサインインする。初回サインイン後に**パスキーを登録し、パスワードサインインを無効化**するのが想定運用。パスキーを全失したときは `enable-password` を本番 DB に対して実行して復旧する。
 
 ## 補足
 

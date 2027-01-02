@@ -13,19 +13,24 @@ const baseURL = process.env["BETTER_AUTH_URL"] ?? "http://localhost:3000";
 
 const [
   email = "me@example.com",
+  username = "koralle",
   name = "koralle",
   password = "dev-password-1234",
 ] = process.argv.slice(2);
 
 // 空のまま作れると、名前の無い行が UI に出る（Better Auth の name は空文字でも通る）。
-if (email.trim() === "" || name.trim() === "") {
-  console.error("email と name は空にできません");
+if (email.trim() === "" || username.trim() === "" || name.trim() === "") {
+  console.error("email と username と name は空にできません");
   process.exit(1);
 }
 
 const db = connectDb(url, process.env["TURSO_AUTH_TOKEN"]);
 const auth = createAuth({ db, secret, baseURL });
 
-const result = await auth.api.signUpEmail({ body: { email, name, password } });
+const result = await auth.api.signUpEmail({
+  body: { email, name, password, username },
+});
 
-console.log(`created: ${result.user.email} (${result.user.id})`);
+console.log(
+  `created: ${result.user.email} / @${result.user.username} (${result.user.id})`
+);

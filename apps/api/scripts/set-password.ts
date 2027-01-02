@@ -5,25 +5,25 @@ import { hashPassword } from "better-auth/crypto";
 import { and, eq } from "drizzle-orm";
 
 const url = process.env["TURSO_CONNECTION_URL"] ?? resolveDevDbUrl();
-const [email, newPassword] = process.argv.slice(2);
+const [username, newPassword] = process.argv.slice(2);
 
-if (email === undefined || newPassword === undefined) {
-  console.error("usage: set-password <email> <new-password>");
+if (username === undefined || newPassword === undefined) {
+  console.error("usage: set-password <username> <new-password>");
   process.exit(1);
 }
 
-const targetEmail = email.toLowerCase();
+const targetUsername = username.toLowerCase();
 
 const db = connectDb(url, process.env["TURSO_AUTH_TOKEN"]);
 
 const [user] = await db
   .select({ id: users.id })
   .from(users)
-  .where(eq(users.email, targetEmail))
+  .where(eq(users.username, targetUsername))
   .limit(1);
 
 if (user === undefined) {
-  console.error(`user not found: ${targetEmail}`);
+  console.error(`user not found: ${targetUsername}`);
   process.exit(1);
 }
 
@@ -40,4 +40,4 @@ if (credentialAccount === undefined) {
   process.exit(1);
 }
 
-console.log(`password updated: ${targetEmail}`);
+console.log(`password updated: ${targetUsername}`);

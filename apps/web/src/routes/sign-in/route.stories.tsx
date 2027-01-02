@@ -71,9 +71,12 @@ export const WrongPassword = meta.story({
   loaders: [
     mswHandlers(
       noPasskeyRpcHandler(),
-      http.post("/api/auth/sign-in/email", () =>
+      http.post("/api/auth/sign-in/username", () =>
         HttpResponse.json(
-          { code: "INVALID_EMAIL_OR_PASSWORD", message: "Invalid credentials" },
+          {
+            code: "INVALID_USERNAME_OR_PASSWORD",
+            message: "Invalid credentials",
+          },
           { status: 401 }
         )
       )
@@ -86,7 +89,7 @@ export const ServerError = meta.story({
   loaders: [
     mswHandlers(
       noPasskeyRpcHandler(),
-      http.post("/api/auth/sign-in/email", () =>
+      http.post("/api/auth/sign-in/username", () =>
         HttpResponse.json({ message: "Internal Server Error" }, { status: 500 })
       )
     ),
