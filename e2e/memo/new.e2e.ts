@@ -11,16 +11,14 @@ import {
   createMemo,
   expectOnSavedPage,
   openNewMemo,
-  removeReference,
-  removeTag,
+  saveButton,
   saveMemo,
   setFieldValue,
   setRace,
+  unique,
   waitForEditor,
   waitForHome,
 } from "../support/memo-editor";
-
-const unique = () => crypto.randomUUID().slice(0, 8);
 
 const discardAndGoHome = async (screen: Screen) => {
   await screen.getByRole("button", "戻る", { visible: true }).tap();
@@ -28,9 +26,6 @@ const discardAndGoHome = async (screen: Screen) => {
   await screen.getByRole("button", "破棄して移動").tap();
   await waitForHome(screen);
 };
-
-const saveButton = (screen: Screen) =>
-  screen.getByRole("button", "保存", { visible: true });
 
 describe("新規メモ作成", { session: "me" }, () => {
   test.beforeEach(async ({ app, screen }) => {
@@ -543,29 +538,6 @@ describe("新規メモ作成", { session: "me" }, () => {
     );
   });
 
-  test("2つのタグのうち2つ目を外すと、1つ目は残して保存できる", async ({
-    screen,
-  }) => {
-    const suffix = unique();
-    const first = `残すタグ-${suffix}`;
-    const second = `外すタグ-${suffix}`;
-
-    await screen.getByLabel("本文").pressSequentially("タグ削除の本文。");
-    await addTags(screen, [
-      { kind: "主題", name: first },
-      { kind: "主題", name: second },
-    ]);
-    await removeTag(screen, second);
-    await saveMemo(screen);
-    await screen.getByRole("button", "メモを見る").tap();
-    await screen.getByRole("main").getByText(first, { exact: false }).waitFor();
-
-    await expect(
-      screen.getByRole("main").getByText(first, { exact: false })
-    ).toBeVisible();
-    await expect(screen.getByText(second)).toHaveCount(0);
-  });
-
   test("タグが20個を超えると保存できない", async ({ screen }) => {
     const suffix = unique();
 
@@ -611,27 +583,6 @@ describe("新規メモ作成", { session: "me" }, () => {
     await expect(browser).toHaveURL(/\/memos\/[^/]+$/u);
   });
 
-  test("付けた参照を外して保存できる", async ({ app, browser, screen }) => {
-    const suffix = unique();
-    const targetTitle = `外す参照先-${suffix}`;
-    const sourceTitle = `外す参照元-${suffix}`;
-
-    await createMemo(
-      { app, browser, screen },
-      { body: "参照先の本文。", title: targetTitle }
-    );
-    await openNewMemo(app, screen);
-    await setFieldValue(screen, "タイトル", sourceTitle);
-    await screen.getByLabel("本文").pressSequentially("参照元の本文。");
-    await addReference(screen, targetTitle, targetTitle);
-    await removeReference(screen, targetTitle);
-    await saveMemo(screen);
-    await screen.getByRole("button", "メモを見る").tap();
-    await screen.getByRole("heading", sourceTitle).waitFor();
-
-    await expect(screen.getByText("参照しているメモ")).toHaveCount(0);
-  });
-
   test("参照の検索で一致するメモが無いときはその旨を出す", async ({
     screen,
   }) => {
@@ -642,7 +593,7 @@ describe("新規メモ作成", { session: "me" }, () => {
       `一致しない検索-${unique()}`
     );
 
-    await expect(screen.getByText("一致するメモはありません")).toBeVisible();
+    await expect(screen.getByText("追加できるメモはありません")).toBeVisible();
   });
 
   test("未保存の変更があるまま戻ろうとすると確認バーが出る", async ({

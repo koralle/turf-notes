@@ -19,10 +19,15 @@ interface TagInput {
 interface MemoInput {
   body: string;
   race?: RaceInput;
-  reference?: { heading: string; query?: string };
+  reference?: { heading: string };
   tags?: TagInput[];
   title?: string;
 }
+
+export const unique = () => crypto.randomUUID().slice(0, 8);
+
+export const saveButton = (screen: Screen) =>
+  screen.getByRole("button", "保存", { visible: true });
 
 interface AppLike {
   open: (path: string) => Promise<void>;
@@ -34,7 +39,7 @@ export const waitForEditor = async (
 ) => {
   await screen.getByRole("form", formName).waitFor();
   await screen.getByLabel("本文").waitFor();
-  await screen.getByRole("button", "保存", { visible: true }).waitFor();
+  await saveButton(screen).waitFor();
 };
 
 export const openNewMemo = async (app: AppLike, screen: Screen) => {
@@ -116,19 +121,11 @@ export const setRace = async (
   }
 
   if (race.venue !== undefined) {
-    await selectOption(
-      screen,
-      /競馬場/u,
-      race.venue === "" ? "選択しない" : race.venue
-    );
+    await selectOption(screen, /競馬場/u, race.venue);
   }
 
   if (race.number !== undefined) {
-    await selectOption(
-      screen,
-      /レース番号/u,
-      race.number === "" ? "選択しない" : race.number
-    );
+    await selectOption(screen, /レース番号/u, race.number);
   }
 
   if (race.name !== undefined) {
@@ -196,7 +193,7 @@ export const removeReference = async (screen: Screen, heading: string) => {
 };
 
 export const saveMemo = async (screen: Screen) => {
-  await screen.getByRole("button", "保存", { visible: true }).tap();
+  await saveButton(screen).tap();
   await screen.getByRole("heading", "保存しました").waitFor();
 };
 
@@ -235,7 +232,7 @@ export const createMemo = async (
   if (input.reference !== undefined) {
     await addReference(
       screen,
-      input.reference.query ?? input.reference.heading,
+      input.reference.heading,
       input.reference.heading
     );
   }

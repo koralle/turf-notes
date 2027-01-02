@@ -161,7 +161,7 @@ export const ReferenceCandidateList = ({
     .slice(0, 5);
 
   if (visible.length === 0) {
-    return <p className={empty}>一致するメモはありません</p>;
+    return <p className={empty}>追加できるメモはありません</p>;
   }
 
   return (

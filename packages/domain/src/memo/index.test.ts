@@ -230,6 +230,19 @@ describe("excerptOf", () => {
     );
   });
 
+  test("コードスパンとコードフェンス内のバックスラッシュは残す", () => {
+    expect(excerptOf("正規表現 `\\.` を使う")).toBe("正規表現 `\\.` を使う");
+    expect(headingOf(null, "正規表現 `\\.` を使う")).toBe(
+      "正規表現 `\\.` を使う"
+    );
+    expect(excerptOf("```\ncode \\* here\n```\n外の \\* は戻す")).toBe(
+      "``` code \\* here ``` 外の * は戻す"
+    );
+    expect(excerptOf("記号 \\` と `\\.` を使う")).toBe(
+      "記号 ` と `\\.` を使う"
+    );
+  });
+
   test.prop([fc.string()])("改行を含めず120文字以内に収まる", (body) => {
     // Act
     const excerpt = excerptOf(body);

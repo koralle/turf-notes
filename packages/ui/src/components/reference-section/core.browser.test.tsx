@@ -187,7 +187,7 @@ describe("ReferenceSectionCore", () => {
     );
 
     await expect
-      .element(page.getByText("一致するメモはありません"))
+      .element(page.getByText("追加できるメモはありません"))
       .toBeVisible();
   });
 

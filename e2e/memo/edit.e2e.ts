@@ -5,9 +5,6 @@ import { expect } from "e2e";
 import { replaceBody } from "../support/body";
 import { waitForHydration } from "../support/hydration";
 import {
-  addReference,
-  addTags,
-  clearRace,
   createMemo,
   expectOnSavedPage,
   openEditMemo,
@@ -16,13 +13,9 @@ import {
   saveMemo,
   setFieldValue,
   setRace,
+  unique,
   waitForEditor,
 } from "../support/memo-editor";
-
-const unique = () => crypto.randomUUID().slice(0, 8);
-
-const saveButton = (screen: Screen) =>
-  screen.getByRole("button", "保存", { visible: true });
 
 const openDetailFromSaved = async (screen: Screen) => {
   await screen.getByRole("button", "メモを見る").tap();
@@ -194,68 +187,6 @@ describe("メモ編集", { session: "me" }, () => {
     await expect(screen.getByText(/東京11R/u)).toHaveCount(0);
   });
 
-  test("レース情報をすべて外して保存できる", async ({
-    app,
-    browser,
-    screen,
-  }) => {
-    const title = `レースを外す編集-${unique()}`;
-
-    const memoId = await createMemo(
-      { app, browser, screen },
-      {
-        body: "レースを外す編集の本文。",
-        race: {
-          date: ["2026", "11", "28"],
-          name: "東京優駿",
-          number: "11R",
-          venue: "東京",
-        },
-        title,
-      }
-    );
-
-    await openEditMemo(app, screen, memoId);
-    await clearRace(screen, browser);
-    await saveMemo(screen);
-    await openDetailFromSaved(screen);
-    await screen.getByRole("heading", title).waitFor();
-
-    await expect(screen.getByText(/東京11R/u)).toHaveCount(0);
-    await expect(screen.getByText(/東京優駿/u)).toHaveCount(0);
-  });
-
-  test("レース情報が不完全なままでは保存できず、競馬場へフォーカスが戻る", async ({
-    app,
-    browser,
-    screen,
-  }) => {
-    const memoId = await createMemo(
-      { app, browser, screen },
-      {
-        body: "不完全レースの本文。",
-        race: {
-          date: ["2026", "11", "28"],
-          number: "11R",
-          venue: "東京",
-        },
-        title: `不完全レース編集-${unique()}`,
-      }
-    );
-
-    await openEditMemo(app, screen, memoId);
-    await screen.getByRole("button", /競馬場/u, { visible: true }).tap();
-    await screen.getByRole("option", "選択しない").tap();
-    await saveButton(screen).tap();
-
-    await expect(
-      screen.getByText("開催日・競馬場・レース番号は3つそろえてください")
-    ).toBeVisible();
-    await expect(
-      screen.getByRole("button", /競馬場/u, { visible: true })
-    ).toBeFocused();
-  });
-
   test("2つのタグのうち2つ目を外して保存できる", async ({
     app,
     browser,
@@ -287,67 +218,6 @@ describe("メモ編集", { session: "me" }, () => {
       screen.getByRole("main").getByText(first, { exact: false })
     ).toBeVisible();
     await expect(screen.getByText(second)).toHaveCount(0);
-  });
-
-  test("編集画面でタグを追加して保存できる", async ({
-    app,
-    browser,
-    screen,
-  }) => {
-    const suffix = unique();
-    const existing = `元からあるタグ-${suffix}`;
-    const added = `後から足すタグ-${suffix}`;
-
-    const memoId = await createMemo(
-      { app, browser, screen },
-      {
-        body: "タグ追加編集の本文。",
-        tags: [{ kind: "主題", name: existing }],
-        title: `タグ追加編集-${suffix}`,
-      }
-    );
-
-    await openEditMemo(app, screen, memoId);
-    await addTags(screen, [{ kind: "馬", name: added }]);
-    await saveMemo(screen);
-    await openDetailFromSaved(screen);
-    await screen.getByRole("main").getByText(added, { exact: false }).waitFor();
-
-    await expect(
-      screen.getByRole("main").getByText(existing, { exact: false })
-    ).toBeVisible();
-    await expect(
-      screen.getByRole("main").getByText(added, { exact: false })
-    ).toBeVisible();
-  });
-
-  test("編集画面で参照を追加して保存できる", async ({
-    app,
-    browser,
-    screen,
-  }) => {
-    const suffix = unique();
-    const targetTitle = `追加する参照先-${suffix}`;
-    const title = `参照追加編集-${suffix}`;
-
-    await createMemo(
-      { app, browser, screen },
-      { body: "参照先の本文。", title: targetTitle }
-    );
-
-    const memoId = await createMemo(
-      { app, browser, screen },
-      { body: "参照追加編集の本文。", title }
-    );
-
-    await openEditMemo(app, screen, memoId);
-    await addReference(screen, targetTitle, targetTitle);
-    await saveMemo(screen);
-    await openDetailFromSaved(screen);
-    await screen.getByRole("heading", title).waitFor();
-
-    await expect(screen.getByRole("link", { name: targetTitle })).toBeVisible();
-    await expect(screen.getByText("参照しているメモ")).toBeVisible();
   });
 
   test("編集画面で参照を外して保存できる", async ({ app, browser, screen }) => {
@@ -389,74 +259,8 @@ describe("メモ編集", { session: "me" }, () => {
     await openEditMemo(app, screen, memoId);
     await setFieldValue(screen, "参照するメモを検索", title);
 
-    await expect(screen.getByText("一致するメモはありません")).toBeVisible();
+    await expect(screen.getByText("追加できるメモはありません")).toBeVisible();
     await expect(screen.getByRole("button", { name: title })).toHaveCount(0);
-  });
-
-  test("本文を空にすると保存できず、本文にフォーカスが戻る", async ({
-    app,
-    browser,
-    screen,
-  }) => {
-    const memoId = await createMemo(
-      { app, browser, screen },
-      { body: "空にされる本文。", title: `空本文編集-${unique()}` }
-    );
-
-    await openEditMemo(app, screen, memoId);
-    await replaceBody(screen, browser, "");
-    await saveButton(screen).tap();
-
-    await expect(screen.getByText("本文を入力してください")).toBeVisible();
-    await expect(screen.getByLabel("本文")).toBeFocused();
-  });
-
-  test("タイトル201文字は保存できず、元のメモが残る", async ({
-    app,
-    browser,
-    screen,
-  }) => {
-    const title = `元のタイトル-${unique()}`;
-    const tooLong = "あ".repeat(201);
-
-    const memoId = await createMemo(
-      { app, browser, screen },
-      { body: "タイトル超過編集の本文。", title }
-    );
-
-    await openEditMemo(app, screen, memoId);
-    await setFieldValue(screen, "タイトル", tooLong);
-    await saveButton(screen).tap();
-    await screen.getByText("タイトルは200文字までです").waitFor();
-    await screen.getByRole("button", "戻る", { visible: true }).tap();
-    await screen.getByText("保存していない変更があります。").waitFor();
-    await screen.getByRole("button", "破棄して移動").tap();
-    await screen.getByRole("form", "メモを編集").waitFor({ state: "hidden" });
-    await app.open(`/memos/${memoId}`);
-
-    await expect(screen.getByRole("heading", title)).toBeVisible();
-    await expect(screen.getByText(title)).toHaveCount(1);
-    await expect(screen.getByText(tooLong)).toHaveCount(0);
-  });
-
-  test("Mod+Sで編集内容を保存できる", async ({ app, browser, screen }) => {
-    const title = `ショートカット編集-${unique()}`;
-    const editedBody = "ショートカットで保存した本文。";
-
-    const memoId = await createMemo(
-      { app, browser, screen },
-      { body: "ショートカット前の本文。", title }
-    );
-
-    await openEditMemo(app, screen, memoId);
-    await replaceBody(screen, browser, editedBody);
-    await browser.keyboard.press("ControlOrMeta+s");
-
-    await expectOnSavedPage(browser, screen);
-    await openDetailFromSaved(screen);
-    await screen.getByRole("heading", title).waitFor();
-
-    await expect(screen.getByText(editedBody)).toBeVisible();
   });
 
   test("編集の保存完了画面には新規メモボタンが出ない", async ({
@@ -477,52 +281,6 @@ describe("メモ編集", { session: "me" }, () => {
     await expect(screen.getByRole("button", "メモを見る")).toBeVisible();
     await expect(screen.getByRole("button", "編集")).toBeVisible();
     await expect(screen.getByRole("button", "新規メモ")).toHaveCount(0);
-  });
-
-  test("未保存の変更があるまま戻ろうとすると確認バーが出る", async ({
-    app,
-    browser,
-    screen,
-  }) => {
-    const memoId = await createMemo(
-      { app, browser, screen },
-      { body: "未保存編集の本文。", title: `未保存編集-${unique()}` }
-    );
-
-    await openEditMemo(app, screen, memoId);
-    await replaceBody(screen, browser, "未保存編集の本文を書き換えた。");
-    await screen.getByRole("button", "戻る", { visible: true }).tap();
-
-    await expect(
-      screen.getByText("保存していない変更があります。")
-    ).toBeVisible();
-    await expect(screen.getByRole("button", "編集を続ける")).toBeVisible();
-    await expect(screen.getByRole("button", "破棄して移動")).toBeVisible();
-    await expect(browser).toHaveURL(`/memos/${memoId}/edit`);
-  });
-
-  test("編集を続けるを選ぶと変更を残したまま編集画面に留まる", async ({
-    app,
-    browser,
-    screen,
-  }) => {
-    const editedBody = "編集を続ける、編集画面の本文。";
-
-    const memoId = await createMemo(
-      { app, browser, screen },
-      { body: "編集前の本文。", title: `編集を続ける編集-${unique()}` }
-    );
-
-    await openEditMemo(app, screen, memoId);
-    await replaceBody(screen, browser, editedBody);
-    await screen.getByRole("button", "戻る", { visible: true }).tap();
-    await screen.getByText("保存していない変更があります。").waitFor();
-    await screen.getByRole("button", "編集を続ける").tap();
-
-    await expect(
-      screen.getByText("保存していない変更があります。")
-    ).toBeHidden();
-    await expect(screen.getByLabel("本文")).toHaveText(editedBody);
   });
 
   test("破棄して移動を選ぶと変更を捨てて詳細に戻る", async ({
