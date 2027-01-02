@@ -2,8 +2,8 @@ import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { MarkdownEditor, MarkdownEditorFallback } from ".";
-import { MobileToolbarFallback } from "./fallback";
+import { MarkdownEditor, MarkdownEditorFallback } from "..";
+import { MobileToolbarFallback } from "../fallback";
 import {
   buttonVisual,
   clearEditor,
@@ -13,12 +13,12 @@ import {
   renderEditor,
   selectAllInEditor,
   transparentColor,
-} from "./test-helpers";
-import { BlockMenu } from "./toolbar/block-menu";
-import { MoreMenu } from "./toolbar/more-menu";
-import { TableMenu } from "./toolbar/table-menu";
-import { MORE_MENU_ITEMS } from "./toolbar/toolbar-items";
-import { defaultToolbarState } from "./toolbar/toolbar-state";
+} from "../test-helpers";
+import { BlockMenu } from "./block-menu";
+import { MoreMenu } from "./more-menu";
+import { TableMenu } from "./table-menu";
+import { MORE_MENU_ITEMS } from "./toolbar-items";
+import { defaultToolbarState } from "./toolbar-state";
 
 afterEach(() => {
   vi.restoreAllMocks();
