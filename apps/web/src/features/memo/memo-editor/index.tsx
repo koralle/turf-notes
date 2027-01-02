@@ -883,6 +883,7 @@ const useIsWide = (rootRef: RefObject<HTMLElement | null>) => {
       const observer = new ResizeObserver(onStoreChange);
       const node = rootRef.current;
 
+      /* v8 ignore if -- @preserve root 要素がまだ無い間は observe しない（型を満たすためだけの分岐） */
       if (node !== null) {
         observer.observe(node);
       }
