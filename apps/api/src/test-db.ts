@@ -12,7 +12,7 @@ import {
   verifications,
 } from "@turf-notes/db/schema";
 import { getTableName } from "drizzle-orm";
-import { afterAll } from "vite-plus/test";
+import { afterAll, vi } from "vite-plus/test";
 
 /**
  * テストは実物の libSQL を使う（モック DB は使わない）。
@@ -30,6 +30,11 @@ export const testDb = createDb({ url });
 afterAll(() => {
   testDb.$client.close();
 });
+
+/** Date だけを固定する。libSQL クライアントのタイマーは止めない。 */
+export const freezeDate = (now: number): void => {
+  vi.useFakeTimers({ now, toFake: ["Date"] });
+};
 
 /**
  * `resetTestDb` が空にするテーブル。子から先に並べる（外部キーが有効なので順序が要る）。

@@ -18,7 +18,7 @@ export const getAuthMethods = async (db: AppDb): Promise<AuthMethods> => {
   const passkeyRows = await db.select({ total: count() }).from(passkeys);
 
   return {
-    hasPasskey: (passkeyRows[0]?.total ?? 0) > 0,
+    hasPasskey: passkeyRows.some((row) => row.total > 0),
     passwordSignInEnabled: userRows[0]?.passwordSignInEnabled ?? true,
   };
 };
@@ -40,7 +40,7 @@ export const setPasswordSignIn = async (
       .from(passkeys)
       .where(eq(passkeys.userId, userId));
 
-    const hasPasskey = (rows[0]?.total ?? 0) > 0;
+    const hasPasskey = rows.some((row) => row.total > 0);
 
     if (!canSetPasswordSignIn({ hasPasskey, nextEnabled: enabled })) {
       return { kind: "no-passkey" };

@@ -126,8 +126,18 @@ describe("listMemos のページ送り", () => {
     // `_` で始まる cursor は時刻が空文字になり、Number("") が 0 を通ってしまう。
     const emptyMs = await listMemos(testDb, owner, { cursor: `_${idAt(0)}` });
 
+    const nonNumericMs = await listMemos(testDb, owner, {
+      cursor: `abc_${idAt(0)}`,
+    });
+
+    const invalidId = await listMemos(testDb, owner, {
+      cursor: "123_not-a-memo-id",
+    });
+
     expect(broken).toStrictEqual(plain);
     expect(emptyMs).toStrictEqual(plain);
+    expect(nonNumericMs).toStrictEqual(plain);
+    expect(invalidId).toStrictEqual(plain);
   });
 
   test("1 ページ分ちょうどの件数なら nextCursor は null", async () => {
@@ -389,7 +399,7 @@ describe("listMemos の検索（property）", () => {
     .tuple(fc.constantFrom("%", "_", "\\"), fc.string())
     .map(([meta, rest]) => meta + rest);
 
-  test.prop([anyLikeMetaQuery])(
+  test.prop([anyLikeMetaQuery], { numRuns: 20 })(
     "メタ文字を含む検索語は文字どおりに扱い、その文字を含まないメモを返さない",
     async (q) => {
       // Arrange

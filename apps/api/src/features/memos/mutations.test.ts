@@ -4,9 +4,9 @@ import { memos, tags, users } from "@turf-notes/db/schema";
 import { memoId, userId } from "@turf-notes/domain";
 import type { MemoId } from "@turf-notes/domain";
 import { eq } from "drizzle-orm";
-import { beforeEach, describe, expect } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, vi } from "vite-plus/test";
 
-import { resetTestDb, testDb } from "../../test-db";
+import { freezeDate, resetTestDb, testDb } from "../../test-db";
 import { createMemo, softDeleteMemo, updateMemo } from "./mutations";
 import { getMemoDetail } from "./queries";
 
@@ -70,6 +70,10 @@ beforeEach(async () => {
     { email: "owner@example.com", id: owner, name: "Owner" },
     { email: "stranger@example.com", id: stranger, name: "Stranger" },
   ]);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe("updateMemo", () => {
@@ -186,12 +190,12 @@ describe("createMemo", () => {
 
 describe("updateMemo の更新日時", () => {
   test("保存すると更新日時が進み、詳細に返る", async () => {
+    const createdAt = Date.parse("2020-01-01T00:00:00Z");
+    const savedAt = createdAt + 60_000;
+    freezeDate(createdAt);
+
     const id = await createOk({ body: "最初の本文" });
-    const past = new Date(1_700_000_000_000);
-    await testDb
-      .update(memos)
-      .set({ createdAt: past, updatedAt: past })
-      .where(eq(memos.id, id));
+    vi.setSystemTime(savedAt);
 
     await expect(
       updateMemo(testDb, owner, { body: "直した本文", id, version: 0 })
@@ -203,8 +207,8 @@ describe("updateMemo の更新日時", () => {
       throw new Error("更新したメモの詳細が見つからない");
     }
 
-    expect(detail.createdAt).toBe(past.getTime());
-    expect(detail.updatedAt).toBeGreaterThan(past.getTime());
+    expect(detail.createdAt).toBe(createdAt);
+    expect(detail.updatedAt).toBe(savedAt);
   });
 });
 

@@ -538,7 +538,7 @@ describe("新規メモ作成", { session: "me" }, () => {
     );
   });
 
-  test("タグが20個を超えると保存できない", async ({ screen }) => {
+  test("タグが20個を超えると保存できない", async ({ browser, screen }) => {
     const suffix = unique();
 
     const hashtags = Array.from(
@@ -546,7 +546,7 @@ describe("新規メモ作成", { session: "me" }, () => {
       (_, index) => `#t${suffix}a${index + 1}`
     ).join(" ");
 
-    await screen.getByLabel("本文").pressSequentially(`${hashtags} 本文。`);
+    await replaceBody(screen, browser, `${hashtags} 本文。`);
     await addTags(screen, [{ kind: "主題", name: `追加タグ-${suffix}` }]);
     await saveButton(screen).tap();
 

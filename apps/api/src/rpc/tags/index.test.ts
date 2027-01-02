@@ -1,14 +1,10 @@
 import { createRouterClient } from "@orpc/server";
-import {
-  memos as memoTable,
-  memoTags as memoTagTable,
-} from "@turf-notes/db/schema";
-import type { MemoId } from "@turf-notes/domain";
+import { memos as memoTable } from "@turf-notes/db/schema";
 import { eq } from "drizzle-orm";
-import { expect } from "vite-plus/test";
+import { afterEach, expect, vi } from "vite-plus/test";
 
 import { test } from "../../api.fixture";
-import { testDb } from "../../test-db";
+import { freezeDate, testDb } from "../../test-db";
 import type { RouterKit } from "../base";
 import { createMemosRouter } from "../memos";
 import { createTagsRouter } from "./index";
@@ -18,6 +14,10 @@ const memosOf = (kit: RouterKit, headers: Headers) =>
 
 const tagsOf = (kit: RouterKit, headers: Headers) =>
   createRouterClient(createTagsRouter(kit), { context: { headers } });
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 test("メモを削除するとタグの件数が減る", async ({ kit, ownerHeaders }) => {
   const memos = memosOf(kit, ownerHeaders);
@@ -35,18 +35,14 @@ test("メモを削除するとタグの件数が減る", async ({ kit, ownerHead
   await expect(countOf()).resolves.toBe(0);
 });
 
-/** 付与日時を固定する。時刻の経過を待たずに「動かないこと」を確かめるため。 */
-const pinAddedAt = async (id: MemoId, at: number): Promise<void> => {
-  await testDb
-    .update(memoTagTable)
-    .set({ addedAt: new Date(at) })
-    .where(eq(memoTagTable.memoId, id));
-};
-
 test("lastUsedAt はメモの作成日時ではなく、タグを付けた日時になる", async ({
   kit,
   ownerHeaders,
 }) => {
+  const memoCreatedAt = Date.parse("2020-01-01T00:00:00Z");
+  const taggedAt = memoCreatedAt + 600_000;
+  freezeDate(taggedAt);
+
   const memos = memosOf(kit, ownerHeaders);
   const tags = tagsOf(kit, ownerHeaders);
 
@@ -66,23 +62,21 @@ test("lastUsedAt はメモの作成日時ではなく、タグを付けた日時
   });
 
   // 昔に書いたメモに今タグを付けても、付与日時は「付けた時刻」になる。
-  const memoCreatedAt = Date.now() - 600_000;
   await testDb
     .update(memoTable)
     .set({ createdAt: new Date(memoCreatedAt) })
     .where(eq(memoTable.id, id));
 
-  expect((await findTag())?.lastUsedAt ?? 0).toBeGreaterThan(memoCreatedAt);
+  await expect(findTag()).resolves.toMatchObject({ lastUsedAt: taggedAt });
 
   // 保存し直しても、付いていたタグの付与日時は動かない。
-  const pinnedAt = Date.parse("2026-03-01T12:00:00+09:00");
-  await pinAddedAt(id, pinnedAt);
+  freezeDate(taggedAt + 600_000);
 
   const { version } = await memos.detail({ id });
   await memos.update({ body: "書き直しただけ", id, tagIds: [tag.id], version });
 
   await expect(findTag()).resolves.toMatchObject({
-    lastUsedAt: pinnedAt,
+    lastUsedAt: taggedAt,
     memoCount: 1,
   });
 });
@@ -91,6 +85,9 @@ test("付け直すと付与日時が上がり、メモを消すと残った日�
   kit,
   ownerHeaders,
 }) => {
+  const pinnedAt = Date.parse("2020-01-01T00:00:00Z");
+  freezeDate(pinnedAt);
+
   const memos = memosOf(kit, ownerHeaders);
   const tags = tagsOf(kit, ownerHeaders);
 
@@ -101,8 +98,7 @@ test("付け直すと付与日時が上がり、メモを消すと残った日�
     tagIds: [tag.id],
   });
 
-  const pinnedAt = Date.parse("2026-03-01T12:00:00+09:00");
-  await pinAddedAt(id, pinnedAt);
+  freezeDate(pinnedAt + 60_000);
 
   const findTag = async () =>
     (await tags.list()).find((item) => item.id === tag.id);
@@ -112,7 +108,9 @@ test("付け直すと付与日時が上がり、メモを消すと残った日�
     tagIds: [tag.id],
   });
 
-  expect((await findTag())?.lastUsedAt ?? 0).toBeGreaterThan(pinnedAt);
+  await expect(findTag()).resolves.toMatchObject({
+    lastUsedAt: pinnedAt + 60_000,
+  });
 
   await memos.delete({ id: second.id });
 

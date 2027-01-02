@@ -190,6 +190,7 @@ export const listMemos = async (
       exists(tagged)
     );
 
+    /* v8 ignore else -- @preserve or() は引数が 3 つあり必ず SQL を返す（型を満たすためだけの分岐） */
     if (search !== undefined) {
       conditions.push(search);
     }
@@ -223,6 +224,7 @@ export const listMemos = async (
       and(eq(memos.createdAt, cursorDate), lt(memos.id, decoded.id))
     );
 
+    /* v8 ignore else -- @preserve or() は引数が 2 つあり必ず SQL を返す（型を満たすためだけの分岐） */
     if (keyset !== undefined) {
       conditions.push(keyset);
     }
@@ -283,6 +285,11 @@ export const getMemoDetail = async (
 
   const [summary] = await decorate(db, [row]);
 
+  /* v8 ignore if -- @preserve decorate は渡した行と同じ件数の要約を返す（型を満たすためだけの分岐） */
+  if (summary === undefined) {
+    throw new Error("memo summary was not built");
+  }
+
   const linkRows = await db
     .select({ id: memos.id, title: memos.title, body: memos.body })
     .from(memoLinks)
@@ -298,17 +305,7 @@ export const getMemoDetail = async (
     .orderBy(desc(memos.createdAt));
 
   return {
-    ...(summary ?? {
-      id: row.id,
-      title: row.title,
-      heading: headingOf(row.title, row.body),
-      excerpt: excerptOf(row.body),
-      createdAt: row.createdAt.getTime(),
-      updatedAt: row.updatedAt.getTime(),
-      race: toRace(row),
-      tags: [],
-      linkCount: 0,
-    }),
+    ...summary,
     body: row.body,
     version: row.version,
     links: toRefs(linkRows),

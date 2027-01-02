@@ -1,10 +1,10 @@
 import { rateLimits } from "@turf-notes/db/schema";
 import { eq } from "drizzle-orm";
-import { describe, expect } from "vite-plus/test";
+import { afterEach, describe, expect, vi } from "vite-plus/test";
 
 import { baseURL, password, secret, test } from "../api.fixture";
 import type { createApp } from "../app";
-import { testDb } from "../test-db";
+import { freezeDate, testDb } from "../test-db";
 import { createAuth } from "./create-auth";
 
 type App = ReturnType<typeof createApp>;
@@ -35,6 +35,10 @@ const sendTimes = async (app: App, ip: string, times: number) => {
 };
 
 describe("レートリミット", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   test("x-forwarded-for を変えても cf-connecting-ip で 60 秒に 5 回までに制限する", async ({
     app,
   }) => {
@@ -80,6 +84,9 @@ describe("レートリミット", () => {
 
   test("60 秒経過すると枠がリセットされる", async ({ app }) => {
     const ip = "203.0.113.14";
+    const startedAt = Date.parse("2020-01-01T00:00:00Z");
+    freezeDate(startedAt);
+
     const first = await signIn(app, ip, "198.51.100.1");
     expect(first.status).toBe(401);
 
@@ -91,8 +98,10 @@ describe("レートリミット", () => {
 
     await testDb
       .update(rateLimits)
-      .set({ count: 5, lastRequest: Date.now() - 61_000 })
+      .set({ count: 5, lastRequest: startedAt })
       .where(eq(rateLimits.id, row.id));
+
+    vi.setSystemTime(startedAt + 61_000);
 
     const reset = await signIn(app, ip, "198.51.100.2");
     expect(reset.status).toBe(401);

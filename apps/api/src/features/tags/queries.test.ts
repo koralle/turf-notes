@@ -203,6 +203,45 @@ describe("updateTag", () => {
         .where(eq(tags.id, foreign.id))
     ).resolves.toStrictEqual([{ name: "他人の馬" }]);
   });
+
+  test("確認と更新の間に正規化形が重なるタグができたら name-conflict", async () => {
+    const tag = await createTag(testDb, owner, "ソダシ", "horse");
+
+    await testDb.$client.execute(`
+      create trigger test_tag_conflict before update on tags
+      begin
+        insert into tags (user_id, kind, name, normalized_name)
+        values (new.user_id, new.kind, new.name, new.normalized_name);
+      end
+    `);
+
+    try {
+      await expect(
+        updateTag(testDb, owner, tag.id, "展開", "theme")
+      ).resolves.toStrictEqual({ kind: "name-conflict" });
+    } finally {
+      await testDb.$client.execute("drop trigger if exists test_tag_conflict");
+    }
+  });
+
+  test("一意制約以外の DB エラーはそのまま投げる", async () => {
+    const tag = await createTag(testDb, owner, "ソダシ", "horse");
+
+    await testDb.$client.execute(`
+      create trigger test_tag_failure before update on tags
+      begin
+        select raise(abort, 'boom');
+      end
+    `);
+
+    try {
+      await expect(
+        updateTag(testDb, owner, tag.id, "展開", "theme")
+      ).rejects.toThrow("Failed query");
+    } finally {
+      await testDb.$client.execute("drop trigger if exists test_tag_failure");
+    }
+  });
 });
 
 // 存在しないタグの id。
