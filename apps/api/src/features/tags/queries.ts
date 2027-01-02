@@ -78,6 +78,7 @@ export const createTag = async (
 
   const [row] = rows;
 
+  /* v8 ignore if -- @preserve onConflictDoNothing の直後なので同じ正規化名の行は必ずある（同時削除の競合を除く） */
   if (row === undefined) {
     throw new Error("tag insert failed");
   }
@@ -142,6 +143,7 @@ export const updateTag = async (
 
     const [row] = updated;
 
+    /* v8 ignore if -- @preserve own の確認直後に消えるのは同時削除の競合だけ */
     if (row === undefined) {
       return { kind: "not-found" };
     }
@@ -152,11 +154,15 @@ export const updateTag = async (
     };
   } catch (error) {
     // 先の確認と更新の間に別の保存が割り込むと一意制約に当たる。それも conflict として返す。
-    if (
-      error instanceof Error &&
-      error.message.includes("UNIQUE constraint failed")
-    ) {
-      return { kind: "name-conflict" };
+    // Drizzle はドライバの例外を cause に包むので、原因の鎖を辿って一意制約違反かを見る。
+    let current: unknown = error;
+
+    while (current instanceof Error) {
+      if (current.message.includes("UNIQUE constraint failed")) {
+        return { kind: "name-conflict" };
+      }
+
+      current = current.cause;
     }
 
     throw error;

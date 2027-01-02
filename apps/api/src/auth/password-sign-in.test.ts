@@ -85,4 +85,22 @@ describe("パスワードサインインのゲート", () => {
       await response.json();
     }
   );
+
+  test("email が無い body はゲートを通り、Better Auth が拒否する", async ({
+    app,
+  }) => {
+    ipCounter += 1;
+
+    const response = await app.request(`${baseURL}/api/auth/sign-in/email`, {
+      body: JSON.stringify({ password }),
+      headers: {
+        "cf-connecting-ip": `198.51.100.${ipCounter}`,
+        "content-type": json,
+      },
+      method: "POST",
+    });
+
+    expect(response.status).toBe(400);
+    await response.json();
+  });
 });
