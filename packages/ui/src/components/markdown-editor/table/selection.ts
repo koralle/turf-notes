@@ -2,7 +2,14 @@ import type { Editor } from "@tiptap/react";
 
 const TABLE_CELL_TYPES = new Set(["tableCell", "tableHeader"]);
 
-export const resolveSelectionPos = (editor: Editor, pos: number): number => {
+export type SelectionPosEditor = Pick<Editor, "state">;
+
+export type TableCellEditor = Pick<Editor, "state" | "view">;
+
+export const resolveSelectionPos = (
+  editor: SelectionPosEditor,
+  pos: number
+): number => {
   const $pos = editor.state.doc.resolve(pos);
 
   if ($pos.parent.inlineContent) {
@@ -20,7 +27,9 @@ export const resolveSelectionPos = (editor: Editor, pos: number): number => {
   return pos;
 };
 
-export const cellOfSelection = (editor: Editor): HTMLElement | null => {
+export const cellOfSelection = (
+  editor: TableCellEditor
+): HTMLElement | null => {
   const { $from } = editor.state.selection;
 
   for (let { depth } = $from; depth > 0; depth -= 1) {

@@ -11,17 +11,19 @@ const keepFocus = (event: { preventDefault: () => void }) => {
   event.preventDefault();
 };
 
+export interface LinkButtonProps {
+  readonly className: string;
+  readonly isActive: boolean;
+  readonly isDisabled: boolean;
+  readonly onOpenLink: (trigger: Element | null) => void;
+}
+
 export const LinkButton = ({
   className,
   isActive,
   isDisabled,
   onOpenLink,
-}: {
-  className: string;
-  isActive: boolean;
-  isDisabled: boolean;
-  onOpenLink: (trigger: Element | null) => void;
-}) => {
+}: LinkButtonProps) => {
   const ref = useRef<HTMLButtonElement>(null);
 
   return (

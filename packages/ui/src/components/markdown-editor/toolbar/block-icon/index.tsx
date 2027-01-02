@@ -2,7 +2,11 @@ import { Heading1, Heading2, Heading3, Pilcrow } from "lucide-react";
 
 import type { BlockType } from "../block-type";
 
-export const BlockIcon = ({ blockType }: { blockType: BlockType }) => {
+export interface BlockIconProps {
+  readonly blockType: BlockType;
+}
+
+export const BlockIcon = ({ blockType }: BlockIconProps) => {
   if (blockType === "paragraph") {
     return <Pilcrow aria-hidden="true" size={18} />;
   }

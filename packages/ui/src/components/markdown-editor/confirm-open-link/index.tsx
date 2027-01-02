@@ -2,15 +2,17 @@ import { memo } from "react";
 
 import { ConfirmDialog } from "../../confirm-dialog";
 
+export interface ConfirmOpenLinkDialogProps {
+  readonly isOpen: boolean;
+  readonly onCancel: () => void;
+  readonly onConfirm: () => void;
+}
+
 const ConfirmOpenLinkDialogBase = ({
   isOpen,
   onCancel,
   onConfirm,
-}: {
-  isOpen: boolean;
-  onCancel: () => void;
-  onConfirm: () => void;
-}) => (
+}: ConfirmOpenLinkDialogProps) => (
   <ConfirmDialog
     action={onConfirm}
     confirmLabel="別タブで開く"

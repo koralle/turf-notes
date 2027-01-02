@@ -13,6 +13,18 @@ const keepFocus = (event: { preventDefault: () => void }) => {
   event.preventDefault();
 };
 
+export interface LinkPillProps {
+  readonly editor: Editor;
+  readonly getReferencedVirtualElement: NonNullable<
+    BubbleMenuProps["getReferencedVirtualElement"]
+  >;
+  readonly onEdit: () => void;
+  readonly onOpen: () => void;
+  readonly onRemove: () => void;
+  readonly pillElementRef: RefObject<HTMLDivElement | null>;
+  readonly shouldShow: NonNullable<BubbleMenuProps["shouldShow"]>;
+}
+
 const LinkPillBase = ({
   editor,
   getReferencedVirtualElement,
@@ -21,17 +33,7 @@ const LinkPillBase = ({
   onRemove,
   pillElementRef,
   shouldShow,
-}: {
-  editor: Editor;
-  getReferencedVirtualElement: NonNullable<
-    BubbleMenuProps["getReferencedVirtualElement"]
-  >;
-  onEdit: () => void;
-  onOpen: () => void;
-  onRemove: () => void;
-  pillElementRef: RefObject<HTMLDivElement | null>;
-  shouldShow: NonNullable<BubbleMenuProps["shouldShow"]>;
-}) => (
+}: LinkPillProps) => (
   <BubbleMenu
     className={linkPill}
     editor={editor}

@@ -1,3 +1,12 @@
+import type { TableMenuActionId } from "../../table/table-actions";
+import type { BooleanToolbarKey } from "../toolbar-state";
+
+export interface TableMenuItem {
+  readonly disabledKey: BooleanToolbarKey;
+  readonly id: TableMenuActionId;
+  readonly label: string;
+}
+
 export const TABLE_MENU_ITEMS = [
   {
     id: "add-row-before",
@@ -17,4 +26,4 @@ export const TABLE_MENU_ITEMS = [
     disabledKey: "canAddColumnAfter",
   },
   { id: "delete-column", label: "列を削除", disabledKey: "canDeleteColumn" },
-] as const;
+] as const satisfies readonly TableMenuItem[];

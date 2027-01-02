@@ -25,6 +25,15 @@ import { runTableContextAction } from "../table-commands";
 
 const noRestoreFocus = () => null;
 
+export interface TableContextMenuProps {
+  readonly control: TableContextMenuControl;
+  readonly editor: Editor;
+  readonly locked: boolean;
+  readonly onRequestDeleteTable: () => void;
+  readonly onRun: (command: () => void) => void;
+  readonly state: ToolbarState;
+}
+
 const TableContextMenuBase = ({
   control,
   editor,
@@ -32,14 +41,7 @@ const TableContextMenuBase = ({
   onRequestDeleteTable,
   onRun,
   state,
-}: {
-  control: TableContextMenuControl;
-  editor: Editor;
-  locked: boolean;
-  onRequestDeleteTable: () => void;
-  onRun: (command: () => void) => void;
-  state: ToolbarState;
-}) => {
+}: TableContextMenuProps) => {
   const { closeMenu, closeOnOpenChange, getTargetRect, menu, triggerRef } =
     control;
 

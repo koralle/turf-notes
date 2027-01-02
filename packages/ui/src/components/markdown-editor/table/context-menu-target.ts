@@ -1,18 +1,18 @@
-import type { Editor } from "@tiptap/react";
 import type { ContextMenuEvent } from "react-aria/useContextMenu";
 
+import type { TableCellEditor } from "./selection";
 import { cellOfSelection } from "./selection";
 
-export interface ContextMenuTarget {
+export type ContextMenuTarget = Readonly<{
   cell: HTMLElement;
   clientX: number;
   clientY: number;
   insideSelection: boolean;
-}
+}>;
 
 /** 右クリック位置（キーボード経路では選択セル）からメニューの起点セルと座標を決める。 */
 export const resolveContextMenuTarget = (
-  editor: Editor,
+  editor: TableCellEditor,
   event: ContextMenuEvent,
   fromKeyboard: boolean
 ): ContextMenuTarget | null => {

@@ -25,6 +25,17 @@ import { runBlockMenuAction } from "./commands";
 import { BLOCK_MENU_ITEMS } from "./items";
 import { blockChevron } from "./styles";
 
+export interface BlockMenuProps {
+  readonly ariaLabel?: string | undefined;
+  readonly children: ReactNode;
+  readonly className: string;
+  readonly editor: Editor | null;
+  readonly locked: boolean;
+  readonly onRun: (command: () => void) => void;
+  readonly state: ToolbarState;
+  readonly tooltipLabel: string;
+}
+
 export const BlockMenu = ({
   ariaLabel,
   children,
@@ -34,16 +45,7 @@ export const BlockMenu = ({
   onRun,
   state,
   tooltipLabel,
-}: {
-  ariaLabel?: string | undefined;
-  children: ReactNode;
-  className: string;
-  editor: Editor | null;
-  locked: boolean;
-  onRun: (command: () => void) => void;
-  state: ToolbarState;
-  tooltipLabel: string;
-}) => {
+}: BlockMenuProps) => {
   const { onOpenChange, runAction } = useMenuFocusRestore(editor);
   const activeId = blockMenuId(state.blockType);
 

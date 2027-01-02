@@ -1,8 +1,10 @@
 import type { Editor } from "@tiptap/react";
 
+export type LinkAnchorEditor = Pick<Editor, "view">;
+
 /** クリック位置にあるリンク要素を返す。テキスト端の余白クリックも拾う。 */
 export const findAnchorAtEvent = (
-  editor: Editor,
+  editor: LinkAnchorEditor,
   event: MouseEvent
 ): HTMLAnchorElement | null => {
   const { dom } = editor.view;
@@ -31,7 +33,7 @@ export const findAnchorAtEvent = (
 
 /** キャレット位置から対応するリンク要素を返す。 */
 export const findAnchorAtCaret = (
-  editor: Editor,
+  editor: LinkAnchorEditor,
   from: number
 ): HTMLAnchorElement | null => {
   try {

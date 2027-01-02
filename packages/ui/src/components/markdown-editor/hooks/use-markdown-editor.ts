@@ -1,11 +1,17 @@
+import type { Editor } from "@tiptap/react";
 import { useEditor } from "@tiptap/react";
 import { useEffect, useMemo, useState } from "react";
 
 import { editorAttributesOf } from "../editor-attributes";
 import { markdownEditorExtensions } from "../extensions";
 import type { MarkdownEditorProps } from "../markdown-editor";
+import type { CompositionHandlers } from "./use-composition";
 import { useComposition } from "./use-composition";
 import { useEditorValueSync } from "./use-editor-value-sync";
+
+export interface MarkdownEditorController extends CompositionHandlers {
+  readonly editor: Editor | null;
+}
 
 /**
  * エディタの生成と、属性・編集可能状態・外部 value の同期を組み立てる。
@@ -19,7 +25,7 @@ export const useMarkdownEditor = ({
   onChange,
   placeholder,
   value,
-}: MarkdownEditorProps) => {
+}: MarkdownEditorProps): MarkdownEditorController => {
   // 初期値はマウント時に固定する。外部値は setContent で同期するので、ここは変化させない。
   // oxlint-disable-next-line react/hook-use-state -- 初期値だけを持つ state で setter は使わない
   const [initialContent] = useState(value);

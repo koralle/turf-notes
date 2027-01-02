@@ -6,21 +6,25 @@ export type BlockMenuId = (typeof BLOCK_MENU_IDS)[number];
 
 export type BlockType = BlockMenuId | "heading";
 
-const BLOCK_LABELS: Record<BlockType, string> = {
+const BLOCK_LABELS = {
   h1: "見出し1",
   h2: "見出し2",
   h3: "見出し3",
   heading: "見出し",
   paragraph: "本文",
-};
+} as const satisfies Record<BlockType, string>;
 
-export const blockLabel = (blockType: BlockType): string =>
+export type BlockLabel = (typeof BLOCK_LABELS)[BlockType];
+
+export const blockLabel = (blockType: BlockType): BlockLabel =>
   BLOCK_LABELS[blockType];
 
 export const blockMenuId = (blockType: BlockType): BlockMenuId | null =>
   blockType === "heading" ? null : blockType;
 
-const blockNodeOf = (editor: Editor) => {
+type BlockTypeEditor = Pick<Editor, "state">;
+
+const blockNodeOf = (editor: BlockTypeEditor) => {
   const { selection } = editor.state;
   const { $from } = selection;
 
@@ -40,7 +44,7 @@ const blockNodeOf = (editor: Editor) => {
 };
 
 /** 全体選択でも本文の先頭ブロックになり、編集中の見出し段を正しく返す。 */
-export const blockTypeOf = (editor: Editor): BlockType => {
+export const blockTypeOf = (editor: BlockTypeEditor): BlockType => {
   const node = blockNodeOf(editor);
 
   if (node?.type.name !== "heading") {

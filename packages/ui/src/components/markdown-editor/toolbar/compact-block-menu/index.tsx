@@ -1,22 +1,20 @@
-import type { Editor } from "@tiptap/react";
-
 import { BlockIcon } from "../block-icon";
+import type { BlockMenuProps } from "../block-menu";
 import { BlockMenu } from "../block-menu";
 import { blockLabel } from "../block-type";
-import type { ToolbarState } from "../toolbar-state";
 import { mobileBlockTrigger } from "./styles";
+
+export type CompactBlockMenuProps = Pick<
+  BlockMenuProps,
+  "editor" | "locked" | "onRun" | "state"
+>;
 
 export const CompactBlockMenu = ({
   editor,
   locked,
   onRun,
   state,
-}: {
-  editor: Editor | null;
-  locked: boolean;
-  onRun: (command: () => void) => void;
-  state: ToolbarState;
-}) => {
+}: CompactBlockMenuProps) => {
   const label = `見出しレベル: ${blockLabel(state.blockType)}`;
 
   return (

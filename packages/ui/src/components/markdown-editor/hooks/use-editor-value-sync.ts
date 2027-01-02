@@ -3,6 +3,17 @@ import { startTransition, useCallback, useRef } from "react";
 
 import type { MarkdownEditorProps } from "../markdown-editor";
 
+type MarkdownValueEditor = Pick<
+  Editor,
+  "commands" | "getMarkdown" | "isDestroyed" | "view"
+>;
+
+export interface EditorValueSync {
+  readonly applyPendingValue: (editor: MarkdownValueEditor) => void;
+  readonly onUpdate: (payload: { editor: MarkdownValueEditor }) => void;
+  readonly syncValue: (editor: MarkdownValueEditor, nextValue: string) => void;
+}
+
 /**
  * 外部 value とエディタの同期、および編集結果の親への通知を担う。
  * 自分の編集の反響を emittedValuesRef で見分け、外部からの差し替えと区別する。
@@ -10,14 +21,14 @@ import type { MarkdownEditorProps } from "../markdown-editor";
 export const useEditorValueSync = ({
   onChange,
   value,
-}: Pick<MarkdownEditorProps, "onChange" | "value">) => {
+}: Pick<MarkdownEditorProps, "onChange" | "value">): EditorValueSync => {
   const lastValueRef = useRef(value);
   // startTransition で遅れて戻ってくる古い onChange の値も「自分の編集の反響」として無視する。
   const emittedValuesRef = useRef<Set<string>>(new Set());
   const pendingValueRef = useRef<string | null>(null);
 
   const onUpdate = useCallback(
-    ({ editor: current }: { editor: Editor }) => {
+    ({ editor: current }: { editor: MarkdownValueEditor }) => {
       if (onChange === undefined) {
         return;
       }
@@ -47,39 +58,42 @@ export const useEditorValueSync = ({
     [onChange]
   );
 
-  const syncValue = useCallback((editor: Editor, nextValue: string) => {
-    if (lastValueRef.current === nextValue) {
-      return;
-    }
+  const syncValue = useCallback(
+    (editor: MarkdownValueEditor, nextValue: string) => {
+      if (lastValueRef.current === nextValue) {
+        return;
+      }
 
-    lastValueRef.current = nextValue;
+      lastValueRef.current = nextValue;
 
-    if (emittedValuesRef.current.delete(nextValue)) {
+      if (emittedValuesRef.current.delete(nextValue)) {
+        pendingValueRef.current = null;
+
+        return;
+      }
+
+      emittedValuesRef.current.clear();
       pendingValueRef.current = null;
 
-      return;
-    }
+      if (editor.view.composing) {
+        pendingValueRef.current = nextValue;
 
-    emittedValuesRef.current.clear();
-    pendingValueRef.current = null;
+        return;
+      }
 
-    if (editor.view.composing) {
-      pendingValueRef.current = nextValue;
+      if (editor.getMarkdown() === nextValue) {
+        return;
+      }
 
-      return;
-    }
+      editor.commands.setContent(nextValue, {
+        contentType: "markdown",
+        emitUpdate: false,
+      });
+    },
+    []
+  );
 
-    if (editor.getMarkdown() === nextValue) {
-      return;
-    }
-
-    editor.commands.setContent(nextValue, {
-      contentType: "markdown",
-      emitUpdate: false,
-    });
-  }, []);
-
-  const applyPendingValue = useCallback((editor: Editor) => {
+  const applyPendingValue = useCallback((editor: MarkdownValueEditor) => {
     if (editor.isDestroyed || editor.view.composing) {
       return;
     }

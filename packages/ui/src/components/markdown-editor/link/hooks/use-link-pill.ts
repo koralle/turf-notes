@@ -8,6 +8,18 @@ import type { LinkEditorState, LinkInfo, LinkPillState } from "../types";
 import { useLinkPillCaret } from "./use-link-pill-caret";
 import { useLinkPillEvents } from "./use-link-pill-events";
 
+export interface LinkPillControl {
+  readonly getReferencedVirtualElement: NonNullable<
+    BubbleMenuProps["getReferencedVirtualElement"]
+  >;
+  readonly hidePill: () => void;
+  readonly linkPillRef: RefObject<LinkPillState | null>;
+  readonly openPillLink: () => void;
+  readonly pillElementRef: RefObject<HTMLDivElement | null>;
+  readonly removePillLink: () => void;
+  readonly shouldShow: NonNullable<BubbleMenuProps["shouldShow"]>;
+}
+
 /** リンク小バーの表示・位置計算・外側操作でのクローズを担う。表示状態は ref と plugin 制御に一本化する。 */
 export const useLinkPill = ({
   confirmOpen,
@@ -17,7 +29,7 @@ export const useLinkPill = ({
   confirmOpen: (href: string) => void;
   editor: Editor | null;
   linkEditorRef: RefObject<LinkEditorState | null>;
-}) => {
+}): LinkPillControl => {
   const linkPillRef = useRef<LinkPillState | null>(null);
   const pillElementRef = useRef<HTMLDivElement | null>(null);
 

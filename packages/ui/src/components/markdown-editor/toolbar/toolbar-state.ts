@@ -1,6 +1,8 @@
+import type { ReadonlyDeep } from "type-fest";
+
 import type { BlockType } from "./block-type";
 
-export interface ToolbarState {
+export type ToolbarState = ReadonlyDeep<{
   blockType: BlockType;
   blockquote: boolean;
   bold: boolean;
@@ -23,7 +25,13 @@ export interface ToolbarState {
   link: boolean;
   orderedList: boolean;
   strike: boolean;
-}
+}>;
+
+export type BooleanToolbarKey = {
+  [Key in keyof ToolbarState]-?: ToolbarState[Key] extends boolean
+    ? Key
+    : never;
+}[keyof ToolbarState];
 
 /** editor 生成前のツールバー表示。本文の段落で、すべての操作が無効。 */
 export const defaultToolbarState: ToolbarState = {

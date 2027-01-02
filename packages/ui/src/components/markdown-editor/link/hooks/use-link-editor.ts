@@ -12,6 +12,18 @@ import { useLinkEditorActions } from "./use-link-editor-actions";
 import { useLinkEditorShortcut } from "./use-link-editor-shortcut";
 import { useLinkEditorState } from "./use-link-editor-state";
 
+export interface LinkEditorControl {
+  readonly applyLinkEditor: (input: string) => void;
+  readonly cancelLinkEditor: () => void;
+  readonly editPillLink: () => void;
+  readonly handlePopoverOpenChange: (isOpen: boolean) => void;
+  readonly linkEditor: LinkEditorState | null;
+  readonly openEditorLink: (input: string) => void;
+  readonly openLinkEditorForSelection: (trigger?: Element | null) => void;
+  readonly popoverTriggerRef: RefObject<Element | null>;
+  readonly removeLinkEditor: () => void;
+}
+
 interface LinkEditorControlsParams {
   confirmOpen: (href: string) => void;
   editor: Editor | null;
@@ -27,7 +39,7 @@ export const useLinkEditor = ({
   hidePill,
   linkEditorRef,
   linkPillRef,
-}: LinkEditorControlsParams) => {
+}: LinkEditorControlsParams): LinkEditorControl => {
   const { finishLinkEditor, linkEditor, openLinkEditor, popoverTriggerRef } =
     useLinkEditorState(linkEditorRef);
 

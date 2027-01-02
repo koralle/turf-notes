@@ -8,6 +8,16 @@ const keepFocus = (event: { preventDefault: () => void }) => {
   event.preventDefault();
 };
 
+export interface IconToggleButtonProps {
+  readonly children: ReactNode;
+  readonly className?: string | undefined;
+  readonly isDisabled: boolean;
+  readonly isSelected: boolean;
+  readonly label: string;
+  readonly onPress: () => void;
+  readonly shortcut: string;
+}
+
 export const IconToggleButton = ({
   children,
   className = toolbarButton,
@@ -16,15 +26,7 @@ export const IconToggleButton = ({
   label,
   onPress,
   shortcut,
-}: {
-  children: ReactNode;
-  className?: string;
-  isDisabled: boolean;
-  isSelected: boolean;
-  label: string;
-  onPress: () => void;
-  shortcut: string;
-}) => (
+}: IconToggleButtonProps) => (
   <ToolbarTooltip label={label} shortcut={shortcut}>
     <ToggleButton
       aria-label={label}

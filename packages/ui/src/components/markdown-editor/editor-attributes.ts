@@ -1,3 +1,20 @@
+import type { SetOptional } from "type-fest";
+
+interface EditorAttributeMap {
+  "aria-describedby": string;
+  "aria-disabled": string;
+  "aria-invalid": string;
+  "aria-label": string;
+  "aria-placeholder": string;
+  "data-placeholder": string;
+  id: string;
+}
+
+export type EditorAttributes = SetOptional<
+  EditorAttributeMap,
+  Exclude<keyof EditorAttributeMap, "aria-label">
+>;
+
 export const editorAttributesOf = ({
   ariaDescribedBy,
   ariaLabel,
@@ -12,10 +29,8 @@ export const editorAttributesOf = ({
   error: string | undefined;
   id: string | undefined;
   placeholder: string | undefined;
-}) => {
-  const attributes: Record<string, string> = {};
-
-  attributes["aria-label"] = ariaLabel;
+}): EditorAttributes => {
+  const attributes: EditorAttributes = { "aria-label": ariaLabel };
 
   if (ariaDescribedBy !== undefined) {
     attributes["aria-describedby"] = ariaDescribedBy;
@@ -30,7 +45,7 @@ export const editorAttributesOf = ({
   }
 
   if (id !== undefined) {
-    attributes["id"] = id;
+    attributes.id = id;
   }
 
   if (placeholder !== undefined && placeholder !== "") {

@@ -3,7 +3,12 @@ import { getMarkRange } from "@tiptap/react";
 
 import type { LinkInfo } from "./types";
 
-export const findLinkAt = (editor: Editor, pos: number): LinkInfo | null => {
+export type LinkLookupEditor = Pick<Editor, "schema" | "state">;
+
+export const findLinkAt = (
+  editor: LinkLookupEditor,
+  pos: number
+): LinkInfo | null => {
   const linkType = editor.schema.marks["link"];
 
   if (!linkType) {

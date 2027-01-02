@@ -7,6 +7,16 @@ import { useToolbarState } from "../hooks/use-toolbar-state";
 import { ImeBadge } from "../ime-badge";
 import { isToolbarLocked, runEditorCommand } from "../toolbar-guards";
 
+export interface EditorControlsProps {
+  readonly disabled: boolean;
+  readonly editor: Editor;
+  readonly isComposing: boolean;
+  readonly mobileToolbarContainer?: HTMLElement | null | undefined;
+  readonly onOpenLink: (trigger: Element | null) => void;
+  readonly onRequestDeleteTable: () => void;
+  readonly tableMenu: TableContextMenuControl;
+}
+
 const EditorControlsBase = ({
   disabled,
   editor,
@@ -15,15 +25,7 @@ const EditorControlsBase = ({
   onOpenLink,
   onRequestDeleteTable,
   tableMenu,
-}: {
-  disabled: boolean;
-  editor: Editor;
-  isComposing: boolean;
-  mobileToolbarContainer?: HTMLElement | null | undefined;
-  onOpenLink: (trigger: Element | null) => void;
-  onRequestDeleteTable: () => void;
-  tableMenu: TableContextMenuControl;
-}) => {
+}: EditorControlsProps) => {
   const state = useToolbarState(editor);
   const locked = isToolbarLocked(editor, disabled, isComposing);
   const imeBadgeNode = isComposing && !disabled ? <ImeBadge /> : null;

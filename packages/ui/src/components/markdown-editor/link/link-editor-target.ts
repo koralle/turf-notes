@@ -1,10 +1,9 @@
-import type { Editor } from "@tiptap/react";
-
+import type { LinkLookupEditor } from "./find-link";
 import { findLinkAt } from "./find-link";
 import type { LinkEditorState, LinkPillState } from "./types";
 
 export const linkEditorStateForSelection = (
-  editor: Editor
+  editor: LinkLookupEditor
 ): LinkEditorState => {
   const { doc, selection } = editor.state;
   const selectionRange = { from: selection.from, to: selection.to };
@@ -33,7 +32,7 @@ export const linkEditorStateForSelection = (
 };
 
 export const linkEditorStateForBar = (
-  editor: Editor,
+  editor: LinkLookupEditor,
   bar: LinkPillState
 ): LinkEditorState => {
   const { selection } = editor.state;

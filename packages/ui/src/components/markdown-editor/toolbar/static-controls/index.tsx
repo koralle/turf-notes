@@ -1,3 +1,4 @@
+import type { MarkdownEditorFallbackContentProps } from "../../fallback/content";
 import { EditorControlsView } from "../controls-view";
 import { MobileToolbar } from "../mobile-toolbar";
 import { defaultToolbarState } from "../toolbar-state";
@@ -19,11 +20,14 @@ const staticToolbarProps: ToolbarCommonProps = {
 };
 
 /** エディタ生成前でも、実物と同じ無効状態のツールバーを描く。 */
+export type StaticEditorControlsProps = Pick<
+  MarkdownEditorFallbackContentProps,
+  "mobileToolbarContainer"
+>;
+
 export const StaticEditorControls = ({
   mobileToolbarContainer,
-}: {
-  mobileToolbarContainer?: HTMLElement | null | undefined;
-}) => (
+}: StaticEditorControlsProps) => (
   <EditorControlsView
     {...staticToolbarProps}
     mobileToolbarContainer={mobileToolbarContainer}

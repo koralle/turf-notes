@@ -18,6 +18,16 @@ import {
 
 const noRestoreFocus = () => null;
 
+export interface LinkEditorPopoverProps {
+  readonly linkEditor: LinkEditorState;
+  readonly onApply: (url: string) => void;
+  readonly onCancel: () => void;
+  readonly onOpen: (url: string) => void;
+  readonly onOpenChange: (isOpen: boolean) => void;
+  readonly onRemove: () => void;
+  readonly triggerRef: RefObject<Element | null>;
+}
+
 const LinkEditorPopoverBase = ({
   linkEditor,
   onApply,
@@ -26,15 +36,7 @@ const LinkEditorPopoverBase = ({
   onOpenChange,
   onRemove,
   triggerRef,
-}: {
-  linkEditor: LinkEditorState;
-  onApply: (url: string) => void;
-  onCancel: () => void;
-  onOpen: (url: string) => void;
-  onOpenChange: (isOpen: boolean) => void;
-  onRemove: () => void;
-  triggerRef: RefObject<Element | null>;
-}) => {
+}: LinkEditorPopoverProps) => {
   const inputId = useId();
   const errorId = useId();
   const [url, setUrl] = useState(linkEditor.href);

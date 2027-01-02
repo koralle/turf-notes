@@ -8,6 +8,15 @@ const keepFocus = (event: { preventDefault: () => void }) => {
   event.preventDefault();
 };
 
+export interface IconActionButtonProps {
+  readonly children: ReactNode;
+  readonly className?: string | undefined;
+  readonly isDisabled: boolean;
+  readonly label: string;
+  readonly onPress: () => void;
+  readonly shortcut: string;
+}
+
 export const IconActionButton = ({
   children,
   className = toolbarButton,
@@ -15,14 +24,7 @@ export const IconActionButton = ({
   label,
   onPress,
   shortcut,
-}: {
-  children: ReactNode;
-  className?: string;
-  isDisabled: boolean;
-  label: string;
-  onPress: () => void;
-  shortcut: string;
-}) => (
+}: IconActionButtonProps) => (
   <ToolbarTooltip label={label} shortcut={shortcut}>
     <AriaButton
       aria-label={label}

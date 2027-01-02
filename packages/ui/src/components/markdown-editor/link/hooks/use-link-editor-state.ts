@@ -3,10 +3,20 @@ import { useCallback, useRef, useState } from "react";
 
 import type { LinkEditorState } from "../types";
 
+export interface LinkEditorStateControl {
+  readonly finishLinkEditor: () => void;
+  readonly linkEditor: LinkEditorState | null;
+  readonly openLinkEditor: (
+    next: LinkEditorState,
+    trigger: Element | null
+  ) => void;
+  readonly popoverTriggerRef: RefObject<Element | null>;
+}
+
 /** Popover の表示状態と起点要素を保持する。 */
 export const useLinkEditorState = (
   linkEditorRef: RefObject<LinkEditorState | null>
-) => {
+): LinkEditorStateControl => {
   const [linkEditor, setLinkEditor] = useState<LinkEditorState | null>(null);
   const popoverTriggerRef = useRef<Element | null>(null);
 

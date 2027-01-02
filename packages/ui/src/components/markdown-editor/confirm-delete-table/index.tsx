@@ -3,15 +3,17 @@ import { memo } from "react";
 
 import { ConfirmDialog } from "../../confirm-dialog";
 
+export interface ConfirmDeleteTableDialogProps {
+  readonly editor: Editor;
+  readonly isOpen: boolean;
+  readonly onOpenChange: (isOpen: boolean) => void;
+}
+
 const ConfirmDeleteTableDialogBase = ({
   editor,
   isOpen,
   onOpenChange,
-}: {
-  editor: Editor;
-  isOpen: boolean;
-  onOpenChange: (isOpen: boolean) => void;
-}) => (
+}: ConfirmDeleteTableDialogProps) => (
   <ConfirmDialog
     action={() => {
       editor.chain().deleteTable().run();

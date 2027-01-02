@@ -5,15 +5,19 @@ import { memo } from "react";
 
 import { contentArea, contentShell } from "./styles";
 
+export interface EditorContentAreaProps {
+  readonly contextMenuProps: HTMLAttributes<HTMLElement>;
+  readonly editor: Editor;
+  readonly onContextMenuCapture: (
+    event: ReactMouseEvent<HTMLDivElement>
+  ) => void;
+}
+
 const EditorContentAreaBase = ({
-  editor,
   contextMenuProps,
+  editor,
   onContextMenuCapture,
-}: {
-  editor: Editor;
-  contextMenuProps: HTMLAttributes<HTMLElement>;
-  onContextMenuCapture: (event: ReactMouseEvent<HTMLDivElement>) => void;
-}) => (
+}: EditorContentAreaProps) => (
   <div
     className={contentShell}
     {...contextMenuProps}

@@ -2,8 +2,10 @@ import type { Editor } from "@tiptap/react";
 
 import type { LinkRange } from "./types";
 
+export type SelectionRestoreEditor = Pick<Editor, "commands">;
+
 export const restoreSelection = (
-  editor: Editor,
+  editor: SelectionRestoreEditor,
   selection: LinkRange
 ): void => {
   editor.commands.setTextSelection({

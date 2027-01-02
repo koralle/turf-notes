@@ -5,6 +5,11 @@ import { PcToolbar } from "../pc-toolbar";
 import type { ToolbarCommonProps } from "../types";
 import { mountMobileToolbar } from "./mount-mobile-toolbar";
 
+export interface EditorControlsViewProps extends ToolbarCommonProps {
+  readonly mobileToolbarContainer?: HTMLElement | null | undefined;
+  readonly tableMenu?: TableContextMenuControl | undefined;
+}
+
 export const EditorControlsView = ({
   editor,
   imeBadge,
@@ -15,10 +20,7 @@ export const EditorControlsView = ({
   onRun,
   state,
   tableMenu,
-}: ToolbarCommonProps & {
-  mobileToolbarContainer?: HTMLElement | null | undefined;
-  tableMenu?: TableContextMenuControl | undefined;
-}) => {
+}: EditorControlsViewProps) => {
   const toolbarProps = {
     editor,
     imeBadge,

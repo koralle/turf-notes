@@ -38,6 +38,7 @@
     "markdown-it": "catalog:ui",
     "react-aria": "3.54.0",
     "react-aria-components": "catalog:ui",
+    "type-fest": "catalog:typescript",
     "valibot": "catalog:validation"
   },
   "devDependencies": {

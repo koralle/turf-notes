@@ -15,14 +15,24 @@ import type { TableContextMenuState } from "./use-context-menu-state";
 import { useContextMenuState } from "./use-context-menu-state";
 
 export interface TableContextMenuControl {
-  closeMenu: (restoreFocus: boolean) => void;
-  closeOnOpenChange: (isOpen: boolean) => void;
-  getTargetRect: () => DOMRect | null;
-  menu: TableContextMenuState | null;
-  triggerRef: RefObject<Element | null>;
+  readonly closeMenu: (restoreFocus: boolean) => void;
+  readonly closeOnOpenChange: (isOpen: boolean) => void;
+  readonly getTargetRect: () => DOMRect | null;
+  readonly menu: TableContextMenuState | null;
+  readonly triggerRef: RefObject<Element | null>;
 }
 
-export const useTableContextMenu = (editor: Editor | null) => {
+export interface TableContextMenuBindings {
+  readonly contextMenuProps: HTMLAttributes<HTMLElement>;
+  readonly control: TableContextMenuControl;
+  readonly handleContextMenuCapture: (
+    event: ReactMouseEvent<HTMLDivElement>
+  ) => void;
+}
+
+export const useTableContextMenu = (
+  editor: Editor | null
+): TableContextMenuBindings => {
   const {
     closeMenu,
     closeOnOpenChange,

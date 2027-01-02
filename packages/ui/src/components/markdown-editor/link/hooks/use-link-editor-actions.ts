@@ -9,6 +9,17 @@ import {
 import { normalizeLinkUrl } from "../normalize-link-url";
 import type { LinkEditorState } from "../types";
 
+type LinkEditorActionEditor = Pick<
+  Editor,
+  "chain" | "commands" | "isDestroyed" | "schema" | "state" | "view"
+>;
+
+export interface LinkEditorActions {
+  readonly applyLinkEditor: (input: string) => void;
+  readonly openEditorLink: (input: string) => void;
+  readonly removeLinkEditor: () => void;
+}
+
 /** リンク編集 Popover の適用・解除・別タブで開く操作を担う。 */
 export const useLinkEditorActions = ({
   confirmOpen,
@@ -17,10 +28,10 @@ export const useLinkEditorActions = ({
   linkEditorRef,
 }: {
   confirmOpen: (href: string) => void;
-  editor: Editor | null;
+  editor: LinkEditorActionEditor | null;
   finishLinkEditor: () => void;
   linkEditorRef: RefObject<LinkEditorState | null>;
-}) => {
+}): LinkEditorActions => {
   const applyLinkEditor = useCallback(
     (input: string) => {
       const { current } = linkEditorRef;

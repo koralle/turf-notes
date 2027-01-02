@@ -1,13 +1,26 @@
 import type { Editor } from "@tiptap/react";
+import type { RefObject } from "react";
 import { startTransition, useCallback, useRef, useState } from "react";
+import type { ReadonlyDeep } from "type-fest";
 
-export interface TableContextMenuState {
+export type TableContextMenuState = ReadonlyDeep<{
   x: number;
   y: number;
+}>;
+
+export interface ContextMenuStateControl {
+  readonly closeMenu: (restoreFocus: boolean) => void;
+  readonly closeOnOpenChange: (isOpen: boolean) => void;
+  readonly getTargetRect: () => DOMRect | null;
+  readonly menu: TableContextMenuState | null;
+  readonly openMenu: (x: number, y: number) => void;
+  readonly triggerRef: RefObject<Element | null>;
 }
 
 /** 表の右クリックメニューの表示状態と、フォーカス復帰を含む開閉を担う。 */
-export const useContextMenuState = (editor: Editor | null) => {
+export const useContextMenuState = (
+  editor: Editor | null
+): ContextMenuStateControl => {
   const [menu, setMenu] = useState<TableContextMenuState | null>(null);
   const triggerRef = useRef<Element | null>(null);
 

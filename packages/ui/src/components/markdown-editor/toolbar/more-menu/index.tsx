@@ -21,6 +21,15 @@ import type { ToolbarState } from "../toolbar-state";
 import { ToolbarTooltip } from "../tooltip";
 import { moreItemChecked } from "./checked";
 import { runMoreMenuAction } from "./commands";
+import type { MoreMenuItem } from "./items";
+
+export interface MoreMenuProps {
+  readonly editor: Editor | null;
+  readonly items: readonly MoreMenuItem[];
+  readonly locked: boolean;
+  readonly onRun: (command: () => void) => void;
+  readonly state: ToolbarState;
+}
 
 export const MoreMenu = ({
   editor,
@@ -28,13 +37,7 @@ export const MoreMenu = ({
   locked,
   onRun,
   state,
-}: {
-  editor: Editor | null;
-  items: readonly { id: string; label: string }[];
-  locked: boolean;
-  onRun: (command: () => void) => void;
-  state: ToolbarState;
-}) => {
+}: MoreMenuProps) => {
   const { onOpenChange, runAction } = useMenuFocusRestore(editor);
 
   return (

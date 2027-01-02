@@ -1,4 +1,5 @@
 import { root } from "../styles";
+import type { MarkdownEditorFallbackContentProps } from "./content";
 import { MarkdownEditorFallbackContent } from "./content";
 
 export { StaticMobileToolbar as MobileToolbarFallback } from "../toolbar/static-controls";
@@ -8,11 +9,7 @@ export const MarkdownEditorFallback = ({
   mobileToolbarContainer,
   placeholder,
   value,
-}: {
-  mobileToolbarContainer?: HTMLElement | null | undefined;
-  placeholder?: string | undefined;
-  value?: string | undefined;
-}) => (
+}: MarkdownEditorFallbackContentProps) => (
   <div aria-busy="true" className={root}>
     <MarkdownEditorFallbackContent
       mobileToolbarContainer={mobileToolbarContainer}

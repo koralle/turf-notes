@@ -1057,6 +1057,9 @@ importers:
       react-aria-components:
         specifier: catalog:ui
         version: 1.23.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      type-fest:
+        specifier: catalog:typescript
+        version: 6.0.3
       valibot:
         specifier: catalog:validation
         version: 1.6.0(typescript@7.1.2)

@@ -1,11 +1,17 @@
 import type { Editor } from "@tiptap/react";
 
+import type { AllowedLinkUrl } from "./allowed-url";
 import type { LinkEditorState } from "./types";
 
+export type LinkMutationEditor = Pick<
+  Editor,
+  "chain" | "commands" | "schema" | "state" | "view"
+>;
+
 export const applyLinkToSelection = (
-  editor: Editor,
+  editor: LinkMutationEditor,
   state: LinkEditorState,
-  url: string
+  url: AllowedLinkUrl
 ): void => {
   if (state.range.from === state.range.to) {
     editor
@@ -32,7 +38,7 @@ export const applyLinkToSelection = (
 };
 
 export const removeLinkFromSelection = (
-  editor: Editor,
+  editor: LinkMutationEditor,
   state: LinkEditorState
 ): boolean => {
   const linkType = editor.schema.marks["link"];

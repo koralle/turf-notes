@@ -1,12 +1,7 @@
-import type { ToolbarState } from "../toolbar-state";
+import type { BooleanToolbarKey, ToolbarState } from "../toolbar-state";
+import type { MoreMenuId } from "./items";
 
-type BooleanToolbarKey = {
-  [Key in keyof ToolbarState]-?: ToolbarState[Key] extends boolean
-    ? Key
-    : never;
-}[keyof ToolbarState];
-
-const CHECKED_STATE_KEYS = new Map<string, BooleanToolbarKey>([
+const CHECKED_STATE_KEYS = new Map<MoreMenuId, BooleanToolbarKey>([
   ["blockquote", "blockquote"],
   ["codeBlock", "codeBlock"],
   ["inlineCode", "code"],
@@ -15,7 +10,10 @@ const CHECKED_STATE_KEYS = new Map<string, BooleanToolbarKey>([
   ["strike", "strike"],
 ]);
 
-export const moreItemChecked = (state: ToolbarState, id: string): boolean => {
+export const moreItemChecked = (
+  state: ToolbarState,
+  id: MoreMenuId
+): boolean => {
   const key = CHECKED_STATE_KEYS.get(id);
 
   return key === undefined ? false : state[key];

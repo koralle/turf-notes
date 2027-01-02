@@ -25,19 +25,21 @@ import { ToolbarTooltip } from "../tooltip";
 import { TABLE_MENU_ITEMS } from "./items";
 import { tableContextButton } from "./styles";
 
+export interface TableMenuProps {
+  readonly editor: Editor | null;
+  readonly locked: boolean;
+  readonly onRequestDeleteTable: () => void;
+  readonly onRun: (command: () => void) => void;
+  readonly state: ToolbarState;
+}
+
 export const TableMenu = ({
   editor,
   locked,
   onRequestDeleteTable,
   onRun,
   state,
-}: {
-  editor: Editor | null;
-  locked: boolean;
-  onRequestDeleteTable: () => void;
-  onRun: (command: () => void) => void;
-  state: ToolbarState;
-}) => {
+}: TableMenuProps) => {
   const { onOpenChange, runAction } = useMenuFocusRestore(editor);
 
   return (
