@@ -46,6 +46,14 @@ const config: KnipConfig = {
       // vpx で実行するスクリプト（knip は vpx を entry と見なさない）
       entry: ["scripts/*.ts"],
     },
+    "packages/ui": {
+      // vitest.mutate.config.ts は mutator の --config からだけ読む。
+      entry: ["vitest.mutate.config.ts"],
+      ignoreDependencies: [
+        // エージェントが `pnpm --filter @turf-notes/ui exec mutator` で回す CLI。
+        "@mizchi/mutator",
+      ],
+    },
     "packages/domain": {
       vitest: { config: ["vitest.config.ts"] },
       // fast-check 本体は @fast-check/vitest 経由で使うので、直接は import しない。

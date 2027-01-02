@@ -1,7 +1,11 @@
 import { fc, test } from "@fast-check/vitest";
 import { describe, expect } from "vite-plus/test";
 
-import { linkTargetForSelection } from "./link-editor-target";
+import {
+  linkEditorStateForBarTarget,
+  linkEditorStateForSelectionTarget,
+  linkTargetForSelection,
+} from "./link-editor-target";
 import type { LinkInfo } from "./types";
 
 const anySelection = fc.record({
@@ -43,6 +47,55 @@ describe("linkTargetForSelection", () => {
           };
 
       expect(linkTargetForSelection(selection, info)).toStrictEqual(expected);
+    }
+  );
+});
+
+describe("linkEditorStateForBarTarget", () => {
+  test.prop([
+    anySelection,
+    fc.record({ id: fc.string() }),
+    fc.record({
+      from: fc.integer({ max: 1000, min: 0 }),
+      href: fc.string(),
+      to: fc.integer({ max: 1000, min: 0 }),
+    }),
+  ])("小バーのリンク範囲と現在の選択を保持する", (selection, doc, bar) => {
+    expect(linkEditorStateForBarTarget(selection, doc, bar)).toStrictEqual({
+      existing: true,
+      href: bar.href,
+      range: { from: bar.from, to: bar.to },
+      savedDoc: doc,
+      selection: { from: selection.from, to: selection.to },
+    });
+  });
+});
+
+describe("linkEditorStateForSelectionTarget", () => {
+  test.prop([anySelection, anyLinkInfo, fc.record({ id: fc.string() })])(
+    "リンク情報と選択から Popover の初期状態を作る",
+    (selection, info, doc) => {
+      expect(
+        linkEditorStateForSelectionTarget(selection, info, doc)
+      ).toStrictEqual({
+        ...linkTargetForSelection(selection, info),
+        savedDoc: doc,
+        selection: { from: selection.from, to: selection.to },
+      });
+    }
+  );
+
+  test.prop([
+    fc.integer({ max: 500, min: 0 }),
+    fc.integer({ max: 500, min: 1 }),
+  ])(
+    "リンクの両端と同じ位置を含む選択は既存リンクとして扱う",
+    (from, length) => {
+      const to = from + length;
+      const selection = { empty: false, from, to };
+      const info = { from, href: "https://example.com", to };
+
+      expect(linkTargetForSelection(selection, info).existing).toBe(true);
     }
   );
 });

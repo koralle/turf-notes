@@ -44,7 +44,9 @@ describe("recordEmittedValue", () => {
       const snapshot = [...before.emitted];
       const after = recordEmittedValue(before, next);
 
-      expect(after.emitted.size).toBeLessThanOrEqual(100);
+      const expectedSize = Math.min(new Set([...values, next]).size, 100);
+
+      expect(after.emitted.size).toBe(expectedSize);
       expect(after.emitted.has(next)).toBe(true);
       expect([...before.emitted]).toStrictEqual(snapshot);
     }
@@ -226,6 +228,35 @@ describe("consumePendingValue", () => {
           : { type: "set-content", value: pending };
 
       expect(transition.action).toStrictEqual(expected);
+    }
+  );
+
+  test("101件目を積むと最古の記録を落として100件に保つ", () => {
+    const values = Array.from({ length: 101 }, (_, index) => `v${index}`);
+    const state = replayEmitted(values);
+
+    expect(state.emitted.size).toBe(100);
+    expect(state.emitted.has("v0")).toBe(false);
+    expect(state.emitted.has("v100")).toBe(true);
+  });
+
+  test.prop([fc.string()])(
+    "保留値と本文が同じなら setContent を指示しない",
+    (value) => {
+      const state: ValueSyncState = {
+        emitted: new Set(),
+        lastValue: "last",
+        pending: value,
+      };
+
+      const transition = consumePendingValue(state, {
+        composing: false,
+        isDestroyed: false,
+        readMarkdown: () => value,
+      });
+
+      expect(transition.action.type).toBe("none");
+      expect(transition.state.pending).toBeNull();
     }
   );
 });

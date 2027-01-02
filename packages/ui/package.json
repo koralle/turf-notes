@@ -43,6 +43,7 @@
   },
   "devDependencies": {
     "@fast-check/vitest": "catalog:test",
+    "@mizchi/mutator": "catalog:test",
     "@pandacss/dev": "catalog:ui",
     "@pandacss/preset-base": "catalog:ui",
     "@pandacss/preset-panda": "catalog:ui",

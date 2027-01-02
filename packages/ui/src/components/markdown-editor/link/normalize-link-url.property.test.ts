@@ -48,3 +48,22 @@ describe("normalizeLinkUrl", () => {
     expect(normalizeLinkUrl("   \n")).toBeNull();
   });
 });
+
+describe("normalizeLinkUrl のスキーム判定", () => {
+  test("大文字のスキームも許可し、元の表記を残す", () => {
+    expect(normalizeLinkUrl("HTTP://example.com")).toBe("HTTP://example.com");
+    expect(isAllowedLinkUrl("HTTPS://example.com")).toBe(true);
+  });
+
+  test("Unicode の case folding で一致する文字も許可する", () => {
+    expect(isAllowedLinkUrl("httpſ://example.com")).toBe(true);
+    expect(normalizeLinkUrl("httpſ://example.com")).toBe("httpſ://example.com");
+  });
+
+  test("先頭以外のスキームは解釈しない", () => {
+    expect(isAllowedLinkUrl("x http://example.com")).toBe(false);
+    expect(normalizeLinkUrl("x http://example.com")).toBe(
+      "https://x http://example.com"
+    );
+  });
+});

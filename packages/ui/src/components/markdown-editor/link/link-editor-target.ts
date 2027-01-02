@@ -1,11 +1,6 @@
 import type { LinkLookupEditor } from "./find-link";
 import { findLinkAt } from "./find-link";
-import type {
-  LinkEditorState,
-  LinkInfo,
-  LinkPillState,
-  LinkRange,
-} from "./types";
+import type { LinkEditorState, LinkInfo, LinkRange } from "./types";
 
 type SelectionLike = Readonly<{
   empty: boolean;
@@ -18,6 +13,14 @@ export type SelectionLinkTarget = Readonly<{
   href: string;
   range: LinkRange;
 }>;
+
+type LinkBarTarget = Readonly<{
+  from: number;
+  href: string;
+  to: number;
+}>;
+
+type SavedDocument = LinkEditorState["savedDoc"];
 
 const linkCoversSelection = (
   info: LinkInfo | null,
@@ -41,29 +44,39 @@ export const linkTargetForSelection = (
     : { existing: false, href: "", range: selectionRange };
 };
 
+export const linkEditorStateForSelectionTarget = (
+  selection: SelectionLike,
+  info: LinkInfo | null,
+  doc: SavedDocument
+): LinkEditorState => ({
+  ...linkTargetForSelection(selection, info),
+  savedDoc: doc,
+  selection: { from: selection.from, to: selection.to },
+});
+
+export const linkEditorStateForBarTarget = (
+  selection: SelectionLike,
+  doc: SavedDocument,
+  bar: LinkBarTarget
+): LinkEditorState => ({
+  existing: true,
+  href: bar.href,
+  range: { from: bar.from, to: bar.to },
+  savedDoc: doc,
+  selection: { from: selection.from, to: selection.to },
+});
+
 export const linkEditorStateForSelection = (
   editor: LinkLookupEditor
-): LinkEditorState => {
-  const { doc, selection } = editor.state;
-
-  return {
-    ...linkTargetForSelection(selection, findLinkAt(editor, selection.from)),
-    savedDoc: doc,
-    selection: { from: selection.from, to: selection.to },
-  };
-};
+): LinkEditorState =>
+  linkEditorStateForSelectionTarget(
+    editor.state.selection,
+    findLinkAt(editor, editor.state.selection.from),
+    editor.state.doc
+  );
 
 export const linkEditorStateForBar = (
   editor: LinkLookupEditor,
-  bar: LinkPillState
-): LinkEditorState => {
-  const { selection } = editor.state;
-
-  return {
-    existing: true,
-    href: bar.href,
-    range: { from: bar.from, to: bar.to },
-    savedDoc: editor.state.doc,
-    selection: { from: selection.from, to: selection.to },
-  };
-};
+  bar: LinkBarTarget
+): LinkEditorState =>
+  linkEditorStateForBarTarget(editor.state.selection, editor.state.doc, bar);

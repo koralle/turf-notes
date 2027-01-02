@@ -1,12 +1,13 @@
 import { fc, test } from "@fast-check/vitest";
 import { describe, expect } from "vite-plus/test";
 
-import type { BlockType } from "./block-type";
+import type { BlockType, BlockTypeSelection } from "./block-type";
 import {
   BLOCK_MENU_IDS,
   blockLabel,
   blockMenuId,
   blockTypeFrom,
+  blockTypeOfSelection,
 } from "./block-type";
 
 const allBlockTypes = fc.constantFrom<BlockType>(
@@ -17,7 +18,10 @@ const allBlockTypes = fc.constantFrom<BlockType>(
   "heading"
 );
 
-const expectedBlockType = (name: string, level: number): BlockType => {
+const expectedBlockType = (
+  name: string,
+  level: number | undefined
+): BlockType => {
   if (name !== "heading") {
     return "paragraph";
   }
@@ -59,4 +63,60 @@ describe("ブロック種別", () => {
   ])("見出しレベルを対応する BlockType に写す", (name, level) => {
     expect(blockTypeFrom(name, level)).toBe(expectedBlockType(name, level));
   });
+});
+
+const anyTextblock = fc.record({
+  attrs: fc.record({
+    level: fc.option(fc.integer({ max: 5, min: -1 }), { nil: undefined }),
+  }),
+  isTextblock: fc.boolean(),
+  type: fc.record({
+    name: fc.constantFrom("heading", "paragraph", "blockquote"),
+  }),
+});
+
+const anySelection = fc.record({
+  $from: fc.record({
+    nodeAfter: fc.option(anyTextblock, { nil: null }),
+    nodeBefore: fc.option(anyTextblock, { nil: null }),
+    parent: anyTextblock,
+  }),
+  $to: fc.record({ parent: anyTextblock }),
+});
+
+const expectedBlockTypeOfSelection = (
+  selection: BlockTypeSelection
+): BlockType => {
+  if (selection.$from.parent.isTextblock) {
+    return expectedBlockType(
+      selection.$from.parent.type.name,
+      selection.$from.parent.attrs.level
+    );
+  }
+
+  const candidate = selection.$from.nodeAfter ?? selection.$from.nodeBefore;
+
+  if (candidate?.isTextblock === true) {
+    return expectedBlockType(candidate.type.name, candidate.attrs.level);
+  }
+
+  if (selection.$to.parent.isTextblock) {
+    return expectedBlockType(
+      selection.$to.parent.type.name,
+      selection.$to.parent.attrs.level
+    );
+  }
+
+  return "paragraph";
+};
+
+describe("blockTypeOfSelection", () => {
+  test.prop([anySelection])(
+    "選択位置に応じたブロック種別を返す",
+    (selection) => {
+      expect(blockTypeOfSelection(selection)).toBe(
+        expectedBlockTypeOfSelection(selection)
+      );
+    }
+  );
 });

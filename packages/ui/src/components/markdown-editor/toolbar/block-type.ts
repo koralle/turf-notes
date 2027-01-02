@@ -6,6 +6,25 @@ export type BlockMenuId = (typeof BLOCK_MENU_IDS)[number];
 
 export type BlockType = BlockMenuId | "heading";
 
+export type HeadingLevel = number | undefined;
+
+type TextblockLike = Readonly<{
+  attrs: Readonly<{ level?: HeadingLevel }>;
+  isTextblock: boolean;
+  type: Readonly<{ name: string }>;
+}>;
+
+export type BlockTypeSelection = Readonly<{
+  $from: Readonly<{
+    nodeAfter: TextblockLike | null;
+    nodeBefore: TextblockLike | null;
+    parent: TextblockLike;
+  }>;
+  $to: Readonly<{
+    parent: TextblockLike;
+  }>;
+}>;
+
 const BLOCK_LABELS = {
   h1: "見出し1",
   h2: "見出し2",
@@ -15,8 +34,6 @@ const BLOCK_LABELS = {
 } as const satisfies Record<BlockType, string>;
 
 export type BlockLabel = (typeof BLOCK_LABELS)[BlockType];
-
-export type HeadingLevel = number | undefined;
 
 const HEADING_LEVEL_IDS = new Map<HeadingLevel, BlockMenuId>([
   [1, "h1"],
@@ -38,10 +55,7 @@ export const blockTypeFrom = (
     ? (HEADING_LEVEL_IDS.get(level) ?? "heading")
     : "paragraph";
 
-type BlockTypeEditor = Pick<Editor, "state">;
-
-const blockNodeOf = (editor: BlockTypeEditor) => {
-  const { selection } = editor.state;
+const blockNodeOfSelection = (selection: BlockTypeSelection) => {
   const { $from } = selection;
 
   if ($from.parent.isTextblock) {
@@ -59,18 +73,20 @@ const blockNodeOf = (editor: BlockTypeEditor) => {
   return $to.parent.isTextblock ? $to.parent : null;
 };
 
-/** 全体選択でも本文の先頭ブロックになり、編集中の見出し段を正しく返す。 */
-export const blockTypeOf = (editor: BlockTypeEditor): BlockType => {
-  const node = blockNodeOf(editor);
+export const blockTypeOfSelection = (
+  selection: BlockTypeSelection
+): BlockType => {
+  const node = blockNodeOfSelection(selection);
 
   if (node === null) {
     return "paragraph";
   }
 
-  const rawLevel: unknown = node.attrs["level"];
-
-  const level: HeadingLevel =
-    rawLevel === 1 || rawLevel === 2 || rawLevel === 3 ? rawLevel : undefined;
-
-  return blockTypeFrom(node.type.name, level);
+  return blockTypeFrom(node.type.name, node.attrs.level);
 };
+
+type BlockTypeEditor = Pick<Editor, "state">;
+
+/** 全体選択でも本文の先頭ブロックになり、編集中の見出し段を正しく返す。 */
+export const blockTypeOf = (editor: BlockTypeEditor): BlockType =>
+  blockTypeOfSelection(editor.state.selection);
