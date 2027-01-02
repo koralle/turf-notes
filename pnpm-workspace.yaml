@@ -77,7 +77,7 @@ catalogs:
     "@ai-sdk/openai-compatible": 3.0.112
     "@e2e-dev/core": 0.26.1
     "@e2e-dev/web": 0.17.2
-    ai: 7.1.22
+    ai: 7.1.23
     e2e: 0.26.1
     zod: 4.6.7
 
@@ -88,7 +88,7 @@ catalogs:
     oxfmt: 0.84.0
     oxlint: 1.99.0
     oxlint-plugin-react-doctor: 0.9.23
-    ultracite: 8.4.2
+    ultracite: 8.4.3
 
   react:
     "@suspensive/react": 3.21.4
@@ -102,7 +102,7 @@ catalogs:
     "@orpc/contract": 1.17.4
     "@orpc/react-query": 1.17.4
     "@orpc/server": 1.17.4
-    hono: 5.0.5
+    hono: 5.0.7
 
   storybook:
     "@storybook/addon-a11y": 11.1.2
@@ -114,7 +114,7 @@ catalogs:
 
   tanstack:
     "@tanstack/react-hotkeys": 1.1.0
-    "@tanstack/react-query": 5.108.9
+    "@tanstack/react-query": 5.109.0
     "@tanstack/react-router": 1.172.1
     "@tanstack/react-router-ssr-query": 1.167.4
     "@tanstack/react-start": 1.170.3
@@ -177,12 +177,12 @@ catalogs:
     "@tiptap/markdown": 3.35.3
     "@tiptap/react": 3.35.3
     kiso.css: 1.2.5
-    lucide-react: 1.96.0
-    markdown-it: 15.2.2
+    lucide-react: 1.97.0
+    markdown-it: 15.3.0
     react-aria-components: 1.23.0
 
   validation:
-    "@conform-to/react": 1.21.5
+    "@conform-to/react": 1.22.0
     valibot: 1.6.0
 
   vite:
