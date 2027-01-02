@@ -428,4 +428,36 @@ describe("TagPickerInlineCore", () => {
 
     expect(onRemoveExisting).toHaveBeenLastCalledWith(tagId(1));
   });
+
+  test("付いているタグだけがあるときは「タグはまだありません」を出さない", async () => {
+    await render(
+      <Harness
+        initialPending={[{ kind: "theme", name: "新タグ" }]}
+        showAttachedTags
+        tags={[]}
+      />
+    );
+
+    await expect.element(page.getByText("付いているタグ")).toBeVisible();
+    expect(page.getByText("タグはまだありません").query()).toBeNull();
+  });
+
+  test("付いている保留タグと同じ名前を打つと、付いている旨を出す", async () => {
+    await render(
+      <Harness
+        initialPending={[{ kind: "theme", name: "Abc" }]}
+        showAttachedTags
+      />
+    );
+
+    await userEvent.type(
+      page.getByRole("searchbox", { name: "タグを検索・追加" }),
+      "abc"
+    );
+
+    await expect
+      .element(page.getByText("『Abc』はすでに付いています"))
+      .toBeVisible();
+    expect(page.getByRole("button", { name: /を作成$/u }).query()).toBeNull();
+  });
 });

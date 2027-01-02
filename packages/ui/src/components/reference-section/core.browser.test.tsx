@@ -176,6 +176,21 @@ describe("ReferenceSectionCore", () => {
     ).toHaveLength(5);
   });
 
+  test("加えられる候補が 0 件なら追加できるメモはありませんと出す", async () => {
+    await render(
+      <Harness
+        candidates={[
+          candidate("11111111-1111-4111-8111-111111111111", "このメモ"),
+        ]}
+        memoId="11111111-1111-4111-8111-111111111111"
+      />
+    );
+
+    await expect
+      .element(page.getByText("追加できるメモはありません"))
+      .toBeVisible();
+  });
+
   test("参照のエラーは、検索欄から参照できる id 付きで出す", async () => {
     await render(<Harness errors={{ links: "参照は12件までです" }} />);
 

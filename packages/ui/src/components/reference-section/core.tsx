@@ -61,6 +61,8 @@ const actionLink = css({
   w: "100%",
 });
 
+const empty = css({ color: "textTertiary", fontSize: "meta", m: 0, py: "sm" });
+
 export interface ReferenceSectionCoreProps {
   /** 参照の候補一覧。取得と待ちは器が持ち、殻は受け取った要素を並べるだけ。 */
   candidateList: ReactNode;
@@ -151,15 +153,20 @@ export const ReferenceCandidateList = ({
   memoId,
   onAdd,
   onQueryChange,
-}: ReferenceCandidateListProps) => (
-  <>
-    {candidates
-      .filter(
-        (item) =>
-          item.id !== memoId && !links.some((link) => link.id === item.id)
-      )
-      .slice(0, 5)
-      .map((item) => (
+}: ReferenceCandidateListProps) => {
+  const visible = candidates
+    .filter(
+      (item) => item.id !== memoId && !links.some((link) => link.id === item.id)
+    )
+    .slice(0, 5);
+
+  if (visible.length === 0) {
+    return <p className={empty}>追加できるメモはありません</p>;
+  }
+
+  return (
+    <>
+      {visible.map((item) => (
         <Button
           className={actionLink}
           key={item.id}
@@ -172,7 +179,8 @@ export const ReferenceCandidateList = ({
           {item.heading}
         </Button>
       ))}
-  </>
-);
+    </>
+  );
+};
 
 ReferenceCandidateList.displayName = "ReferenceCandidateList";

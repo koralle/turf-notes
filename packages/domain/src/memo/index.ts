@@ -105,6 +105,21 @@ export const memoSchema = v.pipe(
 
 export type Memo = v.InferOutput<typeof memoSchema>;
 
+/**
+ * Markdown エディタは記号をバックスラッシュでエスケープして保存する。
+ * 見出しや抜粋は描画せずに見せるので、エスケープだけを文字へ戻す。
+ * コードスパン・コードフェンス内のバックスラッシュはエスケープではないので残す。
+ */
+const markdownEscape =
+  /(?<ticks>`+)[\s\S]*?\k<ticks>|\\(?<char>[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~])/gu;
+
+const unescapeMarkdown = (text: string) =>
+  text.replaceAll(
+    markdownEscape,
+    (match, ticks: string | undefined, char: string | undefined) =>
+      ticks === undefined && char !== undefined ? char : match
+  );
+
 /** 一覧・参照で使う見出し。タイトルが無ければ本文の最初の非空行。 */
 export const headingOf = (title: string | null, body: string): string => {
   const trimmedTitle = title?.trim() ?? "";
@@ -116,9 +131,12 @@ export const headingOf = (title: string | null, body: string): string => {
   const firstLine =
     body.split("\n").find((line) => line.trim().length > 0) ?? "";
 
-  return firstLine.trim().slice(0, 80);
+  return unescapeMarkdown(firstLine.trim().slice(0, 160)).slice(0, 80);
 };
 
 /** 一覧に出す本文の抜粋。改行は畳む。 */
 export const excerptOf = (body: string): string =>
-  body.replaceAll(/\s+/gu, " ").trim().slice(0, 120);
+  unescapeMarkdown(body.replaceAll(/\s+/gu, " ").trim().slice(0, 300)).slice(
+    0,
+    120
+  );

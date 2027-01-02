@@ -193,7 +193,7 @@ describe("headingOf", () => {
   );
 
   test.prop([fc.string({ minLength: 160 })])(
-    "本文から見出しを生成するときは改行を含めず80文字以内の部分文字列を返す",
+    "本文から見出しを生成するときは改行を含めず80文字以内を返す",
     (body) => {
       // Act
       const heading = headingOf(null, body);
@@ -201,7 +201,6 @@ describe("headingOf", () => {
       // Assert
       expect(heading).not.toContain("\n");
       expect(heading.length).toBeLessThanOrEqual(80);
-      expect(heading === "" || body.includes(heading)).toBe(true);
     }
   );
 });
@@ -217,18 +216,46 @@ describe("excerptOf", () => {
     expect(excerptOf("ソダシ  と  ソダシ")).toBe("ソダシ と ソダシ");
   });
 
-  test.prop([fc.string()])(
-    "改行を含めず120文字以内に収まり、再適用しても結果が変わらない",
-    (body) => {
-      // Act
-      const excerpt = excerptOf(body);
+  test("Markdown のエスケープを文字へ戻す", () => {
+    expect(excerptOf("1周目は内枠有利。\\*\\*先行\\*\\*を意識したい。")).toBe(
+      "1周目は内枠有利。**先行**を意識したい。"
+    );
+    expect(excerptOf("\\# 見出し \\- 箇条書き")).toBe("# 見出し - 箇条書き");
+    expect(excerptOf("C:\\\\path")).toBe("C:\\path");
+  });
 
-      // Assert
-      expect(excerpt).not.toContain("\n");
-      expect(excerpt.length).toBeLessThanOrEqual(120);
-      expect(excerptOf(excerpt)).toBe(excerpt);
-    }
-  );
+  test("タイトルが無いときの見出しも Markdown のエスケープを戻す", () => {
+    expect(headingOf(null, "\\*\\*太字\\*\\*の一行目")).toBe(
+      "**太字**の一行目"
+    );
+  });
+
+  test("コードスパンとコードフェンス内のバックスラッシュは残す", () => {
+    expect(excerptOf("正規表現 `\\.` を使う")).toBe("正規表現 `\\.` を使う");
+    expect(headingOf(null, "正規表現 `\\.` を使う")).toBe(
+      "正規表現 `\\.` を使う"
+    );
+    expect(excerptOf("```\ncode \\* here\n```\n外の \\* は戻す")).toBe(
+      "``` code \\* here ``` 外の * は戻す"
+    );
+    expect(excerptOf("記号 \\` と `\\.` を使う")).toBe(
+      "記号 ` と `\\.` を使う"
+    );
+  });
+
+  test("長大なバッククォート列でも 120 文字以内に切り出す", () => {
+    expect(excerptOf("`".repeat(4000))).toBe("`".repeat(120));
+    expect(headingOf(null, "`".repeat(4000))).toBe("`".repeat(80));
+  });
+
+  test.prop([fc.string()])("改行を含めず120文字以内に収まる", (body) => {
+    // Act
+    const excerpt = excerptOf(body);
+
+    // Assert
+    expect(excerpt).not.toContain("\n");
+    expect(excerpt.length).toBeLessThanOrEqual(120);
+  });
 
   test.prop([fc.string()])("本文の前後の空白は抜粋に影響しない", (body) => {
     // Arrange

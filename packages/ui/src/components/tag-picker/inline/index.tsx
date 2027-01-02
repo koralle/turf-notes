@@ -388,6 +388,7 @@ const RecentTagsSection = ({
 
 const MatchesSection = ({
   canCreate,
+  emptyMessage,
   kind,
   kindFieldId,
   matches,
@@ -399,6 +400,7 @@ const MatchesSection = ({
   onRemoveExisting,
 }: {
   canCreate: boolean;
+  emptyMessage: string;
   kind: TagKind;
   kindFieldId: string;
   matches: TagPickerTag[];
@@ -438,7 +440,7 @@ const MatchesSection = ({
         );
       })}
       {matches.length === 0 ? (
-        <span className={empty}>一致するタグはありません</span>
+        <span className={empty}>{emptyMessage}</span>
       ) : null}
     </div>
     {canCreate ? (
@@ -525,11 +527,22 @@ export const TagPickerInlineCore = ({
   // 空欄では「1文字以上」のエラーを出さない。32文字超は保存時と同じ文言で止める。
   const nameError = typed === "" ? null : tagNameError(query);
 
+  const pendingMatch = pendingTags.find(
+    (tag) => normalizeTagName(tag.name) === normalized
+  );
+
   const exists = [...allTags, ...pendingTags].some(
     (tag) => normalizeTagName(tag.name) === normalized
   );
 
   const canCreate = typed !== "" && nameError === null && !exists;
+
+  const hasAttachedTags = attachedTags.length > 0 || pendingTags.length > 0;
+
+  const emptyMessage =
+    pendingMatch === undefined
+      ? "一致するタグはありません"
+      : `『${pendingMatch.name}』はすでに付いています`;
 
   const dismissMentioned = (name: string) => {
     setDismissed((prev) => new Set(prev).add(normalizeTagName(name)));
@@ -621,7 +634,8 @@ export const TagPickerInlineCore = ({
                 onKindTargetChange={setKindTarget}
               />
             ) : null}
-            {recent.length === 0 && hasCandidates ? null : (
+            {recent.length === 0 &&
+            (hasCandidates || hasAttachedTags) ? null : (
               <RecentTagsSection
                 onAddExisting={onAddExisting}
                 recent={recent}
@@ -631,6 +645,7 @@ export const TagPickerInlineCore = ({
         ) : (
           <MatchesSection
             canCreate={canCreate}
+            emptyMessage={emptyMessage}
             kind={kind}
             kindFieldId={kindFieldId}
             matches={matches}
