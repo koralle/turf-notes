@@ -2,8 +2,10 @@
 export {
   authMethodsSchema,
   canSetPasswordSignIn,
+  isValidUsername,
   userId,
   userIdSchema,
+  usernameSchema,
   userSchema,
 } from "./auth";
 

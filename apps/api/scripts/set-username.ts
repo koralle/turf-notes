@@ -1,6 +1,7 @@
 import { connectDb } from "@turf-notes/db";
 import { resolveDevDbUrl } from "@turf-notes/db/dev";
 import { users } from "@turf-notes/db/schema";
+import { isValidUsername } from "@turf-notes/domain";
 import { eq } from "drizzle-orm";
 
 const url = process.env["TURSO_CONNECTION_URL"] ?? resolveDevDbUrl();
@@ -13,6 +14,11 @@ if (email === undefined || username === undefined) {
 
 const targetEmail = email.toLowerCase();
 const targetUsername = username.toLowerCase();
+
+if (!isValidUsername(targetUsername)) {
+  console.error("username は英数字と「_」「.」の3〜30文字で指定してください");
+  process.exit(1);
+}
 
 const db = connectDb(url, process.env["TURSO_AUTH_TOKEN"]);
 

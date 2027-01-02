@@ -19,6 +19,20 @@ describe("HTTP 面", () => {
     await expect(response.text()).resolves.toBe("Not Found");
   });
 
+  test("ユーザー名の存在確認は 404 で塞がっている", async ({ app }) => {
+    const response = await app.request(
+      `${baseURL}/api/auth/is-username-available`,
+      {
+        body: JSON.stringify({ username: owner.username }),
+        headers: { "content-type": "application/json" },
+        method: "POST",
+      }
+    );
+
+    expect(response.status).toBe(404);
+    await expect(response.text()).resolves.toBe("Not Found");
+  });
+
   test("メールアドレスでのサインインは 404 で塞がっている", async ({ app }) => {
     const response = await app.request(`${baseURL}/api/auth/sign-in/email`, {
       body: JSON.stringify({

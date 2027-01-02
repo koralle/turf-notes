@@ -32,6 +32,8 @@ export const createApp = (deps: AppDeps) => {
   app.post("/api/auth/sign-up/*", (c) => c.text("Not Found", 404));
   // パスワードサインインはユーザー名に限る。メールアドレスでのサインインは受け付けない。
   app.post("/api/auth/sign-in/email", (c) => c.text("Not Found", 404));
+  // ユーザー名の存在確認は使わない。未認証で存在有無を漏らさないよう塞ぐ。
+  app.post("/api/auth/is-username-available", (c) => c.text("Not Found", 404));
 
   // パスワードサインインの可否は Better Auth の `hooks.before` で判定する（ADR-0002）。
   // media type ごとの取りこぼしを避けるため、ここでは body を読まない。

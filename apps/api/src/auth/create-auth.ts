@@ -9,7 +9,7 @@ import * as v from "valibot";
 
 import { isPasswordSignInAllowed } from "../features/settings/queries";
 
-/** Better Auth が parse した sign-in の body。JSON と form-urlencoded の両方がここへ来る。 */
+/** Better Auth が parse した sign-in の body。 */
 const signInUsernameBody = v.object({ username: v.string() });
 
 export interface CreateAuthOptions {
@@ -43,9 +43,7 @@ const passkeyPluginOptions = (baseURL: string) => {
 /**
  * パスワードサインインが無効なユーザーを止める（ADR-0002）。
  *
- * Better Auth は `/sign-in/username` で JSON と form-urlencoded の両方を受け付ける。
- * media type ごとに手前で body を読み分けると取りこぼすため、Better Auth が
- * parse した後の body を見る `hooks.before` で判定する。
+ * Better Auth が parse した後の body を見る `hooks.before` で判定する。
  * 応答は未知ユーザーと同じにして、ユーザーの存在を漏らさない。
  */
 const passwordSignInGate = (db: AppDb) =>

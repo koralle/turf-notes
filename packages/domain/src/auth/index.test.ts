@@ -4,6 +4,7 @@ import { describe, expect, expectTypeOf, test } from "vite-plus/test";
 import {
   authMethodsSchema,
   canSetPasswordSignIn,
+  isValidUsername,
   userId,
   userIdSchema,
   userSchema,
@@ -28,6 +29,23 @@ describe("userIdSchema / userId", () => {
     // @ts-expect-error brand されていない string は UserId として扱えない
     const branded: UserId = plain;
     expect(userId(branded)).toBe("user-1");
+  });
+});
+
+describe("isValidUsername", () => {
+  test("英数字と _ . の3〜30文字を受け付ける", () => {
+    expect(isValidUsername("koralle")).toBe(true);
+    expect(isValidUsername("me_user.1")).toBe(true);
+    expect(isValidUsername("abc")).toBe(true);
+    expect(isValidUsername("a".repeat(30))).toBe(true);
+  });
+
+  test("長さと文字種の境界を外れたら拒否する", () => {
+    expect(isValidUsername("ab")).toBe(false);
+    expect(isValidUsername("a".repeat(31))).toBe(false);
+    expect(isValidUsername("koralle-turf")).toBe(false);
+    expect(isValidUsername("koralle turf")).toBe(false);
+    expect(isValidUsername("")).toBe(false);
   });
 });
 
