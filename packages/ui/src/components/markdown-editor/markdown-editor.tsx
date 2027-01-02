@@ -80,58 +80,64 @@ export const MarkdownEditor = (props: MarkdownEditorProps) => {
 
   const disabled = props.disabled === true;
 
+  if (editor === null) {
+    return (
+      <div
+        aria-busy
+        className={root}
+        data-readonly={disabled ? "" : undefined}
+        data-invalid={props.error === undefined ? undefined : ""}
+      >
+        <MarkdownEditorFallbackContent
+          mobileToolbarContainer={props.mobileToolbarContainer}
+          placeholder={props.placeholder}
+        />
+      </div>
+    );
+  }
+
   return (
     <div
-      aria-busy={editor === null ? true : undefined}
       className={root}
       data-readonly={disabled ? "" : undefined}
       data-invalid={props.error === undefined ? undefined : ""}
       onCompositionEnd={onCompositionEnd}
       onCompositionStart={onCompositionStart}
     >
-      {editor === null ? (
-        <MarkdownEditorFallbackContent
-          mobileToolbarContainer={props.mobileToolbarContainer}
-          placeholder={props.placeholder}
+      <EditorControls
+        disabled={disabled}
+        editor={editor}
+        isComposing={isComposing}
+        mobileToolbarContainer={props.mobileToolbarContainer}
+        onOpenLink={openLinkEditorForSelection}
+        onRequestDeleteTable={handleRequestDeleteTable}
+        tableMenu={tableMenu}
+      />
+      {disabled ? <p className={readonlyNote}>読み取り専用</p> : null}
+      {props.error === undefined ? null : (
+        <InlineError className={editorError} id={errorId}>
+          {props.error}
+        </InlineError>
+      )}
+      <LinkPill
+        editor={editor}
+        getReferencedVirtualElement={getReferencedVirtualElement}
+        onEdit={editPillLink}
+        onOpen={openPillLink}
+        onRemove={removePillLink}
+        pillElementRef={pillElementRef}
+        shouldShow={shouldShow}
+      />
+      {linkEditor === null ? null : (
+        <LinkEditorPopover
+          linkEditor={linkEditor}
+          onApply={applyLinkEditor}
+          onCancel={cancelLinkEditor}
+          onOpen={openEditorLink}
+          onOpenChange={handlePopoverOpenChange}
+          onRemove={removeLinkEditor}
+          triggerRef={popoverTriggerRef}
         />
-      ) : (
-        <>
-          <EditorControls
-            disabled={disabled}
-            editor={editor}
-            isComposing={isComposing}
-            mobileToolbarContainer={props.mobileToolbarContainer}
-            onOpenLink={openLinkEditorForSelection}
-            onRequestDeleteTable={handleRequestDeleteTable}
-            tableMenu={tableMenu}
-          />
-          {disabled ? <p className={readonlyNote}>読み取り専用</p> : null}
-          {props.error === undefined ? null : (
-            <InlineError className={editorError} id={errorId}>
-              {props.error}
-            </InlineError>
-          )}
-          <LinkPill
-            editor={editor}
-            getReferencedVirtualElement={getReferencedVirtualElement}
-            onEdit={editPillLink}
-            onOpen={openPillLink}
-            onRemove={removePillLink}
-            pillElementRef={pillElementRef}
-            shouldShow={shouldShow}
-          />
-          {linkEditor === null ? null : (
-            <LinkEditorPopover
-              linkEditor={linkEditor}
-              onApply={applyLinkEditor}
-              onCancel={cancelLinkEditor}
-              onOpen={openEditorLink}
-              onOpenChange={handlePopoverOpenChange}
-              onRemove={removeLinkEditor}
-              triggerRef={popoverTriggerRef}
-            />
-          )}
-        </>
       )}
       <div
         className={contentShell}
@@ -142,7 +148,7 @@ export const MarkdownEditor = (props: MarkdownEditorProps) => {
       </div>
       <ConfirmDialog
         action={() => {
-          editor?.chain().deleteTable().run();
+          editor.chain().deleteTable().run();
           setPendingDeleteTable(false);
         }}
         confirmLabel="表を削除"
