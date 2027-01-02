@@ -4,6 +4,7 @@ import { css } from "styled-system/css";
 import { QueryBoundary } from ".";
 import preview from "../../../.storybook/preview";
 
+// oxlint-disable-next-line panda-web/prefer-token -- Storybook decorator の表示幅
 const container = css({ maxWidth: "720px", px: "3xl", py: "xl" });
 
 /** 終わらない取得。待ちの表示を出すためだけに置く。 */

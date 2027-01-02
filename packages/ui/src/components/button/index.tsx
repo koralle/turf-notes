@@ -40,9 +40,9 @@ export const buttonClass = cva({
     // 地を持たない variant の hover 面だけ四角く出る（ghost / danger で実際に起きた）。
     borderRadius: "sm",
     _focusVisible: {
-      outline: "2px solid",
+      outline: "focusRing",
       outlineColor: "focusRing",
-      outlineOffset: "2px",
+      outlineOffset: "hair",
     },
   },
   defaultVariants: {
@@ -53,14 +53,14 @@ export const buttonClass = cva({
     size: {
       icon: {
         flexShrink: 0,
-        h: "44px",
+        h: "touchTarget",
         p: 0,
-        w: "44px",
+        w: "touchTarget",
       },
       lg: {
         fontSize: "prose",
         gap: "sm",
-        minH: "48px",
+        minH: "controlXl",
         px: "xl",
         py: "lg",
         // 指で触る端末では触れる高さを保ち、マウスの端末では字面の高さに合わせる。
@@ -70,7 +70,7 @@ export const buttonClass = cva({
       md: {
         fontSize: "ui",
         gap: "xs",
-        minH: "44px",
+        minH: "touchTarget",
         px: "xl",
         py: "md",
         "@media (pointer: fine) and (min-width: 768px)": { minH: "auto" },
@@ -78,7 +78,7 @@ export const buttonClass = cva({
       sm: {
         fontSize: "ui",
         gap: "xs",
-        minH: "44px",
+        minH: "touchTarget",
         px: "lg",
         py: "sm",
         "@media (pointer: fine) and (min-width: 768px)": { minH: "auto" },
@@ -144,7 +144,7 @@ export const buttonClass = cva({
 });
 
 const spinner = css({
-  animationDuration: "1s",
+  animationDuration: "spin",
   animationIterationCount: "infinite",
   animationName: "spin",
   animationTimingFunction: "linear",

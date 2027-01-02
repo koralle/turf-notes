@@ -16,6 +16,7 @@ const withRouter = (memo: MemoSummary) => {
     history: createMemoryHistory({ initialEntries: ["/"] }),
     routeTree: createRootRoute({
       component: () => (
+        // oxlint-disable-next-line panda-web/prefer-token -- Storybook decorator の表示幅
         <div className={css({ maxWidth: "900px", px: "3xl", py: "xl" })}>
           <MemoList memos={[memo]} />
         </div>
@@ -132,6 +133,7 @@ export const EditedNextYear = meta.story({ args: { memo: editedNextYear } });
 export const SearchResult = meta.story({
   args: { memo: withRace },
   render: (args) => (
+    // oxlint-disable-next-line panda-web/prefer-token -- Storybook decorator の表示幅
     <div className={css({ maxWidth: "900px", px: "3xl", py: "xl" })}>
       <MemoRowCard memo={args.memo} />
     </div>

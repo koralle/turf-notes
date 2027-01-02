@@ -20,6 +20,7 @@ const meta = preview.meta({
   component: RaceBadge,
   decorators: [
     (Story) => (
+      // oxlint-disable-next-line panda-ui/prefer-token -- Storybook decorator の表示幅
       <div className={css({ maxWidth: "900px", px: "3xl", py: "xl" })}>
         <Story />
       </div>

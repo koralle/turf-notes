@@ -96,7 +96,7 @@ const pcTopbar = css({
   borderBottomWidth: "1px",
   display: "none",
   gap: "md",
-  minH: "48px",
+  minH: "controlXl",
   px: "2xl",
   py: "xs",
   _sidebar: { display: "flex" },
@@ -142,7 +142,7 @@ const bodyRow = css({
   flex: 1,
   flexDirection: "column",
   minHeight: 0,
-  w: "100%",
+  w: "full",
   "@container (min-width: 64rem)": {
     borderColor: "borderSubtle",
     borderRadius: "md",
@@ -212,7 +212,7 @@ const chipTrack = css({
   flexWrap: "nowrap",
   gap: "xs",
   // プレースホルダーだけの状態でもチップのある行と高さを揃える。
-  minH: "44px",
+  minH: "touchTarget",
   minWidth: 0,
   overflowX: "auto",
   overscrollBehaviorX: "contain",
@@ -233,12 +233,12 @@ const chipButton = css({
   display: "inline-flex",
   flexShrink: 0,
   fontFamily: "inherit",
-  minH: "44px",
+  minH: "touchTarget",
   p: 0,
   _focusVisible: {
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
-    outlineOffset: "-2px",
+    outlineOffset: "-hair",
   },
 });
 
@@ -272,6 +272,7 @@ const editorScrollArea = css({
   minHeight: 0,
   overflowY: "auto",
   scrollPaddingBottom: "xl",
+  // oxlint-disable-next-line panda-web/prefer-token -- ADR-0009: 数値 spacing 段は使わず固有値で確保
   scrollPaddingTop: "64px",
 });
 

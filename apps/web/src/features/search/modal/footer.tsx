@@ -46,14 +46,14 @@ const seeAllLink = css({
   fontSize: "meta",
   fontWeight: "bold",
   // 指で触る端末では触れる高さを保ち、マウスの端末では字面の高さに合わせる。
-  minH: "44px",
+  minH: "touchTarget",
   textDecoration: "underline",
   textUnderlineOffset: "2px",
-  "@media (pointer: fine) and (min-width: 768px)": { minH: "24px" },
+  "@media (pointer: fine) and (min-width: 768px)": { minH: "controlXs" },
   _focusVisible: {
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
-    outlineOffset: "2px",
+    outlineOffset: "hair",
   },
 });
 

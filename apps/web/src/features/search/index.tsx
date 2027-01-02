@@ -39,17 +39,17 @@ const trigger = css({
   color: "textTertiary",
   fontWeight: "normal",
   gap: "md",
-  minH: "44px",
+  minH: "touchTarget",
   px: "lg",
   py: 0,
   textAlign: "left",
-  w: "100%",
+  w: "full",
   _hover: {
     bg: "bgSurface",
     borderColor: "accentBorder",
     color: "textSecondary",
   },
-  "@media (pointer: fine) and (min-width: 768px)": { minH: "36px" },
+  "@media (pointer: fine) and (min-width: 768px)": { minH: "controlLg" },
 });
 
 const triggerLabel = css({ flex: 1 });

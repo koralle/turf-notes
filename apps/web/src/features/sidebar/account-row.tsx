@@ -32,16 +32,16 @@ const account = css({
   _active: { transform: "scale(0.97)" },
   _currentPage: { bg: "accentSubtle" },
   _focusVisible: {
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
-    outlineOffset: "2px",
+    outlineOffset: "hair",
   },
   // hover の規則は currentPage より後ろに出るので、現在地では同じ面のまま一段深くする。
   _hover: {
     bg: "bgHover",
     "&[aria-current=page]": { bg: "accentSubtleHover" },
   },
-  _pointerCoarse: { minH: "44px" },
+  _pointerCoarse: { minH: "touchTarget" },
 });
 
 const avatar = css({
@@ -51,9 +51,9 @@ const avatar = css({
   color: "accentText",
   display: "flex",
   flexShrink: 0,
-  h: "32px",
+  h: "controlMd",
   justifyContent: "center",
-  w: "32px",
+  w: "controlMd",
 });
 
 const accountName = css({

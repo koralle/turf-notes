@@ -14,7 +14,7 @@ const group = css({
   display: "flex",
   gap: "hair",
   p: "hair",
-  w: { base: "100%", md: "auto" },
+  w: { base: "full", md: "auto" },
 });
 
 /** 帯の1区画。幅は帯の幅に合わせて縮む（`md` 以上は内容幅）。 */
@@ -36,7 +36,7 @@ const segment = css({
   // 未選択は 400。選択中（700）との太さの差で選択を示す。
   fontWeight: "normal",
   justifyContent: "center",
-  minH: { base: "44px", md: "36px" },
+  minH: { base: "touchTarget", md: "controlLg" },
   px: { base: "md", md: "2xl" },
   transitionDuration: "faster",
   transitionProperty: "background-color, box-shadow, color, transform",
@@ -52,12 +52,12 @@ const segment = css({
   // （data-selected と _hover は詳細度が同じなので、この規則で上書きする）。
   "&[data-selected]:hover": { bg: "bgSurface", color: "accentText" },
   "&[data-focus-visible]": {
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
-    outlineOffset: "-2px",
+    outlineOffset: "-hair",
   },
   _hover: { bg: "bgHover", color: "textPrimary" },
-  _pointerCoarse: { minH: "44px" },
+  _pointerCoarse: { minH: "touchTarget" },
 });
 
 export interface SegmentedControlProps {

@@ -4,7 +4,7 @@ import { toolbarInteractive } from "../button/styles";
 
 export const tableContextButton = css(toolbarInteractive, {
   gap: "xs",
-  h: "44px",
+  h: "touchTarget",
   px: "md",
   whiteSpace: "nowrap",
 });

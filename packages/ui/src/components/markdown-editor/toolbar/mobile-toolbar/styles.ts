@@ -5,7 +5,7 @@ export const mobileToolbarRow = css({
   alignItems: "center",
   display: "flex",
   gap: "xs",
-  w: "100%",
+  w: "full",
   _sidebar: { display: "none" },
 });
 
@@ -28,6 +28,7 @@ export const mobileImeSlot = css({
   display: "flex",
   flexShrink: 0,
   justifyContent: "center",
+  // oxlint-disable-next-line panda-ui/prefer-token -- 単発の固有寸法・光学調整（トークンを増やすと選び分けられないため局所許可）
   w: "72px",
 });
 
@@ -43,18 +44,18 @@ const mobileInteractive = css.raw({
   fontFamily: "inherit",
   fontSize: "ui",
   fontWeight: "medium",
-  h: "44px",
+  h: "touchTarget",
   justifyContent: "center",
   p: 0,
   position: "relative",
   transitionDuration: "faster",
   transitionProperty: "transform, background-color, color",
   transitionTimingFunction: "standard",
-  w: "44px",
+  w: "touchTarget",
   _focusVisible: {
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
-    outlineOffset: "-2px",
+    outlineOffset: "-hair",
   },
   _hover: { bg: "bgHover", color: "textPrimary" },
   "&[data-pressed]": { transform: "scale(0.97)" },

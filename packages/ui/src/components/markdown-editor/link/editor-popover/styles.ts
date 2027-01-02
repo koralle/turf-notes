@@ -9,6 +9,7 @@ export const urlPopover = css({
   boxShadow: "sm",
   maxW: "calc(100vw - 32px)",
   p: "xl",
+  // oxlint-disable-next-line panda-ui/prefer-token -- 単発の固有寸法・光学調整（トークンを増やすと選び分けられないため局所許可）
   w: "324px",
   zIndex: 40,
   "&[data-entering]": {
@@ -47,15 +48,15 @@ export const urlInput = css({
   borderWidth: "1px",
   color: "textPrimary",
   fontFamily: "inherit",
-  fontSize: "1rem",
+  fontSize: "inputFloor",
   mb: "xl",
-  minH: "44px",
+  minH: "touchTarget",
   px: "lg",
-  w: "100%",
+  w: "full",
   _focus: { borderColor: "accentBorder" },
   _focusVisible: {
     borderColor: "accentBorder",
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
     outlineOffset: "1px",
   },

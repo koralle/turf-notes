@@ -21,6 +21,7 @@ const meta = preview.meta({
   component: Markdown,
   decorators: [
     (Story) => (
+      // oxlint-disable-next-line panda-ui/prefer-token -- Storybook decorator の表示幅
       <div className={css({ maxWidth: "720px", px: "3xl", py: "xl" })}>
         <Story />
       </div>

@@ -22,7 +22,7 @@ const groupLabel = css({
   fontSize: "prose",
   fontWeight: "bold",
   justifyContent: "space-between",
-  letterSpacing: "0.02em",
+  letterSpacing: "prose",
   mb: "lg",
 });
 
@@ -45,9 +45,9 @@ const rowLink = css({
   display: "block",
   textDecoration: "none",
   _focusVisible: {
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
-    outlineOffset: "2px",
+    outlineOffset: "hair",
   },
 });
 

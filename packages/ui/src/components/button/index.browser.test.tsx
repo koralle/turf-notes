@@ -298,7 +298,7 @@ describe("Button", () => {
   test("全幅でもラベルが横・縦とも中央に来る", async () => {
     const screen = await render(
       <div style={{ width: "320px" }}>
-        <Button className={css({ w: "100%" })}>
+        <Button className={css({ w: "full" })}>
           <span>保存</span>
         </Button>
       </div>

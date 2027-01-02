@@ -9,7 +9,7 @@ import { css, cx } from "styled-system/css";
 const newMemo = css({
   mt: "xl",
   _active: { transform: "scale(0.97)" },
-  w: "100%",
+  w: "full",
 });
 
 /** どの画面からでも押せる新規作成の導線。 */

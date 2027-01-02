@@ -38,6 +38,7 @@ const meta = preview.meta({
   component: SelectField,
   decorators: [
     (Story) => (
+      // oxlint-disable-next-line panda-ui/prefer-token -- Storybook decorator の表示幅
       <div className={css({ maxWidth: "240px", p: "3xl" })}>
         <Story />
       </div>

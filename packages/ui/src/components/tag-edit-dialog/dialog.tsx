@@ -44,9 +44,9 @@ const panel = css({
   boxShadow: "md",
   // overflow: auto の器の中で上下中央に置く（align-items: center だけだと上端が切れる）。
   my: "auto",
-  maxW: "100%",
+  maxW: "full",
   p: "2xl",
-  w: "360px",
+  w: "dialogWidth",
   "&[data-entering]": {
     animationDuration: "moderate",
     animationFillMode: "backwards",
@@ -80,9 +80,9 @@ const iconSlot = css({
   color: "accentText",
   display: "flex",
   flexShrink: 0,
-  h: "36px",
+  h: "controlLg",
   justifyContent: "center",
-  w: "36px",
+  w: "controlLg",
 });
 
 const title = css({
@@ -100,16 +100,16 @@ const closeButton = css({
   cursor: "pointer",
   display: "flex",
   flexShrink: 0,
-  h: { base: "44px", md: "32px" },
+  h: { base: "touchTarget", md: "controlMd" },
   justifyContent: "center",
   ml: "auto",
-  w: { base: "44px", md: "32px" },
-  _pointerCoarse: { h: "44px", w: "44px" },
-  _focusVisible: { outline: "2px solid", outlineColor: "focusRing" },
+  w: { base: "touchTarget", md: "controlMd" },
+  _pointerCoarse: { h: "touchTarget", w: "touchTarget" },
+  _focusVisible: { outline: "focusRing", outlineColor: "focusRing" },
   _hover: { bg: "accentSubtle" },
 });
 
-const kindField = css({ display: "block", w: "100%" });
+const kindField = css({ display: "block", w: "full" });
 
 const kindLabel = css({
   display: "block",
@@ -128,6 +128,7 @@ const bannerIcon = css({
   alignItems: "center",
   display: "flex",
   flexShrink: 0,
+  // oxlint-disable-next-line panda-ui/prefer-token -- 行高に追従する固有寸法
   h: "1lh",
 });
 

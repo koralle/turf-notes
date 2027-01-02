@@ -23,6 +23,7 @@ const icon = css({
   alignItems: "center",
   display: "flex",
   flexShrink: "0",
+  // oxlint-disable-next-line panda-ui/prefer-token -- 行高に追従する固有寸法
   h: "1lh",
 });
 

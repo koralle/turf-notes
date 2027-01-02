@@ -15,7 +15,7 @@ const popover = css({
   borderStyle: "solid",
   borderWidth: "1px",
   boxShadow: "sm",
-  minW: "168px",
+  minW: "menuMin",
   overscrollBehavior: "contain",
   p: "xs",
   zIndex: 30,
@@ -49,7 +49,7 @@ const itemClass = cva({
     fontSize: "ui",
     fontWeight: "normal",
     gap: "md",
-    minH: { base: "44px", md: "36px" },
+    minH: { base: "touchTarget", md: "controlLg" },
     outline: "none",
     px: "lg",
     "& svg": { flexShrink: 0 },
@@ -57,11 +57,11 @@ const itemClass = cva({
     // 面の差（bgHover と bgSurface は 1.4〜1.6:1）だけではフォーカスが見えないので、
     // 他の操作部品と同じリングを内側に重ねる。
     _focusVisible: {
-      outline: "2px solid",
+      outline: "focusRing",
       outlineColor: "focusRing",
-      outlineOffset: "-2px",
+      outlineOffset: "-hair",
     },
-    _pointerCoarse: { minH: "44px" },
+    _pointerCoarse: { minH: "touchTarget" },
   },
   variants: {
     danger: {

@@ -5,7 +5,7 @@ import { css } from "styled-system/css";
 
 import { Button } from "../button";
 
-const layout = css({ mt: "xl", w: "100%" });
+const layout = css({ mt: "xl", w: "full" });
 
 /**
  * 一覧の続きを読むボタン。ホームとタグページで同じ見た目にする。

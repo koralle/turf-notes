@@ -14,7 +14,7 @@ const navItem = css({
   display: "flex",
   fontSize: "ui",
   gap: "md",
-  minH: "36px",
+  minH: "controlLg",
   position: "relative",
   px: "md",
   py: "md",
@@ -32,13 +32,13 @@ const navItem = css({
     "&[aria-current=page]": { color: "accentText" },
   },
   _focusVisible: {
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
-    outlineOffset: "-2px",
+    outlineOffset: "-hair",
   },
   // 現在地の面は navList の ::before が持つ。
   _currentPage: { color: "accentText", fontWeight: "bold" },
-  _pointerCoarse: { minH: "44px" },
+  _pointerCoarse: { minH: "touchTarget" },
 });
 
 /** ホームとタグ一覧。タグには全体の件数だけを添える。 */

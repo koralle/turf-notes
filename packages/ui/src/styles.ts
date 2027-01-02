@@ -8,7 +8,7 @@ export const label = css({
   fontSize: "meta",
   fontWeight: "bold",
   gap: "sm",
-  letterSpacing: "0.02em",
+  letterSpacing: "prose",
   mb: "md",
 });
 
@@ -31,7 +31,7 @@ export const hiddenLabel = visuallyHidden();
  * ページ全体をズームしない下限。`md` 以上は段（ui）に任せる。
  * 入力欄はどれも同じ組を使う（片方だけ直すと iOS でそこだけ拡大する）。
  */
-const fieldFontSize = { base: "1rem", md: "ui" } as const;
+const fieldFontSize = { base: "inputFloor", md: "ui" } as const;
 
 // 入力欄は白い面として置く（地が canvas なので境界で区切れる）。
 // 境界は 3:1 を満たす borderField。フォーカスは他の操作部品と同じ 2px の accent リング。
@@ -43,20 +43,20 @@ export const field = css({
   borderWidth: "1px",
   fontFamily: "inherit",
   fontSize: fieldFontSize,
-  minH: { base: "44px", md: "auto" },
+  minH: { base: "touchTarget", md: "auto" },
   minW: 0,
   py: "md",
   px: "lg",
-  w: "100%",
+  w: "full",
   _focus: { borderColor: "accentBorder" },
   _focusVisible: {
     borderColor: "accentBorder",
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
     outlineOffset: "1px",
   },
   // md の自動高さはマウス前提。タブレットの指では幅によらず44pxを保つ。
-  _pointerCoarse: { minH: "44px" },
+  _pointerCoarse: { minH: "touchTarget" },
 });
 
 export const fieldStack = css({ display: "grid", gap: "sm" });
@@ -77,22 +77,22 @@ export const selectTrigger = css({
   fontSize: fieldFontSize,
   gap: "sm",
   justifyContent: "space-between",
-  minH: { base: "44px", md: "auto" },
+  minH: { base: "touchTarget", md: "auto" },
   minW: 0,
   py: "md",
   px: "lg",
   textAlign: "start",
-  w: "100%",
+  w: "full",
   _focus: { borderColor: "accentBorder" },
   // 枠色の差（borderDefault と accentBorder は 1.5:1 前後）だけではフォーカスが見えないので、
   // ほかの操作部品と同じリングを重ねる。
   _focusVisible: {
     borderColor: "accentBorder",
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
     outlineOffset: "1px",
   },
-  _pointerCoarse: { minH: "44px" },
+  _pointerCoarse: { minH: "touchTarget" },
 });
 
 export const selectValue = css({
@@ -112,7 +112,7 @@ export const popover = css({
   borderStyle: "solid",
   borderWidth: "1px",
   boxShadow: "sm",
-  maxH: "240px",
+  maxH: "popoverMaxH",
   minW: "var(--trigger-width)",
   overflow: "auto",
   overscrollBehavior: "contain",
@@ -137,9 +137,9 @@ export const listItem = css({
   // 面の差（accentSubtle と bgSurface は 1.05〜1.15:1）だけではフォーカスが見えないので、
   // 他の操作部品と同じリングを内側に重ねる。
   _focusVisible: {
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
-    outlineOffset: "-2px",
+    outlineOffset: "-hair",
   },
   _selected: { color: "accentText", fontWeight: "bold" },
 });
@@ -154,12 +154,12 @@ export const dateGroup = css({
   display: "flex",
   fontSize: fieldFontSize,
   gap: "xs",
-  minH: { base: "44px", md: "auto" },
+  minH: { base: "touchTarget", md: "auto" },
   py: "md",
   px: "lg",
-  w: "100%",
+  w: "full",
   _focusWithin: { borderColor: "accentBorder", outline: "none" },
-  _pointerCoarse: { minH: "44px" },
+  _pointerCoarse: { minH: "touchTarget" },
 });
 
 export const dateInput = css({
@@ -173,10 +173,11 @@ export const dateSegment = css({
   borderRadius: "xs",
   // 素の outline はマウスで当てたときにも出るので落とし、キーボードのときだけ _focusVisible で戻す。
   outline: "none",
+  // oxlint-disable-next-line panda-ui/prefer-token -- 単発の固有寸法・光学調整（トークンを増やすと選び分けられないため局所許可）
   p: "1px 2px",
   _focus: { bg: "accentSubtle" },
   _focusVisible: {
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
     outlineOffset: "0",
   },
@@ -190,15 +191,15 @@ export const calendarButton = css({
   flexShrink: 0,
   justifyContent: "center",
   ml: "auto",
-  minH: "24px",
-  minW: "24px",
+  minH: "controlXs",
+  minW: "controlXs",
   _focusVisible: {
     color: "accentText",
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
     outlineOffset: "0",
   },
-  _pointerCoarse: { minH: "44px", minW: "44px" },
+  _pointerCoarse: { minH: "touchTarget", minW: "touchTarget" },
 });
 
 export const calendarPopover = css({
@@ -236,7 +237,7 @@ export const calendarNav = css({
   px: "sm",
   _focusVisible: {
     color: "accentText",
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
     outlineOffset: "0",
   },
@@ -256,15 +257,15 @@ export const calendarCell = css({
   borderRadius: "xs",
   cursor: "pointer",
   fontSize: "meta",
-  h: "28px",
+  h: "controlSm",
   textAlign: "center",
-  w: "28px",
+  w: "controlSm",
   // 素の outline はマウスで当てたときにも出るので落とし、キーボードのときだけ戻す。
   outline: "none",
   _focusVisible: {
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
-    outlineOffset: "-2px",
+    outlineOffset: "-hair",
   },
   "&[data-disabled]": { color: "textTertiary", cursor: "default" },
   "&[data-focused]": { bg: "accentSubtle" },

@@ -28,7 +28,7 @@ const timeline = css({
   pb: { base: "2xl", md: "4xl" },
   px: "page",
   pt: "xl",
-  w: "100%",
+  w: "full",
   _sidebar: { pt: "2xl" },
 });
 

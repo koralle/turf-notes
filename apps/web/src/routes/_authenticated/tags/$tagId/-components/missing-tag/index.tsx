@@ -12,7 +12,7 @@ const missing = css({
   maxW: { base: "5xl", _sidebar: "none" },
   mx: { base: "auto", _sidebar: "0" },
   p: { base: "xl", md: "4xl" },
-  w: "100%",
+  w: "full",
 });
 
 const missingLink = css({

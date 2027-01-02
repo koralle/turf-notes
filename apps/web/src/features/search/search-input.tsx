@@ -22,14 +22,14 @@ const baseField = css.raw({
   transitionTimingFunction: "standard",
   _focusWithin: {
     borderColor: "accentBorder",
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
     outlineOffset: "1px",
   },
 });
 
-const modalField = css(baseField, { bg: "bgPage", h: "52px" });
-const pageField = css(baseField, { bg: "bgSurface", h: "44px" });
+const modalField = css(baseField, { bg: "bgPage", h: "rowMin" });
+const pageField = css(baseField, { bg: "bgSurface", h: "touchTarget" });
 
 const icon = css({
   color: "textTertiary",
@@ -38,7 +38,7 @@ const icon = css({
 });
 
 const pendingSpinner = css({
-  animationDuration: "1s",
+  animationDuration: "spin",
   animationIterationCount: "infinite",
   animationName: "spin",
   animationTimingFunction: "linear",
@@ -70,10 +70,10 @@ const clearButton = css({
   borderRadius: "sm",
   color: "textTertiary",
   flexShrink: 0,
-  h: { base: "44px", md: "36px" },
+  h: { base: "touchTarget", md: "controlLg" },
   p: 0,
-  w: { base: "44px", md: "36px" },
-  _pointerCoarse: { h: "44px", w: "44px" },
+  w: { base: "touchTarget", md: "controlLg" },
+  _pointerCoarse: { h: "touchTarget", w: "touchTarget" },
 });
 
 const isSafariImeConfirmingKey = (event: KeyboardEvent): boolean => {

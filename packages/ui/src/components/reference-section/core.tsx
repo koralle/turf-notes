@@ -22,6 +22,7 @@ const refItem = css({
   display: "flex",
   fontSize: "meta",
   gap: "sm",
+  // oxlint-disable-next-line panda-ui/prefer-token -- 単発の固有寸法・光学調整（トークンを増やすと選び分けられないため局所許可）
   minH: { base: "42px", md: "auto" },
 });
 
@@ -40,11 +41,11 @@ const refRemove = css({
   color: "textTertiary",
   cursor: "pointer",
   display: "flex",
-  h: { base: "44px", md: "24px" },
+  h: { base: "touchTarget", md: "controlXs" },
   justifyContent: "center",
-  w: { base: "32px", md: "24px" },
+  w: { base: "controlMd", md: "controlXs" },
   // タッチ端末では最小 44px を保つ。
-  _pointerCoarse: { minH: "44px", minW: "44px" },
+  _pointerCoarse: { minH: "touchTarget", minW: "touchTarget" },
 });
 
 const actionLink = css({
@@ -54,11 +55,12 @@ const actionLink = css({
   cursor: "pointer",
   display: "flex",
   fontSize: "ui",
+  // oxlint-disable-next-line panda-ui/prefer-token -- 単発の固有寸法・光学調整（トークンを増やすと選び分けられないため局所許可）
   minH: { base: "40px", md: "auto" },
   mt: "md",
   textAlign: "start",
   textDecoration: "underline",
-  w: "100%",
+  w: "full",
 });
 
 export interface ReferenceSectionCoreProps {

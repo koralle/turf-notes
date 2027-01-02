@@ -18,7 +18,7 @@ const searchForm = css({
 
 const submitButton = css({
   flexShrink: 0,
-  h: "44px",
+  h: "touchTarget",
   px: "lg",
 });
 

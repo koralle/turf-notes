@@ -28,13 +28,14 @@ export const Route = createFileRoute("/_authenticated/settings/")({
 });
 
 const wrap = css({
+  // oxlint-disable-next-line panda-web/prefer-token -- 単発の固有寸法・光学調整（トークンを増やすと選び分けられないため局所許可）
   maxWidth: "40rem",
   mx: { base: "auto", _sidebar: "0" },
   // 文字を大きくしても長い語やボタンが横にはみ出さないように折り返す。
-  "& button": { maxWidth: "100%", textAlign: "center", whiteSpace: "normal" },
+  "& button": { maxWidth: "full", textAlign: "center", whiteSpace: "normal" },
   px: "page",
   py: { base: "2xl", md: "4xl" },
-  w: "100%",
+  w: "full",
 });
 
 function SettingsPage() {

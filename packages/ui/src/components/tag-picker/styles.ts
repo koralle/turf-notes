@@ -21,20 +21,20 @@ export const trigger = css({
   fontWeight: "bold",
   gap: "sm",
   justifyContent: "center",
-  minH: { base: "44px", md: "36px" },
+  minH: { base: "touchTarget", md: "controlLg" },
   px: "lg",
   _focusVisible: {
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
     outlineOffset: "1px",
   },
   _hover: { bg: "accentSubtle" },
-  _pointerCoarse: { minH: "44px" },
+  _pointerCoarse: { minH: "touchTarget" },
 });
 
 /** トリガーのラベル。字面の中心がボタン中央に来るよう行高と微調整をする。 */
 export const triggerLabel = css({
-  lineHeight: "1",
+  lineHeight: "none",
   transform: "translateY(1px)",
 });
 
@@ -42,6 +42,7 @@ export const searchSlot = css({ display: "grid", gap: "xs", pb: "lg" });
 
 export const searchError = css({ color: "dangerText", fontSize: "meta" });
 
+// oxlint-disable-next-line panda-ui/prefer-token -- 単発の固有寸法・光学調整（トークンを増やすと選び分けられないため局所許可）
 export const kindSlot = css({ flex: "0 0 92px", w: "92px" });
 
 /** リストだけがスクロールする（シートは下の「完了」を残す）。 */
@@ -116,13 +117,13 @@ export const closeButton = css({
   cursor: "pointer",
   display: "flex",
   flexShrink: 0,
-  h: { base: "44px", md: "32px" },
+  h: { base: "touchTarget", md: "controlMd" },
   justifyContent: "center",
   ml: "auto",
-  w: { base: "44px", md: "32px" },
-  _focusVisible: { outline: "2px solid", outlineColor: "focusRing" },
+  w: { base: "touchTarget", md: "controlMd" },
+  _focusVisible: { outline: "focusRing", outlineColor: "focusRing" },
   _hover: { bg: "accentSubtle" },
-  _pointerCoarse: { h: "44px", w: "44px" },
+  _pointerCoarse: { h: "touchTarget", w: "touchTarget" },
 });
 
 export const panel = css({
@@ -135,6 +136,7 @@ export const panel = css({
   display: "flex",
   flexDirection: "column",
   gap: "lg",
+  // oxlint-disable-next-line panda-ui/prefer-token -- 単発の固有寸法・光学調整（トークンを増やすと選び分けられないため局所許可）
   maxH: "80dvh",
   minHeight: 0,
   // 中身が入りきらないときはパネルごとスクロールする（完了ボタンが画面外に出ない）。
@@ -161,7 +163,7 @@ export const panel = css({
 export const inlineRoot = css({
   display: "grid",
   gap: "lg",
-  w: "100%",
+  w: "full",
 });
 
 /**
@@ -172,7 +174,7 @@ export const inlineScroll = css({
   display: "grid",
   gap: "lg",
   // padding（sm）との相殺ペアなので同じ rem で書く。
-  margin: "-0.375rem",
+  margin: "-sm",
   minHeight: 0,
   overflowY: "auto",
   overscrollBehavior: "contain",
@@ -201,11 +203,11 @@ export const suggestionChip = css({
   display: "inline-flex",
   fontSize: "meta",
   gap: "xs",
-  minH: "32px",
+  minH: "controlMd",
   px: "md",
-  _focusVisible: { outline: "2px solid", outlineColor: "focusRing" },
+  _focusVisible: { outline: "focusRing", outlineColor: "focusRing" },
   _hover: { bg: "accentSubtle", borderColor: "accentBorder" },
-  _pointerCoarse: { minH: "44px" },
+  _pointerCoarse: { minH: "touchTarget" },
 });
 
 export const suggestionWrap = css({
@@ -222,11 +224,11 @@ export const resultRow = css({
   cursor: "pointer",
   display: "flex",
   gap: "md",
-  minH: "44px",
+  minH: "touchTarget",
   px: "sm",
   textAlign: "start",
-  w: "100%",
-  _focusVisible: { outline: "2px solid", outlineColor: "focusRing" },
+  w: "full",
+  _focusVisible: { outline: "focusRing", outlineColor: "focusRing" },
   _hover: { bg: "accentSubtle" },
   "&[data-selected]": { bg: "accentSubtle", color: "accentText" },
 });
@@ -249,11 +251,11 @@ export const inlineCreateButton = css({
   fontSize: "meta",
   fontWeight: "bold",
   gap: "xs",
-  minH: "44px",
+  minH: "touchTarget",
   minWidth: 0,
   px: "lg",
   textAlign: "start",
-  _focusVisible: { outline: "2px solid", outlineColor: "focusRing" },
+  _focusVisible: { outline: "focusRing", outlineColor: "focusRing" },
   _hover: { bg: "accentSolid", color: "accentOnSolid" },
 });
 
@@ -270,7 +272,7 @@ export const createStack = css({
 /** 候補の種類セレクタ。ラベルの横で残りの幅を使う。 */
 export const candidateKindSlot = css({
   flex: "1 1 auto",
-  maxW: "168px",
+  maxW: "menuMin",
   minW: 0,
 });
 
@@ -285,13 +287,13 @@ export const doneButton = css({
   flexShrink: 0,
   fontSize: "prose",
   fontWeight: "bold",
-  h: "48px",
+  h: "controlXl",
   justifyContent: "center",
-  w: "100%",
+  w: "full",
   _focusVisible: {
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
-    outlineOffset: "2px",
+    outlineOffset: "hair",
   },
   _hover: { bg: "accentSolidHover" },
 });
@@ -317,14 +319,14 @@ export const candidateMain = css({
   display: "inline-flex",
   fontSize: "meta",
   gap: "xs",
-  minH: "32px",
+  minH: "controlMd",
   px: "md",
-  _focusVisible: { outline: "2px solid", outlineColor: "focusRing" },
+  _focusVisible: { outline: "focusRing", outlineColor: "focusRing" },
   // 面の色は親のチップが持つ（種類ごとに horse / person / theme の淡色）。ここで名前の付いた
   // 色を敷くとチップの種類色が消えるので、文字色（= その種類の濃い色）を薄く重ねる。
   // 明度フィルタだとダークで差が出なかった。
   _hover: { bg: "color-mix(in oklch, currentColor 12%, transparent)" },
-  _pointerCoarse: { minH: "44px" },
+  _pointerCoarse: { minH: "touchTarget" },
 });
 
 export const candidateDismiss = css({
@@ -332,11 +334,11 @@ export const candidateDismiss = css({
   color: "textTertiary",
   cursor: "pointer",
   display: "inline-flex",
-  h: "32px",
+  h: "controlMd",
   justifyContent: "center",
-  w: "24px",
-  _pointerCoarse: { h: "44px", w: "44px" },
-  _focusVisible: { outline: "2px solid", outlineColor: "focusRing" },
+  w: "controlXs",
+  _pointerCoarse: { h: "touchTarget", w: "touchTarget" },
+  _focusVisible: { outline: "focusRing", outlineColor: "focusRing" },
   _hover: { color: "dangerText" },
 });
 
@@ -346,6 +348,6 @@ export const attachedLabel = css({
   display: "inline-flex",
   fontSize: "meta",
   gap: "xs",
-  minH: "32px",
+  minH: "controlMd",
   px: "md",
 });

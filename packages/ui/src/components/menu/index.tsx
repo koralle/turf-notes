@@ -18,20 +18,20 @@ const trigger = css({
   cursor: "pointer",
   display: "inline-flex",
   flexShrink: 0,
-  h: { base: "44px", md: "36px" },
+  h: { base: "touchTarget", md: "controlLg" },
   justifyContent: "center",
   transitionDuration: "faster",
   transitionProperty: "transform, background-color",
   transitionTimingFunction: "standard",
-  w: { base: "44px", md: "36px" },
+  w: { base: "touchTarget", md: "controlLg" },
   "&[data-pressed]": { transform: "scale(0.97)" },
   _focusVisible: {
-    outline: "2px solid",
+    outline: "focusRing",
     outlineColor: "focusRing",
-    outlineOffset: "2px",
+    outlineOffset: "hair",
   },
   _hover: { bg: "bgHover", color: "textPrimary" },
-  _pointerCoarse: { h: "44px", w: "44px" },
+  _pointerCoarse: { h: "touchTarget", w: "touchTarget" },
 });
 
 const MenuBody = lazy(async () => {

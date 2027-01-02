@@ -11,7 +11,7 @@ const stateBox = css({
   flexShrink: 0,
   gap: "xl",
   m: "auto",
-  maxW: "100%",
+  maxW: "full",
   px: "xl",
   py: "2xl",
   textAlign: "center",
@@ -28,15 +28,16 @@ const stateIcon = css({
   color: "textTertiary",
   display: "flex",
   flexShrink: 0,
-  h: "56px",
+  h: "emptyIcon",
   justifyContent: "center",
-  w: "56px",
+  w: "emptyIcon",
 });
 
 const stateText = css({
   display: "flex",
   flexDirection: "column",
   gap: "md",
+  // oxlint-disable-next-line panda-web/prefer-token -- 単発の固有寸法・光学調整（トークンを増やすと選び分けられないため局所許可）
   maxW: "36em",
   textAlign: "center",
 });

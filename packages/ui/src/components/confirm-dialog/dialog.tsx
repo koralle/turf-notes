@@ -40,9 +40,9 @@ const panel = css({
   gap: "lg",
   // overflow: auto の器の中で上下中央に置く（align-items: center だけだと上端が切れる）。
   my: "auto",
-  maxW: "100%",
+  maxW: "full",
   p: "2xl",
-  w: "360px",
+  w: "dialogWidth",
   "&[data-entering]": {
     animationDuration: "moderate",
     animationFillMode: "backwards",
@@ -69,9 +69,9 @@ const iconSlot = cva({
     borderRadius: "pill",
     display: "flex",
     flexShrink: 0,
-    h: "36px",
+    h: "controlLg",
     justifyContent: "center",
-    w: "36px",
+    w: "controlLg",
   },
   variants: {
     variant: {
@@ -92,6 +92,7 @@ const description = css({
   display: "block",
   color: "textSecondary",
   fontSize: "ui",
+  // oxlint-disable-next-line panda-ui/prefer-token -- 単発の固有寸法・光学調整（トークンを増やすと選び分けられないため局所許可）
   lineHeight: "1.7",
   m: 0,
 });

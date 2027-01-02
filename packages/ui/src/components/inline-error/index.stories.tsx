@@ -7,6 +7,7 @@ const meta = preview.meta({
   component: InlineError,
   decorators: [
     (Story) => (
+      // oxlint-disable-next-line panda-ui/prefer-token -- Storybook decorator の表示幅
       <div className={css({ maxWidth: "420px", p: "3xl" })}>
         <Story />
       </div>

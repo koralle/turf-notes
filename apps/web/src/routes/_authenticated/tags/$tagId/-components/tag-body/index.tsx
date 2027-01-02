@@ -26,7 +26,7 @@ const timeline = css({
   pb: { base: "3xl", md: "lg" },
   pt: { base: "xs", md: "lg" },
   px: "page",
-  w: "100%",
+  w: "full",
 });
 
 export const TagBody = ({ id }: { id: TagId }) => {
