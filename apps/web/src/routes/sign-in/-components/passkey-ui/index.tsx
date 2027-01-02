@@ -69,7 +69,7 @@ export const PasskeyUI = ({
       <>
         <div className={hint}>
           {passwordEnabled
-            ? "パスキーが未登録です。メールアドレスとパスワードでサインインしてください。"
+            ? "パスキーが未登録です。ユーザー名とパスワードでサインインしてください。"
             : "パスキーが未登録で、パスワードサインインも無効です。"}
         </div>
         {passwordEnabled ? null : <RecoveryNote />}

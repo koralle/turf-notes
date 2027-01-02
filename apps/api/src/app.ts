@@ -30,6 +30,8 @@ export const createApp = (deps: AppDeps) => {
 
   // サインアップは提供しない（CLI でユーザーを作る）。UI だけでなく HTTP 面でも塞ぐ。
   app.post("/api/auth/sign-up/*", (c) => c.text("Not Found", 404));
+  // パスワードサインインはユーザー名に限る。メールアドレスでのサインインは受け付けない。
+  app.post("/api/auth/sign-in/email", (c) => c.text("Not Found", 404));
 
   // パスワードサインインの可否は Better Auth の `hooks.before` で判定する（ADR-0002）。
   // media type ごとの取りこぼしを避けるため、ここでは body を読まない。

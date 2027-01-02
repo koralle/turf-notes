@@ -30,9 +30,9 @@ describe("resolveTransportErrorMessage", () => {
 });
 
 describe("resolvePasswordErrorMessage", () => {
-  test("401 はメールアドレスかパスワードの誤りとして扱う", () => {
+  test("401 はユーザー名かパスワードの誤りとして扱う", () => {
     expect(resolvePasswordErrorMessage({ status: 401 })).toBe(
-      "メールアドレスかパスワードが違います"
+      "ユーザー名かパスワードが違います"
     );
   });
 

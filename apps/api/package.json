@@ -8,6 +8,7 @@
     "dev": "vp dev",
     "enable-password": "vpx scripts/enable-password.ts",
     "set-password": "vpx scripts/set-password.ts",
+    "set-username": "vpx scripts/set-username.ts",
     "test": "vp test run",
     "test:coverage": "vp test run --coverage"
   },

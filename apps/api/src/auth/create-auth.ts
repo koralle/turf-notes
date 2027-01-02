@@ -4,12 +4,13 @@ import type { AppDb } from "@turf-notes/db";
 import { authSchema } from "@turf-notes/db/schema";
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
+import { username } from "better-auth/plugins";
 import * as v from "valibot";
 
 import { isPasswordSignInAllowed } from "../features/settings/queries";
 
 /** Better Auth が parse した sign-in の body。JSON と form-urlencoded の両方がここへ来る。 */
-const signInEmailBody = v.object({ email: v.string() });
+const signInUsernameBody = v.object({ username: v.string() });
 
 export interface CreateAuthOptions {
   db: AppDb;
@@ -42,30 +43,30 @@ const passkeyPluginOptions = (baseURL: string) => {
 /**
  * パスワードサインインが無効なユーザーを止める（ADR-0002）。
  *
- * Better Auth は `/sign-in/email` で JSON と form-urlencoded の両方を受け付ける。
+ * Better Auth は `/sign-in/username` で JSON と form-urlencoded の両方を受け付ける。
  * media type ごとに手前で body を読み分けると取りこぼすため、Better Auth が
  * parse した後の body を見る `hooks.before` で判定する。
  * 応答は未知ユーザーと同じにして、ユーザーの存在を漏らさない。
  */
 const passwordSignInGate = (db: AppDb) =>
   createAuthMiddleware(async (ctx) => {
-    if (ctx.path !== "/sign-in/email") {
+    if (ctx.path !== "/sign-in/username") {
       return;
     }
 
-    const body = v.safeParse(signInEmailBody, ctx.body);
+    const body = v.safeParse(signInUsernameBody, ctx.body);
 
     if (!body.success) {
       return;
     }
 
-    if (await isPasswordSignInAllowed(db, body.output.email)) {
+    if (await isPasswordSignInAllowed(db, body.output.username)) {
       return;
     }
 
     throw APIError.from("UNAUTHORIZED", {
-      code: "INVALID_EMAIL_OR_PASSWORD",
-      message: "Invalid email or password",
+      code: "INVALID_USERNAME_OR_PASSWORD",
+      message: "Invalid username or password",
     });
   });
 
@@ -84,10 +85,10 @@ export const createAuth = ({ db, secret, baseURL }: CreateAuthOptions) =>
     database: drizzleAdapter(db, { provider: "sqlite", schema: authSchema }),
     emailAndPassword: { enabled: true },
     hooks: { before: passwordSignInGate(db) },
-    plugins: [passkey(passkeyPluginOptions(baseURL))],
+    plugins: [username(), passkey(passkeyPluginOptions(baseURL))],
     rateLimit: {
       customRules: {
-        "/sign-in/email": { max: 5, window: 60 },
+        "/sign-in/username": { max: 5, window: 60 },
       },
       enabled: true,
       storage: "database",

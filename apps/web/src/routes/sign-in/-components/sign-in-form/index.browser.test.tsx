@@ -23,10 +23,7 @@ describe("SignInForm", () => {
       </QueryClientProvider>
     );
 
-    await userEvent.type(
-      page.getByLabelText("メールアドレス"),
-      "me@example.com"
-    );
+    await userEvent.type(page.getByLabelText("ユーザー名"), "koralle");
     await userEvent.type(page.getByLabelText("パスワード"), "password123");
     await userEvent.type(page.getByLabelText("パスワード"), "{Enter}{Enter}");
 

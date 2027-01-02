@@ -55,15 +55,15 @@ export const setPasswordSignIn = async (
   return { kind: "ok" };
 };
 
-/** メールアドレスから見てパスワードサインインを許可してよいか。 */
+/** ユーザー名から見てパスワードサインインを許可してよいか。 */
 export const isPasswordSignInAllowed = async (
   db: AppDb,
-  email: string
+  username: string
 ): Promise<boolean> => {
   const rows = await db
     .select({ enabled: users.passwordSignInEnabled })
     .from(users)
-    .where(eq(users.email, email.toLowerCase()))
+    .where(eq(users.username, username.toLowerCase()))
     .limit(1);
 
   // ユーザーが見つからない場合も true。存在有無を応答の違いで漏らさない。

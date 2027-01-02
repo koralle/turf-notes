@@ -19,6 +19,20 @@ describe("HTTP 面", () => {
     await expect(response.text()).resolves.toBe("Not Found");
   });
 
+  test("メールアドレスでのサインインは 404 で塞がっている", async ({ app }) => {
+    const response = await app.request(`${baseURL}/api/auth/sign-in/email`, {
+      body: JSON.stringify({
+        email: owner.email,
+        password: "correct-password",
+      }),
+      headers: { "content-type": "application/json" },
+      method: "POST",
+    });
+
+    expect(response.status).toBe(404);
+    await expect(response.text()).resolves.toBe("Not Found");
+  });
+
   test("/rpc/* への POST 以外は 405 を返し、Allow に POST を載せる", async ({
     app,
   }) => {
@@ -108,7 +122,7 @@ describe("Body Limit", () => {
       post(app, "/api/auth/sign-up/email", authLimit, true)
     ).resolves.toMatchObject({ status: 404 });
     await expect(
-      post(app, "/api/auth/sign-in/email", authLimit + 1, true)
+      post(app, "/api/auth/sign-in/username", authLimit + 1, true)
     ).resolves.toMatchObject({ status: 413 });
   });
 
@@ -125,7 +139,7 @@ describe("Body Limit", () => {
       post(app, "/api/auth/sign-up/email", authLimit, false)
     ).resolves.toMatchObject({ status: 404 });
     await expect(
-      post(app, "/api/auth/sign-in/email", authLimit + 1, false)
+      post(app, "/api/auth/sign-in/username", authLimit + 1, false)
     ).resolves.toMatchObject({ status: 413 });
   });
 

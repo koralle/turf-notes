@@ -22,7 +22,7 @@ test.setup(
           )
       )
       .toBe(true);
-    await screen.getByLabel("メールアドレス").pressSequentially(me.username);
+    await screen.getByLabel("ユーザー名").pressSequentially(me.username);
     await screen.getByLabel("パスワード").fill(me.password);
     await screen
       .getByRole("button", "パスワードでサインイン", { visible: true })

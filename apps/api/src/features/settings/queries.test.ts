@@ -35,9 +35,12 @@ const addPasskey = async (passkeyId: string) => {
 
 beforeEach(async () => {
   await resetTestDb();
-  await testDb
-    .insert(users)
-    .values({ email: "settings@example.com", id, name: "Owner" });
+  await testDb.insert(users).values({
+    email: "settings@example.com",
+    id,
+    name: "Owner",
+    username: "settings",
+  });
 });
 
 describe("setPasswordSignIn", () => {
@@ -106,23 +109,21 @@ describe("getAuthMethods", () => {
 
 describe("isPasswordSignInAllowed", () => {
   // 既定値が false に転ぶと、存在するユーザーのパスワードサインインが勝手に塞がる。
-  test("ユーザーが居ないメールアドレスでも許可する", async () => {
-    await expect(
-      isPasswordSignInAllowed(testDb, "nobody@example.com")
-    ).resolves.toBe(true);
+  test("ユーザーが居ないユーザー名でも許可する", async () => {
+    await expect(isPasswordSignInAllowed(testDb, "nobody")).resolves.toBe(true);
   });
 
-  test("ユーザーの設定を大文字小文字を無視したメールアドレスで引く", async () => {
+  test("ユーザーの設定を大文字小文字を無視したユーザー名で引く", async () => {
     await testDb
       .update(users)
       .set({ passwordSignInEnabled: false })
       .where(eq(users.id, id));
 
-    await expect(
-      isPasswordSignInAllowed(testDb, "SETTINGS@example.com")
-    ).resolves.toBe(false);
-    await expect(
-      isPasswordSignInAllowed(testDb, "settings@example.com")
-    ).resolves.toBe(false);
+    await expect(isPasswordSignInAllowed(testDb, "SETTINGS")).resolves.toBe(
+      false
+    );
+    await expect(isPasswordSignInAllowed(testDb, "settings")).resolves.toBe(
+      false
+    );
   });
 });

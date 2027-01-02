@@ -7,7 +7,7 @@ import {
 
 export async function signInWithPassword(value: SignInFormSchema) {
   const result = await authClient.signIn
-    .email(value)
+    .username(value)
     .catch((error: unknown) => {
       throw new Error(resolveTransportErrorMessage(error), { cause: error });
     });

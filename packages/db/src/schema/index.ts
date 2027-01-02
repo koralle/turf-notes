@@ -24,6 +24,9 @@ export const users = sqliteTable("users", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
+  /** Better Auth の username プラグインが使うログイン名（正規化済み）。 */
+  username: text("username").unique(),
+  displayUsername: text("display_username"),
   emailVerified: integer("email_verified", { mode: "boolean" })
     .notNull()
     .default(false),

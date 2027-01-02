@@ -15,6 +15,7 @@ export const e2eUser = {
   email: "me@example.com",
   name: "koralle",
   password: process.env["E2E_USER_ME_PASSWORD"] ?? "dev-password-1234",
+  username: "koralle",
 } as const;
 
 /**
@@ -46,6 +47,7 @@ export const db = defineService({
           "@turf-notes/api",
           "create-user",
           e2eUser.email,
+          e2eUser.username,
           e2eUser.name,
           e2eUser.password,
         ],

@@ -10,8 +10,8 @@ import { createAuth } from "./create-auth";
 type App = ReturnType<typeof createApp>;
 
 const signInRequest = (ip: string, forwardedFor: string) =>
-  new Request(`${baseURL}/api/auth/sign-in/email`, {
-    body: JSON.stringify({ email: "unknown@example.com", password }),
+  new Request(`${baseURL}/api/auth/sign-in/username`, {
+    body: JSON.stringify({ username: "unknown", password }),
     headers: new Headers({
       "cf-connecting-ip": ip,
       "content-type": "application/json",

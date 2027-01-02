@@ -23,7 +23,7 @@ export const passkeyListHandler = (passkeys: unknown[] = [defaultPasskey]) =>
   );
 
 const authHandlers = [
-  http.post("/api/auth/sign-in/email", () =>
+  http.post("/api/auth/sign-in/username", () =>
     HttpResponse.json({
       redirect: false,
       token: "mock-token",

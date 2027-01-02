@@ -16,7 +16,7 @@ export default defineConfig({
   // 使い捨て DB に `create-user` で作る開発ユーザー。宣言しておくと explore の
   // エージェントが `type_secret` でパスワードを埋められる（未宣言だとサインインで詰まる）。
   credentials: {
-    me: { username: e2eUser.email, password: e2eUser.password },
+    me: { username: e2eUser.username, password: e2eUser.password },
   },
   // 実行ごとに使い捨ての libSQL を立てるので `pnpm db:up` は要らず、`vp dev` の
   // 起動前に Panda CSS の生成物もここで用意する。

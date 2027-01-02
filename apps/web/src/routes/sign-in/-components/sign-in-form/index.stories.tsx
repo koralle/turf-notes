@@ -49,10 +49,7 @@ export const WrongCredentials = meta.story({
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.type(
-      canvas.getByLabelText("メールアドレス"),
-      "turf@example.com"
-    );
+    await userEvent.type(canvas.getByLabelText("ユーザー名"), "turf");
     await userEvent.type(
       canvas.getByLabelText("パスワード"),
       "correct-horse-battery"
@@ -74,10 +71,7 @@ export const NetworkError = meta.story({
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.type(
-      canvas.getByLabelText("メールアドレス"),
-      "turf@example.com"
-    );
+    await userEvent.type(canvas.getByLabelText("ユーザー名"), "turf");
     await userEvent.type(
       canvas.getByLabelText("パスワード"),
       "correct-horse-battery"
@@ -99,10 +93,7 @@ export const NoResponse = meta.story({
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.type(
-      canvas.getByLabelText("メールアドレス"),
-      "turf@example.com"
-    );
+    await userEvent.type(canvas.getByLabelText("ユーザー名"), "turf");
     await userEvent.type(
       canvas.getByLabelText("パスワード"),
       "correct-horse-battery"
@@ -122,10 +113,7 @@ export const ServerError = meta.story({
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.type(
-      canvas.getByLabelText("メールアドレス"),
-      "turf@example.com"
-    );
+    await userEvent.type(canvas.getByLabelText("ユーザー名"), "turf");
     await userEvent.type(
       canvas.getByLabelText("パスワード"),
       "correct-horse-battery"

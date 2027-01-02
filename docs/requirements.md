@@ -166,7 +166,7 @@ pantry とほぼ同じ構成を踏襲する。
 | フォーム | 手書きの controlled input + Valibot（保存時の契約） |
 | API | Hono + oRPC（contract-first）、`apps/api` を別 Worker にして Service Binding で接続 |
 | DB | Drizzle ORM + libSQL/Turso。スキーマとマイグレーションは `packages/db` |
-| 認証 | Better Auth（メール+パスワード、パスキー） |
+| 認証 | Better Auth（ユーザー名+パスワード、パスキー） |
 | ID | Memo は UUID v7。Tag は整数の自動採番 |
 | ツール | Vite+（`vp check` = Oxfmt + Oxlint + tsrs による型検査）、knip、lefthook |
 

@@ -21,7 +21,7 @@ const authMethods = (hasPasskey: boolean, passwordSignInEnabled: boolean) =>
 const passwordEnabledMethods = () => authMethods(false, true);
 
 const submitPassword = async () => {
-  await userEvent.type(page.getByLabelText("メールアドレス"), "me@example.com");
+  await userEvent.type(page.getByLabelText("ユーザー名"), "koralle");
   await userEvent.type(page.getByLabelText("パスワード"), "password123");
   await userEvent.click(
     page.getByRole("button", { name: "パスワードでサインイン" })
@@ -61,12 +61,15 @@ describe("サインイン画面", () => {
       .toBeVisible();
   });
 
-  test("401 のときはメールアドレスかパスワードの誤りとして出す", async () => {
+  test("401 のときはユーザー名かパスワードの誤りとして出す", async () => {
     network.use(
       passwordEnabledMethods(),
-      http.post("/api/auth/sign-in/email", () =>
+      http.post("/api/auth/sign-in/username", () =>
         HttpResponse.json(
-          { code: "INVALID_EMAIL_OR_PASSWORD", message: "Invalid credentials" },
+          {
+            code: "INVALID_USERNAME_OR_PASSWORD",
+            message: "Invalid credentials",
+          },
           { status: 401 }
         )
       )
@@ -77,7 +80,7 @@ describe("サインイン画面", () => {
     await submitPassword();
 
     await expect
-      .element(page.getByText("メールアドレスかパスワードが違います"))
+      .element(page.getByText("ユーザー名かパスワードが違います"))
       .toBeVisible();
     expect(router.state.location.pathname).toBe("/sign-in");
   });
@@ -85,7 +88,7 @@ describe("サインイン画面", () => {
   test("通信が失敗したら接続の確認を促す", async () => {
     network.use(
       passwordEnabledMethods(),
-      http.post("/api/auth/sign-in/email", () => HttpResponse.error())
+      http.post("/api/auth/sign-in/username", () => HttpResponse.error())
     );
 
     await renderApp("/sign-in");
@@ -104,7 +107,7 @@ describe("サインイン画面", () => {
   test("サーバーエラーならサインインに失敗したと出す", async () => {
     network.use(
       passwordEnabledMethods(),
-      http.post("/api/auth/sign-in/email", () =>
+      http.post("/api/auth/sign-in/username", () =>
         HttpResponse.json({ message: "Internal Server Error" }, { status: 500 })
       )
     );
@@ -131,13 +134,13 @@ describe("サインイン画面", () => {
 
     await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
     await expect
-      .element(page.getByLabelText("メールアドレス"))
+      .element(page.getByLabelText("ユーザー名"))
       .not.toBeInTheDocument();
 
     await userEvent.click(toggle);
 
     await expect.element(toggle).toHaveAttribute("aria-expanded", "true");
-    await expect.element(page.getByLabelText("メールアドレス")).toBeVisible();
+    await expect.element(page.getByLabelText("ユーザー名")).toBeVisible();
     await expect
       .element(
         page.getByText("パスワードでサインイン", { exact: true }).first()
@@ -148,7 +151,7 @@ describe("サインイン画面", () => {
 
     await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
     await expect
-      .element(page.getByLabelText("メールアドレス"))
+      .element(page.getByLabelText("ユーザー名"))
       .not.toBeInTheDocument();
   });
 
