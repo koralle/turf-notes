@@ -5,97 +5,34 @@ import type {
   MouseEvent as ReactMouseEvent,
   RefObject,
 } from "react";
-import { startTransition, useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import type { ContextMenuEvent } from "react-aria/useContextMenu";
 import { useContextMenu } from "react-aria/useContextMenu";
 
-interface TableContextMenuState {
-  x: number;
-  y: number;
-}
+import { resolveContextMenuTarget } from "../context-menu-target";
+import { resolveSelectionPos } from "../selection";
+import type { TableContextMenuState } from "./use-context-menu-state";
+import { useContextMenuState } from "./use-context-menu-state";
 
 export interface TableContextMenuControl {
   closeMenu: (restoreFocus: boolean) => void;
   closeOnOpenChange: (isOpen: boolean) => void;
-  contextMenuProps: HTMLAttributes<HTMLElement>;
   getTargetRect: () => DOMRect | null;
   menu: TableContextMenuState | null;
-  handleContextMenuCapture: (event: ReactMouseEvent<HTMLDivElement>) => void;
   triggerRef: RefObject<Element | null>;
 }
 
-const TABLE_CELL_TYPES = new Set(["tableCell", "tableHeader"]);
+export const useTableContextMenu = (editor: Editor | null) => {
+  const {
+    closeMenu,
+    closeOnOpenChange,
+    getTargetRect,
+    menu,
+    openMenu,
+    triggerRef,
+  } = useContextMenuState(editor);
 
-const resolveSelectionPos = (editor: Editor, pos: number): number => {
-  const $pos = editor.state.doc.resolve(pos);
-
-  if ($pos.parent.inlineContent) {
-    return pos;
-  }
-
-  if ($pos.nodeAfter?.isTextblock === true) {
-    return pos + 1;
-  }
-
-  if (pos > 0 && $pos.nodeBefore?.isTextblock === true) {
-    return pos - 1;
-  }
-
-  return pos;
-};
-
-const cellOfSelection = (editor: Editor): HTMLElement | null => {
-  const { $from } = editor.state.selection;
-
-  for (let { depth } = $from; depth > 0; depth -= 1) {
-    const node = $from.node(depth);
-
-    if (!TABLE_CELL_TYPES.has(node.type.name)) {
-      continue;
-    }
-
-    const dom = editor.view.nodeDOM($from.before(depth));
-
-    return dom instanceof HTMLElement ? dom : null;
-  }
-
-  return null;
-};
-
-export const useTableContextMenu = (
-  editor: Editor | null
-): TableContextMenuControl => {
-  const [menu, setMenu] = useState<TableContextMenuState | null>(null);
-  const triggerRef = useRef<Element | null>(null);
   const keyboardTriggerRef = useRef(false);
-
-  const closeMenu = useCallback(
-    (restoreFocus: boolean) => {
-      setMenu(null);
-
-      if (restoreFocus && editor && !editor.isDestroyed) {
-        editor.commands.focus(undefined, { scrollIntoView: false });
-      }
-    },
-    [editor]
-  );
-
-  const closeOnOpenChange = useCallback(
-    (isOpen: boolean) => {
-      if (!isOpen) {
-        closeMenu(true);
-      }
-    },
-    [closeMenu]
-  );
-
-  const getTargetRect = useCallback((): DOMRect | null => {
-    if (menu === null) {
-      return null;
-    }
-
-    return new DOMRect(menu.x, menu.y, 0, 0);
-  }, [menu]);
 
   const onContextMenu = useCallback(
     (event: ContextMenuEvent) => {
@@ -112,51 +49,16 @@ export const useTableContextMenu = (
 
       keyboardTriggerRef.current = false;
 
-      const { target, x, y } = event;
-      const rect = target.getBoundingClientRect();
-      const pointerX = rect.left + x;
-      const pointerY = rect.top + y;
-      let cell: HTMLElement | null;
-      let clientX = pointerX;
-      let clientY = pointerY;
+      const target = resolveContextMenuTarget(editor, event, fromKeyboard);
 
-      if (fromKeyboard) {
-        cell =
-          cellOfSelection(editor) ??
-          editor.view.dom.querySelector<HTMLElement>(".selectedCell");
-
-        if (cell === null) {
-          return;
-        }
-
-        const cellRect = cell.getBoundingClientRect();
-
-        clientX = cellRect.left + cellRect.width / 2;
-        clientY = cellRect.top + cellRect.height / 2;
-      } else {
-        const element = document.elementFromPoint(pointerX, pointerY);
-        const closest = element?.closest("th, td") ?? null;
-
-        if (
-          !(closest instanceof HTMLElement) ||
-          !editor.view.dom.contains(closest)
-        ) {
-          return;
-        }
-
-        cell = closest;
+      if (target === null) {
+        return;
       }
 
-      const hasCellSelection =
-        editor.view.dom.querySelector(".selectedCell") !== null;
-
-      const insideSelection =
-        hasCellSelection && cell.classList.contains("selectedCell");
-
-      if (!fromKeyboard && !insideSelection) {
+      if (!fromKeyboard && !target.insideSelection) {
         const coords = editor.view.posAtCoords({
-          left: clientX,
-          top: clientY,
+          left: target.clientX,
+          top: target.clientY,
         });
 
         if (coords !== null) {
@@ -166,14 +68,10 @@ export const useTableContextMenu = (
         }
       }
 
-      triggerRef.current = cell;
-
-      // セル選択の DOM 更新は同期で行い、メニューのマウントは非緊急更新にする。
-      startTransition(() => {
-        setMenu({ x: clientX, y: clientY });
-      });
+      triggerRef.current = target.cell;
+      openMenu(target.clientX, target.clientY);
     },
-    [editor]
+    [editor, openMenu, triggerRef]
   );
 
   const raw = useContextMenu(editor === null ? {} : { onContextMenu });
@@ -227,23 +125,16 @@ export const useTableContextMenu = (
     [editor]
   );
 
-  return useMemo(
+  const control = useMemo(
     () => ({
       closeMenu,
       closeOnOpenChange,
-      contextMenuProps,
       getTargetRect,
       menu,
-      handleContextMenuCapture,
       triggerRef,
     }),
-    [
-      closeMenu,
-      closeOnOpenChange,
-      contextMenuProps,
-      getTargetRect,
-      handleContextMenuCapture,
-      menu,
-    ]
+    [closeMenu, closeOnOpenChange, getTargetRect, menu, triggerRef]
   );
+
+  return { contextMenuProps, control, handleContextMenuCapture };
 };

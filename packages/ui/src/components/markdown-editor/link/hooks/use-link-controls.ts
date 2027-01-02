@@ -1,7 +1,7 @@
 import type { Editor } from "@tiptap/react";
 import { useRef } from "react";
 
-import type { LinkEditorState } from "../link-range";
+import type { LinkEditorState } from "../types";
 import { useLinkEditor } from "./use-link-editor";
 import { useLinkPill } from "./use-link-pill";
 import { useOpenLink } from "./use-open-link";

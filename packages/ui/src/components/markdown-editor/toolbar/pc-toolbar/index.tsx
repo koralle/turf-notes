@@ -4,14 +4,16 @@ import { cx } from "styled-system/css";
 
 import { BlockMenu } from "../block-menu";
 import { blockTrigger } from "../block-menu/styles";
+import { blockLabel } from "../block-type";
 import { toolbarButton } from "../button/styles";
 import { IconActionButton } from "../icon-action-button";
 import { IconToggleButton } from "../icon-toggle-button";
 import { LinkButton } from "../link-button";
 import { MoreMenu } from "../more-menu";
+import { MORE_MENU_ITEMS } from "../more-menu/items";
+import { mod, shifted } from "../shortcuts";
 import { TableMenu } from "../table-menu";
-import { commandDisabled } from "../toolbar-commands";
-import { MORE_MENU_ITEMS, mod, shifted } from "../toolbar-items";
+import { commandDisabled } from "../toolbar-guards";
 import type { ToolbarCommonProps } from "../types";
 import {
   desktopToolbar,
@@ -36,7 +38,10 @@ export const PcToolbar = ({
       locked={locked}
       onRun={onRun}
       state={state}
-    />
+      tooltipLabel="見出しレベル"
+    >
+      <span>{blockLabel(state.blockType)}</span>
+    </BlockMenu>
     <div className={toolbarGroup}>
       <IconToggleButton
         isDisabled={locked}

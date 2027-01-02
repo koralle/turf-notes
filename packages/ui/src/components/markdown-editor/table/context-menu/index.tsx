@@ -18,7 +18,7 @@ import {
   menuPopover,
   menuSeparator,
 } from "../../menu/styles";
-import { commandDisabled } from "../../toolbar/toolbar-commands";
+import { commandDisabled } from "../../toolbar/toolbar-guards";
 import type { ToolbarState } from "../../toolbar/toolbar-state";
 import type { TableContextMenuControl } from "../hooks/use-table-context-menu";
 import { runTableContextAction } from "../table-commands";

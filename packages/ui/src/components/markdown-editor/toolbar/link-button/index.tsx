@@ -4,7 +4,7 @@ import { Button as AriaButton } from "react-aria-components";
 import { cx } from "styled-system/css";
 
 import { toolbarButtonSelected } from "../button/styles";
-import { mod } from "../toolbar-items";
+import { mod } from "../shortcuts";
 import { ToolbarTooltip } from "../tooltip";
 
 const keepFocus = (event: { preventDefault: () => void }) => {

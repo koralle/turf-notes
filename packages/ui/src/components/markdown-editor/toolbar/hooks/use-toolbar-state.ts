@@ -1,8 +1,8 @@
 import type { Editor } from "@tiptap/react";
 import { useEditorState } from "@tiptap/react";
 
+import { blockTypeOf } from "../block-type";
 import type { ToolbarState } from "../toolbar-state";
-import { blockTypeOf } from "../toolbar-state";
 
 /**
  * ツールバーの表示状態。shouldRerenderOnTransaction: false の editor では

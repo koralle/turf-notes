@@ -17,10 +17,10 @@ import {
 } from "../../menu/styles";
 import { toolbarButton } from "../button/styles";
 import { useMenuFocusRestore } from "../hooks/use-menu-focus-restore";
-import { runMoreMenuAction } from "../toolbar-commands";
-import { moreItemChecked } from "../toolbar-state";
 import type { ToolbarState } from "../toolbar-state";
 import { ToolbarTooltip } from "../tooltip";
+import { moreItemChecked } from "./checked";
+import { runMoreMenuAction } from "./commands";
 
 export const MoreMenu = ({
   editor,

@@ -1,26 +1,9 @@
-import type { ReactNode } from "react";
-import { createPortal } from "react-dom";
-
 import { TableContextMenu } from "../../table/context-menu";
 import type { TableContextMenuControl } from "../../table/hooks/use-table-context-menu";
 import { MobileToolbar } from "../mobile-toolbar";
 import { PcToolbar } from "../pc-toolbar";
 import type { ToolbarCommonProps } from "../types";
-
-const mountMobileToolbar = (
-  mobile: ReactNode,
-  container: HTMLElement | null | undefined
-): ReactNode => {
-  if (container === undefined) {
-    return mobile;
-  }
-
-  if (container === null) {
-    return null;
-  }
-
-  return createPortal(mobile, container);
-};
+import { mountMobileToolbar } from "./mount-mobile-toolbar";
 
 export const EditorControlsView = ({
   editor,

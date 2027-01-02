@@ -6,8 +6,8 @@ import { MarkdownEditor, MarkdownEditorFallback } from "..";
 import { MobileToolbarFallback } from "../fallback";
 import { BlockMenu } from "../toolbar/block-menu";
 import { MoreMenu } from "../toolbar/more-menu";
+import { MORE_MENU_ITEMS } from "../toolbar/more-menu/items";
 import { TableMenu } from "../toolbar/table-menu";
-import { MORE_MENU_ITEMS } from "../toolbar/toolbar-items";
 import { defaultToolbarState } from "../toolbar/toolbar-state";
 import {
   buttonVisual,
@@ -665,7 +665,10 @@ describe("書式ツールバーのフォールバックとメニューの未接�
           locked={false}
           onRun={onRun}
           state={state}
-        />
+          tooltipLabel="見出しレベル"
+        >
+          <span>本文</span>
+        </BlockMenu>
         <MoreMenu
           editor={null}
           items={MORE_MENU_ITEMS}

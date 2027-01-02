@@ -6,7 +6,7 @@ import { memo } from "react";
 import { Toolbar } from "react-aria-components";
 
 import { Button } from "../../../button";
-import { LINK_BUBBLE_OPTIONS, LINK_MENU_KEY } from "../hooks/use-link-pill";
+import { LINK_BUBBLE_OPTIONS, LINK_MENU_KEY } from "./bubble-options";
 import { linkPill, linkPillToolbar } from "./styles";
 
 const keepFocus = (event: { preventDefault: () => void }) => {

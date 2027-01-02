@@ -1,21 +1,11 @@
 import type { Editor } from "@tiptap/react";
-import { Lock } from "lucide-react";
 import { memo, useCallback } from "react";
 
-import { hiddenLabel } from "../../../../styles";
 import type { TableContextMenuControl } from "../../table/hooks/use-table-context-menu";
 import { EditorControlsView } from "../controls-view";
 import { useToolbarState } from "../hooks/use-toolbar-state";
-import { isToolbarLocked, runEditorCommand } from "../toolbar-commands";
-import { imeBadge } from "./styles";
-
-const ImeBadge = () => (
-  <span className={imeBadge}>
-    <Lock aria-hidden="true" size={12} />
-    <span aria-hidden="true">変換中</span>
-    <span className={hiddenLabel}>変換中は書式を変更できません</span>
-  </span>
-);
+import { ImeBadge } from "../ime-badge";
+import { isToolbarLocked, runEditorCommand } from "../toolbar-guards";
 
 const EditorControlsBase = ({
   disabled,

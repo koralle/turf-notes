@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 
-import { openLinkUrl } from "../url";
+import { openLinkUrl } from "../open-link-url";
 
 /** 別タブでリンクを開く操作と、未保存時の確認ダイアログの状態を担う。 */
 export const useOpenLink = (isDirty: boolean) => {

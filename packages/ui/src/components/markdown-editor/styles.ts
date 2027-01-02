@@ -1,35 +1,5 @@
 import { css } from "styled-system/css";
 
-/** 本文エディタの内容領域。root の中でツールバーの下の残り高さいっぱいに広げる。 */
-export const contentShell = css({
-  display: "flex",
-  flex: "1",
-  flexDirection: "column",
-  minHeight: 0,
-});
-
-/** TipTap の EditorContent が描くラッパー。ProseMirror を残り高さいっぱいに広げる。 */
-export const contentArea = css({
-  flex: "1",
-  minHeight: 0,
-});
-
-/** 無効状態の理由を一行で示す。 */
-export const readonlyNote = css({
-  color: "textSecondary",
-  fontSize: "meta",
-  m: 0,
-  px: "xl",
-  pt: "md",
-});
-
-/** 本文欄の外に出す検証エラー。 */
-export const editorError = css({
-  mb: "md",
-  mt: "sm",
-  px: "xl",
-});
-
 /**
  * 紙（`bgSurface`）の上に直に置く裸の本文エディタ。
  * 枠線は持たず、内部のタイポグラフィとフォーカスリングは `.ProseMirror` 配下に閉じる。

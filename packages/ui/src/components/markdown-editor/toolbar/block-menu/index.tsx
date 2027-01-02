@@ -1,12 +1,6 @@
 import type { Editor } from "@tiptap/react";
-import {
-  Check,
-  ChevronDown,
-  Heading1,
-  Heading2,
-  Heading3,
-  Pilcrow,
-} from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
+import type { ReactNode } from "react";
 import {
   Button as AriaButton,
   Menu as AriaMenu,
@@ -23,66 +17,46 @@ import {
   menuList,
   menuPopover,
 } from "../../menu/styles";
+import { blockMenuId } from "../block-type";
 import { useMenuFocusRestore } from "../hooks/use-menu-focus-restore";
-import { runBlockMenuAction } from "../toolbar-commands";
-import { BLOCK_MENU_ITEMS } from "../toolbar-items";
-import { blockLabel, blockMenuId } from "../toolbar-state";
 import type { ToolbarState } from "../toolbar-state";
 import { ToolbarTooltip } from "../tooltip";
+import { runBlockMenuAction } from "./commands";
+import { BLOCK_MENU_ITEMS } from "./items";
 import { blockChevron } from "./styles";
 
-const BlockIcon = ({ blockType }: { blockType: ToolbarState["blockType"] }) => {
-  if (blockType === "paragraph") {
-    return <Pilcrow aria-hidden="true" size={18} />;
-  }
-
-  if (blockType === "h1") {
-    return <Heading1 aria-hidden="true" size={18} />;
-  }
-
-  if (blockType === "h3") {
-    return <Heading3 aria-hidden="true" size={18} />;
-  }
-
-  return <Heading2 aria-hidden="true" size={18} />;
-};
-
 export const BlockMenu = ({
+  ariaLabel,
+  children,
   className,
-  compact = false,
   editor,
   locked,
   onRun,
   state,
+  tooltipLabel,
 }: {
+  ariaLabel?: string | undefined;
+  children: ReactNode;
   className: string;
-  compact?: boolean;
   editor: Editor | null;
   locked: boolean;
   onRun: (command: () => void) => void;
   state: ToolbarState;
+  tooltipLabel: string;
 }) => {
   const { onOpenChange, runAction } = useMenuFocusRestore(editor);
   const activeId = blockMenuId(state.blockType);
-  const label = blockLabel(state.blockType);
 
   return (
-    <ToolbarTooltip
-      label={compact ? `見出しレベル: ${label}` : "見出しレベル"}
-      shortcut=""
-    >
+    <ToolbarTooltip label={tooltipLabel} shortcut="">
       <MenuTrigger onOpenChange={onOpenChange}>
         <AriaButton
-          {...(compact ? { "aria-label": `見出しレベル: ${label}` } : {})}
+          {...(ariaLabel === undefined ? {} : { "aria-label": ariaLabel })}
           className={className}
           isDisabled={locked}
           type="button"
         >
-          {compact ? (
-            <BlockIcon blockType={state.blockType} />
-          ) : (
-            <span>{label}</span>
-          )}
+          {children}
           <ChevronDown aria-hidden="true" className={blockChevron} size={14} />
         </AriaButton>
         <Popover className={menuPopover} placement="bottom start">

@@ -3,8 +3,8 @@ import { memo, useCallback, useId, useState } from "react";
 import { Dialog, Input, Label, Popover } from "react-aria-components";
 
 import { Button } from "../../../button";
-import type { LinkEditorState } from "../link-range";
-import { normalizeLinkUrl } from "../url";
+import { normalizeLinkUrl } from "../normalize-link-url";
+import type { LinkEditorState } from "../types";
 import {
   urlActions,
   urlActionsLeft,

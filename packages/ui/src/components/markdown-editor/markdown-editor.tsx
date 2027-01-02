@@ -1,21 +1,16 @@
-import { EditorContent } from "@tiptap/react";
 import { useCallback, useId, useState } from "react";
 
 import { useFocusModality } from "../../lib/focus-modality";
-import { ConfirmDialog } from "../confirm-dialog";
-import { InlineError } from "../inline-error";
-import { MarkdownEditorFallbackContent } from "./fallback";
+import { ConfirmDeleteTableDialog } from "./confirm-delete-table";
+import { ConfirmOpenLinkDialog } from "./confirm-open-link";
+import { EditorContentArea } from "./content";
+import { MarkdownEditorFallbackContent } from "./fallback/content";
 import { useMarkdownEditor } from "./hooks/use-markdown-editor";
 import { LinkEditorPopover } from "./link/editor-popover";
 import { useLinkControls } from "./link/hooks/use-link-controls";
 import { LinkPill } from "./link/pill";
-import {
-  contentArea,
-  contentShell,
-  editorError,
-  readonlyNote,
-  root,
-} from "./styles";
+import { EditorStatus } from "./status";
+import { root } from "./styles";
 import { useTableContextMenu } from "./table/hooks/use-table-context-menu";
 import { EditorControls } from "./toolbar/editor-controls";
 
@@ -80,8 +75,11 @@ export const MarkdownEditor = (props: MarkdownEditorProps) => {
     shouldShow,
   } = linkControls;
 
-  const { contextMenuProps: tableContextMenuProps, handleContextMenuCapture } =
-    tableMenu;
+  const {
+    contextMenuProps: tableContextMenuProps,
+    control: tableContextMenuControl,
+    handleContextMenuCapture,
+  } = tableMenu;
 
   const disabled = props.disabled === true;
 
@@ -117,14 +115,9 @@ export const MarkdownEditor = (props: MarkdownEditorProps) => {
         mobileToolbarContainer={props.mobileToolbarContainer}
         onOpenLink={openLinkEditorForSelection}
         onRequestDeleteTable={handleRequestDeleteTable}
-        tableMenu={tableMenu}
+        tableMenu={tableContextMenuControl}
       />
-      {disabled ? <p className={readonlyNote}>読み取り専用</p> : null}
-      {props.error === undefined ? null : (
-        <InlineError className={editorError} id={errorId}>
-          {props.error}
-        </InlineError>
-      )}
+      <EditorStatus disabled={disabled} error={props.error} errorId={errorId} />
       <LinkPill
         editor={editor}
         getReferencedVirtualElement={getReferencedVirtualElement}
@@ -145,33 +138,20 @@ export const MarkdownEditor = (props: MarkdownEditorProps) => {
           triggerRef={popoverTriggerRef}
         />
       )}
-      <div
-        className={contentShell}
-        {...tableContextMenuProps}
+      <EditorContentArea
+        contextMenuProps={tableContextMenuProps}
+        editor={editor}
         onContextMenuCapture={handleContextMenuCapture}
-      >
-        <EditorContent className={contentArea} editor={editor} />
-      </div>
-      <ConfirmDialog
-        action={() => {
-          editor.chain().deleteTable().run();
-          setPendingDeleteTable(false);
-        }}
-        confirmLabel="表を削除"
-        description="表を削除します。元に戻すボタンで取り消せます。"
+      />
+      <ConfirmDeleteTableDialog
+        editor={editor}
         isOpen={pendingDeleteTable}
         onOpenChange={setPendingDeleteTable}
-        title="表を削除"
-        variant="danger"
       />
-      <ConfirmDialog
-        action={confirmPendingOpen}
-        confirmLabel="別タブで開く"
-        description="未保存の変更があります。下書きは自動保存されないため、タブを閉じると失われます。"
+      <ConfirmOpenLinkDialog
         isOpen={pendingOpenUrl !== null}
-        onOpenChange={cancelPendingOpen}
-        title="別タブで開きますか？"
-        variant="primary"
+        onCancel={cancelPendingOpen}
+        onConfirm={confirmPendingOpen}
       />
     </div>
   );

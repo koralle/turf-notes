@@ -19,10 +19,10 @@ import {
 } from "../../menu/styles";
 import { runTableContextAction } from "../../table/table-commands";
 import { useMenuFocusRestore } from "../hooks/use-menu-focus-restore";
-import { commandDisabled } from "../toolbar-commands";
-import { TABLE_MENU_ITEMS } from "../toolbar-items";
+import { commandDisabled } from "../toolbar-guards";
 import type { ToolbarState } from "../toolbar-state";
 import { ToolbarTooltip } from "../tooltip";
+import { TABLE_MENU_ITEMS } from "./items";
 import { tableContextButton } from "./styles";
 
 export const TableMenu = ({

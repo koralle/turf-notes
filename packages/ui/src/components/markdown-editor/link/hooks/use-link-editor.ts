@@ -1,10 +1,16 @@
 import type { Editor } from "@tiptap/react";
 import type { RefObject } from "react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback } from "react";
 
-import { findLinkAt, restoreSelection } from "../link-range";
-import type { LinkEditorState, LinkPillState } from "../link-range";
-import { normalizeLinkUrl } from "../url";
+import {
+  linkEditorStateForBar,
+  linkEditorStateForSelection,
+} from "../link-editor-target";
+import { restoreSelection } from "../restore-selection";
+import type { LinkEditorState, LinkPillState } from "../types";
+import { useLinkEditorActions } from "./use-link-editor-actions";
+import { useLinkEditorShortcut } from "./use-link-editor-shortcut";
+import { useLinkEditorState } from "./use-link-editor-state";
 
 interface LinkEditorControlsParams {
   confirmOpen: (href: string) => void;
@@ -22,15 +28,24 @@ export const useLinkEditor = ({
   linkEditorRef,
   linkPillRef,
 }: LinkEditorControlsParams) => {
-  const [linkEditor, setLinkEditor] = useState<LinkEditorState | null>(null);
-  const popoverTriggerRef = useRef<Element | null>(null);
+  const { finishLinkEditor, linkEditor, openLinkEditor, popoverTriggerRef } =
+    useLinkEditorState(linkEditorRef);
 
-  // Popover がアンマウントされる前に本文へフォーカスすると、後から来る RAC のフォーカス復帰で
-  // body へ奪われる。閉じる state 更新は startTransition にせず同期で適用する。
-  const finishLinkEditor = useCallback(() => {
-    linkEditorRef.current = null;
-    setLinkEditor(null);
-  }, [linkEditorRef]);
+  const { applyLinkEditor, openEditorLink, removeLinkEditor } =
+    useLinkEditorActions({
+      confirmOpen,
+      editor,
+      finishLinkEditor,
+      linkEditorRef,
+    });
+
+  const open = useCallback(
+    (next: LinkEditorState, trigger: Element | null) => {
+      hidePill();
+      openLinkEditor(next, trigger);
+    },
+    [hidePill, openLinkEditor]
+  );
 
   const closeLinkEditor = useCallback(
     (restore: boolean) => {
@@ -55,16 +70,6 @@ export const useLinkEditor = ({
     [editor, finishLinkEditor, linkEditorRef]
   );
 
-  const openLinkEditor = useCallback(
-    (next: LinkEditorState, trigger: Element | null) => {
-      hidePill();
-      linkEditorRef.current = next;
-      popoverTriggerRef.current = trigger;
-      setLinkEditor(next);
-    },
-    [hidePill, linkEditorRef]
-  );
-
   const openLinkEditorForSelection = useCallback(
     (trigger?: Element | null) => {
       if (
@@ -76,35 +81,9 @@ export const useLinkEditor = ({
         return;
       }
 
-      const { doc, selection } = editor.state;
-      const selectionRange = { from: selection.from, to: selection.to };
-      let range = selectionRange;
-      let existing = false;
-      let href = "";
-      const info = findLinkAt(editor, selection.from);
-
-      if (
-        info &&
-        (selection.empty ||
-          (info.from <= selection.from && info.to >= selection.to))
-      ) {
-        range = { from: info.from, to: info.to };
-        existing = true;
-        ({ href } = info);
-      }
-
-      openLinkEditor(
-        {
-          existing,
-          href,
-          range,
-          savedDoc: doc,
-          selection: selectionRange,
-        },
-        trigger ?? editor.view.dom
-      );
+      open(linkEditorStateForSelection(editor), trigger ?? editor.view.dom);
     },
-    [editor, openLinkEditor]
+    [editor, open]
   );
 
   const openLinkEditorForBar = useCallback(
@@ -113,20 +92,9 @@ export const useLinkEditor = ({
         return;
       }
 
-      const { selection } = editor.state;
-
-      openLinkEditor(
-        {
-          existing: true,
-          href: bar.href,
-          range: { from: bar.from, to: bar.to },
-          savedDoc: editor.state.doc,
-          selection: { from: selection.from, to: selection.to },
-        },
-        bar.anchor
-      );
+      open(linkEditorStateForBar(editor, bar), bar.anchor);
     },
-    [editor, openLinkEditor]
+    [editor, open]
   );
 
   const editPillLink = useCallback(() => {
@@ -151,129 +119,7 @@ export const useLinkEditor = ({
     [closeLinkEditor]
   );
 
-  const applyLinkEditor = useCallback(
-    (input: string) => {
-      const { current } = linkEditorRef;
-
-      if (!current || !editor || editor.isDestroyed) {
-        return;
-      }
-
-      if (editor.state.doc !== current.savedDoc) {
-        finishLinkEditor();
-
-        return;
-      }
-
-      const url = normalizeLinkUrl(input);
-
-      if (url === null) {
-        return;
-      }
-
-      if (current.range.from === current.range.to) {
-        editor
-          .chain()
-          .setTextSelection(current.range)
-          .insertContent({
-            marks: [{ attrs: { href: url }, type: "link" }],
-            text: url,
-            type: "text",
-          })
-          .focus(undefined, { scrollIntoView: false })
-          .run();
-      } else {
-        editor
-          .chain()
-          .setTextSelection(current.range)
-          .setLink({ href: url })
-          .setTextSelection(current.selection)
-          .focus(undefined, { scrollIntoView: false })
-          .run();
-      }
-
-      finishLinkEditor();
-    },
-    [editor, finishLinkEditor, linkEditorRef]
-  );
-
-  const removeLinkEditor = useCallback(() => {
-    const { current } = linkEditorRef;
-
-    if (!current || !editor || editor.isDestroyed) {
-      return;
-    }
-
-    if (editor.state.doc !== current.savedDoc) {
-      finishLinkEditor();
-
-      return;
-    }
-
-    const linkType = editor.schema.marks["link"];
-
-    if (!linkType) {
-      return;
-    }
-
-    editor.commands.setTextSelection(current.range);
-    editor.view.dispatch(
-      editor.state.tr.removeMark(current.range.from, current.range.to, linkType)
-    );
-    editor.commands.setTextSelection(current.selection);
-    editor.commands.focus(undefined, { scrollIntoView: false });
-    finishLinkEditor();
-  }, [editor, finishLinkEditor, linkEditorRef]);
-
-  const openEditorLink = useCallback(
-    (input: string) => {
-      const url = normalizeLinkUrl(input);
-
-      if (url !== null) {
-        // 確認ダイアログを popover の下（zIndex 30 < 40）に隠さないよう先に閉じる。
-        // ここだけは閉じる描画も緊急にして、ダイアログと popover が一瞬同居しないようにする。
-        linkEditorRef.current = null;
-        setLinkEditor(null);
-        confirmOpen(url);
-      }
-    },
-    [confirmOpen, linkEditorRef]
-  );
-
-  // Mod+K はリンク編集 Popover を開くショートカット。本文の外からもトリガーを渡せる。
-  useEffect((): (() => void) | undefined => {
-    if (!editor || editor.isDestroyed) {
-      return undefined;
-    }
-
-    const { dom } = editor.view;
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (
-        !(event.metaKey || event.ctrlKey) ||
-        event.altKey ||
-        event.shiftKey ||
-        event.key.toLowerCase() !== "k"
-      ) {
-        return;
-      }
-
-      if (!editor.isEditable || editor.view.composing) {
-        return;
-      }
-
-      event.preventDefault();
-      // アプリ全体の検索（Mod+K）と重ならないよう、document のホットキーへ伝播させない。
-      event.stopPropagation();
-      openLinkEditorForSelection(dom);
-    };
-
-    dom.addEventListener("keydown", onKeyDown);
-
-    return () => {
-      dom.removeEventListener("keydown", onKeyDown);
-    };
-  }, [editor, openLinkEditorForSelection]);
+  useLinkEditorShortcut(editor, openLinkEditorForSelection);
 
   return {
     applyLinkEditor,

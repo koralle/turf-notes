@@ -620,9 +620,7 @@ describe("表の見た目と右クリックメニュー", () => {
     const control: TableContextMenuControl = {
       closeMenu: () => {},
       closeOnOpenChange: () => {},
-      contextMenuProps: {},
       getTargetRect: () => new DOMRect(100, 100, 0, 0),
-      handleContextMenuCapture: () => {},
       menu: { x: 100, y: 100 },
       triggerRef: { current: document.body },
     };
