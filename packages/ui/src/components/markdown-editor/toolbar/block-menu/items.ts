@@ -1,6 +1,6 @@
-export const BLOCK_MENU_ITEMS = [
-  { id: "paragraph", label: "本文" },
-  { id: "h1", label: "見出し1" },
-  { id: "h2", label: "見出し2" },
-  { id: "h3", label: "見出し3" },
-] as const;
+import { BLOCK_MENU_IDS, blockLabel } from "../block-type";
+
+export const BLOCK_MENU_ITEMS = BLOCK_MENU_IDS.map((id) => ({
+  id,
+  label: blockLabel(id),
+}));

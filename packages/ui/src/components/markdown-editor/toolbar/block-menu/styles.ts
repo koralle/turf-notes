@@ -14,14 +14,6 @@ const blockTriggerRaw = css.raw({
 
 export const blockTrigger = css(toolbarInteractive, blockTriggerRaw);
 
-export const mobileBlockTrigger = css(toolbarInteractive, {
-  gap: "hair",
-  h: "44px",
-  justifyContent: "center",
-  p: 0,
-  w: "44px",
-});
-
 export const blockChevron = css({
   color: "textTertiary",
   flexShrink: 0,

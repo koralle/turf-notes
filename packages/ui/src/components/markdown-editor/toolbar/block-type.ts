@@ -1,22 +1,23 @@
 import type { Editor } from "@tiptap/react";
 
-export type BlockType = "h1" | "h2" | "h3" | "heading" | "paragraph";
+export const BLOCK_MENU_IDS = ["paragraph", "h1", "h2", "h3"] as const;
 
-export const blockLabel = (blockType: BlockType): string => {
-  if (blockType === "paragraph") {
-    return "本文";
-  }
+export type BlockMenuId = (typeof BLOCK_MENU_IDS)[number];
 
-  if (blockType === "heading") {
-    return "見出し";
-  }
+export type BlockType = BlockMenuId | "heading";
 
-  return `見出し${blockType.slice(1)}`;
+const BLOCK_LABELS: Record<BlockType, string> = {
+  h1: "見出し1",
+  h2: "見出し2",
+  h3: "見出し3",
+  heading: "見出し",
+  paragraph: "本文",
 };
 
-export const blockMenuId = (
-  blockType: BlockType
-): "paragraph" | "h1" | "h2" | "h3" | null =>
+export const blockLabel = (blockType: BlockType): string =>
+  BLOCK_LABELS[blockType];
+
+export const blockMenuId = (blockType: BlockType): BlockMenuId | null =>
   blockType === "heading" ? null : blockType;
 
 const blockNodeOf = (editor: Editor) => {
