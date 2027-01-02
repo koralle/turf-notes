@@ -3,7 +3,7 @@ import { expect } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { MarkdownEditor } from "./index";
+import { MarkdownEditor } from "../index";
 
 const Harness = ({
   initialValue = "",

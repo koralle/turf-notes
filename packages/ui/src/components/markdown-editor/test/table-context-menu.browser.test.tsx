@@ -3,17 +3,17 @@ import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { TableContextMenu } from ".";
-import { markdownEditorExtensions } from "../../extensions";
+import { markdownEditorExtensions } from "../extensions";
+import { TableContextMenu } from "../table/context-menu";
+import type { TableContextMenuControl } from "../table/hooks/use-table-context-menu";
+import type { ToolbarState } from "../toolbar/toolbar-state";
 import {
   confirmTableDelete,
   dispatchContextMenu,
   firstHeaderCell,
   renderEditor,
   tableTextMatrix,
-} from "../../test-helpers";
-import type { ToolbarState } from "../../toolbar/toolbar-state";
-import type { TableContextMenuControl } from "../hooks/use-table-context-menu";
+} from "./test-helpers";
 
 const tableMarkdown = "| A | B |\n| --- | --- |\n| 1 | 2 |\n| 3 | 4 |";
 

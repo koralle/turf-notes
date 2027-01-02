@@ -5,7 +5,7 @@ import { describe, expect, test } from "vite-plus/test";
 import {
   markdownEditorExtensions,
   markdownEditorMarkedOptions,
-} from "./extensions";
+} from "../extensions";
 import fixture from "./fixtures/roundtrip.md?raw";
 
 const manager = new MarkdownManager({

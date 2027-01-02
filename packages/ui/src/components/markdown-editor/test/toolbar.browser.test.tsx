@@ -4,6 +4,11 @@ import { render } from "vitest-browser-react";
 
 import { MarkdownEditor, MarkdownEditorFallback } from "..";
 import { MobileToolbarFallback } from "../fallback";
+import { BlockMenu } from "../toolbar/block-menu";
+import { MoreMenu } from "../toolbar/more-menu";
+import { TableMenu } from "../toolbar/table-menu";
+import { MORE_MENU_ITEMS } from "../toolbar/toolbar-items";
+import { defaultToolbarState } from "../toolbar/toolbar-state";
 import {
   buttonVisual,
   clearEditor,
@@ -13,12 +18,7 @@ import {
   renderEditor,
   selectAllInEditor,
   transparentColor,
-} from "../test-helpers";
-import { BlockMenu } from "./block-menu";
-import { MoreMenu } from "./more-menu";
-import { TableMenu } from "./table-menu";
-import { MORE_MENU_ITEMS } from "./toolbar-items";
-import { defaultToolbarState } from "./toolbar-state";
+} from "./test-helpers";
 
 afterEach(() => {
   vi.restoreAllMocks();

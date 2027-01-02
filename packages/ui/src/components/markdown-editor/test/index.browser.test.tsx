@@ -3,7 +3,7 @@ import { describe, expect, test, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-react";
 
-import { MarkdownEditor } from ".";
+import { MarkdownEditor } from "..";
 import { cssValue } from "./test-helpers";
 
 const Stateful = ({
