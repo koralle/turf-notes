@@ -412,7 +412,49 @@ catalogs:
     '@pandacss/vite':
       specifier: 2.8.0
       version: 2.8.0
+    '@tiptap/extension-blockquote':
+      specifier: 3.35.3
+      version: 3.35.3
+    '@tiptap/extension-bold':
+      specifier: 3.35.3
+      version: 3.35.3
+    '@tiptap/extension-code':
+      specifier: 3.35.3
+      version: 3.35.3
+    '@tiptap/extension-code-block':
+      specifier: 3.35.3
+      version: 3.35.3
+    '@tiptap/extension-document':
+      specifier: 3.35.3
+      version: 3.35.3
+    '@tiptap/extension-hard-break':
+      specifier: 3.35.3
+      version: 3.35.3
+    '@tiptap/extension-heading':
+      specifier: 3.35.3
+      version: 3.35.3
+    '@tiptap/extension-horizontal-rule':
+      specifier: 3.35.3
+      version: 3.35.3
+    '@tiptap/extension-italic':
+      specifier: 3.35.3
+      version: 3.35.3
+    '@tiptap/extension-link':
+      specifier: 3.35.3
+      version: 3.35.3
+    '@tiptap/extension-list':
+      specifier: 3.35.3
+      version: 3.35.3
+    '@tiptap/extension-paragraph':
+      specifier: 3.35.3
+      version: 3.35.3
+    '@tiptap/extension-strike':
+      specifier: 3.35.3
+      version: 3.35.3
     '@tiptap/extension-table':
+      specifier: 3.35.3
+      version: 3.35.3
+    '@tiptap/extension-text':
       specifier: 3.35.3
       version: 3.35.3
     '@tiptap/extensions':
@@ -422,9 +464,6 @@ catalogs:
       specifier: 3.35.3
       version: 3.35.3
     '@tiptap/react':
-      specifier: 3.35.3
-      version: 3.35.3
-    '@tiptap/starter-kit':
       specifier: 3.35.3
       version: 3.35.3
     kiso.css:
@@ -946,9 +985,51 @@ importers:
       '@internationalized/date':
         specifier: catalog:date
         version: 3.12.4
+      '@tiptap/extension-blockquote':
+        specifier: catalog:ui
+        version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
+      '@tiptap/extension-bold':
+        specifier: catalog:ui
+        version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))
+      '@tiptap/extension-code':
+        specifier: catalog:ui
+        version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))
+      '@tiptap/extension-code-block':
+        specifier: catalog:ui
+        version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
+      '@tiptap/extension-document':
+        specifier: catalog:ui
+        version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))
+      '@tiptap/extension-hard-break':
+        specifier: catalog:ui
+        version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))
+      '@tiptap/extension-heading':
+        specifier: catalog:ui
+        version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))
+      '@tiptap/extension-horizontal-rule':
+        specifier: catalog:ui
+        version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
+      '@tiptap/extension-italic':
+        specifier: catalog:ui
+        version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))
+      '@tiptap/extension-link':
+        specifier: catalog:ui
+        version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
+      '@tiptap/extension-list':
+        specifier: catalog:ui
+        version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
+      '@tiptap/extension-paragraph':
+        specifier: catalog:ui
+        version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))
+      '@tiptap/extension-strike':
+        specifier: catalog:ui
+        version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))
       '@tiptap/extension-table':
         specifier: catalog:ui
         version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
+      '@tiptap/extension-text':
+        specifier: catalog:ui
+        version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))
       '@tiptap/extensions':
         specifier: catalog:ui
         version: 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
@@ -958,9 +1039,6 @@ importers:
       '@tiptap/react':
         specifier: catalog:ui
         version: 3.35.3(@floating-ui/dom@1.8.1)(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tiptap/starter-kit':
-        specifier: catalog:ui
-        version: 3.35.3
       '@turf-notes/api-contract':
         specifier: workspace:*
         version: link:../api-contract
@@ -4668,11 +4746,6 @@ packages:
       '@tiptap/core': 3.35.3
       '@tiptap/pm': 3.35.3
 
-  '@tiptap/extension-bullet-list@3.35.3':
-    resolution: {integrity: sha512-BAFJVagHT/SOLi/7qWQCpS6urOD3+ZvccKVOZ7YEBD9bmYE8MqtRDCu274J/WefTxHtiM1NzmHICnA/OFyFevg==}
-    peerDependencies:
-      '@tiptap/extension-list': 3.35.3
-
   '@tiptap/extension-code-block@3.35.3':
     resolution: {integrity: sha512-jRv53z5KjR9OvQSLMhBWGmYcSasAU2DIGCH3B0mAl/YR7dfvooo2djrbbsaV5w2X2uQGge61sXMYsVgseBgP8w==}
     peerDependencies:
@@ -4689,22 +4762,12 @@ packages:
     peerDependencies:
       '@tiptap/core': 3.35.3
 
-  '@tiptap/extension-dropcursor@3.35.3':
-    resolution: {integrity: sha512-H8LJSLc/ytGH50Dv09hYILe6Dbjkw2lqtgA89SPodS8MFcZhfESWF7vS/ymxYU8bYl53o3/jrCLaO+hC9hz+fQ==}
-    peerDependencies:
-      '@tiptap/extensions': 3.35.3
-
   '@tiptap/extension-floating-menu@3.35.3':
     resolution: {integrity: sha512-Lu8Y91DPQ8VwuoGmyB3eNOFRQVKEBNoIN+oEjLtCgp/FwYbredTpWxYRFUYTpWP5gdyd2dSPBO9v5slE25Ly0w==}
     peerDependencies:
       '@floating-ui/dom': ^1.0.0
       '@tiptap/core': 3.35.3
       '@tiptap/pm': 3.35.3
-
-  '@tiptap/extension-gapcursor@3.35.3':
-    resolution: {integrity: sha512-IJFgGC8P+VYa9e2gawTJmoK477GGQPkCeSQg7LGiamK4NHsmRlu/T6qKeeFxpm6r3wmReZGAb19mDhn0t58h6Q==}
-    peerDependencies:
-      '@tiptap/extensions': 3.35.3
 
   '@tiptap/extension-hard-break@3.35.3':
     resolution: {integrity: sha512-P/v1e305qLrpDjMlT+p3SiapSfC4Kf9cdvytga+du5IE6QNNu1BvpYCjoPzn2+a/nbOIsGMGWLRA9ccTw1FKLQ==}
@@ -4733,26 +4796,11 @@ packages:
       '@tiptap/core': 3.35.3
       '@tiptap/pm': 3.35.3
 
-  '@tiptap/extension-list-item@3.35.3':
-    resolution: {integrity: sha512-2oPpCjmjjEwZBP6TQCQkws7BIEFILoH16E1c8q9ngTTAq34Vo5p1USi/MMM4Kp4tI6K+97GDXgQOEb89x7YO9A==}
-    peerDependencies:
-      '@tiptap/extension-list': 3.35.3
-
-  '@tiptap/extension-list-keymap@3.35.3':
-    resolution: {integrity: sha512-9woalZJOHSyD+Zpe9UD7VjxTgmFdyMhsC6TnaHLkNqJnL/Mmp7wt1WkjJE82HXQzElBSQKuzcp3wtVXMUC/9JQ==}
-    peerDependencies:
-      '@tiptap/extension-list': 3.35.3
-
   '@tiptap/extension-list@3.35.3':
     resolution: {integrity: sha512-+RbNb7rUN6lPBQSudFlTlCjr+uY0aWF37mnCRBQ6hKmHW/k5zUZzXmOBOu/nPnSUSpJyMVR6aHBkBC0tU6E6PA==}
     peerDependencies:
       '@tiptap/core': 3.35.3
       '@tiptap/pm': 3.35.3
-
-  '@tiptap/extension-ordered-list@3.35.3':
-    resolution: {integrity: sha512-GPU2HCYJgH+HwcMwX2AVMlKwZQi9tmT8HGI0kohAcF3rEDX0mKOSQX0MWGljJDyYV9YFpw/hYD77Zjof62DqDg==}
-    peerDependencies:
-      '@tiptap/extension-list': 3.35.3
 
   '@tiptap/extension-paragraph@3.35.3':
     resolution: {integrity: sha512-k1WtcSDCNqnSI2ceuIaXdnQqirQ/My4bajCfynVKL1Jpjr4Tm0Wk/C9+ul7yQeolcr1nYJRAXp3Dyh9q3HX8Ew==}
@@ -4772,11 +4820,6 @@ packages:
 
   '@tiptap/extension-text@3.35.3':
     resolution: {integrity: sha512-WpF8yYta1vI1S7EooFEbfh1A+OMmxfnLBogVOg0oMpvdF7joxikUb0RdMQ7A20tiFTERvzdhPx9irPXMSFvr6g==}
-    peerDependencies:
-      '@tiptap/core': 3.35.3
-
-  '@tiptap/extension-underline@3.35.3':
-    resolution: {integrity: sha512-1lP5TZil1Kbf4PmHYFKgKdCt0HguHUxaDtOot7IFJp5SY1iuyVowuamvx2EwAdSU+QYt3AzW6xK8JmaDFYPCMg==}
     peerDependencies:
       '@tiptap/core': 3.35.3
 
@@ -4804,9 +4847,6 @@ packages:
       '@types/react-dom': ^17.0.0 || ^18.0.0 || ^19.0.0
       react: ^17.0.0 || ^18.0.0 || ^19.0.0
       react-dom: ^17.0.0 || ^18.0.0 || ^19.0.0
-
-  '@tiptap/starter-kit@3.35.3':
-    resolution: {integrity: sha512-0cd72+ObEXmJHpnbuEuS76YGz208gIjT95jL/LjlkhV/YH4snWYBIbaM1RVCNjOz7oHGnQ+T4vYnt5iZE3XlWA==}
 
   '@tsconfig/strictest@2.0.9':
     resolution: {integrity: sha512-CbwIySRXoGapLZYXqQHF15cg0wQImJa25Ynmubb7816vnHqTdQrmQlSbZxkJrrBusHLbF1kFbNVn8XtxmQ3EpQ==}
@@ -10873,10 +10913,6 @@ snapshots:
       '@tiptap/pm': 3.35.3
     optional: true
 
-  '@tiptap/extension-bullet-list@3.35.3(@tiptap/extension-list@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3))':
-    dependencies:
-      '@tiptap/extension-list': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
-
   '@tiptap/extension-code-block@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)':
     dependencies:
       '@tiptap/core': 3.35.3(@tiptap/pm@3.35.3)
@@ -10890,20 +10926,12 @@ snapshots:
     dependencies:
       '@tiptap/core': 3.35.3(@tiptap/pm@3.35.3)
 
-  '@tiptap/extension-dropcursor@3.35.3(@tiptap/extensions@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3))':
-    dependencies:
-      '@tiptap/extensions': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
-
   '@tiptap/extension-floating-menu@3.35.3(@floating-ui/dom@1.8.1)(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)':
     dependencies:
       '@floating-ui/dom': 1.8.1
       '@tiptap/core': 3.35.3(@tiptap/pm@3.35.3)
       '@tiptap/pm': 3.35.3
     optional: true
-
-  '@tiptap/extension-gapcursor@3.35.3(@tiptap/extensions@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3))':
-    dependencies:
-      '@tiptap/extensions': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
 
   '@tiptap/extension-hard-break@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))':
     dependencies:
@@ -10928,22 +10956,10 @@ snapshots:
       '@tiptap/pm': 3.35.3
       linkifyjs: 4.4.0
 
-  '@tiptap/extension-list-item@3.35.3(@tiptap/extension-list@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3))':
-    dependencies:
-      '@tiptap/extension-list': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
-
-  '@tiptap/extension-list-keymap@3.35.3(@tiptap/extension-list@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3))':
-    dependencies:
-      '@tiptap/extension-list': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
-
   '@tiptap/extension-list@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)':
     dependencies:
       '@tiptap/core': 3.35.3(@tiptap/pm@3.35.3)
       '@tiptap/pm': 3.35.3
-
-  '@tiptap/extension-ordered-list@3.35.3(@tiptap/extension-list@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3))':
-    dependencies:
-      '@tiptap/extension-list': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
 
   '@tiptap/extension-paragraph@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))':
     dependencies:
@@ -10959,10 +10975,6 @@ snapshots:
       '@tiptap/pm': 3.35.3
 
   '@tiptap/extension-text@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))':
-    dependencies:
-      '@tiptap/core': 3.35.3(@tiptap/pm@3.35.3)
-
-  '@tiptap/extension-underline@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))':
     dependencies:
       '@tiptap/core': 3.35.3(@tiptap/pm@3.35.3)
 
@@ -11009,33 +11021,6 @@ snapshots:
       '@tiptap/extension-floating-menu': 3.35.3(@floating-ui/dom@1.8.1)(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
     transitivePeerDependencies:
       - '@floating-ui/dom'
-
-  '@tiptap/starter-kit@3.35.3':
-    dependencies:
-      '@tiptap/core': 3.35.3(@tiptap/pm@3.35.3)
-      '@tiptap/extension-blockquote': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
-      '@tiptap/extension-bold': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))
-      '@tiptap/extension-bullet-list': 3.35.3(@tiptap/extension-list@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3))
-      '@tiptap/extension-code': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))
-      '@tiptap/extension-code-block': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
-      '@tiptap/extension-document': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))
-      '@tiptap/extension-dropcursor': 3.35.3(@tiptap/extensions@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3))
-      '@tiptap/extension-gapcursor': 3.35.3(@tiptap/extensions@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3))
-      '@tiptap/extension-hard-break': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))
-      '@tiptap/extension-heading': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))
-      '@tiptap/extension-horizontal-rule': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
-      '@tiptap/extension-italic': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))
-      '@tiptap/extension-link': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
-      '@tiptap/extension-list': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
-      '@tiptap/extension-list-item': 3.35.3(@tiptap/extension-list@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3))
-      '@tiptap/extension-list-keymap': 3.35.3(@tiptap/extension-list@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3))
-      '@tiptap/extension-ordered-list': 3.35.3(@tiptap/extension-list@3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3))
-      '@tiptap/extension-paragraph': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))
-      '@tiptap/extension-strike': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))
-      '@tiptap/extension-text': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))
-      '@tiptap/extension-underline': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))
-      '@tiptap/extensions': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
-      '@tiptap/pm': 3.35.3
 
   '@tsconfig/strictest@2.0.9': {}
 

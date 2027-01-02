@@ -1,7 +1,31 @@
+import { Blockquote } from "@tiptap/extension-blockquote";
+import { Bold } from "@tiptap/extension-bold";
+import { Code } from "@tiptap/extension-code";
+import { CodeBlock } from "@tiptap/extension-code-block";
+import { Document } from "@tiptap/extension-document";
+import { HardBreak } from "@tiptap/extension-hard-break";
+import { Heading } from "@tiptap/extension-heading";
+import { HorizontalRule } from "@tiptap/extension-horizontal-rule";
+import { Italic } from "@tiptap/extension-italic";
+import { Link } from "@tiptap/extension-link";
+import {
+  BulletList,
+  ListItem,
+  ListKeymap,
+  OrderedList,
+} from "@tiptap/extension-list";
+import { Paragraph } from "@tiptap/extension-paragraph";
+import { Strike } from "@tiptap/extension-strike";
 import { TableKit } from "@tiptap/extension-table";
-import { Placeholder } from "@tiptap/extensions";
+import { Text } from "@tiptap/extension-text";
+import {
+  Dropcursor,
+  Gapcursor,
+  Placeholder,
+  TrailingNode,
+  UndoRedo,
+} from "@tiptap/extensions";
 import { Markdown } from "@tiptap/markdown";
-import { StarterKit } from "@tiptap/starter-kit";
 
 import { ActiveTableCell } from "./table/active-table-cell";
 
@@ -15,11 +39,31 @@ export const markdownEditorMarkedOptions = { breaks: true } as const;
  * placeholder の文言は `.ProseMirror` の data-placeholder から CSS で描く。
  */
 export const markdownEditorExtensions = [
-  StarterKit.configure({
+  Bold,
+  Blockquote,
+  BulletList,
+  Code,
+  CodeBlock,
+  Document,
+  Dropcursor,
+  Gapcursor,
+  HardBreak,
+  Heading,
+  UndoRedo,
+  HorizontalRule,
+  Italic,
+  ListItem,
+  ListKeymap,
+  Link.configure({
     // 編集中にリンクを押しても画面遷移させない（カーソルを置く）。
-    link: { defaultProtocol: "https", openOnClick: false },
-    underline: false,
+    defaultProtocol: "https",
+    openOnClick: false,
   }),
+  OrderedList,
+  Paragraph,
+  Strike,
+  Text,
+  TrailingNode,
   Markdown.configure({ markedOptions: markdownEditorMarkedOptions }),
   TableKit.configure({
     table: { resizable: false },

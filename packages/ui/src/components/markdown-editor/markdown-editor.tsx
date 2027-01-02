@@ -96,6 +96,7 @@ export const MarkdownEditor = (props: MarkdownEditorProps) => {
         <MarkdownEditorFallbackContent
           mobileToolbarContainer={props.mobileToolbarContainer}
           placeholder={props.placeholder}
+          value={props.value}
         />
       </div>
     );

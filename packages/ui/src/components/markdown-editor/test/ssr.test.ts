@@ -5,7 +5,7 @@ import { describe, expect, test } from "vite-plus/test";
 import { MarkdownEditor } from "..";
 
 describe("MarkdownEditor の SSR", () => {
-  test("サーバーでは editor を生成せず、placeholder を aria-busy の枠に描く", () => {
+  test("サーバーでは editor を生成せず、value を静的に描画する", () => {
     const html = renderToString(
       createElement(MarkdownEditor, {
         "aria-label": "本文",
@@ -15,9 +15,22 @@ describe("MarkdownEditor の SSR", () => {
     );
 
     expect(html).toContain('aria-busy="true"');
-    expect(html).toContain("レースの感想");
+    expect(html).toContain("<h1>見出し</h1>");
     expect(html).toContain('aria-label="太字"');
     expect(html).not.toContain('contenteditable="true"');
-    expect(html).not.toContain("<h1");
+  });
+
+  test("value が空なら placeholder を描く", () => {
+    const html = renderToString(
+      createElement(MarkdownEditor, {
+        "aria-label": "本文",
+        placeholder: "レースの感想",
+        value: "",
+      })
+    );
+
+    expect(html).toContain('aria-busy="true"');
+    expect(html).toContain("レースの感想");
+    expect(html).not.toContain('contenteditable="true"');
   });
 });

@@ -73,6 +73,9 @@ export const root = css({
     wordBreak: "break-word",
   },
 
+  // markdown-it の整形用の改行を pre-wrap が行として描かないよう、静的プレビューだけ通常の空白扱いにする。
+  "& .ProseMirror[data-preview]": { whiteSpace: "normal" },
+
   "& .ProseMirror:focus-visible": {
     outline: "2px solid",
     outlineColor: "focusRing",
@@ -183,7 +186,7 @@ export const root = css({
   },
 
   // 編集側の表は TableView が `.tableWrapper` で包む。横に長い表だけをここでスクロールさせる。
-  "& .ProseMirror .tableWrapper": {
+  "& .ProseMirror .tableWrapper, & .ProseMirror .markdown-table": {
     maxW: "100%",
     mb: "xl",
     overflowX: "auto",

@@ -1,22 +1,33 @@
-import { root } from "../styles";
+import { Markdown } from "../../markdown";
+import { contentArea, contentShell, root } from "../styles";
 import { StaticEditorControls } from "../toolbar/static-controls";
 import { ssrFallback } from "./styles";
 
 export { StaticMobileToolbar as MobileToolbarFallback } from "../toolbar/static-controls";
 
-/** エディタ生成前の中身。ツールバーは無効状態で先に描き、本文は placeholder を出す。 */
+/** エディタ生成前の中身。ツールバーは無効状態で先に描き、本文は value か placeholder を出す。 */
 export const MarkdownEditorFallbackContent = ({
   mobileToolbarContainer,
   placeholder,
+  value,
 }: {
   mobileToolbarContainer?: HTMLElement | null | undefined;
   placeholder?: string | undefined;
+  value?: string | undefined;
 }) => (
   <>
     <StaticEditorControls mobileToolbarContainer={mobileToolbarContainer} />
-    <div className={ssrFallback} data-placeholder={placeholder}>
-      {placeholder ?? ""}
-    </div>
+    {value === undefined || value === "" ? (
+      <div className={ssrFallback} data-placeholder={placeholder}>
+        {placeholder ?? ""}
+      </div>
+    ) : (
+      <div className={contentShell}>
+        <div className={contentArea}>
+          <Markdown source={value} variant="editor" />
+        </div>
+      </div>
+    )}
   </>
 );
 
@@ -24,14 +35,17 @@ export const MarkdownEditorFallbackContent = ({
 export const MarkdownEditorFallback = ({
   mobileToolbarContainer,
   placeholder,
+  value,
 }: {
   mobileToolbarContainer?: HTMLElement | null | undefined;
   placeholder?: string | undefined;
+  value?: string | undefined;
 }) => (
   <div aria-busy="true" className={root}>
     <MarkdownEditorFallbackContent
       mobileToolbarContainer={mobileToolbarContainer}
       placeholder={placeholder}
+      value={value}
     />
   </div>
 );
