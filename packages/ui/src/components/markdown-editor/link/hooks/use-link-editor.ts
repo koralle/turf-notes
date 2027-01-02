@@ -2,6 +2,7 @@ import type { Editor } from "@tiptap/react";
 import type { RefObject } from "react";
 import { useCallback } from "react";
 
+import { isEditorAlive, isEditorEditable } from "../../editor-state";
 import {
   linkEditorStateForBar,
   linkEditorStateForSelection,
@@ -69,7 +70,7 @@ export const useLinkEditor = ({
 
       finishLinkEditor();
 
-      if (!restore || !editor || editor.isDestroyed) {
+      if (!restore || !isEditorAlive(editor)) {
         return;
       }
 
@@ -84,12 +85,7 @@ export const useLinkEditor = ({
 
   const openLinkEditorForSelection = useCallback(
     (trigger?: Element | null) => {
-      if (
-        !editor ||
-        editor.isDestroyed ||
-        !editor.isEditable ||
-        editor.view.composing
-      ) {
+      if (!isEditorEditable(editor)) {
         return;
       }
 
@@ -100,7 +96,7 @@ export const useLinkEditor = ({
 
   const openLinkEditorForBar = useCallback(
     (bar: LinkPillState) => {
-      if (!editor || editor.isDestroyed) {
+      if (!isEditorAlive(editor)) {
         return;
       }
 

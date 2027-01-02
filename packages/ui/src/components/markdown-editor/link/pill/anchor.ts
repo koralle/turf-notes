@@ -2,6 +2,27 @@ import type { Editor } from "@tiptap/react";
 
 export type LinkAnchorEditor = Pick<Editor, "view">;
 
+const anchorOfElement = (element: Element): HTMLAnchorElement | null => {
+  const found = element.closest("a");
+
+  return found instanceof HTMLAnchorElement ? found : null;
+};
+
+const anchorNearPoint = (
+  candidates: readonly HTMLAnchorElement[],
+  event: MouseEvent
+): HTMLAnchorElement | null =>
+  candidates.find((candidate) => {
+    const rect = candidate.getBoundingClientRect();
+
+    return (
+      event.clientX >= rect.left - 8 &&
+      event.clientX <= rect.right + 8 &&
+      event.clientY >= rect.top - 4 &&
+      event.clientY <= rect.bottom + 4
+    );
+  }) ?? null;
+
 /** クリック位置にあるリンク要素を返す。テキスト端の余白クリックも拾う。 */
 export const findAnchorAtEvent = (
   editor: LinkAnchorEditor,
@@ -9,26 +30,15 @@ export const findAnchorAtEvent = (
 ): HTMLAnchorElement | null => {
   const { dom } = editor.view;
   const target = event.target instanceof Element ? event.target : null;
-  const direct = target?.closest("a");
+  const direct = target === null ? null : anchorOfElement(target);
 
-  if (direct instanceof HTMLAnchorElement && dom.contains(direct)) {
+  if (direct !== null && dom.contains(direct)) {
     return direct;
   }
 
-  for (const candidate of dom.querySelectorAll("a")) {
-    const rect = candidate.getBoundingClientRect();
+  const candidates = [...dom.querySelectorAll<HTMLAnchorElement>("a")];
 
-    if (
-      event.clientX >= rect.left - 8 &&
-      event.clientX <= rect.right + 8 &&
-      event.clientY >= rect.top - 4 &&
-      event.clientY <= rect.bottom + 4
-    ) {
-      return candidate;
-    }
-  }
-
-  return null;
+  return anchorNearPoint(candidates, event);
 };
 
 /** キャレット位置から対応するリンク要素を返す。 */
@@ -40,16 +50,8 @@ export const findAnchorAtCaret = (
     const { node } = editor.view.domAtPos(from + 1);
     const element = node instanceof Element ? node : node.parentElement;
 
-    if (element instanceof HTMLElement) {
-      const found = element.closest("a");
-
-      if (found instanceof HTMLAnchorElement) {
-        return found;
-      }
-    }
+    return element instanceof HTMLElement ? anchorOfElement(element) : null;
   } catch {
     return null;
   }
-
-  return null;
 };

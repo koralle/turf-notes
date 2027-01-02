@@ -2,6 +2,7 @@ import type { Editor } from "@tiptap/react";
 import type { RefObject } from "react";
 import { useEffect, useEffectEvent } from "react";
 
+import { isEditorAlive, isEditorEditable } from "../../editor-state";
 import { findLinkAt } from "../find-link";
 import { findAnchorAtCaret } from "../pill/anchor";
 import type { LinkInfo, LinkPillState } from "../types";
@@ -22,12 +23,12 @@ export const useLinkPillCaret = ({
   const showPillEvent = useEffectEvent(showPill);
 
   useEffect((): (() => void) | undefined => {
-    if (!editor || editor.isDestroyed) {
+    if (!isEditorAlive(editor)) {
       return undefined;
     }
 
     const showPillForCaret = () => {
-      if (!editor.isEditable || editor.view.composing) {
+      if (!isEditorEditable(editor)) {
         return;
       }
 

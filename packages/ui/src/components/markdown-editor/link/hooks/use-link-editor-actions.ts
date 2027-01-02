@@ -2,6 +2,7 @@ import type { Editor } from "@tiptap/react";
 import type { RefObject } from "react";
 import { useCallback } from "react";
 
+import { isEditorAlive } from "../../editor-state";
 import {
   applyLinkToSelection,
   removeLinkFromSelection,
@@ -36,7 +37,7 @@ export const useLinkEditorActions = ({
     (input: string) => {
       const { current } = linkEditorRef;
 
-      if (!current || !editor || editor.isDestroyed) {
+      if (!current || !isEditorAlive(editor)) {
         return;
       }
 
@@ -61,7 +62,7 @@ export const useLinkEditorActions = ({
   const removeLinkEditor = useCallback(() => {
     const { current } = linkEditorRef;
 
-    if (!current || !editor || editor.isDestroyed) {
+    if (!current || !isEditorAlive(editor)) {
       return;
     }
 

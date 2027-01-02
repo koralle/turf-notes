@@ -16,11 +16,27 @@ const BLOCK_LABELS = {
 
 export type BlockLabel = (typeof BLOCK_LABELS)[BlockType];
 
+export type HeadingLevel = number | undefined;
+
+const HEADING_LEVEL_IDS = new Map<HeadingLevel, BlockMenuId>([
+  [1, "h1"],
+  [2, "h2"],
+  [3, "h3"],
+]);
+
 export const blockLabel = (blockType: BlockType): BlockLabel =>
   BLOCK_LABELS[blockType];
 
 export const blockMenuId = (blockType: BlockType): BlockMenuId | null =>
   blockType === "heading" ? null : blockType;
+
+export const blockTypeFrom = (
+  nodeTypeName: string,
+  level: HeadingLevel
+): BlockType =>
+  nodeTypeName === "heading"
+    ? (HEADING_LEVEL_IDS.get(level) ?? "heading")
+    : "paragraph";
 
 type BlockTypeEditor = Pick<Editor, "state">;
 
@@ -47,23 +63,14 @@ const blockNodeOf = (editor: BlockTypeEditor) => {
 export const blockTypeOf = (editor: BlockTypeEditor): BlockType => {
   const node = blockNodeOf(editor);
 
-  if (node?.type.name !== "heading") {
+  if (node === null) {
     return "paragraph";
   }
 
-  const { level } = node.attrs;
+  const rawLevel: unknown = node.attrs["level"];
 
-  if (level === 1) {
-    return "h1";
-  }
+  const level: HeadingLevel =
+    rawLevel === 1 || rawLevel === 2 || rawLevel === 3 ? rawLevel : undefined;
 
-  if (level === 2) {
-    return "h2";
-  }
-
-  if (level === 3) {
-    return "h3";
-  }
-
-  return "heading";
+  return blockTypeFrom(node.type.name, level);
 };

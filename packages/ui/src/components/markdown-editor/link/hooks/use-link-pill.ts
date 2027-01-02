@@ -3,6 +3,7 @@ import type { BubbleMenuProps } from "@tiptap/react/menus";
 import type { RefObject } from "react";
 import { useCallback, useRef } from "react";
 
+import { isEditorAlive } from "../../editor-state";
 import { LINK_MENU_KEY } from "../pill/bubble-options";
 import type { LinkEditorState, LinkInfo, LinkPillState } from "../types";
 import { useLinkPillCaret } from "./use-link-pill-caret";
@@ -43,8 +44,7 @@ export const useLinkPill = ({
     // 小バー内のボタンにフォーカスがある状態で閉じると body にフォーカスが落ちるので本文へ戻す。
     if (
       pillEl !== null &&
-      editor !== null &&
-      !editor.isDestroyed &&
+      isEditorAlive(editor) &&
       document.activeElement !== null &&
       pillEl.contains(document.activeElement)
     ) {
@@ -53,7 +53,7 @@ export const useLinkPill = ({
 
     linkPillRef.current = null;
 
-    if (editor && !editor.isDestroyed) {
+    if (isEditorAlive(editor)) {
       editor.view.dispatch(editor.state.tr.setMeta(LINK_MENU_KEY, "hide"));
     }
   }, [editor]);
@@ -63,7 +63,7 @@ export const useLinkPill = ({
     (info: LinkInfo, anchor: HTMLAnchorElement) => {
       linkPillRef.current = { ...info, anchor };
 
-      if (editor && !editor.isDestroyed) {
+      if (isEditorAlive(editor)) {
         editor.view.dispatch(editor.state.tr.setMeta(LINK_MENU_KEY, "show"));
       }
     },
@@ -73,7 +73,7 @@ export const useLinkPill = ({
   const removePillLink = useCallback(() => {
     const bar = linkPillRef.current;
 
-    if (!bar || !editor || editor.isDestroyed) {
+    if (!bar || !isEditorAlive(editor)) {
       return;
     }
 

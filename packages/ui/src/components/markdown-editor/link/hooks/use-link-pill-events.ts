@@ -2,6 +2,7 @@ import type { Editor } from "@tiptap/react";
 import type { RefObject } from "react";
 import { useEffect, useEffectEvent } from "react";
 
+import { isEditorAlive } from "../../editor-state";
 import { findLinkAt } from "../find-link";
 import { findAnchorAtEvent } from "../pill/anchor";
 import type { LinkEditorState, LinkInfo, LinkPillState } from "../types";
@@ -29,7 +30,7 @@ export const useLinkPillEvents = ({
   const showPillEvent = useEffectEvent(showPill);
 
   useEffect((): (() => void) | undefined => {
-    if (!editor || editor.isDestroyed) {
+    if (!isEditorAlive(editor)) {
       return undefined;
     }
 

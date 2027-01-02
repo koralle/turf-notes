@@ -9,6 +9,7 @@ import { useCallback, useMemo, useRef } from "react";
 import type { ContextMenuEvent } from "react-aria/useContextMenu";
 import { useContextMenu } from "react-aria/useContextMenu";
 
+import { isEditorEditable } from "../../editor-state";
 import { resolveContextMenuTarget } from "../context-menu-target";
 import { resolveSelectionPos } from "../selection";
 import type { TableContextMenuState } from "./use-context-menu-state";
@@ -46,12 +47,7 @@ export const useTableContextMenu = (
 
   const onContextMenu = useCallback(
     (event: ContextMenuEvent) => {
-      if (
-        !editor ||
-        editor.isDestroyed ||
-        !editor.isEditable ||
-        editor.view.composing
-      ) {
+      if (!isEditorEditable(editor)) {
         return;
       }
 
@@ -114,12 +110,7 @@ export const useTableContextMenu = (
 
   const handleContextMenuCapture = useCallback(
     (event: ReactMouseEvent<HTMLDivElement>) => {
-      if (
-        !editor ||
-        editor.isDestroyed ||
-        !editor.isEditable ||
-        editor.view.composing
-      ) {
+      if (!isEditorEditable(editor)) {
         return;
       }
 

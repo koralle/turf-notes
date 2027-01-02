@@ -1,6 +1,8 @@
 import type { Editor } from "@tiptap/react";
 import { useEffect, useEffectEvent } from "react";
 
+import { isEditorAlive, isEditorEditable } from "../../editor-state";
+
 /** Mod+K はリンク編集 Popover を開くショートカット。本文の外からもトリガーを渡せる。 */
 export const useLinkEditorShortcut = (
   editor: Editor | null,
@@ -9,7 +11,7 @@ export const useLinkEditorShortcut = (
   const onOpenEvent = useEffectEvent(onOpen);
 
   useEffect((): (() => void) | undefined => {
-    if (!editor || editor.isDestroyed) {
+    if (!isEditorAlive(editor)) {
       return undefined;
     }
 
@@ -25,7 +27,7 @@ export const useLinkEditorShortcut = (
         return;
       }
 
-      if (!editor.isEditable || editor.view.composing) {
+      if (!isEditorEditable(editor)) {
         return;
       }
 

@@ -2,6 +2,13 @@ import type { Editor } from "@tiptap/react";
 import { startTransition, useCallback, useRef } from "react";
 
 import type { MarkdownEditorProps } from "../markdown-editor";
+import type { ValueSyncAction } from "./editor-value-state";
+import {
+  consumePendingValue,
+  initialValueSyncState,
+  reconcileExternalValue,
+  recordEmittedValue,
+} from "./editor-value-state";
 
 type MarkdownValueEditor = Pick<
   Editor,
@@ -14,18 +21,34 @@ export interface EditorValueSync {
   readonly syncValue: (editor: MarkdownValueEditor, nextValue: string) => void;
 }
 
+const setMarkdownContent = (
+  editor: MarkdownValueEditor,
+  value: string
+): void => {
+  editor.commands.setContent(value, {
+    contentType: "markdown",
+    emitUpdate: false,
+  });
+};
+
+const runSyncAction = (
+  editor: MarkdownValueEditor,
+  action: ValueSyncAction
+): void => {
+  if (action.type === "set-content") {
+    setMarkdownContent(editor, action.value);
+  }
+};
+
 /**
  * 外部 value とエディタの同期、および編集結果の親への通知を担う。
- * 自分の編集の反響を emittedValuesRef で見分け、外部からの差し替えと区別する。
+ * 状態遷移は editor-value-state の純粋関数に任せ、ここは IO の実行だけを行う。
  */
 export const useEditorValueSync = ({
   onChange,
   value,
 }: Pick<MarkdownEditorProps, "onChange" | "value">): EditorValueSync => {
-  const lastValueRef = useRef(value);
-  // startTransition で遅れて戻ってくる古い onChange の値も「自分の編集の反響」として無視する。
-  const emittedValuesRef = useRef<Set<string>>(new Set());
-  const pendingValueRef = useRef<string | null>(null);
+  const stateRef = useRef(initialValueSyncState(value));
 
   const onUpdate = useCallback(
     ({ editor: current }: { editor: MarkdownValueEditor }) => {
@@ -34,18 +57,8 @@ export const useEditorValueSync = ({
       }
 
       const next = current.getMarkdown();
-      const emitted = emittedValuesRef.current;
 
-      emitted.add(next);
-
-      // 親が値を返さない場合でも、反響の記録が増え続けないように直近だけ残す。
-      if (emitted.size > 100) {
-        const oldest = emitted.values().next().value;
-
-        if (oldest !== undefined) {
-          emitted.delete(oldest);
-        }
-      }
+      stateRef.current = recordEmittedValue(stateRef.current, next);
 
       // Tiptap のトランザクション中に親の state を直接更新すると flushSync 警告が出るため、
       // マイクロタスクへ逃がしてから React の transition として通知する。
@@ -60,56 +73,26 @@ export const useEditorValueSync = ({
 
   const syncValue = useCallback(
     (editor: MarkdownValueEditor, nextValue: string) => {
-      if (lastValueRef.current === nextValue) {
-        return;
-      }
-
-      lastValueRef.current = nextValue;
-
-      if (emittedValuesRef.current.delete(nextValue)) {
-        pendingValueRef.current = null;
-
-        return;
-      }
-
-      emittedValuesRef.current.clear();
-      pendingValueRef.current = null;
-
-      if (editor.view.composing) {
-        pendingValueRef.current = nextValue;
-
-        return;
-      }
-
-      if (editor.getMarkdown() === nextValue) {
-        return;
-      }
-
-      editor.commands.setContent(nextValue, {
-        contentType: "markdown",
-        emitUpdate: false,
+      const transition = reconcileExternalValue(stateRef.current, nextValue, {
+        composing: editor.view.composing,
+        readMarkdown: () => editor.getMarkdown(),
       });
+
+      stateRef.current = transition.state;
+      runSyncAction(editor, transition.action);
     },
     []
   );
 
   const applyPendingValue = useCallback((editor: MarkdownValueEditor) => {
-    if (editor.isDestroyed || editor.view.composing) {
-      return;
-    }
-
-    const pending = pendingValueRef.current;
-
-    pendingValueRef.current = null;
-
-    if (pending === null || editor.getMarkdown() === pending) {
-      return;
-    }
-
-    editor.commands.setContent(pending, {
-      contentType: "markdown",
-      emitUpdate: false,
+    const transition = consumePendingValue(stateRef.current, {
+      composing: editor.view.composing,
+      isDestroyed: editor.isDestroyed,
+      readMarkdown: () => editor.getMarkdown(),
     });
+
+    stateRef.current = transition.state;
+    runSyncAction(editor, transition.action);
   }, []);
 
   return { applyPendingValue, onUpdate, syncValue };
