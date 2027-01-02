@@ -33,10 +33,10 @@ export const hiddenLabel = visuallyHidden();
  */
 const fieldFontSize = { base: "1rem", md: "ui" } as const;
 
-// 入力欄は紙面に沈み込む面（bgSunken）として置く（DESIGN.md の paper-sunken）。
-// 境界は 3:1 を満たす borderDefault。フォーカス時のみ bgSurface へ持ち上げ、2px の accent リングを重ねる。
+// 入力欄は白い面として置く（地が canvas なので境界で区切れる）。
+// 境界は 3:1 を満たす borderField。フォーカスは他の操作部品と同じ 2px の accent リング。
 export const field = css({
-  bg: "bgSunken",
+  bg: "bgSurface",
   borderColor: "borderDefault",
   borderRadius: "sm",
   borderStyle: "solid",
@@ -48,28 +48,15 @@ export const field = css({
   py: "md",
   px: "lg",
   w: "100%",
-  _hover: { borderColor: "borderStrong" },
-  _focus: { bg: "bgSurface", borderColor: "accentBorder" },
+  _focus: { borderColor: "accentBorder" },
   _focusVisible: {
-    bg: "bgSurface",
     borderColor: "accentBorder",
     outline: "2px solid",
     outlineColor: "focusRing",
     outlineOffset: "1px",
   },
-  _disabled: {
-    bg: "bgDisabled",
-    color: "textSecondary",
-    cursor: "not-allowed",
-  },
   // md の自動高さはマウス前提。タブレットの指では幅によらず44pxを保つ。
   _pointerCoarse: { minH: "44px" },
-});
-
-/** エラー中は欄自体も赤枠＋薄い赤地にする（エラー文の色は FieldError 側が持つ）。 */
-export const fieldError = css({
-  bg: "dangerSubtle",
-  borderColor: "dangerBorder",
 });
 
 export const fieldStack = css({ display: "grid", gap: "sm" });
