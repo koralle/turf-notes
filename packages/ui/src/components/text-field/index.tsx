@@ -8,11 +8,16 @@ import {
 } from "react-aria-components";
 import { css, cx } from "styled-system/css";
 
-import { field, fieldError, hiddenLabel, label } from "../../styles";
+import { field, hiddenLabel } from "../../styles";
 
 const block = css({ display: "block" });
 
-const visibleLabel = css({ mb: 0 });
+const visibleLabel = css({
+  display: "block",
+  fontSize: "meta",
+});
+
+const inputWithMargin = css({ mt: "sm" });
 
 const hintStyle = css({
   color: "textTertiary",
@@ -23,7 +28,9 @@ const hintStyle = css({
 
 const errorStyle = css({ color: "dangerText", display: "block", mt: "sm" });
 
-const inputWithMargin = css({ mt: "sm" });
+/** エラー中は欄自体も赤枠＋薄い赤地にする（Discord / ソフィBe のログイン欄と同じ見せ方）。 */
+// エラー文の色は errorStyle（FieldError 側）が持つ。
+const errorInput = css({ bg: "dangerSubtle", borderColor: "dangerBorder" });
 
 export interface TextFieldProps {
   /** アプリ側のフォーム（conform等）とつなぐときに渡す。 */
@@ -120,7 +127,7 @@ const FieldInput = (props: TextFieldProps) => (
     className={cx(
       field,
       props.label !== undefined && inputWithMargin,
-      (props.error !== undefined || props.ariaInvalid === true) && fieldError
+      props.error !== undefined && errorInput
     )}
     {...(props.inputMode === undefined ? {} : { inputMode: props.inputMode })}
     {...(props.name === undefined ? {} : { name: props.name })}
@@ -136,7 +143,7 @@ const FieldInput = (props: TextFieldProps) => (
 );
 
 const FieldLabel = ({
-  label: labelText,
+  label,
   name,
   ariaLabel,
 }: {
@@ -144,8 +151,8 @@ const FieldLabel = ({
   name: string | undefined;
   ariaLabel: string | undefined;
 }) => {
-  if (labelText !== undefined) {
-    return <Label className={cx(label, visibleLabel)}>{labelText}</Label>;
+  if (label !== undefined) {
+    return <Label className={visibleLabel}>{label}</Label>;
   }
 
   if (ariaLabel === undefined) {
