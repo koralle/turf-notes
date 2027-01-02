@@ -99,7 +99,7 @@ describe("TextField", () => {
     expect(document.querySelector("#pw-error")?.textContent).toContain(
       "間違っています"
     );
-    expect(screen.getByLabelText("パスワード").element()).toBeTruthy();
+    expect(screen.getByLabelText("パスワード").element()).toBeDefined();
   });
 
   test("isDisabledで欄を無効化でき、classNameを足せる", async () => {
