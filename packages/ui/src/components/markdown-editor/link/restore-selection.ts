@@ -1,8 +1,16 @@
-import type { Editor } from "@tiptap/react";
-
 import type { LinkRange } from "./types";
 
-export type SelectionRestoreEditor = Pick<Editor, "commands">;
+interface SelectionRestoreCommands {
+  readonly focus: (
+    position: undefined,
+    options: { scrollIntoView: boolean }
+  ) => void;
+  readonly setTextSelection: (selection: LinkRange) => void;
+}
+
+export interface SelectionRestoreEditor {
+  readonly commands: SelectionRestoreCommands;
+}
 
 export const restoreSelection = (
   editor: SelectionRestoreEditor,

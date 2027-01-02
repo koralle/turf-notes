@@ -119,4 +119,27 @@ describe("blockTypeOfSelection", () => {
       );
     }
   );
+
+  test("$from からたどれないときは $to の親のブロック種別を見る", () => {
+    const selection: BlockTypeSelection = {
+      $from: {
+        nodeAfter: null,
+        nodeBefore: null,
+        parent: {
+          attrs: {},
+          isTextblock: false,
+          type: { name: "tableCell" },
+        },
+      },
+      $to: {
+        parent: {
+          attrs: { level: 2 },
+          isTextblock: true,
+          type: { name: "heading" },
+        },
+      },
+    };
+
+    expect(blockTypeOfSelection(selection)).toBe("h2");
+  });
 });

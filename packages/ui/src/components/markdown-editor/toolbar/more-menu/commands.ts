@@ -1,8 +1,29 @@
-import type { Editor } from "@tiptap/react";
-
 import type { MoreMenuId } from "./items";
 
-const MORE_MENU_COMMANDS: Record<MoreMenuId, (editor: Editor) => void> = {
+export interface MoreMenuCommandChain {
+  readonly insertTable: (options: {
+    cols: number;
+    rows: number;
+    withHeaderRow: boolean;
+  }) => MoreMenuCommandChain;
+  readonly run: () => boolean;
+  readonly setHorizontalRule: () => MoreMenuCommandChain;
+  readonly toggleBlockquote: () => MoreMenuCommandChain;
+  readonly toggleCode: () => MoreMenuCommandChain;
+  readonly toggleCodeBlock: () => MoreMenuCommandChain;
+  readonly toggleItalic: () => MoreMenuCommandChain;
+  readonly toggleOrderedList: () => MoreMenuCommandChain;
+  readonly toggleStrike: () => MoreMenuCommandChain;
+}
+
+export interface MoreMenuCommandEditor {
+  readonly chain: () => MoreMenuCommandChain;
+}
+
+const MORE_MENU_COMMANDS: Record<
+  MoreMenuId,
+  (editor: MoreMenuCommandEditor) => void
+> = {
   blockquote: (editor) => {
     editor.chain().toggleBlockquote().run();
   },
@@ -29,10 +50,14 @@ const MORE_MENU_COMMANDS: Record<MoreMenuId, (editor: Editor) => void> = {
   },
 };
 
-const MORE_MENU_COMMAND_BY_ID = new Map<string, (editor: Editor) => void>(
-  Object.entries(MORE_MENU_COMMANDS)
-);
+const MORE_MENU_COMMAND_BY_ID = new Map<
+  string,
+  (editor: MoreMenuCommandEditor) => void
+>(Object.entries(MORE_MENU_COMMANDS));
 
-export const runMoreMenuAction = (editor: Editor, key: string): void => {
+export const runMoreMenuAction = (
+  editor: MoreMenuCommandEditor,
+  key: string
+): void => {
   MORE_MENU_COMMAND_BY_ID.get(key)?.(editor);
 };

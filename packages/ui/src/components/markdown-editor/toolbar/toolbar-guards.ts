@@ -1,14 +1,17 @@
-import type { Editor } from "@tiptap/react";
+export interface ToolbarGuardEditor {
+  readonly isEditable: boolean;
+  readonly view: Readonly<{ composing: boolean }>;
+}
 
 export const isToolbarLocked = (
-  editor: Editor,
+  editor: ToolbarGuardEditor,
   disabled: boolean,
   isComposing: boolean
 ): boolean =>
   disabled || isComposing || editor.view.composing || !editor.isEditable;
 
 export const runEditorCommand = (
-  editor: Editor,
+  editor: ToolbarGuardEditor,
   disabled: boolean,
   isComposing: boolean,
   command: () => void

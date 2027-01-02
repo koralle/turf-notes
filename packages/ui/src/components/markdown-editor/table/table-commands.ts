@@ -1,8 +1,25 @@
-import type { Editor } from "@tiptap/react";
-
 import type { TableContextAction } from "./table-actions";
 
-const TABLE_COMMANDS: Record<TableContextAction, (editor: Editor) => void> = {
+export interface TableCommandChain {
+  readonly addColumnAfter: () => TableCommandChain;
+  readonly addColumnBefore: () => TableCommandChain;
+  readonly addRowAfter: () => TableCommandChain;
+  readonly addRowBefore: () => TableCommandChain;
+  readonly deleteColumn: () => TableCommandChain;
+  readonly deleteRow: () => TableCommandChain;
+  readonly deleteTable: () => TableCommandChain;
+  readonly run: () => boolean;
+  readonly toggleHeaderRow: () => TableCommandChain;
+}
+
+export interface TableCommandEditor {
+  readonly chain: () => TableCommandChain;
+}
+
+const TABLE_COMMANDS: Record<
+  TableContextAction,
+  (editor: TableCommandEditor) => void
+> = {
   "add-column-after": (editor) => {
     editor.chain().addColumnAfter().run();
   },
@@ -29,10 +46,14 @@ const TABLE_COMMANDS: Record<TableContextAction, (editor: Editor) => void> = {
   },
 };
 
-const TABLE_COMMAND_BY_ID = new Map<string, (editor: Editor) => void>(
-  Object.entries(TABLE_COMMANDS)
-);
+const TABLE_COMMAND_BY_ID = new Map<
+  string,
+  (editor: TableCommandEditor) => void
+>(Object.entries(TABLE_COMMANDS));
 
-export const runTableContextAction = (editor: Editor, key: string): void => {
+export const runTableContextAction = (
+  editor: TableCommandEditor,
+  key: string
+): void => {
   TABLE_COMMAND_BY_ID.get(key)?.(editor);
 };

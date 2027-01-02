@@ -1,10 +1,23 @@
 import { isAllowedLinkUrl } from "./allowed-url";
 
-export const openLinkUrl = (href: string): void => {
+export type LinkOpener = (
+  href: string,
+  target: string,
+  features: string
+) => void;
+
+const openInWindow: LinkOpener = (href, target, features) => {
+  // pi-lens-ignore: no-open-redirect -- isAllowedLinkUrl で許可された URL だけを渡している
+  window.open(href, target, features);
+};
+
+export const openLinkUrl = (
+  href: string,
+  open: LinkOpener = openInWindow
+): void => {
   if (!isAllowedLinkUrl(href)) {
     return;
   }
 
-  // pi-lens-ignore: no-open-redirect -- http / https / mailto だけを上で通している
-  window.open(href, "_blank", "noopener,noreferrer");
+  open(href, "_blank", "noopener,noreferrer");
 };

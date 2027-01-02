@@ -1,0 +1,6 @@
+{
+  "1aq5b5u4mng": {
+    "reason": "この正規表現のパターンに現れる文字（m, a, c, i, p, h, o, n, e, d）には Unicode の case folding で別の文字に対応するものが無いため、u フラグの有無で一致集合が変わらない（oxlint の require-unicode-regexp に合わせて付けている）",
+    "where": "src/components/markdown-editor/toolbar/shortcuts.ts:1:24 /mac|iphone|ipad|ipod/iu -> /mac|iphone|ipad|ipod/i"
+  }
+}

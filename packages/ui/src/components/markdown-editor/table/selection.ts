@@ -1,10 +1,35 @@
-import type { Editor } from "@tiptap/react";
-
 const TABLE_CELL_TYPES = new Set(["tableCell", "tableHeader"]);
 
-export type SelectionPosEditor = Pick<Editor, "state">;
+interface SelectionNodeLike {
+  readonly type: Readonly<{ name: string }>;
+}
 
-export type TableCellEditor = Pick<Editor, "state" | "view">;
+interface SelectionDepthLike {
+  readonly depth: number;
+  readonly node: (depth: number) => SelectionNodeLike;
+  readonly before: (depth: number) => number;
+}
+
+export interface SelectionPosEditor {
+  readonly state: Readonly<{
+    readonly doc: Readonly<{
+      readonly resolve: (pos: number) => Readonly<{
+        readonly nodeAfter: Readonly<{ isTextblock: boolean }> | null;
+        readonly nodeBefore: Readonly<{ isTextblock: boolean }> | null;
+        readonly parent: Readonly<{ inlineContent: boolean }>;
+      }>;
+    }>;
+  }>;
+}
+
+export interface TableCellEditor {
+  readonly state: Readonly<{
+    readonly selection: Readonly<{ readonly $from: SelectionDepthLike }>;
+  }>;
+  readonly view: Readonly<{
+    readonly nodeDOM: (pos: number) => object | null;
+  }>;
+}
 
 export const resolveSelectionPos = (
   editor: SelectionPosEditor,
