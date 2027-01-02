@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { useCallback, useId, useState } from "react";
+import { memo, useCallback, useId, useState } from "react";
 import { Dialog, Input, Label, Popover } from "react-aria-components";
 
 import { Button } from "../../../button";
@@ -18,7 +18,7 @@ import {
 
 const noRestoreFocus = () => null;
 
-export const LinkEditorPopover = ({
+const LinkEditorPopoverBase = ({
   linkEditor,
   onApply,
   onCancel,
@@ -149,3 +149,7 @@ export const LinkEditorPopover = ({
     </Popover>
   );
 };
+
+export const LinkEditorPopover = memo(LinkEditorPopoverBase);
+
+LinkEditorPopover.displayName = "LinkEditorPopover";

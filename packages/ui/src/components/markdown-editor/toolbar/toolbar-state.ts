@@ -7,10 +7,8 @@ export interface ToolbarState {
   blockquote: boolean;
   bold: boolean;
   bulletList: boolean;
-  canAddColumn: boolean;
   canAddColumnAfter: boolean;
   canAddColumnBefore: boolean;
-  canAddRow: boolean;
   canAddRowAfter: boolean;
   canAddRowBefore: boolean;
   canDeleteColumn: boolean;
@@ -21,7 +19,6 @@ export interface ToolbarState {
   canUndo: boolean;
   code: boolean;
   codeBlock: boolean;
-  heading2: boolean;
   inTable: boolean;
   inTableHeader: boolean;
   italic: boolean;
@@ -36,10 +33,8 @@ export const defaultToolbarState: ToolbarState = {
   blockquote: false,
   bold: false,
   bulletList: false,
-  canAddColumn: false,
   canAddColumnAfter: false,
   canAddColumnBefore: false,
-  canAddRow: false,
   canAddRowAfter: false,
   canAddRowBefore: false,
   canDeleteColumn: false,
@@ -50,7 +45,6 @@ export const defaultToolbarState: ToolbarState = {
   canUndo: false,
   code: false,
   codeBlock: false,
-  heading2: false,
   inTable: false,
   inTableHeader: false,
   italic: false,

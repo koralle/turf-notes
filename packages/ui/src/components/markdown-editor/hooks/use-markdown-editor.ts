@@ -110,8 +110,12 @@ export const useMarkdownEditor = ({
         }
       }
 
-      startTransition(() => {
-        onChange(next);
+      // Tiptap のトランザクション中に親の state を直接更新すると flushSync 警告が出るため、
+      // マイクロタスクへ逃がしてから React の transition として通知する。
+      queueMicrotask(() => {
+        startTransition(() => {
+          onChange(next);
+        });
       });
     },
     shouldRerenderOnTransaction: false,
