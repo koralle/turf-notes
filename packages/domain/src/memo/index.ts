@@ -131,9 +131,12 @@ export const headingOf = (title: string | null, body: string): string => {
   const firstLine =
     body.split("\n").find((line) => line.trim().length > 0) ?? "";
 
-  return unescapeMarkdown(firstLine.trim()).slice(0, 80);
+  return unescapeMarkdown(firstLine.trim().slice(0, 160)).slice(0, 80);
 };
 
 /** 一覧に出す本文の抜粋。改行は畳む。 */
 export const excerptOf = (body: string): string =>
-  unescapeMarkdown(body).replaceAll(/\s+/gu, " ").trim().slice(0, 120);
+  unescapeMarkdown(body.replaceAll(/\s+/gu, " ").trim().slice(0, 300)).slice(
+    0,
+    120
+  );

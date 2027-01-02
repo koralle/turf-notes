@@ -570,7 +570,7 @@ describe("新規メモ作成", { session: "me" }, () => {
     await openNewMemo(app, screen);
     await setFieldValue(screen, "タイトル", sourceTitle);
     await screen.getByLabel("本文").pressSequentially("参照元の本文。");
-    await addReference(screen, targetTitle, targetTitle);
+    await addReference(screen, targetTitle);
     await saveMemo(screen);
     await screen.getByRole("button", "メモを見る").tap();
     await screen.getByRole("heading", sourceTitle).waitFor();

@@ -243,6 +243,11 @@ describe("excerptOf", () => {
     );
   });
 
+  test("長大なバッククォート列でも 120 文字以内に切り出す", () => {
+    expect(excerptOf("`".repeat(4000))).toBe("`".repeat(120));
+    expect(headingOf(null, "`".repeat(4000))).toBe("`".repeat(80));
+  });
+
   test.prop([fc.string()])("改行を含めず120文字以内に収まる", (body) => {
     // Act
     const excerpt = excerptOf(body);

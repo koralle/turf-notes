@@ -176,7 +176,7 @@ describe("ReferenceSectionCore", () => {
     ).toHaveLength(5);
   });
 
-  test("加えられる候補が 0 件なら一致しない旨を出す", async () => {
+  test("加えられる候補が 0 件なら追加できるメモはありませんと出す", async () => {
     await render(
       <Harness
         candidates={[

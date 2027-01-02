@@ -176,12 +176,8 @@ export const removeTag = async (screen: Screen, name: string) => {
   await screen.getByLabel(`${name} を外す`).waitFor({ state: "hidden" });
 };
 
-export const addReference = async (
-  screen: Screen,
-  query: string,
-  heading: string
-) => {
-  await setFieldValue(screen, "参照するメモを検索", query);
+export const addReference = async (screen: Screen, heading: string) => {
+  await setFieldValue(screen, "参照するメモを検索", heading);
   await screen.getByRole("button", { name: heading }).waitFor();
   await screen.getByRole("button", { name: heading }).tap();
   await screen.getByLabel(`${heading} を外す`).waitFor();
@@ -230,11 +226,7 @@ export const createMemo = async (
   }
 
   if (input.reference !== undefined) {
-    await addReference(
-      screen,
-      input.reference.heading,
-      input.reference.heading
-    );
+    await addReference(screen, input.reference.heading);
   }
 
   await saveMemo(screen);
