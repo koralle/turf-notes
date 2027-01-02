@@ -45,6 +45,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   useTransition,
 } from "react";
 import { Button as AriaButton } from "react-aria-components";
@@ -142,6 +143,16 @@ const bodyRow = css({
   flexDirection: "column",
   minHeight: 0,
   w: "100%",
+  "@container (min-width: 64rem)": {
+    borderColor: "borderSubtle",
+    borderRadius: "md",
+    borderStyle: "solid",
+    borderWidth: "1px",
+    boxShadow: "none",
+    flexDirection: "row",
+    m: "md",
+    w: "auto",
+  },
 });
 
 const bodyRowWide = css({
@@ -175,6 +186,7 @@ const rail = css({
   minWidth: 0,
   overflowY: "auto",
   p: "xl",
+  "@container (max-width: 63.999rem)": { display: "none" },
 });
 
 const chipStripOuter = css({
@@ -188,6 +200,9 @@ const chipStripOuter = css({
   gap: "xs",
   px: "xl",
   py: "xs",
+  // SSR 直後は isWide=false のため ChipStrip が描かれる。広いコンテナでは隠して
+  // hydration 前にモバイル用レイアウトが見えないようにする。
+  "@container (min-width: 64rem)": { display: "none" },
 });
 
 const chipTrack = css({
@@ -805,7 +820,7 @@ const EditorScroll = ({
   editor: ReturnType<typeof useMemoDraft>;
   ids: Record<FocusTarget, string>;
   isAttrsOpen: boolean;
-  isWide: boolean;
+  isWide: boolean | null;
   mobileToolbarHost: HTMLElement | null;
   onBodyChange: (value: string) => void;
   onCloseAttrs: () => void;
@@ -822,7 +837,7 @@ const EditorScroll = ({
     </div>
     <div aria-hidden="true" className={hairline} />
 
-    {!isWide && isAttrsOpen ? (
+    {isWide === false && isAttrsOpen ? (
       <section aria-label="メモの属性" className={attrsPanel} id={attrsPanelId}>
         {attributeFields}
         <div className={panelFooter}>
@@ -839,6 +854,7 @@ const EditorScroll = ({
         <MarkdownEditorFallback
           mobileToolbarContainer={mobileToolbarHost}
           placeholder={BODY_PLACEHOLDER}
+          value={editor.draft.body}
         />
       }
     >
@@ -856,39 +872,36 @@ const EditorScroll = ({
   </div>
 );
 
-const useIsWide = (rootRef: RefObject<HTMLElement | null>) => {
-  const [isWide, setIsWide] = useState(false);
+const WIDE_MIN_WIDTH = 1024;
 
-  useEffect(() => {
+/* v8 ignore next -- @preserve サーバーでは幅が決まらないため null を返す（クライアントのブラウザテストでは呼ばれない） */
+const serverIsWide = () => null;
+
+const useIsWide = (rootRef: RefObject<HTMLElement | null>) => {
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => {
+      const observer = new ResizeObserver(onStoreChange);
+      const node = rootRef.current;
+
+      /* v8 ignore if -- @preserve root 要素がまだ無い間は observe しない（型を満たすためだけの分岐） */
+      if (node !== null) {
+        observer.observe(node);
+      }
+
+      return () => {
+        observer.disconnect();
+      };
+    },
+    [rootRef]
+  );
+
+  const getSnapshot = useCallback(() => {
     const node = rootRef.current;
 
-    const apply = (width: number) => {
-      const next = width >= 1024;
-
-      setIsWide((prev) => (prev === next ? prev : next));
-    };
-
-    const observer = new ResizeObserver((entries) => {
-      const [entry] = entries;
-
-      /* v8 ignore else -- @preserve ResizeObserver の通知には必ず1件以上の entry が入る */
-      if (entry !== undefined) {
-        apply(entry.contentRect.width);
-      }
-    });
-
-    /* v8 ignore else -- @preserve マウント後の effect で ref は必ず要素を指す */
-    if (node !== null) {
-      apply(node.clientWidth);
-      observer.observe(node);
-    }
-
-    return () => {
-      observer.disconnect();
-    };
+    return node === null ? null : node.clientWidth >= WIDE_MIN_WIDTH;
   }, [rootRef]);
 
-  return isWide;
+  return useSyncExternalStore(subscribe, getSnapshot, serverIsWide);
 };
 
 const useAttrPanel = ({
@@ -896,7 +909,7 @@ const useAttrPanel = ({
   isWide,
 }: {
   focusField: (target: FocusTarget) => void;
-  isWide: boolean;
+  isWide: boolean | null;
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const attrsPanelId = useId();
@@ -906,7 +919,7 @@ const useAttrPanel = ({
   useEffect(() => {
     const target = pendingFocusTargetRef.current;
 
-    if (target === null || !isOpen || isWide) {
+    if (target === null || !isOpen || isWide === true) {
       return;
     }
 
@@ -943,7 +956,7 @@ const useAttrPanel = ({
         return;
       }
 
-      if (!isWide && isAttrFocusTarget(target)) {
+      if (isWide !== true && isAttrFocusTarget(target)) {
         if (isOpen) {
           focusField(target);
         } else {
@@ -1264,9 +1277,9 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
           saveLabel={submission.saveLabel}
         />
 
-        <div className={cx(bodyRow, isWide && bodyRowWide)}>
+        <div className={cx(bodyRow, isWide === true && bodyRowWide)}>
           <div className={editorPane}>
-            {isWide ? null : (
+            {isWide === true ? null : (
               <ChipStrip
                 addedTags={addedTags}
                 attrsPanelId={attrPanel.attrsPanelId}
@@ -1293,11 +1306,11 @@ export const MemoEditor = ({ memo }: { memo?: MemoDetail }) => {
             />
           </div>
 
-          {isWide ? (
+          {isWide === false ? null : (
             <aside aria-label="メモの属性" className={rail}>
               {attributeFields}
             </aside>
-          ) : null}
+          )}
         </div>
       </form>
 

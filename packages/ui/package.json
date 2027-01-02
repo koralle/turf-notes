@@ -7,28 +7,43 @@
   "exports": {
     ".": "./src/index.ts",
     "./markdown-editor": "./src/components/markdown-editor/index.ts",
-    "./markdown-editor-fallback": "./src/components/markdown-editor/fallback.tsx"
+    "./markdown-editor-fallback": "./src/components/markdown-editor/fallback/index.tsx"
   },
   "scripts": {
     "prepare": "panda codegen --max-warnings=0"
   },
   "dependencies": {
     "@internationalized/date": "catalog:date",
+    "@tiptap/extension-blockquote": "catalog:ui",
+    "@tiptap/extension-bold": "catalog:ui",
+    "@tiptap/extension-code": "catalog:ui",
+    "@tiptap/extension-code-block": "catalog:ui",
+    "@tiptap/extension-document": "catalog:ui",
+    "@tiptap/extension-hard-break": "catalog:ui",
+    "@tiptap/extension-heading": "catalog:ui",
+    "@tiptap/extension-horizontal-rule": "catalog:ui",
+    "@tiptap/extension-italic": "catalog:ui",
+    "@tiptap/extension-link": "catalog:ui",
+    "@tiptap/extension-list": "catalog:ui",
+    "@tiptap/extension-paragraph": "catalog:ui",
+    "@tiptap/extension-strike": "catalog:ui",
     "@tiptap/extension-table": "catalog:ui",
+    "@tiptap/extension-text": "catalog:ui",
     "@tiptap/extensions": "catalog:ui",
     "@tiptap/markdown": "catalog:ui",
     "@tiptap/react": "catalog:ui",
-    "@tiptap/starter-kit": "catalog:ui",
     "@turf-notes/api-contract": "workspace:*",
     "@turf-notes/domain": "workspace:*",
     "lucide-react": "catalog:ui",
     "markdown-it": "catalog:ui",
     "react-aria": "3.54.0",
     "react-aria-components": "catalog:ui",
+    "type-fest": "catalog:typescript",
     "valibot": "catalog:validation"
   },
   "devDependencies": {
     "@fast-check/vitest": "catalog:test",
+    "@mizchi/mutator": "catalog:test",
     "@pandacss/dev": "catalog:ui",
     "@pandacss/preset-base": "catalog:ui",
     "@pandacss/preset-panda": "catalog:ui",

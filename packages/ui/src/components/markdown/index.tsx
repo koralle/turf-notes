@@ -15,12 +15,24 @@ md.renderer.rules["table_open"] = (tokens, idx, options, _env, self) =>
 md.renderer.rules["table_close"] = (tokens, idx, options, _env, self) =>
   `${self.renderToken(tokens, idx, options)}</div>`;
 
-export const Markdown = ({ source }: { source: string }) => {
+export const Markdown = ({
+  source,
+  variant = "viewer",
+}: {
+  source: string;
+  variant?: "editor" | "viewer";
+}) => {
   const html = useMemo(() => md.render(source), [source]);
+  const isEditor = variant === "editor";
 
   return (
     <div
-      className={`markdown ${css({ fontSize: "prose", textStyle: "body" })}`}
+      className={
+        isEditor
+          ? "ProseMirror"
+          : `markdown ${css({ fontSize: "prose", textStyle: "body" })}`
+      }
+      data-preview={isEditor ? "" : undefined}
       // markdown-it は html:false で生 HTML をエスケープするため、出力は安全
       // （`<script>` は `&lt;script&gt;`、`javascript:` / `data:` / `vbscript:` のリンクは
       // リンク化されず本文のまま残ることを実際の入力で確認済み）。

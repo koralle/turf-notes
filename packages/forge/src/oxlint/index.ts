@@ -241,6 +241,20 @@ export const lintConfig = defineConfig({
     },
     ...storybookOverrides,
     {
+      // MarkdownEditor はブラウザ統合テストが中心で、テストデータも含めて同じ test/ にまとめる。
+      files: ["packages/ui/src/components/markdown-editor/test/**"],
+      rules: {
+        "landmines/test-dir-only-cross-functional": [
+          "error",
+          {
+            allow: {
+              "packages/ui/src/components/markdown-editor/test": 8,
+            },
+          },
+        ],
+      },
+    },
+    {
       // プロパティベーステストは生成値によって分岐するため、分岐ごとの expect が前提。
       // 通常の test の条件付き expect は vitest/no-conditional-expect が見る。
       files: ["packages/ui/src/**/*.property.test.ts"],

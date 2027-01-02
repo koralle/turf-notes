@@ -72,6 +72,8 @@ export { TextField } from "./components/text-field";
 
 export type { TextFieldProps } from "./components/text-field";
 
+export { useMediaQuery } from "./hooks/use-media-query";
+
 export { dateStamp, fullDate } from "./lib/date";
 
 export type { MemoDraft, PendingTag } from "./lib/draft";

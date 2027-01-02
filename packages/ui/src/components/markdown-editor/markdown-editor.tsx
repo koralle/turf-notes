@@ -1,18 +1,18 @@
-import { EditorContent } from "@tiptap/react";
 import { useCallback, useId, useState } from "react";
 
 import { useFocusModality } from "../../lib/focus-modality";
-import { ConfirmDialog } from "../confirm-dialog";
-import { InlineError } from "../inline-error";
-import { MarkdownEditorFallbackContent } from "./fallback";
-import { LinkEditorPopover } from "./link/link-editor-popover";
-import { LinkPill } from "./link/link-pill";
-import { useLinkControls } from "./link/use-link-controls";
-import { contentArea, contentShell, root } from "./styles/editor";
-import { editorError, readonlyNote } from "./styles/status";
-import { useTableContextMenu } from "./table/use-table-context-menu";
+import { ConfirmDeleteTableDialog } from "./confirm-delete-table";
+import { ConfirmOpenLinkDialog } from "./confirm-open-link";
+import { EditorContentArea } from "./content";
+import { MarkdownEditorFallbackContent } from "./fallback/content";
+import { useMarkdownEditor } from "./hooks/use-markdown-editor";
+import { LinkEditorPopover } from "./link/editor-popover";
+import { useLinkControls } from "./link/hooks/use-link-controls";
+import { LinkPill } from "./link/pill";
+import { EditorStatus } from "./status";
+import { root } from "./styles";
+import { useTableContextMenu } from "./table/hooks/use-table-context-menu";
 import { EditorControls } from "./toolbar/editor-controls";
-import { useMarkdownEditor } from "./use-markdown-editor";
 
 export interface MarkdownEditorProps {
   /** Markdown 文字列。 */
@@ -75,91 +75,83 @@ export const MarkdownEditor = (props: MarkdownEditorProps) => {
     shouldShow,
   } = linkControls;
 
-  const { contextMenuProps: tableContextMenuProps, handleContextMenuCapture } =
-    tableMenu;
+  const {
+    contextMenuProps: tableContextMenuProps,
+    control: tableContextMenuControl,
+    handleContextMenuCapture,
+  } = tableMenu;
 
   const disabled = props.disabled === true;
 
+  if (editor === null) {
+    return (
+      <div
+        aria-busy
+        className={root}
+        data-readonly={disabled ? "" : undefined}
+        data-invalid={props.error === undefined ? undefined : ""}
+      >
+        <MarkdownEditorFallbackContent
+          mobileToolbarContainer={props.mobileToolbarContainer}
+          placeholder={props.placeholder}
+          value={props.value}
+        />
+      </div>
+    );
+  }
+
   return (
     <div
-      aria-busy={editor === null ? true : undefined}
       className={root}
       data-readonly={disabled ? "" : undefined}
       data-invalid={props.error === undefined ? undefined : ""}
       onCompositionEnd={onCompositionEnd}
       onCompositionStart={onCompositionStart}
     >
-      {editor === null ? (
-        <MarkdownEditorFallbackContent
-          mobileToolbarContainer={props.mobileToolbarContainer}
-          placeholder={props.placeholder}
+      <EditorControls
+        disabled={disabled}
+        editor={editor}
+        isComposing={isComposing}
+        mobileToolbarContainer={props.mobileToolbarContainer}
+        onOpenLink={openLinkEditorForSelection}
+        onRequestDeleteTable={handleRequestDeleteTable}
+        tableMenu={tableContextMenuControl}
+      />
+      <EditorStatus disabled={disabled} error={props.error} errorId={errorId} />
+      <LinkPill
+        editor={editor}
+        getReferencedVirtualElement={getReferencedVirtualElement}
+        onEdit={editPillLink}
+        onOpen={openPillLink}
+        onRemove={removePillLink}
+        pillElementRef={pillElementRef}
+        shouldShow={shouldShow}
+      />
+      {linkEditor === null ? null : (
+        <LinkEditorPopover
+          linkEditor={linkEditor}
+          onApply={applyLinkEditor}
+          onCancel={cancelLinkEditor}
+          onOpen={openEditorLink}
+          onOpenChange={handlePopoverOpenChange}
+          onRemove={removeLinkEditor}
+          triggerRef={popoverTriggerRef}
         />
-      ) : (
-        <>
-          <EditorControls
-            disabled={disabled}
-            editor={editor}
-            isComposing={isComposing}
-            mobileToolbarContainer={props.mobileToolbarContainer}
-            onOpenLink={openLinkEditorForSelection}
-            onRequestDeleteTable={handleRequestDeleteTable}
-            tableMenu={tableMenu}
-          />
-          {disabled ? <p className={readonlyNote}>読み取り専用</p> : null}
-          {props.error === undefined ? null : (
-            <InlineError className={editorError} id={errorId}>
-              {props.error}
-            </InlineError>
-          )}
-          <LinkPill
-            editor={editor}
-            getReferencedVirtualElement={getReferencedVirtualElement}
-            onEdit={editPillLink}
-            onOpen={openPillLink}
-            onRemove={removePillLink}
-            pillElementRef={pillElementRef}
-            shouldShow={shouldShow}
-          />
-          {linkEditor === null ? null : (
-            <LinkEditorPopover
-              linkEditor={linkEditor}
-              onApply={applyLinkEditor}
-              onCancel={cancelLinkEditor}
-              onOpen={openEditorLink}
-              onOpenChange={handlePopoverOpenChange}
-              onRemove={removeLinkEditor}
-              triggerRef={popoverTriggerRef}
-            />
-          )}
-        </>
       )}
-      <div
-        className={contentShell}
-        {...tableContextMenuProps}
+      <EditorContentArea
+        contextMenuProps={tableContextMenuProps}
+        editor={editor}
         onContextMenuCapture={handleContextMenuCapture}
-      >
-        <EditorContent className={contentArea} editor={editor} />
-      </div>
-      <ConfirmDialog
-        action={() => {
-          editor?.chain().deleteTable().run();
-          setPendingDeleteTable(false);
-        }}
-        confirmLabel="表を削除"
-        description="表を削除します。元に戻すボタンで取り消せます。"
+      />
+      <ConfirmDeleteTableDialog
+        editor={editor}
         isOpen={pendingDeleteTable}
         onOpenChange={setPendingDeleteTable}
-        title="表を削除"
-        variant="danger"
       />
-      <ConfirmDialog
-        action={confirmPendingOpen}
-        confirmLabel="別タブで開く"
-        description="未保存の変更があります。下書きは自動保存されないため、タブを閉じると失われます。"
+      <ConfirmOpenLinkDialog
         isOpen={pendingOpenUrl !== null}
-        onOpenChange={cancelPendingOpen}
-        title="別タブで開きますか？"
-        variant="primary"
+        onCancel={cancelPendingOpen}
+        onConfirm={confirmPendingOpen}
       />
     </div>
   );
