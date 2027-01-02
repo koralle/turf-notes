@@ -874,6 +874,7 @@ const EditorScroll = ({
 
 const WIDE_MIN_WIDTH = 1024;
 
+/* v8 ignore next -- @preserve サーバーでは幅が決まらないため null を返す（クライアントのブラウザテストでは呼ばれない） */
 const serverIsWide = () => null;
 
 const useIsWide = (rootRef: RefObject<HTMLElement | null>) => {

@@ -1,5 +1,5 @@
 import type { Editor } from "@tiptap/react";
-import { startTransition, useCallback, useRef } from "react";
+import { startTransition, useCallback, useRef, useState } from "react";
 
 import type { MarkdownEditorProps } from "../markdown-editor";
 import type { ValueSyncAction } from "./editor-value-state";
@@ -48,7 +48,10 @@ export const useEditorValueSync = ({
   onChange,
   value,
 }: Pick<MarkdownEditorProps, "onChange" | "value">): EditorValueSync => {
-  const stateRef = useRef(initialValueSyncState(value));
+  // 初期値だけを持つ state で setter は使わない。
+  // oxlint-disable-next-line react/hook-use-state -- 初回だけ状態を作るための遅延初期化
+  const [initialState] = useState(() => initialValueSyncState(value));
+  const stateRef = useRef(initialState);
 
   const onUpdate = useCallback(
     ({ editor: current }: { editor: MarkdownValueEditor }) => {
